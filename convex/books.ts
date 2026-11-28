@@ -1,9 +1,10 @@
-import { mutation, query } from "./_generated/server";
+import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
 import { internal } from "./_generated/api";
 import { requireUserId } from "./users";
-import { isMember } from "./access";
+import { isMember, optionalUserId } from "./access";
 import { bookLanguageValidator, writingKindValidator } from "./writingKinds";
 
 export const create = mutation({
@@ -101,7 +102,8 @@ export const listMine = query({
       .query("books")
       .withIndex("by_owner", (q) => q.eq("ownerId", userId))
       .order("desc")
-      .take(200);
+      .take(200)
+      .then((books) => books.filter((b) => b.trashedAt === undefined));
   },
 });
 
@@ -115,7 +117,8 @@ export const myDesk = query({
       .query("books")
       .withIndex("by_owner_and_edited", (q) => q.eq("ownerId", userId))
       .order("desc")
-      .take(200);
+      .take(200)
+      .then((all) => all.filter((b) => b.trashedAt === undefined));
     // Writings never written in (no edit yet) go after the rest, newest first.
     books.sort((a, b) => (b.lastEditedAt ?? b.createdAt) - (a.lastEditedAt ?? a.createdAt));
     return await Promise.all(
@@ -144,14 +147,20 @@ export const update = mutation({
     if (!book || book.ownerId !== userId) {
       throw new Error("Bu kitabı düzenleyemezsin.");
     }
+    if (book.trashedAt !== undefined && args.visibility !== undefined) {
+      throw new Error("Çöp kutusundaki bir yazının görünürlüğü değişmez; önce geri yükle.");
+    }
     const { bookId, ...patch } = args;
     await ctx.db.patch(bookId, patch);
     return null;
   },
 });
 
-// Deletes a writing with everything in it. Only its owner may, and it cannot
-// be undone.
+export const TRASH_DAYS = 30;
+const DAY_MS = 86_400_000;
+
+// Deleting a writing moves it to the trash: from then on only its owner sees
+// it, and it is deleted for good after TRASH_DAYS unless restored.
 export const remove = mutation({
   args: { bookId: v.id("books") },
   handler: async (ctx, args) => {
@@ -160,13 +169,86 @@ export const remove = mutation({
     if (!book || book.ownerId !== userId) {
       throw new Error("Bu yazıyı silemezsin.");
     }
-    if (book.coverStorageId) await ctx.storage.delete(book.coverStorageId);
-    await ctx.db.delete(book._id);
-    await ctx.scheduler.runAfter(0, internal.cleanup.purgeBook, { bookId: book._id });
-    await ctx.scheduler.runAfter(0, internal.cleanup.purgeTarget, {
-      targetType: "book",
-      targetId: book._id,
+    if (book.trashedAt !== undefined) return null;
+    const trashedAt = Date.now();
+    await ctx.db.patch(book._id, { trashedAt, trashedVisibility: book.visibility, visibility: "private" });
+    await ctx.scheduler.runAfter(TRASH_DAYS * DAY_MS, internal.books.emptyFromTrash, { bookId: book._id, trashedAt });
+    return null;
+  },
+});
+
+// Takes a writing out of the trash, as open or private as it was.
+export const restore = mutation({
+  args: { bookId: v.id("books") },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const book = await ctx.db.get(args.bookId);
+    if (!book || book.ownerId !== userId) throw new Error("Bu yazıyı geri yükleyemezsin.");
+    if (book.trashedAt === undefined) return null;
+    await ctx.db.patch(book._id, {
+      trashedAt: undefined,
+      trashedVisibility: undefined,
+      visibility: book.trashedVisibility ?? "private",
     });
     return null;
   },
 });
+
+// The owner's trash, newest first, with when each goes for good.
+export const trashed = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await optionalUserId(ctx);
+    if (userId === null) return [];
+    const books = await ctx.db
+      .query("books")
+      .withIndex("by_owner", (q) => q.eq("ownerId", userId))
+      .take(500);
+    return books
+      .filter((b) => b.trashedAt !== undefined)
+      .sort((a, b) => b.trashedAt! - a.trashedAt!)
+      .map((b) => ({
+        _id: b._id,
+        title: b.title,
+        kind: b.kind ?? "book",
+        coverStorageId: b.coverStorageId ?? null,
+        chapterCount: b.chapterCount ?? 0,
+        wordCount: b.wordCount ?? 0,
+        trashedAt: b.trashedAt!,
+        deletesAt: b.trashedAt! + TRASH_DAYS * DAY_MS,
+      }));
+  },
+});
+
+// When the time is up — if it is still in the trash from that same day.
+export const emptyFromTrash = internalMutation({
+  args: { bookId: v.id("books"), trashedAt: v.number() },
+  handler: async (ctx, args) => {
+    const book = await ctx.db.get(args.bookId);
+    if (!book || book.trashedAt !== args.trashedAt) return null;
+    await destroy(ctx, book);
+    return null;
+  },
+});
+
+// Deletes a writing in the trash for good, now. It cannot be undone.
+export const deleteForever = mutation({
+  args: { bookId: v.id("books") },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const book = await ctx.db.get(args.bookId);
+    if (!book || book.ownerId !== userId) {
+      throw new Error("Bu yazıyı silemezsin.");
+    }
+    if (book.trashedAt === undefined) throw new Error("Önce yazıyı çöp kutusuna taşı.");
+    await destroy(ctx, book);
+    return null;
+  },
+});
+
+async function destroy(ctx: MutationCtx, book: Doc<"books">) {
+  if (book.coverStorageId) await ctx.storage.delete(book.coverStorageId);
+  await ctx.db.delete(book._id);
+  await ctx.scheduler.runAfter(0, internal.cleanup.purgeBook, { bookId: book._id });
+  await ctx.scheduler.runAfter(0, internal.cleanup.purgeTarget, { targetType: "book", targetId: book._id });
+}

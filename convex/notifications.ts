@@ -41,7 +41,10 @@ export async function notify(
 // writing's owner too, and — for an open writing — everyone who follows its
 // writer. Once per chapter, however often it goes back to draft and out again.
 export async function announceChapter(ctx: MutationCtx, chapter: Doc<"chapters">) {
-  if (chapter.status !== "published" || chapter.announcedAt !== undefined) return;
+  if (chapter.status !== "published") return;
+  // Out now, so no longer waiting for its time.
+  if (chapter.publishAt !== undefined) await ctx.db.patch(chapter._id, { publishAt: undefined, publishOpensBook: undefined });
+  if (chapter.announcedAt !== undefined) return;
   await ctx.db.patch(chapter._id, { announcedAt: Date.now() });
   const book = await ctx.db.get(chapter.bookId);
   if (!book) return;

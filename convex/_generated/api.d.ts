@@ -32,6 +32,7 @@ import type * as notifications from "../notifications.js";
 import type * as planCards from "../planCards.js";
 import type * as proposals from "../proposals.js";
 import type * as reading from "../reading.js";
+import type * as replace from "../replace.js";
 import type * as reports from "../reports.js";
 import type * as social from "../social.js";
 import type * as stats from "../stats.js";
@@ -71,6 +72,7 @@ declare const fullApi: ApiFromModules<{
   planCards: typeof planCards;
   proposals: typeof proposals;
   reading: typeof reading;
+  replace: typeof replace;
   reports: typeof reports;
   social: typeof social;
   stats: typeof stats;

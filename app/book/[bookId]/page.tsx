@@ -15,6 +15,8 @@ import ImageUploader from "@/components/ImageUploader";
 import ReportButton from "@/components/ReportButton";
 import Loading from "@/components/Loading";
 import DeleteButton from "@/components/DeleteButton";
+import TrashBanner from "@/components/TrashBanner";
+import FindReplace from "@/components/FindReplace";
 import NotFoundState from "@/components/NotFoundState";
 import ExportMenu from "@/components/ExportMenu";
 import CoAuthors from "@/components/CoAuthors";
@@ -103,6 +105,7 @@ export default function BookPage({
 
   return (
     <main className="mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-6">
+      {isOwner && book.trashedAt !== undefined && <TrashBanner bookId={bookId} trashedAt={book.trashedAt} />}
       {/* The book itself: cover, name, who wrote it, how long, read it. */}
       <section className="relative grid gap-8 sm:grid-cols-[13rem_1fr] sm:gap-10">
         {/* The cover, blurred, as the light behind the top of the page. */}
@@ -218,6 +221,7 @@ export default function BookPage({
             <Link href={`/book/${bookId}/stats`} className={ghost}>
               {t("Okur istatistikleri")}
             </Link>
+            <FindReplace bookId={bookId} className={ghost} />
             {isOwner && !!openProposals && (
               <span className="rounded-full bg-caramel-soft px-3 py-2 text-sm">{t("{n} açık öneri", { n: openProposals })}</span>
             )}
@@ -324,7 +328,7 @@ export default function BookPage({
 
       {isWriter && <CoAuthors bookId={bookId} />}
 
-      {isOwner && (
+      {isOwner && book.trashedAt === undefined && (
         <div className="mt-12 border-t border-border pt-4">
           <DeleteButton
             target={{ kind: "book", id: bookId }}

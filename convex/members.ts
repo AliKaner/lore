@@ -95,7 +95,8 @@ export const sharedWithMe = query({
     const books = await Promise.all(rows.map((row) => ctx.db.get(row.bookId)));
     return await Promise.all(
       books
-        .filter((b) => b !== null)
+        .filter((b) => b !== null && b.trashedAt === undefined)
+        .map((b) => b!)
         .map(async (book) => ({
           _id: book._id,
           title: book.title,

@@ -1,4 +1,4 @@
-import { mutation, query } from "./_generated/server";
+import { internalMutation, mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { requireUserId } from "./users";
@@ -449,7 +449,7 @@ export const myDrafts = query({
     for (const c of drafts) {
       if (!books.has(c.bookId)) books.set(c.bookId, await ctx.db.get(c.bookId));
       const book = books.get(c.bookId);
-      if (!book) continue;
+      if (!book || book.trashedAt !== undefined) continue;
       const next = await ctx.db
         .query("chapters")
         .withIndex("by_book_and_parent", (q) => q.eq("bookId", c.bookId).eq("parentChapterId", c._id))
@@ -466,6 +466,8 @@ export const myDrafts = query({
         bookPrivate: book.visibility === "private",
         ownsBook: book.ownerId === userId,
         hasContinuations: next !== null,
+        publishAt: c.publishAt ?? null,
+        publishOpensBook: c.publishOpensBook ?? false,
       });
     }
     return out;
@@ -501,6 +503,60 @@ export const publishDraft = mutation({
       if (book.visibility !== "public") await ctx.db.patch(book._id, { visibility: "public" });
     }
     if (chapter.status === "published") return null;
+    await snapshotBeforeChange(ctx, chapter, { status: "published" });
+    await ctx.db.patch(chapter._id, { status: "published" });
+    await recordDeskChange(ctx, chapter.bookId, chapter, { words: 0, chapters: 0, touched: true });
+    await announceChapter(ctx, { ...chapter, status: "published" });
+    return null;
+  },
+});
+
+const MIN_AHEAD_MS = 60_000;
+const MAX_AHEAD_MS = 366 * 86_400_000;
+
+// Sets a draft to publish itself at a given time (or changes the time).
+export const schedulePublish = mutation({
+  args: { chapterId: v.id("chapters"), at: v.number(), openBook: v.boolean() },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const chapter = await ctx.db.get(args.chapterId);
+    if (!chapter || chapter.authorId !== userId) throw new Error("Bu bölümü düzenleyemezsin.");
+    if (chapter.status !== "draft") throw new Error("Bu bölüm zaten yayında.");
+    const book = await ctx.db.get(chapter.bookId);
+    if (!book) throw new Error("Kitap bulunamadı.");
+    if (args.openBook && book.ownerId !== userId) throw new Error("Yazıyı yalnızca sahibi herkese açabilir.");
+    const now = Date.now();
+    if (args.at < now + MIN_AHEAD_MS) throw new Error("Yayın zamanı en az bir dakika sonrası olmalı.");
+    if (args.at > now + MAX_AHEAD_MS) throw new Error("En fazla bir yıl sonrasına zamanlayabilirsin.");
+    await ctx.db.patch(chapter._id, { publishAt: args.at, publishOpensBook: args.openBook || undefined });
+    await ctx.scheduler.runAt(args.at, internal.chapters.publishOnTime, { chapterId: chapter._id, at: args.at });
+    return null;
+  },
+});
+
+export const cancelSchedule = mutation({
+  args: { chapterId: v.id("chapters") },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const chapter = await ctx.db.get(args.chapterId);
+    if (!chapter || chapter.authorId !== userId) throw new Error("Bu bölümü düzenleyemezsin.");
+    await ctx.db.patch(chapter._id, { publishAt: undefined, publishOpensBook: undefined });
+    return null;
+  },
+});
+
+// Runs at the set time; does nothing if the time was changed or cancelled,
+// or the chapter went out by hand in the meantime.
+export const publishOnTime = internalMutation({
+  args: { chapterId: v.id("chapters"), at: v.number() },
+  handler: async (ctx, args) => {
+    const chapter = await ctx.db.get(args.chapterId);
+    if (!chapter || chapter.status !== "draft" || chapter.publishAt !== args.at) return null;
+    const book = await ctx.db.get(chapter.bookId);
+    if (!book || book.trashedAt !== undefined) return null;
+    if (chapter.publishOpensBook && book.ownerId === chapter.authorId && book.visibility !== "public") {
+      await ctx.db.patch(book._id, { visibility: "public" });
+    }
     await snapshotBeforeChange(ctx, chapter, { status: "published" });
     await ctx.db.patch(chapter._id, { status: "published" });
     await recordDeskChange(ctx, chapter.bookId, chapter, { words: 0, chapters: 0, touched: true });

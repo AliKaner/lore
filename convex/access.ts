@@ -5,6 +5,7 @@ import type { QueryCtx } from "./_generated/server";
 // A private writing (diary, journal, unshared draft) is visible only to its
 // owner. Everything inside it — chapters, cast, comments — follows the book.
 export function canViewBook(book: Doc<"books">, viewerId: Id<"users"> | null) {
+  if (book.trashedAt !== undefined) return book.ownerId === viewerId;
   return book.visibility === "public" || book.ownerId === viewerId;
 }
 
@@ -21,6 +22,7 @@ export async function isMember(ctx: QueryCtx, bookId: Id<"books">, userId: Id<"u
 // The owner and the co-authors may write in a writing.
 export async function canWriteBook(ctx: QueryCtx, book: Doc<"books">, userId: Id<"users"> | null) {
   if (userId === null) return false;
+  if (book.trashedAt !== undefined) return book.ownerId === userId;
   return book.ownerId === userId || (await isMember(ctx, book._id, userId));
 }
 
@@ -33,6 +35,7 @@ export async function viewableBook(
   const book = await ctx.db.get(bookId);
   if (book === null) return null;
   if (canViewBook(book, viewerId)) return book;
+  if (book.trashedAt !== undefined) return null;
   return (await isMember(ctx, bookId, viewerId)) ? book : null;
 }
 

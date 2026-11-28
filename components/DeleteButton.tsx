@@ -14,7 +14,7 @@ type Target =
   | { kind: "entity"; id: Id<"entities"> };
 
 const WARNING: Record<Target["kind"], string> = {
-  book: "Yazı, içindeki bütün bölümlerle birlikte kalıcı olarak silinecek.",
+  book: "Yazı çöp kutusuna taşınacak ve kimse göremeyecek. 30 gün içinde geri yükleyebilirsin; sonra kalıcı olarak silinir.",
   chapter: "Bu bölüm kalıcı olarak silinecek.",
   entity: "Kayıt, görselleri ve bağlantılarıyla birlikte bütün yazılardan çıkarılıp kalıcı olarak silinecek.",
 };
@@ -52,7 +52,7 @@ export default function DeleteButton({
           ? await removeBranch({ chapterId: target.id })
           : await removeChapter({ chapterId: target.id }));
       } else await removeEntity({ entityId: target.id });
-      showToast(t("Silindi."), "success");
+      showToast(target.kind === "book" ? t("Çöp kutusuna taşındı.") : t("Silindi."), "success");
       if (onDeleted) onDeleted();
       else if (afterDelete) router.push(afterDelete({ parentChapterId }));
       else setAsking(false);
@@ -84,8 +84,7 @@ export default function DeleteButton({
       <span className="flex-1 min-w-[12rem]">
         {following
           ? t("Bu bölüm ve devamındaki {n} bölüm (başkalarının yazdığı dallar dahil) kalıcı olarak silinecek.", { n: following })
-          : t(WARNING[target.kind])}{" "}
-        {t("Geri alınamaz.")}
+          : t(WARNING[target.kind])}{target.kind !== "book" && <> {t("Geri alınamaz.")}</>}
       </span>
       <button
         onClick={() => void handleDelete()}
@@ -93,7 +92,7 @@ export default function DeleteButton({
         autoFocus
         className="rounded-sm bg-red-700 px-3 py-1 font-medium text-white hover:bg-red-800 disabled:opacity-50"
       >
-        {busy ? t("Siliniyor…") : following ? t("Evet, hepsini sil") : t("Evet, sil")}
+        {busy ? t("Siliniyor…") : following ? t("Evet, hepsini sil") : target.kind === "book" ? t("Çöp kutusuna taşı") : t("Evet, sil")}
       </button>
       <button onClick={() => setAsking(false)} disabled={busy} className="underline">
         {t("Vazgeç")}

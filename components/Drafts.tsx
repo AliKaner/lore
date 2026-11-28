@@ -7,7 +7,7 @@ import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
-import { useI18n } from "@/lib/i18n";
+import { intlLocale, useI18n } from "@/lib/i18n";
 import { timeAgo, useNow } from "@/lib/useNow";
 
 type Draft = FunctionReturnType<typeof api.chapters.myDrafts>[number];
@@ -96,6 +96,13 @@ const DotsIcon = () => (
   </svg>
 );
 
+const ClockIcon = () => (
+  <svg viewBox="0 0 20 20" aria-hidden="true" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+    <circle cx="10" cy="10" r="7" />
+    <path d="M10 6v4l2.5 2" />
+  </svg>
+);
+
 const LockIcon = () => (
   <svg viewBox="0 0 20 20" aria-hidden="true" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
     <rect x="4.5" y="9" width="11" height="8" rx="1.5" />
@@ -103,12 +110,38 @@ const LockIcon = () => (
   </svg>
 );
 
-type Step = null | "publish" | "delete";
+type Step = null | "publish" | "delete" | "schedule";
+
+// "2026-11-30T20:00" for a datetime-local input, in the writer's own time.
+function localInput(time: number) {
+  const d = new Date(time);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+// Tomorrow at 20:00, a good default for a new chapter.
+function tomorrowEvening() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  d.setHours(20, 0, 0, 0);
+  return d.getTime();
+}
+
+export function useWhen() {
+  const { locale } = useI18n();
+  return (time: number) =>
+    new Date(time).toLocaleString(intlLocale(locale), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
 
 function DraftRow({ draft, now }: { draft: Draft; now: number }) {
   const { t, num, locale } = useI18n();
   const showToast = useToast();
   const remove = useMutation(api.chapters.remove);
+  const schedule = useMutation(api.chapters.schedulePublish);
+  const cancelSchedule = useMutation(api.chapters.cancelSchedule);
+  const when = useWhen();
+  const [at, setAt] = useState(() => localInput(draft.publishAt ?? tomorrowEvening()));
+  const [scheduling, setScheduling] = useState(false);
   const { busy, run } = usePublish(draft._id, draft.bookPrivate);
   const [menu, setMenu] = useState(false);
   const [step, setStep] = useState<Step>(null);
@@ -146,6 +179,21 @@ function DraftRow({ draft, now }: { draft: Draft; now: number }) {
     }
   }
 
+  async function saveSchedule() {
+    const time = new Date(at).getTime();
+    if (!Number.isFinite(time)) return;
+    setScheduling(true);
+    try {
+      await schedule({ chapterId: draft._id, at: time, openBook: opens });
+      showToast(t("{when} için zamanlandı.", { when: when(time) }), "success");
+      setStep(null);
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    } finally {
+      setScheduling(false);
+    }
+  }
+
   const item = "flex w-full items-center rounded-lg px-3 py-2 text-left text-sm hover:bg-accent-soft/50";
 
   return (
@@ -168,7 +216,13 @@ function DraftRow({ draft, now }: { draft: Draft; now: number }) {
                 <span>{timeAgo(draft.updatedAt, now, locale)}</span>
               </>
             )}
-            {draft.bookPrivate && (
+            {draft.publishAt && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-foreground">
+                <ClockIcon />
+                {t("{when} yayınlanacak", { when: when(draft.publishAt) })}
+              </span>
+            )}
+            {draft.bookPrivate && !draft.publishOpensBook && (
               <span className="inline-flex items-center gap-1 rounded-full bg-background px-2 py-0.5" title={t("Bu yazı gizli; yayınlansa da okurlar göremez.")}>
                 <LockIcon />
                 {t("Gizli yazı")}
@@ -201,8 +255,24 @@ function DraftRow({ draft, now }: { draft: Draft; now: number }) {
                   {t("Okur gibi önizle")}
                 </Link>
                 <button role="menuitem" type="button" className={item} onClick={() => (setMenu(false), setStep("publish"))}>
-                  {opens ? t("Yazıyı açıp yayınla…") : t("Yayınla…")}
+                  {opens ? t("Yazıyı açıp şimdi yayınla…") : t("Şimdi yayınla…")}
                 </button>
+                <button role="menuitem" type="button" className={item} onClick={() => (setMenu(false), setStep("schedule"))}>
+                  {draft.publishAt ? t("Yayın zamanını değiştir…") : t("Yayını zamanla…")}
+                </button>
+                {draft.publishAt && (
+                  <button
+                    role="menuitem"
+                    type="button"
+                    className={item}
+                    onClick={() => {
+                      setMenu(false);
+                      void cancelSchedule({ chapterId: draft._id }).then(() => showToast(t("Zamanlama kaldırıldı."), "success"));
+                    }}
+                  >
+                    {t("Zamanlamayı kaldır")}
+                  </button>
+                )}
                 <div className="my-1 border-t border-border" />
                 <button
                   role="menuitem"
@@ -240,6 +310,38 @@ function DraftRow({ draft, now }: { draft: Draft; now: number }) {
             {busy ? t("Yayınlanıyor…") : opens ? t("Aç ve yayınla") : t("Yayınla")}
           </button>
           <button type="button" onClick={() => setStep(null)} disabled={busy} className="underline">
+            {t("Vazgeç")}
+          </button>
+        </div>
+      )}
+
+      {step === "schedule" && (
+        <div role="dialog" aria-label={t("Yayını zamanla")} className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-accent/40 bg-accent-soft/40 px-4 py-3 text-sm">
+          <label className="flex items-center gap-2">
+            <span>{t("Ne zaman?")}</span>
+            <input
+              type="datetime-local"
+              value={at}
+              onChange={(event) => setAt(event.target.value)}
+              className="rounded-md border border-border bg-surface px-2 py-1"
+            />
+          </label>
+          <span className="min-w-[10rem] flex-1 text-muted">
+            {opens
+              ? t("O saatte “{book}” herkese açılır ve bölüm yayınlanır.", { book: draft.bookTitle })
+              : draft.bookPrivate
+                ? t("Yazı gizli olduğu için okurlar yine de göremez.")
+                : t("O saatte kendiliğinden yayınlanır; takipçilerine haber gider.")}
+          </span>
+          <button
+            type="button"
+            disabled={scheduling}
+            onClick={() => void saveSchedule()}
+            className="rounded-full bg-accent px-4 py-1.5 font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+          >
+            {t("Zamanla")}
+          </button>
+          <button type="button" onClick={() => setStep(null)} className="underline">
             {t("Vazgeç")}
           </button>
         </div>

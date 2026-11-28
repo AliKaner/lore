@@ -59,6 +59,10 @@ export default defineSchema({
     chapterCount: v.optional(v.number()),
     lastEditedAt: v.optional(v.number()),
     lastEditedChapterId: v.optional(v.id("chapters")),
+    // In the trash: hidden from everyone but its owner, who can restore it
+    // (to the visibility it had) until it is deleted for good.
+    trashedAt: v.optional(v.number()),
+    trashedVisibility: v.optional(v.union(v.literal("public"), v.literal("private"))),
   })
     .index("by_owner", ["ownerId"])
     .index("by_owner_and_edited", ["ownerId", "lastEditedAt"])
@@ -83,6 +87,10 @@ export default defineSchema({
     createdAt: v.number(),
     // When its readers and followers were told it is out (once).
     announcedAt: v.optional(v.number()),
+    // A draft set to go out by itself at this time; opening a private
+    // writing with it if asked.
+    publishAt: v.optional(v.number()),
+    publishOpensBook: v.optional(v.boolean()),
   })
     .index("by_book", ["bookId"])
     .index("by_book_and_parent", ["bookId", "parentChapterId"])

@@ -1,0 +1,51 @@
+"use client";
+
+import Link from "next/link";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import BookCover from "@/components/BookCover";
+import Loading from "@/components/Loading";
+import { TrashActions } from "@/components/TrashBanner";
+import { intlLocale, useI18n } from "@/lib/i18n";
+
+// Deleted writings, kept for 30 days: restore one, or delete it for good.
+export default function TrashPage() {
+  const books = useQuery(api.books.trashed);
+  const { t, num, locale } = useI18n();
+  const date = (time: number) => new Date(time).toLocaleDateString(intlLocale(locale), { day: "numeric", month: "long" });
+
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
+      <Link href="/my-writing" className="text-sm text-muted hover:text-foreground">
+        ← {t("Yazılarım")}
+      </Link>
+      <h1 className="mt-4 font-display text-5xl tracking-tight">{t("Çöp kutusu")}</h1>
+      <p className="mt-3 max-w-xl text-muted">
+        {t("Sildiğin yazılar 30 gün burada bekler; bu sürede yalnızca sen görürsün ve geri yükleyebilirsin. Sonra kendiliğinden kalıcı olarak silinir.")}
+      </p>
+      {books === undefined ? (
+        <Loading />
+      ) : books.length === 0 ? (
+        <p className="mt-10 rounded-2xl border border-dashed border-border px-6 py-12 text-center text-muted">{t("Çöp kutusu boş.")}</p>
+      ) : (
+        <ul className="mt-8 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+          {books.map((book) => (
+            <li key={book._id} className="flex flex-wrap items-center gap-4 px-4 py-4 sm:px-5">
+              <BookCover storageId={book.coverStorageId ?? undefined} title={book.title} className="aspect-[2/3] w-12 shrink-0 rounded opacity-70 grayscale" />
+              <div className="min-w-0 flex-1">
+                <Link href={`/book/${book._id}`} className="block truncate font-display text-xl hover:text-accent">
+                  {book.title}
+                </Link>
+                <p className="text-xs text-muted">
+                  {t("{n} bölüm", { n: num(book.chapterCount) })} · {t("{n} kelime", { n: num(book.wordCount) })} ·{" "}
+                  {t("{date} tarihinde silinecek", { date: date(book.deletesAt) })}
+                </p>
+              </div>
+              <TrashActions bookId={book._id} compact />
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}

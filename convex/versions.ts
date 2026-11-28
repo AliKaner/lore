@@ -34,6 +34,8 @@ export async function snapshotBeforeChange(
   ctx: MutationCtx,
   chapter: Doc<"chapters">,
   next: { title?: string; content?: string; status?: "draft" | "published" },
+  // Always keep the state before, whatever the gap (for edits made in bulk).
+  force = false,
 ) {
   const changesText =
     (next.content !== undefined && next.content !== chapter.content) ||
@@ -47,7 +49,7 @@ export async function snapshotBeforeChange(
     .order("desc")
     .first();
   const now = Date.now();
-  if (!publishing && latest && now - latest.createdAt < SNAPSHOT_GAP_MS) return;
+  if (!force && !publishing && latest && now - latest.createdAt < SNAPSHOT_GAP_MS) return;
 
   await ctx.db.insert("chapterVersions", {
     chapterId: chapter._id,

@@ -20,7 +20,7 @@ import CommentSection from "@/components/CommentSection";
 import ReportButton from "@/components/ReportButton";
 import Loading from "@/components/Loading";
 import DeleteButton from "@/components/DeleteButton";
-import { PublishDraftButton } from "@/components/Drafts";
+import { PublishDraftButton, useWhen } from "@/components/Drafts";
 import NotFoundState from "@/components/NotFoundState";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { buttonLink, pillInactive } from "@/lib/ui";
@@ -55,6 +55,7 @@ export default function ChapterPage({
   const [showNames, setShowNames] = useState(() => readPref("names", true));
   const [flowOpen, setFlowOpen] = useState(false);
   const { t, num, locale } = useI18n();
+  const when = useWhen();
   const readerRef = useRef<HTMLDivElement>(null);
   const localizedCfg = useKindConfig(book);
   const content = chapter?.content ?? "";
@@ -154,7 +155,9 @@ export default function ChapterPage({
         <p className="-mt-2 mb-4 inline-flex items-center gap-2 rounded-full bg-caramel-soft px-3 py-1 text-xs text-foreground/80">
           <span className="h-1.5 w-1.5 rounded-full bg-caramel" aria-hidden="true" />
           {chapter.status === "draft"
-            ? t("Taslak: bunu yalnızca sen görüyorsun")
+            ? chapter.publishAt
+              ? t("Taslak · {when} yayınlanacak", { when: when(chapter.publishAt) })
+              : t("Taslak: bunu yalnızca sen görüyorsun")
             : t("Yazın gizli: bunu yalnızca sen görüyorsun")}
           {chapter.status === "draft" && (
             <PublishDraftButton

@@ -15,6 +15,20 @@ import { useI18n } from "@/lib/i18n";
 import type { KindConfig } from "@/lib/writingKinds";
 import { GoalsCard } from "@/components/Goals";
 import Drafts from "@/components/Drafts";
+
+// A quiet way into the trash, only when something is in it.
+function TrashLink() {
+  const trashed = useQuery(api.books.trashed);
+  const { t, num } = useI18n();
+  if (!trashed || trashed.length === 0) return null;
+  return (
+    <p className="mt-3 text-center text-xs">
+      <Link href="/my-writing/trash" className="text-muted underline decoration-dotted underline-offset-4 hover:text-foreground">
+        {t("Çöp kutusu ({n})", { n: num(trashed.length) })}
+      </Link>
+    </p>
+  );
+}
 import { timeAgo, useNow } from "@/lib/useNow";
 
 type DeskBook = FunctionReturnType<typeof api.books.myDesk>[number];
@@ -298,6 +312,7 @@ export default function MyWritingsPage() {
           </ul>
         </section>
       )}
+      <TrashLink />
     </main>
   );
 }

@@ -3,7 +3,7 @@ import type { ThemeId } from "@/lib/themes";
 // One small drawing per colour theme, in that theme's own colours (not the
 // current theme's), so the picker shows what each one is.
 
-function Booktion() {
+function Booktions() {
   return (
     <>
       <path d="M24 13c-4-3-10-4-16-3v24c6-1 12 0 16 3z" fill="#26428b" />
@@ -147,7 +147,7 @@ function Heart() {
 }
 
 const DRAWINGS: Record<ThemeId, () => React.JSX.Element> = {
-  booktion: Booktion,
+  booktion: Booktions,
   cilek: Strawberry,
   kurbaga: Frog,
   at: Horse,

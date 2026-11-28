@@ -21,7 +21,7 @@ import {
 //   npx convex run classics:importWikisource '{"pages":["…"],…}'
 //   npx convex run classics:importStandardEbooks '{"repo":"…",…}'
 
-const USER_AGENT = "BooktionClassicsImporter/1.0 (public-domain library import)";
+const USER_AGENT = "BooktionsClassicsImporter/1.0 (public-domain library import)";
 
 const classicValidator = v.object({
   author: v.string(),

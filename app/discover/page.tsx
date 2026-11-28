@@ -100,7 +100,7 @@ export default function Home() {
       <main className="mx-auto max-w-xl px-4 py-16">
         <h1 className="text-3xl font-semibold">{t("Keşfet yakında açılıyor")}</h1>
         <p className="mt-3 text-muted">
-          {t("Keşfet, beğeniler, yorumlar ve okur dalları Booktion'da {n} yazı olduğunda açılacak. O zamana kadar bir yazı yalnızca yazarının paylaştığı bağlantıyla okunur.", { n: community.threshold })}
+          {t("Keşfet, beğeniler, yorumlar ve okur dalları Booktions'ta {n} yazı olduğunda açılacak. O zamana kadar bir yazı yalnızca yazarının paylaştığı bağlantıyla okunur.", { n: community.threshold })}
         </p>
         <p className="mt-2 text-sm text-muted">
           {t("Şu an {count}/{total}.", { count: community.bookCount, total: community.threshold })}

@@ -8,7 +8,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { useI18n } from "@/lib/i18n";
 
 // Live cards for the side boards: they show what is already elsewhere in
-// Booktion (the writing's timeline, its corkboard, today's goal), so the
+// Booktions (the writing's timeline, its corkboard, today's goal), so the
 // writer doesn't leave the page to look.
 
 const shell = "rounded-xl border border-border bg-surface px-3.5 pb-3 pt-3";

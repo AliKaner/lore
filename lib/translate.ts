@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/locale";
 // Shared by server and client components (lib/i18n.tsx wraps it in a hook,
 // lib/serverI18n.ts reads the language from the cookie).
 
-// Booktion is written in Turkish; every Turkish string the interface shows
+// Booktions is written in Turkish; every Turkish string the interface shows
 // goes through `t`, which returns it as is in Turkish and its English
 // version (lib/i18n/en) in English. `{name}` placeholders are filled from
 // `vars`; an English entry can be a function when it needs plurals.

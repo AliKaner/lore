@@ -105,7 +105,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="min-h-full flex flex-col">
         <script
           type="application/ld+json"
-          // Tells search engines and AI assistants what Booktion is.
+          // Tells search engines and AI assistants what Booktions is.
           dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
         />
         <Suspense>

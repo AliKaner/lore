@@ -19,7 +19,7 @@ export const COMMON: Record<string, Entry> = {
   "Silinmiş, yazarı tarafından gizlenmiş ya da bağlantı eksik kopyalanmış olabilir. Bağlantıyı sana gönderen kişiden yeniden isteyebilirsin.": "It may have been deleted, hidden by its author, or the link was copied incompletely. You can ask whoever sent it to send it again.",
   "Hesabınla devam et": "Continue with your account",
   "Devam etmek için giriş yap": "Sign in to continue",
-  "Booktion'u tanı": "Get to know Booktion",
+  "Booktions'ı tanı": "Get to know Booktions",
   "Yazıların, taslakların ve notların hesabına bağlı. Kullanıcı adın ve şifrenle gir; hesabın yoksa bir dakikada açılır.":
     "Your writings, drafts and notes belong to your account. Sign in with your username and password; if you don't have an account, it takes a minute to open one.",
   "Yükleniyor…": "Loading…",
@@ -148,7 +148,7 @@ export const COMMON: Record<string, Entry> = {
   "ana hat yap": "make main line",
   "Türe göre filtrele": "Filter by kind",
   "Keşfet yakında açılıyor": "Discover opens soon",
-  "Keşfet, beğeniler, yorumlar ve okur dalları Booktion'da {n} yazı olduğunda açılacak. O zamana kadar bir yazı yalnızca yazarının paylaştığı bağlantıyla okunur.": "Discover, likes, comments and reader branches open once Booktion has {n} writings. Until then a writing is read only through a link its author shares.",
+  "Keşfet, beğeniler, yorumlar ve okur dalları Booktions'ta {n} yazı olduğunda açılacak. O zamana kadar bir yazı yalnızca yazarının paylaştığı bağlantıyla okunur.": "Discover, likes, comments and reader branches open once Booktions has {n} writings. Until then a writing is read only through a link its author shares.",
   "Şu an {count}/{total}.": "Currently {count}/{total}.",
   "Sen de bir yazı başlat": "Start a writing yourself",
   "Herkese açık kitaplar, öyküler, şiirler, köşe yazıları ve röportajlar. Oku, beğen, yorum yap — kurmacada istediğin yerden kendi dalını yaz.": "Open books, stories, poems, columns and interviews. Read, like, comment — and in fiction, write your own branch from anywhere.",

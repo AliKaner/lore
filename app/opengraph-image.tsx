@@ -1,11 +1,11 @@
 import { ImageResponse } from "next/og";
 import { BRAND, Diamond, OG_SIZE, garamond } from "@/lib/og";
 
-export const alt = "Booktion — Her yazıya kendi masası";
+export const alt = "Booktions — Her yazıya kendi masası";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
-const TITLE = "Booktion";
+const TITLE = "Booktions";
 const TAGLINE = "Her yazıya kendi masası";
 const SUB = "Roman, öykü, şiir, köşe yazısı, röportaj, günlük — A desk for every kind of writing";
 

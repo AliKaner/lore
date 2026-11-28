@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { BRAND, Diamond, OG_SIZE, garamond } from "@/lib/og";
 import { bookForShare } from "@/lib/shareMeta";
 
-export const alt = "Booktion'da bir yazı";
+export const alt = "Booktions'ta bir yazı";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
@@ -10,10 +10,10 @@ export const contentType = "image/png";
 export default async function Image({ params }: { params: Promise<{ bookId: string }> }) {
   const { bookId } = await params;
   const book = await bookForShare(bookId);
-  const title = book?.title ?? "Booktion";
+  const title = book?.title ?? "Booktions";
   const kind = book?.kind ?? "Her yazıya kendi masası";
   const author = book?.author ? `@${book.author}` : "";
-  const font = await garamond(`${title}${kind}${author}Booktion'da oku`);
+  const font = await garamond(`${title}${kind}${author}Booktions'ta oku`);
   const titleSize = title.length > 60 ? 64 : title.length > 32 ? 84 : 108;
 
   return new ImageResponse(
@@ -50,7 +50,7 @@ export default async function Image({ params }: { params: Promise<{ bookId: stri
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontSize: 32 }}>
             <div style={{ color: "#535b78" }}>{author}</div>
             <div style={{ display: "flex", alignItems: "flex-end", fontSize: 40 }}>
-              Booktion
+              Booktions
               <Diamond size={12} />
             </div>
           </div>

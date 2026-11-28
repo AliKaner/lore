@@ -285,7 +285,7 @@ export const KINDS_EN: Record<string, Entry> = {
   "Buradaki eşyalar": "Items here",
 
   // ---------- Themes ----------
-  "Booktion": "Booktion",
+  "Booktions": "Booktions",
   "Çilek": "Strawberry",
   "Kurbağa": "Frog",
   "At": "Horse",

@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 
-// Lets Booktion be added to a phone's home screen like an app.
+// Lets Booktions be added to a phone's home screen like an app.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Booktion",
-    short_name: "Booktion",
+    name: "Booktions",
+    short_name: "Booktions",
     description:
       "Her yazıya kendi masası: roman, öykü, şiir, köşe yazısı, röportaj ve günlük için yazı platformu.",
     start_url: "/my-writing",

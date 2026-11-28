@@ -83,7 +83,7 @@ function Art({ variant }: { variant: EmptyArt }) {
   );
 }
 
-// The one way Booktion shows "nothing here yet", "you need to sign in" or
+// The one way Booktions shows "nothing here yet", "you need to sign in" or
 // "this doesn't exist": centred in the page, with a picture, a plain
 // sentence and a way forward — never a lone line of grey text.
 export default function EmptyState({

@@ -14,7 +14,7 @@ export async function generateMetadata({
   const robots = { index: false, follow: false };
   if (!book) return { robots };
   const byline = book.author ? `${book.kind} · @${book.author}` : book.kind;
-  const description = book.description ?? `${byline} — Booktion'da oku.`;
+  const description = book.description ?? `${byline} — Booktions'ta oku.`;
   return {
     title: book.title,
     description,

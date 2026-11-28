@@ -13,7 +13,7 @@ export async function generateMetadata({
   const robots = { index: false, follow: false };
   if (!book || !chapter) return { robots };
   const title = `${chapter.title} — ${book.title}`;
-  const description = chapter.excerpt || book.description || `${book.kind} · Booktion`;
+  const description = chapter.excerpt || book.description || `${book.kind} · Booktions`;
   return {
     title,
     description,

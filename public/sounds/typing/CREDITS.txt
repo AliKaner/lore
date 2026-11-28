@@ -1,4 +1,4 @@
-Booktion typing sounds
+Booktions typing sounds
 ======================
 
 Each file in this folder is cut from the recordings below: silence trimmed,

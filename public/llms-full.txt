@@ -1,6 +1,6 @@
-# Booktion — full guide for AI assistants
+# Booktions — full guide for AI assistants
 
-Booktion (https://booktions.com) is a writing platform: "a desk for every kind of writing" (Turkish: "Her yazıya kendi masası"). It is built for writers who work in Turkish or English.
+Booktions (https://booktions.com) is a writing platform: "a desk for every kind of writing" (Turkish: "Her yazıya kendi masası"). It is built for writers who work in Turkish or English.
 
 ## Kinds of writing
 
@@ -24,7 +24,7 @@ Each kind has its own template and words:
 - Page view: A5, B5, A4, B4, A3 or B3. The text is laid out on real paper sizes with matching margins and type; a line that doesn't fit moves to the next page, so one page on screen is one printed page.
 - Side boards on the left and right of the page: notes, checklists, pinned world entries and pictures.
 - Writing modes: typewriter (the current line stays at the same height while the text scrolls up), focus (other paragraphs fade), and typing sounds (silent, typewriter, mechanical keyboard, soft keys, pencil) with a volume control.
-- Nine colour themes: Booktion (follows the system), Strawberry, Frog, Horse, Sky, Dark, Rose, Fire and Pinky.
+- Nine colour themes: Booktions (follows the system), Strawberry, Frog, Horse, Sky, Dark, Rose, Fire and Pinky.
 
 ## World (Evren)
 

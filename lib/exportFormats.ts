@@ -224,7 +224,7 @@ export async function toDocx(data: ExportData, scope: Scope): Promise<Blob> {
   ]);
 
   const document = new Document({
-    creator: "Booktion",
+    creator: "Booktions",
     title: data.book.title,
     styles: {
       default: {

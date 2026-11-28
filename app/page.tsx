@@ -196,7 +196,7 @@ function ProductWindow({ social, t }: { social: boolean; t: T }) {
   return (
     <div
       role="img"
-      aria-label={t("Booktion arayüzü: solda bir kitabın dallanan bölüm haritası, sağda bir okurun açtığı 'Kayıp Tekne' dalının okuma ekranı")}
+      aria-label={t("Booktions arayüzü: solda bir kitabın dallanan bölüm haritası, sağda bir okurun açtığı 'Kayıp Tekne' dalının okuma ekranı")}
       className="overflow-hidden rounded-lg border border-border bg-surface shadow-[0_40px_90px_-40px_rgba(15,25,57,0.45)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3">
@@ -498,13 +498,13 @@ const faqs: { q: string; a: string; only?: "open" | "closed" }[] = [
   },
   {
     q: "Başka yazarların yazılarını nerede bulurum?",
-    a: "Şimdilik bir yazıyı yalnızca yazarının paylaştığı bağlantıyla okuyabilirsin. Keşfet, beğeniler, yorumlar ve okur dalları Booktion'da 100 yazı olduğunda açılacak.",
+    a: "Şimdilik bir yazıyı yalnızca yazarının paylaştığı bağlantıyla okuyabilirsin. Keşfet, beğeniler, yorumlar ve okur dalları Booktions'ta 100 yazı olduğunda açılacak.",
     only: "closed",
   },
   {
     only: "open",
     q: "Başkası kitabımdan dal açabilir mi?",
-    a: "Herkese açık kitap, öykü ve şiirlerde, yayınlanmış bir bölümden herkes kendi dalını açabilir — bu Booktion'ın kalbi. Ana hattı yalnızca sen belirlersin; uygunsuz bir dalı gizleyebilir, bildirimleri moderasyon ekranından yönetebilirsin.",
+    a: "Herkese açık kitap, öykü ve şiirlerde, yayınlanmış bir bölümden herkes kendi dalını açabilir — bu Booktions'ın kalbi. Ana hattı yalnızca sen belirlersin; uygunsuz bir dalı gizleyebilir, bildirimleri moderasyon ekranından yönetebilirsin.",
   },
   {
     q: "Günlüğümü ve taslaklarımı kim görebilir?",
@@ -543,7 +543,7 @@ export default async function Landing() {
     <div className="bg-background text-foreground">
       <header className="border-b border-border">
         <div className={`${container} flex h-[72px] items-center justify-between gap-6`}>
-          <Link href="/" className="text-[28px]" aria-label={t("Booktion ana sayfa")}>
+          <Link href="/" className="text-[28px]" aria-label={t("Booktions ana sayfa")}>
             <Wordmark />
           </Link>
           <nav aria-label={t("Sayfa bölümleri")} className="hidden items-center gap-8 text-sm text-muted md:flex">
@@ -609,7 +609,7 @@ export default async function Landing() {
               className="anim-rise mt-7 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl"
               style={{ animationDelay: "0.55s" }}
             >
-              {t("Romanını, köşe yazını, röportajını ya da günlüğünü Booktion'da yaz. Her tür kendi şablonuyla, kendi düzeniyle gelir — kurmacada ise hikâyen dallanır.")}
+              {t("Romanını, köşe yazını, röportajını ya da günlüğünü Booktions'ta yaz. Her tür kendi şablonuyla, kendi düzeniyle gelir — kurmacada ise hikâyen dallanır.")}
             </p>
             <div
               className="anim-rise mt-10 flex flex-wrap justify-center gap-3"
@@ -750,11 +750,11 @@ export default async function Landing() {
             <div className="reveal flex max-w-3xl flex-col gap-5">
               <span className={eyebrow}>{t("Kitap, öykü ve şiir için")}</span>
               <h2 className="font-display text-5xl leading-[1.02] font-normal sm:text-6xl">
-                {t("Kurmacada hikâye dallanır. Haritayı Booktion tutar.")}
+                {t("Kurmacada hikâye dallanır. Haritayı Booktions tutar.")}
               </h2>
               {!community.open && (
                 <p className="max-w-2xl text-[15px] text-muted">
-                  {t("Okur dalları, beğeniler ve yorumlar Booktion'da {n} yazı olduğunda açılacak. O zamana kadar dalları sen yazarsın, okurların paylaştığın bağlantıyla okur.", { n: community.threshold })}
+                  {t("Okur dalları, beğeniler ve yorumlar Booktions'ta {n} yazı olduğunda açılacak. O zamana kadar dalları sen yazarsın, okurların paylaştığın bağlantıyla okur.", { n: community.threshold })}
                 </p>
               )}
             </div>
@@ -830,7 +830,7 @@ export default async function Landing() {
             <div className="reveal-late grid w-full max-w-4xl gap-5 md:grid-cols-2">
               <div className="flex flex-col gap-7 rounded-lg border border-border bg-surface p-9">
                 <div className="flex flex-col gap-2">
-                  <span className="font-serif text-xl font-medium">Booktion</span>
+                  <span className="font-serif text-xl font-medium">Booktions</span>
                   <span className="font-display text-5xl">{t("Ücretsiz")}</span>
                 </div>
                 <ul className="flex flex-col gap-3 text-[15px] text-foreground/85">
@@ -862,7 +862,7 @@ export default async function Landing() {
               <div className="flex flex-col gap-7 rounded-lg bg-ink p-9 text-on-ink">
                 <div className="flex flex-col gap-2">
                   <span className="flex items-center gap-3">
-                    <span className="font-serif text-xl font-medium">Booktion Premium</span>
+                    <span className="font-serif text-xl font-medium">Booktions Premium</span>
                     <span className="rounded-full bg-caramel px-2.5 py-0.5 text-[11px] font-semibold text-ink">
                       {t("Yakında")}
                     </span>
@@ -945,7 +945,7 @@ export default async function Landing() {
             <Link href="/sign-in" className="hover:text-foreground">{t("Giriş yap")}</Link>
             <a href="#sss" className="hover:text-foreground">{t("SSS")}</a>
           </nav>
-          <span className="text-sm text-muted">© 2026 Booktion</span>
+          <span className="text-sm text-muted">© 2026 Booktions</span>
         </div>
       </footer>
     </div>

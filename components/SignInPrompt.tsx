@@ -27,7 +27,7 @@ export default function SignInPrompt({
             {t("Giriş yap")}
           </Link>
           <Link href="/" className="text-sm text-muted underline underline-offset-4 hover:text-foreground">
-            {t("Booktion'u tanı")}
+            {t("Booktions'ı tanı")}
           </Link>
         </>
       }

@@ -28,13 +28,13 @@ export default function BackupButton() {
           let name = slugify(data.book.title);
           while (used.has(name)) name += "-2";
           used.add(name);
-          files[`booktion-yedek/${name}.md`] = strToU8(toMarkdown(data, { scope: "all", includeNotes: true }));
+          files[`booktions-yedek/${name}.md`] = strToU8(toMarkdown(data, { scope: "all", includeNotes: true }));
         }
         setState({ kind: "busy", done: i + 1, total: books.length });
       }
       const stamp = new Date().toISOString().slice(0, 10);
       const zipped = zipSync(files, { level: 6 });
-      download(new Blob([zipped as BlobPart], { type: "application/zip" }), `booktion-yedek-${stamp}.zip`);
+      download(new Blob([zipped as BlobPart], { type: "application/zip" }), `booktions-yedek-${stamp}.zip`);
       setState({ kind: "idle" });
     } catch {
       setState({ kind: "error" });

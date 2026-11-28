@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// Booktion's addresses used to be Turkish. Old links (shared books, bookmarks,
+// Booktions's addresses used to be Turkish. Old links (shared books, bookmarks,
 // search results) keep working by moving permanently to the English ones.
 const OLD_PATHS: [string, string][] = [
   ["/kitap/:book/bolum/:chapter/yaz", "/book/:book/chapter/:chapter/write"],

@@ -1,6 +1,6 @@
-# Ürün Vizyonu — Booktion
+# Ürün Vizyonu — Booktions
 
-Ürünün adı **Booktion**. Git'in dallanma (branch) ve ağaç yapısını, kitap
+Ürünün adı **Booktions**. Git'in dallanma (branch) ve ağaç yapısını, kitap
 yazarlığına uyarlayan; ama artık yalnızca kitap yazarlarına değil, her tür
 yazara (köşe yazarı, muhabir, deneme yazarı, şair, günlük/journal tutan)
 kendi türüne özel bir yazma deneyimi sunan bir platform.
@@ -15,14 +15,14 @@ sosyal bir deneyim** sunmak.
 
 Dört alanda üçer seçenek karşılaştırıldı (bkz. yayınlanmış mockup); seçilenler:
 
-- **Görsel stil → Booktion kimliği.** (Eski "Elyazması" stilinin yerini aldı.)
+- **Görsel stil → Booktions kimliği.** (Eski "Elyazması" stilinin yerini aldı.)
   Palet kullanıcının verdiği referanstan: Rapture's Light `#F6F3E7`, Milk Tooth
   `#FAEBD7`, Caramel Essence `#E3AF64`, Sapphire Dust `#516AC8`, Blue Oblivion
   `#26428B`, Cosmic Odyssey `#0F1939`. Sayfa zemini soğuk porselen `#F4F6FB`;
   birincil buton Blue Oblivion, metin Cosmic Odyssey, vurgular Caramel.
   Fontlar kitap fontları: başlıklar ve logo **EB Garamond**, gövde ve okuma
   metni **Literata** (ekran için tasarlanmış kitap fontu). Logo şimdilik
-  EB Garamond ile "Booktion" + karamel bir eşkenar dörtgen nokta
+  EB Garamond ile "Booktions" + karamel bir eşkenar dörtgen nokta
   (`components/Wordmark.tsx`). Token'lar `app/globals.css` içinde; karanlık mod
   lacivert zemin + karamel vurgu.
 - **Bölüm ağacı → Düğüm grafiği.** `ChapterTree.tsx` artık iç içe liste değil,
@@ -182,7 +182,7 @@ aynı tanımla doğrular. Yeni bir tür ya da alan eklemek = o dosyaya bir satı
 
 ### Renk temaları
 
-- [x] Dokuz tema: **Booktion** (varsayılan, sistemin açık/koyu ayarına uyar),
+- [x] Dokuz tema: **Booktions** (varsayılan, sistemin açık/koyu ayarına uyar),
       **Çilek**, **Kurbağa**, **At**, **Gökyüzü**, **Karanlık**, **Gül**,
       **Ateş** (koyu) ve **PEMBİK**. Paletler `app/globals.css` içinde
       `[data-theme]` ile, adlar ve çizimler `lib/themes.ts` ve

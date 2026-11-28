@@ -16,8 +16,8 @@ export const LANDING: Record<string, Entry> = {
   "Fırtına": "Storm",
   "Mektup": "The Letter",
   "Ada": "Island",
-  "Booktion arayüzü: solda bir kitabın dallanan bölüm haritası, sağda bir okurun açtığı 'Kayıp Tekne' dalının okuma ekranı":
-    "The Booktion interface: on the left, a book's branching chapter map; on the right, the reading view of 'The Lost Boat', a branch opened by a reader",
+  "Booktions arayüzü: solda bir kitabın dallanan bölüm haritası, sağda bir okurun açtığı 'Kayıp Tekne' dalının okuma ekranı":
+    "The Booktions interface: on the left, a book's branching chapter map; on the right, the reading view of 'The Lost Boat', a branch opened by a reader",
   "Hikâye haritası": "Story map",
   "Karakterler": "Characters",
   "Mekânlar": "Places",
@@ -83,7 +83,7 @@ export const LANDING: Record<string, Entry> = {
   "Annemin telefonu, sıcak çay.": "A call from my mother, hot tea.",
   "Yarın için tek bir niyet": "One intention for tomorrow",
   // Header
-  "Booktion ana sayfa": "Booktion home",
+  "Booktions ana sayfa": "Booktions home",
   "Sayfa bölümleri": "Page sections",
   "Yazı türleri": "Kinds of writing",
   "Kurmaca": "Fiction",
@@ -95,8 +95,8 @@ export const LANDING: Record<string, Entry> = {
   "Kitaptan günlüğe, her yazar için": "From novels to diaries, for every writer",
   "Her yazıya kendi": "A desk for",
   "masası.": "every kind of writing.",
-  "Romanını, köşe yazını, röportajını ya da günlüğünü Booktion'da yaz. Her tür kendi şablonuyla, kendi düzeniyle gelir — kurmacada ise hikâyen dallanır.":
-    "Write your novel, column, interview or diary on Booktion. Each kind comes with its own template and its own order — and in fiction, your story branches.",
+  "Romanını, köşe yazını, röportajını ya da günlüğünü Booktions'ta yaz. Her tür kendi şablonuyla, kendi düzeniyle gelir — kurmacada ise hikâyen dallanır.":
+    "Write your novel, column, interview or diary on Booktions. Each kind comes with its own template and its own order — and in fiction, your story branches.",
   "Ücretsiz yazmaya başla": "Start writing for free",
   "Okumaya göz at": "Browse what to read",
   "Yazı türlerine bak": "See the kinds of writing",
@@ -120,9 +120,9 @@ export const LANDING: Record<string, Entry> = {
     "A new page takes today's date as its title. The journal opens with three questions: what was on your mind, what you're grateful for, one intention for tomorrow. Both start private; sharing is entirely up to you.",
   // Fiction
   "Kitap, öykü ve şiir için": "For books, stories and poetry",
-  "Kurmacada hikâye dallanır. Haritayı Booktion tutar.": "In fiction the story branches. Booktion keeps the map.",
-  "Okur dalları, beğeniler ve yorumlar Booktion'da {n} yazı olduğunda açılacak. O zamana kadar dalları sen yazarsın, okurların paylaştığın bağlantıyla okur.":
-    "Reader branches, likes and comments open once Booktion has {n} writings. Until then you write the branches and readers read through the link you share.",
+  "Kurmacada hikâye dallanır. Haritayı Booktions tutar.": "In fiction the story branches. Booktions keeps the map.",
+  "Okur dalları, beğeniler ve yorumlar Booktions'ta {n} yazı olduğunda açılacak. O zamana kadar dalları sen yazarsın, okurların paylaştığın bağlantıyla okur.":
+    "Reader branches, likes and comments open once Booktions has {n} writings. Until then you write the branches and readers read through the link you share.",
   "Yazmak": "Writing",
   "Formu doldurma, doğrudan yaz.": "Skip the form, just write.",
   "Yeni kitap tek tıkla açılır ve seni editöre bırakır. Başlık, açıklama ve görünürlük satır içinde — istediğin an düzenlersin, zorunlu bir ilk adım olarak değil. Kitap sen açana kadar gizli kalır.":
@@ -174,11 +174,11 @@ export const LANDING: Record<string, Entry> = {
   "Hayır. Paylaşılan her yazı ücretsiz okunur; okumak için hesap bile gerekmez. Yazmak için giriş yapman yeterli.":
     "No. Every shared writing is free to read; you don't even need an account to read. To write, you just sign in.",
   "Başka yazarların yazılarını nerede bulurum?": "Where do I find other writers' work?",
-  "Şimdilik bir yazıyı yalnızca yazarının paylaştığı bağlantıyla okuyabilirsin. Keşfet, beğeniler, yorumlar ve okur dalları Booktion'da 100 yazı olduğunda açılacak.":
-    "For now you can read a writing only through the link its author shares. Discover, likes, comments and reader branches open once Booktion has 100 writings.",
+  "Şimdilik bir yazıyı yalnızca yazarının paylaştığı bağlantıyla okuyabilirsin. Keşfet, beğeniler, yorumlar ve okur dalları Booktions'ta 100 yazı olduğunda açılacak.":
+    "For now you can read a writing only through the link its author shares. Discover, likes, comments and reader branches open once Booktions has 100 writings.",
   "Başkası kitabımdan dal açabilir mi?": "Can someone else branch from my book?",
-  "Herkese açık kitap, öykü ve şiirlerde, yayınlanmış bir bölümden herkes kendi dalını açabilir — bu Booktion'ın kalbi. Ana hattı yalnızca sen belirlersin; uygunsuz bir dalı gizleyebilir, bildirimleri moderasyon ekranından yönetebilirsin.":
-    "In open books, stories and poems, anyone can branch from a published chapter — that's the heart of Booktion. Only you set the main line; you can hide an unsuitable branch and handle reports in moderation.",
+  "Herkese açık kitap, öykü ve şiirlerde, yayınlanmış bir bölümden herkes kendi dalını açabilir — bu Booktions'ın kalbi. Ana hattı yalnızca sen belirlersin; uygunsuz bir dalı gizleyebilir, bildirimleri moderasyon ekranından yönetebilirsin.":
+    "In open books, stories and poems, anyone can branch from a published chapter — that's the heart of Booktions. Only you set the main line; you can hide an unsuitable branch and handle reports in moderation.",
   "Günlüğümü ve taslaklarımı kim görebilir?": "Who can see my diary and drafts?",
   "Yalnızca sen. Her yeni yazı gizli başlar; görünürlüğü ne zaman açacağına sen karar verirsin.":
     "Only you. Every new writing starts private; you decide when to open it.",

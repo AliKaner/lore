@@ -11,7 +11,7 @@ export type Theme = {
 };
 
 export const THEMES: Theme[] = [
-  { id: "booktion", label: "Booktion", scheme: "system", swatch: ["#f4f6fb", "#26428b", "#e3af64"] },
+  { id: "booktion", label: "Booktions", scheme: "system", swatch: ["#f4f6fb", "#26428b", "#e3af64"] },
   { id: "cilek", label: "Çilek", scheme: "light", swatch: ["#fbf2f1", "#c8283f", "#4f8a3c"] },
   { id: "kurbaga", label: "Kurbağa", scheme: "light", swatch: ["#f1f6ea", "#3b7a29", "#d9b836"] },
   { id: "at", label: "At", scheme: "light", swatch: ["#f5eee4", "#8a4b22", "#c99a4b"] },

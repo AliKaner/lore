@@ -21,14 +21,14 @@ const branchMask: CSSProperties = {
   WebkitMaskImage: "linear-gradient(to top, black 0%, black 35%, transparent 80%)",
 };
 
-// A page of the real editor, with the things that make it Booktion: names
+// A page of the real editor, with the things that make it Booktions: names
 // the writer has cast, a private note, autosave and the word count.
 function EditorPreview() {
   const t = useT();
   return (
     <div
       role="img"
-      aria-label={t("Booktion editörü: karakter ve mekan adları vurgulu, bir yazar notu açık")}
+      aria-label={t("Booktions editörü: karakter ve mekan adları vurgulu, bir yazar notu açık")}
       className="anim-settle relative w-full max-w-[30rem] rounded-xl border border-border bg-surface shadow-[0_30px_80px_-40px_rgba(15,25,57,0.45)]"
       style={delay(0.15)}
     >
@@ -169,7 +169,7 @@ export default function SignInPage() {
     <main className="grid min-h-screen lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
       {/* The desk: what's waiting on the other side. */}
       <section
-        aria-label={t("Booktion'da yazmak")}
+        aria-label={t("Booktions'ta yazmak")}
         className="relative hidden overflow-hidden border-r border-border bg-[linear-gradient(180deg,var(--surface)_0%,var(--caramel-soft)_100%)] lg:flex lg:flex-col"
       >
         <BranchField
@@ -209,7 +209,7 @@ export default function SignInPage() {
             <Wordmark />
           </Link>
           <Link href="/" className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
-            ← {t("Booktion'u tanı")}
+            ← {t("Booktions'ı tanı")}
           </Link>
         </div>
 

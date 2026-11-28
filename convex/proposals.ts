@@ -1,5 +1,6 @@
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { v } from "convex/values";
+import { notify } from "./notifications";
 import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireUserId } from "./users";
@@ -101,6 +102,7 @@ export const create = mutation({
       .withIndex("by_chapter_and_status", (q) => q.eq("chapterId", chapter._id).eq("status", "open"))
       .take(MAX_OPEN);
     if (open.length >= MAX_OPEN) throw new Error("Bu bölümde çok fazla açık öneri var.");
+    await notify(ctx, { userId: chapter.authorId, kind: "proposal", actorId: userId, bookId: chapter.bookId, chapterId: chapter._id });
     return await ctx.db.insert("proposals", {
       bookId: chapter.bookId,
       chapterId: chapter._id,
@@ -136,6 +138,7 @@ export const merge = mutation({
     });
     await recordDeskChange(ctx, chapter.bookId, chapter, { words: after - before, chapters: 0, touched: true });
     await ctx.db.patch(proposal._id, { status: "merged", decidedAt: Date.now() });
+    await notify(ctx, { userId: proposal.proposerId, kind: "proposalMerged", actorId: userId, bookId: chapter.bookId, chapterId: chapter._id });
     return null;
   },
 });
@@ -151,6 +154,9 @@ export const close = mutation({
     const mine = proposal.proposerId === userId;
     if (!mine && !(chapter && book && decides(chapter, book, userId))) throw new Error("Bu öneriyi kapatamazsın.");
     await ctx.db.patch(proposal._id, { status: "closed", decidedAt: Date.now() });
+    if (!mine && chapter) {
+      await notify(ctx, { userId: proposal.proposerId, kind: "proposalClosed", actorId: userId, bookId: chapter.bookId, chapterId: chapter._id });
+    }
     return null;
   },
 });

@@ -9,6 +9,7 @@ import { api } from "@/convex/_generated/api";
 import { levelInfo } from "@/lib/levels";
 import { useCommunityOpen } from "@/lib/community";
 import Wordmark from "@/components/Wordmark";
+import NotificationBell from "@/components/NotificationBell";
 import { ThemeButton } from "@/components/ThemePicker";
 import { LanguageSwitch, useT } from "@/lib/i18n";
 
@@ -23,6 +24,7 @@ function NavLinks() {
       <Link href="/new">{t("Yeni yazı")}</Link>
       <Link href="/world">{t("Evren")}</Link>
       <Link href="/books">{t("Kitaplar")}</Link>
+      <Link href="/following">{t("Takip")}</Link>
       {communityOpen && (
         <>
           <Link href="/discover">{t("Keşfet")}</Link>
@@ -44,6 +46,7 @@ function UserBadge() {
   const { badge, title } = levelInfo(me.level, me.xp);
   return (
     <div className="flex items-center gap-3 text-sm">
+      <NotificationBell />
       <Link
         href={`/profile/${me._id}`}
         className="font-medium"

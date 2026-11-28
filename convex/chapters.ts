@@ -7,6 +7,7 @@ import { canViewChapter, isMember, optionalUserId, viewableBook } from "./access
 import { snapshotBeforeChange, wordsIn } from "./versions";
 import { recordDeskChange } from "./desk";
 import { recordWriting } from "./goals";
+import { announceChapter } from "./notifications";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 
@@ -111,6 +112,8 @@ export const create = mutation({
       touched: true,
     });
     await recordWriting(ctx, userId, words);
+    const created = await ctx.db.get(chapterId);
+    if (created) await announceChapter(ctx, created);
 
     return chapterId;
   },
@@ -202,6 +205,11 @@ export const update = mutation({
       touched: textChanged || patch.status !== undefined,
     });
     await recordWriting(ctx, userId, after - before);
+    // Only a draft going out is news; saving a live chapter is not.
+    if (chapter.status === "draft" && patch.status === "published") {
+      const updated = await ctx.db.get(chapterId);
+      if (updated) await announceChapter(ctx, updated);
+    }
     return null;
   },
 });
@@ -496,6 +504,7 @@ export const publishDraft = mutation({
     await snapshotBeforeChange(ctx, chapter, { status: "published" });
     await ctx.db.patch(chapter._id, { status: "published" });
     await recordDeskChange(ctx, chapter.bookId, chapter, { words: 0, chapters: 0, touched: true });
+    await announceChapter(ctx, { ...chapter, status: "published" });
     return null;
   },
 });

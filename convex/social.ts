@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
 import { requireUserId } from "./users";
 import { components } from "./_generated/api";
+import { notify } from "./notifications";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { canViewChapter, optionalUserId, viewableBook } from "./access";
@@ -98,13 +99,29 @@ export const addComment = mutation({
     if (args.content.trim().length === 0) {
       throw new Error("Yorum boş olamaz.");
     }
-    return await ctx.db.insert("comments", {
+    const commentId = await ctx.db.insert("comments", {
       userId,
       targetType: args.targetType,
       targetId: args.targetId,
       content: args.content.trim(),
       createdAt: Date.now(),
     });
+    if (args.targetType === "book") {
+      const bookId = ctx.db.normalizeId("books", args.targetId);
+      const book = bookId ? await ctx.db.get(bookId) : null;
+      if (book) await notify(ctx, { userId: book.ownerId, kind: "comment", actorId: userId, bookId: book._id });
+    } else {
+      const chapterId = ctx.db.normalizeId("chapters", args.targetId);
+      const chapter = chapterId ? await ctx.db.get(chapterId) : null;
+      const book = chapter ? await ctx.db.get(chapter.bookId) : null;
+      if (chapter && book) {
+        const tell = new Set([chapter.authorId, book.ownerId]);
+        for (const who of tell) {
+          await notify(ctx, { userId: who, kind: "comment", actorId: userId, bookId: book._id, chapterId: chapter._id });
+        }
+      }
+    }
+    return commentId;
   },
 });
 

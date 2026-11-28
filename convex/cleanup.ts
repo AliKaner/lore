@@ -28,6 +28,8 @@ type Sweepable = {
     | "bookMembers"
     | "proposals"
     | "dailyActivity"
+    | "notifications"
+    | "follows"
   >;
 };
 
@@ -271,6 +273,9 @@ export const purgeUser = internalMutation({
     more = (await sweep(ctx, board)) || more;
 
     more = (await sweep(ctx, await ctx.db.query("comments").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
+    more = (await sweep(ctx, await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
+    more = (await sweep(ctx, await ctx.db.query("follows").withIndex("by_follower", (q) => q.eq("followerId", userId)).take(BATCH))) || more;
+    more = (await sweep(ctx, await ctx.db.query("follows").withIndex("by_followee", (q) => q.eq("followeeId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("favorites").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("chapterReads").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("bookMembers").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;

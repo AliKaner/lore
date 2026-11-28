@@ -215,6 +215,9 @@ export default function BookPage({
                 {t("Zaman çizelgesi")}
               </Link>
             )}
+            <Link href={`/book/${bookId}/stats`} className={ghost}>
+              {t("Okur istatistikleri")}
+            </Link>
             {isOwner && !!openProposals && (
               <span className="rounded-full bg-caramel-soft px-3 py-2 text-sm">{t("{n} açık öneri", { n: openProposals })}</span>
             )}

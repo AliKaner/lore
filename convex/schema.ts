@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { notificationKind } from "./notificationKinds";
 import { bookLanguageValidator, writingKindValidator } from "./writingKinds";
 import { entityKindValidator } from "./entityKinds";
 import { themeValidator } from "./themes";
@@ -80,6 +81,8 @@ export default defineSchema({
     likeCount: v.number(),
     shareCount: v.number(),
     createdAt: v.number(),
+    // When its readers and followers were told it is out (once).
+    announcedAt: v.optional(v.number()),
   })
     .index("by_book", ["bookId"])
     .index("by_book_and_parent", ["bookId", "parentChapterId"])
@@ -258,6 +261,30 @@ export default defineSchema({
   })
     .index("by_target", ["targetType", "targetId"])
     .index("by_user_and_target", ["userId", "targetType", "targetId"]),
+
+  // What reaches a writer: branches, comments, proposals, followers…
+  // See convex/notifications.ts.
+  notifications: defineTable({
+    userId: v.id("users"),
+    kind: notificationKind,
+    actorId: v.id("users"),
+    bookId: v.optional(v.id("books")),
+    chapterId: v.optional(v.id("chapters")),
+    read: v.boolean(),
+    createdAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_and_read", ["userId", "read"]),
+
+  // Who follows whom.
+  follows: defineTable({
+    followerId: v.id("users"),
+    followeeId: v.id("users"),
+    createdAt: v.number(),
+  })
+    .index("by_follower", ["followerId"])
+    .index("by_followee", ["followeeId"])
+    .index("by_pair", ["followerId", "followeeId"]),
 
   comments: defineTable({
     userId: v.id("users"),

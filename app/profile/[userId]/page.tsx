@@ -8,6 +8,7 @@ import ImageUploader from "@/components/ImageUploader";
 import BookCover from "@/components/BookCover";
 import StoredImage from "@/components/StoredImage";
 import ClassicShelf from "@/components/ClassicShelf";
+import FollowButton from "@/components/FollowButton";
 import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
@@ -111,6 +112,7 @@ export default function ProfilePage({
           {profile.classicAuthor ?? profile.username ?? t("Yazar")}
         </h1>
         {profile.classicAuthor && profile.username && <p className="-mt-1 mb-2 text-sm text-muted">@{profile.username}</p>}
+        {!profile.classicAuthor && <FollowButton userId={profile._id} />}
         {profile.classicAuthor && <ClassicShelf author={profile.classicAuthor} />}
         {communityOpen ? (
           <>

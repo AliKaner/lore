@@ -1,5 +1,6 @@
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { v } from "convex/values";
+import { notify } from "./notifications";
 import { components } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { requireUserId } from "./users";
@@ -58,6 +59,7 @@ export const add = mutation({
       .take(MAX_MEMBERS);
     if (count.length >= MAX_MEMBERS) throw new Error("Bir yazının en fazla 20 ortak yazarı olabilir.");
     await ctx.db.insert("bookMembers", { bookId: book._id, userId: memberId, addedAt: Date.now() });
+    await notify(ctx, { userId: memberId, kind: "member", actorId: userId, bookId: book._id });
     return null;
   },
 });

@@ -276,9 +276,6 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-literata), Georgia, "Times New Roman", serif;
-  /* Decorative glows (the book page's blurred cover) may reach past the
-     edges; they never make the page scroll sideways. */
-  overflow-x: clip;
 }
 
 h1, h2, h3 {

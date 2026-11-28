@@ -114,7 +114,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <ToastProvider>
                 <ThemeSync />
                 <Header />
-                <div className="flex-1">{children}</div>
+                <div className="flex-1 overflow-x-clip">{children}</div>
               </ToastProvider>
             </I18nProvider>
           </ConvexAuthNextjsServerProvider>

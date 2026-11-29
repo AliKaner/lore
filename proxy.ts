@@ -13,12 +13,15 @@ const PUBLIC_PAGES = [
   /^\/book\/[^/]+$/,
   /^\/book\/[^/]+\/chapter\/[^/]+$/,
   /^\/book\/[^/]+\/world\/[^/]+$/,
+  // A beta reading invitation says whose writing it is before asking to sign in.
+  /^\/beta\/[^/]+$/,
 ];
 
 // Files for crawlers and link previews (WhatsApp, X…), static sounds, word
-// lists, spelling dictionaries and cover pictures: never behind sign-in.
+// lists, spelling dictionaries, cover pictures and the offline worker with
+// its fallback page: never behind sign-in.
 const OPEN_FILES =
-  /\/(?:opengraph-image|twitter-image)(?:-[\w-]+)?$|^\/(?:icon\.svg|apple-icon|manifest\.webmanifest|sitemap\.xml|robots\.txt|llms(?:-full)?\.txt)$|^\/(?:sounds|words|dict|covers)\//;
+  /\/(?:opengraph-image|twitter-image)(?:-[\w-]+)?$|^\/(?:icon\.svg|apple-icon|manifest\.webmanifest|sitemap\.xml|robots\.txt|llms(?:-full)?\.txt|sw\.js|offline\.html)$|^\/(?:sounds|words|dict|covers)\//;
 
 export default convexAuthNextjsProxy(async (request, { isAuthenticated }) => {
   const { pathname, searchParams } = request.nextUrl;

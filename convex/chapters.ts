@@ -71,12 +71,15 @@ export const create = mutation({
     title: v.string(),
     content: v.string(),
     status: v.union(v.literal("draft"), v.literal("published")),
+    // Brought in from a file: not words written today.
+    imported: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
     const book = await ctx.db.get(args.bookId);
     if (!book) throw new Error("Kitap bulunamadı.");
     await assertCanBranch(ctx, book, userId, args.parentChapterId);
+    if (args.content.length > 900_000) throw new Error("Bu bölüm çok uzun; daha küçük bölümlere ayır.");
 
     const siblings = await ctx.db
       .query("chapters")
@@ -111,7 +114,7 @@ export const create = mutation({
       chapters: 1,
       touched: true,
     });
-    await recordWriting(ctx, userId, words);
+    if (!args.imported) await recordWriting(ctx, userId, words);
     const created = await ctx.db.get(chapterId);
     if (created) await announceChapter(ctx, created);
 

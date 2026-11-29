@@ -4,6 +4,8 @@ import { Suspense, type ReactNode } from "react";
 import { EB_Garamond, Literata } from "next/font/google";
 import { ConvexAuthNextjsServerProvider } from "@/lib/convexAuth";
 import Header from "@/components/Header";
+import OfflineNotice from "@/components/OfflineNotice";
+import ServiceWorker from "@/components/ServiceWorker";
 import ToastProvider from "@/components/Toaster";
 import { ThemeSync } from "@/components/ThemePicker";
 import { THEME_BOOT_SCRIPT } from "@/lib/themes";
@@ -115,6 +117,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <ThemeSync />
                 <Header />
                 <div className="flex-1 overflow-x-clip">{children}</div>
+                <OfflineNotice />
+                <ServiceWorker />
               </ToastProvider>
             </I18nProvider>
           </ConvexAuthNextjsServerProvider>

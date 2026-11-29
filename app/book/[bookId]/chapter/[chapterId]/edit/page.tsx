@@ -1,6 +1,6 @@
 "use client";
 
-import { use } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -13,6 +13,8 @@ import EmptyState from "@/components/EmptyState";
 import NotFoundState from "@/components/NotFoundState";
 import { buttonLink, buttonPrimary } from "@/lib/ui";
 import { useT } from "@/lib/i18n";
+import { useOnline } from "@/lib/useOnline";
+import { readOfflineCopy, saveOfflineCopy } from "@/lib/offlineCopies";
 
 export default function EditChapterPage({
   params,
@@ -24,6 +26,12 @@ export default function EditChapterPage({
   const book = useQuery(api.books.get, { bookId });
   const me = useQuery(api.users.me);
   const t = useT();
+  const online = useOnline();
+  // The copy kept on this device, for opening without a connection.
+  const [copy] = useState(() => (typeof window === "undefined" ? null : readOfflineCopy(chapterId)));
+  useEffect(() => {
+    if (chapter && book && me && chapter.authorId === me._id) saveOfflineCopy(chapter, book);
+  }, [chapter, book, me]);
 
   const backLink = (
     <Link href={`/book/${bookId}/chapter/${chapterId}`} className={buttonLink}>
@@ -32,6 +40,20 @@ export default function EditChapterPage({
   );
 
   if (chapter === undefined || me === undefined || book === undefined) {
+    // No connection: write on the copy; it is saved when the connection is back.
+    if (!online && copy) {
+      return (
+        <ChapterForm
+          key={copy.chapter._id}
+          bookId={bookId}
+          existingChapter={copy.chapter}
+          kind={copy.book.kind}
+          backHref={`/book/${bookId}/chapter/${chapterId}`}
+          backLabel={t("Bölüme dön")}
+          eyebrow={t("Çevrimdışı · bu cihazdaki kopya")}
+        />
+      );
+    }
     return (
       <main className="mx-auto max-w-2xl px-4 py-10">
         {backLink}

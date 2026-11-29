@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Booktions · Çevrimdışı</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #f4f6fb; --fg: #0f1939; --muted: #5b6585; --accent: #26428b; --caramel: #e3af64; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #0f1939; --fg: #f6f3e7; --muted: #a8b0cc; --accent: #8ea4ec; } }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--fg); font-family: Georgia, "Times New Roman", serif; }
+      main { max-width: 30rem; padding: 2rem 1.25rem; text-align: center; }
+      .mark { font-size: 2rem; letter-spacing: -0.01em; }
+      .mark b { color: var(--caramel); }
+      p { color: var(--muted); line-height: 1.6; }
+      a { color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark">Booktions<b>.</b></div>
+      <h1>Şu an çevrimdışısın</h1>
+      <p>Bu sayfayı daha önce açmadığın için cihazında bir kopyası yok. Daha önce açtığın yazılar ve bölümler bağlantısız da açılır; yazdıkların cihazında saklanır ve bağlantı gelince kaydedilir.</p>
+      <p lang="en">You're offline. Writings you opened before still open; what you write is kept on this device and saved when you're back online.</p>
+      <p><a href="/my-writing">Yazılarım</a> · <a href="javascript:location.reload()">Yeniden dene</a></p>
+    </main>
+  </body>
+</html>

@@ -278,6 +278,16 @@ body {
   font-family: var(--font-literata), Georgia, "Times New Roman", serif;
 }
 
+/* Words a beta reader or co-writer left a note on (see PassageNotes). */
+::highlight(booktions-note) {
+  background-color: color-mix(in srgb, var(--caramel) 28%, transparent);
+  text-decoration: underline 2px color-mix(in srgb, var(--caramel) 80%, transparent);
+  text-underline-offset: 3px;
+}
+::highlight(booktions-note-active) {
+  background-color: color-mix(in srgb, var(--caramel) 55%, transparent);
+}
+
 h1, h2, h3 {
   font-family: var(--font-garamond), Garamond, Georgia, serif;
   text-wrap: balance;

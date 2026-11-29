@@ -4,7 +4,7 @@ import { v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
 import { internal } from "./_generated/api";
 import { requireUserId } from "./users";
-import { isMember, optionalUserId } from "./access";
+import { isMember, optionalUserId, viewableBook } from "./access";
 import { bookLanguageValidator, writingKindValidator } from "./writingKinds";
 
 export const create = mutation({
@@ -34,12 +34,9 @@ export const create = mutation({
 export const get = query({
   args: { bookId: v.id("books") },
   handler: async (ctx, args) => {
-    const book = await ctx.db.get(args.bookId);
-    if (!book) return null;
-    if (book.visibility === "public") return book;
-    const userId = await requireUserId(ctx).catch(() => null);
-    if (userId === book.ownerId || (await isMember(ctx, book._id, userId))) return book;
-    return null;
+    // Open writings, and private ones for their owner, co-writers and beta
+    // readers; one in the trash only for its owner.
+    return await viewableBook(ctx, args.bookId, await optionalUserId(ctx));
   },
 });
 

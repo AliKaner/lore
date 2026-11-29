@@ -9,5 +9,7 @@ export const notificationKind = v.union(
   v.literal("member"),
   v.literal("follow"),
   v.literal("newChapter"),
+  v.literal("note"),
+  v.literal("betaJoined"),
 );
 export type NotificationKind = typeof notificationKind.type;

@@ -37,6 +37,7 @@ import { ThemeButton } from "@/components/ThemePicker";
 import { WritingGoalBadge } from "@/components/Goals";
 import { todayTitle } from "@/lib/localized";
 import { intlLocale, useI18n, type Locale } from "@/lib/i18n";
+import { useOnline } from "@/lib/useOnline";
 import { useWritingKinds } from "@/lib/localized";
 
 const AUTOSAVE_MS = 1500;
@@ -153,6 +154,9 @@ export default function ChapterForm({
   const [saved, setSaved] = useState<Snapshot>(initial);
   const [words, setWords] = useState(0);
   const [saveState, setSaveState] = useState<SaveState>({ kind: "idle" });
+  // Without a connection the text waits on this device; saving resumes when
+  // the connection is back.
+  const online = useOnline();
   const [submitting, setSubmitting] = useState<Status | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editorKey, setEditorKey] = useState(0);
@@ -285,10 +289,11 @@ export default function ChapterForm({
   });
 
   useEffect(() => {
-    if (liveEdit || !dirty || submitting || restorable) return;
-    const timer = window.setTimeout(autosave, AUTOSAVE_MS);
+    if (!online || liveEdit || !dirty || submitting || restorable) return;
+    // Just back online with words waiting: save them now.
+    const timer = window.setTimeout(autosave, saveState.kind === "error" ? 0 : AUTOSAVE_MS);
     return () => window.clearTimeout(timer);
-  }, [title, content, dirty, liveEdit, submitting, restorable]);
+  }, [title, content, dirty, liveEdit, submitting, restorable, online, saveState.kind]);
 
   // Closing the tab with unsaved words asks first.
   useEffect(() => {
@@ -414,6 +419,13 @@ export default function ChapterForm({
   // One short word or two for the top bar; the long version is the tooltip.
   const status: { tone: "ok" | "busy" | "pending" | "error" | "quiet"; label: string; hint: string } =
     (() => {
+      if (!online) {
+        return {
+          tone: "pending",
+          label: t("Çevrimdışı"),
+          hint: t("Yazdıkların bu cihazda saklanıyor; bağlantı gelince kendiliğinden kaydedilecek."),
+        };
+      }
       if (saveState.kind === "saving") {
         return { tone: "busy", label: t("Kaydediliyor…"), hint: t("Taslağın sunucuya kaydediliyor.") };
       }

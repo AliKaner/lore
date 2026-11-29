@@ -29,6 +29,8 @@ const TONE: Record<Item["kind"], string> = {
   proposalClosed: "bg-muted",
   member: "bg-[#c0587a]",
   follow: "bg-[#4f8f6a]",
+  note: "bg-caramel",
+  betaJoined: "bg-sapphire",
 };
 
 function useMessage() {
@@ -53,6 +55,10 @@ function useMessage() {
         return t("seni “{book}” yazısına ortak yazar olarak ekledi", { book });
       case "follow":
         return t("seni takip etmeye başladı");
+      case "note":
+        return t("“{chapter}” bölümüne bir not bıraktı", { chapter });
+      case "betaJoined":
+        return t("“{book}” yazına beta okur olarak katıldı", { book });
     }
   };
 }

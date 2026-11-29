@@ -36,7 +36,18 @@ export async function viewableBook(
   if (book === null) return null;
   if (canViewBook(book, viewerId)) return book;
   if (book.trashedAt !== undefined) return null;
-  return (await isMember(ctx, bookId, viewerId)) ? book : null;
+  if (await isMember(ctx, bookId, viewerId)) return book;
+  return (await isBetaReader(ctx, bookId, viewerId)) ? book : null;
+}
+
+// Whether someone was let in as a beta reader.
+export async function isBetaReader(ctx: QueryCtx, bookId: Id<"books">, userId: Id<"users"> | null) {
+  if (userId === null) return false;
+  const row = await ctx.db
+    .query("betaReaders")
+    .withIndex("by_book_and_user", (q) => q.eq("bookId", bookId).eq("userId", userId))
+    .unique();
+  return row !== null;
 }
 
 // Whether the viewer may see a chapter: its book must be visible, and a draft

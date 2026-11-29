@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import NewBookButton from "@/components/NewBookButton";
 import { KIND_ORDER } from "@/lib/writingKinds";
 import { useWritingKinds } from "@/lib/localized";
@@ -38,6 +39,16 @@ export default function ChooseKindPage() {
           );
         })}
       </ul>
+      <Link
+        href="/import"
+        className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-border px-6 py-5 transition-colors hover:border-accent"
+      >
+        <span>
+          <span className="block font-display text-xl">{t("Elinde yazılmış bir metin mi var?")}</span>
+          <span className="text-sm text-muted">{t("Word, Google Docs, Markdown ya da düz metin dosyasını getir; bölümlerine kendiliğinden ayrılır.")}</span>
+        </span>
+        <span className="text-sm font-medium text-accent">{t("İçe aktar")} →</span>
+      </Link>
     </main>
   );
 }

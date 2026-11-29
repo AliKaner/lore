@@ -15,6 +15,7 @@ import { useI18n } from "@/lib/i18n";
 import type { KindConfig } from "@/lib/writingKinds";
 import { GoalsCard } from "@/components/Goals";
 import Drafts from "@/components/Drafts";
+import { ChallengeCard, NewBadgeToaster } from "@/components/Badges";
 
 // A quiet way into the trash, only when something is in it.
 function TrashLink() {
@@ -272,6 +273,8 @@ export default function MyWritingsPage() {
             {first && <ContinueCard book={first} now={now} />}
             <GoalsCard stacked />
           </div>
+          <ChallengeCard />
+          {me && <NewBadgeToaster userId={me._id} />}
           <Drafts skip={first?.lastChapter?._id} />
           {rest.length > 0 && (
             <>

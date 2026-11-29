@@ -63,8 +63,11 @@ export default defineSchema({
     // (to the visibility it had) until it is deleted for good.
     trashedAt: v.optional(v.number()),
     trashedVisibility: v.optional(v.union(v.literal("public"), v.literal("private"))),
+    // The beta reader invitation link's secret, while the link is open.
+    betaToken: v.optional(v.string()),
   })
     .index("by_owner", ["ownerId"])
+    .index("by_beta_token", ["betaToken"])
     .index("by_owner_and_edited", ["ownerId", "lastEditedAt"])
     .index("by_visibility", ["visibility"])
     .index("by_visibility_and_kind", ["visibility", "kind"])
@@ -283,6 +286,43 @@ export default defineSchema({
   })
     .index("by_user", ["userId"])
     .index("by_user_and_read", ["userId", "read"]),
+
+  // People let into a writing before it opens, to read and leave notes.
+  betaReaders: defineTable({
+    bookId: v.id("books"),
+    userId: v.id("users"),
+    addedAt: v.number(),
+  })
+    .index("by_book", ["bookId"])
+    .index("by_user", ["userId"])
+    .index("by_book_and_user", ["bookId", "userId"]),
+
+  // A note on a passage: the quoted words (with a little of what precedes
+  // them, to find the right place) and what the reader says about it.
+  notes: defineTable({
+    bookId: v.id("books"),
+    chapterId: v.id("chapters"),
+    userId: v.id("users"),
+    quote: v.string(),
+    before: v.string(),
+    body: v.string(),
+    resolved: v.boolean(),
+    createdAt: v.number(),
+  })
+    .index("by_chapter", ["chapterId"])
+    .index("by_book", ["bookId"])
+    .index("by_user", ["userId"]),
+
+  // A writer taking on the month: a word target for that calendar month
+  // ("2026-11"), counted from their daily writing.
+  challenges: defineTable({
+    userId: v.id("users"),
+    month: v.string(),
+    target: v.number(),
+    joinedAt: v.number(),
+  })
+    .index("by_user_and_month", ["userId", "month"])
+    .index("by_month", ["month"]),
 
   // Who follows whom.
   follows: defineTable({

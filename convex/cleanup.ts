@@ -30,6 +30,9 @@ type Sweepable = {
     | "dailyActivity"
     | "notifications"
     | "follows"
+    | "betaReaders"
+    | "notes"
+    | "challenges"
   >;
 };
 
@@ -94,6 +97,7 @@ export const purgeTarget = internalMutation({
     if (targetType === "chapter") {
       const chapterId = ctx.db.normalizeId("chapters", targetId);
       if (chapterId !== null) {
+        more = (await sweep(ctx, await ctx.db.query("notes").withIndex("by_chapter", (q) => q.eq("chapterId", chapterId)).take(BATCH))) || more;
         const reads = await ctx.db
           .query("chapterReads")
           .withIndex("by_chapter", (q) => q.eq("chapterId", chapterId))
@@ -214,6 +218,8 @@ export const purgeBook = internalMutation({
       .withIndex("by_book_and_status", (q) => q.eq("bookId", bookId))
       .take(BATCH);
     more = (await sweep(ctx, proposals)) || more;
+    more = (await sweep(ctx, await ctx.db.query("betaReaders").withIndex("by_book", (q) => q.eq("bookId", bookId)).take(BATCH))) || more;
+    more = (await sweep(ctx, await ctx.db.query("notes").withIndex("by_book", (q) => q.eq("bookId", bookId)).take(BATCH))) || more;
 
     // The writing's timeline events, with who took part in them.
     const events = await ctx.db
@@ -274,6 +280,9 @@ export const purgeUser = internalMutation({
 
     more = (await sweep(ctx, await ctx.db.query("comments").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
+    more = (await sweep(ctx, await ctx.db.query("betaReaders").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
+    more = (await sweep(ctx, await ctx.db.query("notes").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
+    more = (await sweep(ctx, await ctx.db.query("challenges").withIndex("by_user_and_month", (q) => q.eq("userId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("follows").withIndex("by_follower", (q) => q.eq("followerId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("follows").withIndex("by_followee", (q) => q.eq("followeeId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("favorites").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;

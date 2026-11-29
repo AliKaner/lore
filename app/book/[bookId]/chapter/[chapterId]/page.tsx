@@ -4,6 +4,7 @@ import { use, useEffect, useEffectEvent, useMemo, useRef, useState } from "react
 import ReadAloud from "@/components/ReadAloud";
 import Proposals from "@/components/Proposals";
 import MarginCards from "@/components/MarginCards";
+import { NoteLayer, NotesList } from "@/components/PassageNotes";
 import { useRouter } from "next/navigation";
 import SpeedReader from "@/components/SpeedReader";
 import { useBookNames } from "@/lib/bookNames";
@@ -234,7 +235,9 @@ export default function ChapterPage({
           bionic={bionic}
         />
         {showNames && <MarginCards container={readerRef} bookId={bookId} />}
+        <NoteLayer container={readerRef} chapterId={chapterId} />
       </div>
+      <NotesList container={readerRef} chapterId={chapterId} />
 
       {flowOpen && (
         <SpeedReader words={words} title={chapter.title} onClose={() => setFlowOpen(false)} />

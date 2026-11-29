@@ -17,6 +17,7 @@ import Loading from "@/components/Loading";
 import DeleteButton from "@/components/DeleteButton";
 import TrashBanner from "@/components/TrashBanner";
 import FindReplace from "@/components/FindReplace";
+import BetaReaders from "@/components/BetaReaders";
 import NotFoundState from "@/components/NotFoundState";
 import ExportMenu from "@/components/ExportMenu";
 import CoAuthors from "@/components/CoAuthors";
@@ -222,6 +223,7 @@ export default function BookPage({
               {t("Okur istatistikleri")}
             </Link>
             <FindReplace bookId={bookId} className={ghost} />
+            {isOwner && <BetaReaders bookId={bookId} className={ghost} />}
             {isOwner && !!openProposals && (
               <span className="rounded-full bg-caramel-soft px-3 py-2 text-sm">{t("{n} açık öneri", { n: openProposals })}</span>
             )}

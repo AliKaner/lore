@@ -705,7 +705,8 @@ export default function ChapterForm({
                 pageView={pageView}
                 modes={modes}
                 lang={book?.language ?? locale}
-                poetry={kind === "poetry"}
+                poetry={kind === "poetry" || kind === "lyrics"}
+                lyrics={kind === "lyrics"}
               />
             </div>
             {paper && (

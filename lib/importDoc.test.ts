@@ -84,3 +84,12 @@ describe("plain text", () => {
     ]);
   });
 });
+
+describe("language", () => {
+  test("Turkish and English are told apart", async () => {
+    const { guessLanguage } = await import("./importDoc");
+    expect(guessLanguage("Gece yine çöktü şehre, sokaklar boş ve sessiz.")).toBe("tr");
+    expect(guessLanguage("The night fell on the city and it was quiet.")).toBe("en");
+    expect(guessLanguage("THIS IS THE END OF IT")).toBe("en");
+  });
+});

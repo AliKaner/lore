@@ -8,6 +8,7 @@ export const writingKindValidator = v.union(
   v.literal("book"),
   v.literal("story"),
   v.literal("poetry"),
+  v.literal("lyrics"),
   v.literal("essay"),
   v.literal("column"),
   v.literal("interview"),
@@ -23,6 +24,8 @@ const OPEN_TO_BRANCHES: Record<WritingKind, boolean> = {
   book: true,
   story: true,
   poetry: true,
+  // A song stays its writer's.
+  lyrics: false,
   essay: false,
   column: false,
   interview: false,

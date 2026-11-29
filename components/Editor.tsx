@@ -13,6 +13,7 @@ import { keyKind, playKey, preloadSound } from "@/lib/typingSounds";
 import { loadWords, type Lang } from "@/lib/completion";
 import { SpellCheck } from "@/lib/spellExtension";
 import { PoetryAid } from "@/lib/poetryExtension";
+import { LyricsMarks } from "@/lib/lyrics";
 import SpellMenu from "@/components/SpellMenu";
 import SpellFixAll from "@/components/SpellFixAll";
 import { FlashChanges } from "@/lib/flashExtension";
@@ -284,15 +285,18 @@ export function ChapterReader({
   content,
   names = EMPTY_NAMES,
   bionic = false,
+  lyrics = false,
 }: {
   content: string;
   names?: NameEntry[];
   bionic?: boolean;
+  // Song lyrics: chords above the line, section labels as headings.
+  lyrics?: boolean;
 }) {
   const editor = useEditor({
     editable: false,
     immediatelyRender: false,
-    extensions: [StarterKit, AuthorNoteHidden, ReadingAids],
+    extensions: [StarterKit, AuthorNoteHidden, ReadingAids, ...(lyrics ? [LyricsMarks.configure({ reading: true })] : [])],
     content: parseContent(content),
   });
   useReadingAids(editor, names, bionic);
@@ -322,6 +326,7 @@ export function ChapterEditor({
   modes,
   lang,
   poetry,
+  lyrics = false,
   ref,
 }: {
   content: string;
@@ -336,6 +341,8 @@ export function ChapterEditor({
   lang?: Lang;
   // A poem: show syllables, rhymes and stanza schemes.
   poetry?: boolean;
+  // Song lyrics: chords and section labels marked.
+  lyrics?: boolean;
   ref?: Ref<ChapterEditorHandle>;
 }) {
   const menuRef = useRef<SelectionMenuHandle>(null);
@@ -350,6 +357,7 @@ export function ChapterEditor({
       WordCompletion,
       SpellCheck,
       PoetryAid,
+      ...(lyrics ? [LyricsMarks] : []),
       FlashChanges,
       Focus.configure({ className: "has-focus", mode: "shallowest" }),
       Placeholder.configure({ placeholder }),

@@ -10,7 +10,8 @@ import type { WritingKind } from "@/convex/writingKinds";
 import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
-import { guessSplit, parseFile, splitChapters, type Parsed, type SplitMode } from "@/lib/importDoc";
+import { guessLanguage, guessSplit, parseFile, splitChapters, textOf, type Parsed, type SplitMode } from "@/lib/importDoc";
+import type { BookLanguage } from "@/convex/writingKinds";
 import { KIND_ORDER } from "@/lib/writingKinds";
 import { useWritingKinds } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
@@ -35,6 +36,7 @@ export default function ImportPage() {
   const [reading, setReading] = useState(false);
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState<WritingKind>("book");
+  const [language, setLanguage] = useState<BookLanguage>(locale);
   const [mode, setMode] = useState<SplitMode>("none");
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -62,6 +64,7 @@ export default function ImportPage() {
       setFileName(file.name);
       setTitle(result.title ?? file.name.replace(/\.[^.]+$/, ""));
       setMode(guessSplit(result.blocks));
+      setLanguage(guessLanguage(result.blocks.map(textOf).join(" ")));
     } catch (err) {
       showToast(t(err instanceof Error ? err.message : "Dosya okunamadı."));
     } finally {
@@ -73,7 +76,7 @@ export default function ImportPage() {
     if (!parsed || chapters.length === 0 || tooLong) return;
     setProgress({ done: 0, total: chapters.length });
     try {
-      const bookId = await createBook({ title: title.trim() || t("Adsız yazı"), kind, language: locale, visibility: "private" });
+      const bookId = await createBook({ title: title.trim() || t("Adsız yazı"), kind, language, visibility: "private" });
       let parent: Id<"chapters"> | undefined;
       for (const [i, chapter] of chapters.entries()) {
         parent = await createChapter({
@@ -170,6 +173,13 @@ export default function ImportPage() {
                     {kinds[k].label}
                   </option>
                 ))}
+              </select>
+            </label>
+            <label className="text-sm">
+              {t("Dili")}
+              <select value={language} onChange={(e) => setLanguage(e.target.value as BookLanguage)} className={field}>
+                <option value="tr">Türkçe</option>
+                <option value="en">English</option>
               </select>
             </label>
             <label className="text-sm">

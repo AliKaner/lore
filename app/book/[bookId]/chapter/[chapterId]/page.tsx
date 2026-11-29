@@ -227,12 +227,16 @@ export default function ChapterPage({
         </span>
       </div>
 
-      <div ref={readerRef} className={`relative ${book?.kind === "poetry" ? "poem-reading" : ""}`}>
+      <div
+        ref={readerRef}
+        className={`relative ${book?.kind === "poetry" ? "poem-reading" : ""} ${book?.kind === "lyrics" ? "poem-reading lyrics-reading" : ""}`}
+      >
         <ChapterReader
           key={chapterId}
           content={chapter.content}
           names={showNames ? bookNames : NO_NAMES}
           bionic={bionic}
+          lyrics={book?.kind === "lyrics"}
         />
         {showNames && <MarginCards container={readerRef} bookId={bookId} />}
         <NoteLayer container={readerRef} chapterId={chapterId} />

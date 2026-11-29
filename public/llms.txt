@@ -1,6 +1,6 @@
 # Booktions
 
-> Booktions (booktions.com) is a writing platform with "a desk for every kind of writing". Writers create novels, short stories, poetry, essays, columns, interviews, journals and diaries; each kind opens with its own template. In fiction, readers can branch a story and write their own path. The interface is in Turkish and English.
+> Booktions (booktions.com) is a writing platform with "a desk for every kind of writing". Writers create novels, short stories, poetry, song lyrics, essays, columns, interviews, journals and diaries; each kind opens with its own template. In fiction, readers can branch a story and write their own path. The interface is in Turkish and English.
 
 Booktions is free to start; a Premium plan is planned. Sign-in is a username and a password; no email or phone number is needed.
 

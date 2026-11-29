@@ -541,6 +541,47 @@ h1, h2, h3 {
   line-height: 1.95;
 }
 
+/* Song lyrics. Writing: chords are small tags in the line, section labels
+   ("[Nakarat]") read like headings. Reading: the brackets go and each chord
+   floats above the syllable it falls on. */
+.lyric-chord {
+  font-family: var(--font-literata), Georgia, serif;
+  font-size: 0.78em;
+  font-weight: 600;
+  color: var(--sapphire);
+  background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+  border-radius: 4px;
+  padding: 0 0.2em;
+}
+.lyric-section {
+  margin-top: 1.6em !important;
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--caramel-strong);
+}
+.lyrics-reading .lyric-bracket {
+  display: none;
+}
+.lyrics-reading .lyric-chord {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  overflow: visible;
+  white-space: nowrap;
+  background: none;
+  padding: 0;
+  transform: translateY(-1.15em);
+}
+.lyrics-reading .ProseMirror p {
+  line-height: 2.55;
+}
+.lyrics-reading .ProseMirror p.lyric-section {
+  line-height: 1.6;
+  margin-bottom: 0.2em;
+}
+
 /* Words just changed by a bulk fix glow, then fade. */
 @keyframes flash-change {
   0%, 60% { background-color: color-mix(in srgb, #2f8f55 32%, transparent); }

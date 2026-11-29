@@ -20,6 +20,7 @@ export const KIND_ORDER: WritingKind[] = [
   "book",
   "story",
   "poetry",
+  "lyrics",
   "essay",
   "column",
   "interview",
@@ -67,6 +68,19 @@ export const KINDS: Record<WritingKind, KindConfig> = {
     mapLabel: "Şiirler ve nazireler",
     branchCta: "Nazire yaz",
     branchIntro: "Bu şiire kendi şiirinle karşılık veriyorsun — eski bir gelenek, yeni bir sayfa.",
+  },
+  lyrics: {
+    label: "Şarkı sözü",
+    untitled: "Başlıksız şarkılar",
+    pitch: "Kıta, nakarat, köprü; akorlar dizenin üstünde, hece ve kafiye yanında.",
+    traits: ["Kıta–nakarat–köprü şablonu", "Akorlar hecenin üstünde", "Hece sayısı ve kafiye yardımı"],
+    unit: "Şarkı",
+    unitTitlePlaceholder: "Şarkının adı",
+    firstUnitCta: "İlk şarkıyı yaz",
+    continueCta: "Yeni şarkı ekle",
+    mapLabel: "Şarkılar",
+    template:
+      "<p>[Kıta 1]</p><p></p><p>[Nakarat]</p><p></p><p>[Kıta 2]</p><p></p><p>[Nakarat]</p><p></p><p>[Köprü]</p><p></p><p>[Nakarat]</p><p></p>",
   },
   essay: {
     label: "Deneme",

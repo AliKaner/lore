@@ -299,7 +299,7 @@ export const WRITING: Record<string, Entry> = {
   "Uygula ({n})": "Apply ({n})",
   "{n} kelime düzeltildi": "{n} words fixed",
   "Geri al": "Undo",
-  "{n} yazım hatası": "{n} spelling mistakes",
+  "{n} yazım hatası": (v) => `${v.n} spelling ${String(v.n) === "1" ? "mistake" : "mistakes"}`,
   "Toplu düzelt": "Fix all",
   "Aç →": "Open →",
   "Bu yazıya bağlı olay yok.": "No events tied to this writing.",

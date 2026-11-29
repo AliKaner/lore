@@ -3,6 +3,7 @@ import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { RHYME_LABEL, analyzeStanza, type Lang } from "@/lib/poetry";
+import { chordRanges, isSectionLine } from "@/lib/lyrics";
 
 // While writing a poem: each line ends with its syllable count and rhyme
 // letter, rhyming sounds are tinted by letter, redif is underlined, and
@@ -34,7 +35,8 @@ function stanzasOf(doc: PMNode): Line[][] {
     run = [];
   };
   doc.forEach((block, offset) => {
-    if (!block.isTextblock) {
+    // Headings and song section labels ("[Nakarat]") stand between stanzas.
+    if (!block.isTextblock || block.type.name === "heading" || isSectionLine(block.textContent)) {
       flush();
       return;
     }
@@ -48,8 +50,13 @@ function stanzasOf(doc: PMNode): Line[][] {
         return;
       }
       if (child.isText && child.text) {
-        for (let i = 0; i < child.text.length; i++) current.map.push(at + i);
-        current.text += child.text;
+        // Chords ("[Am]") aren't sung: they don't count.
+        const skip = chordRanges(child.text);
+        for (let i = 0; i < child.text.length; i++) {
+          if (skip.some(([from, to]) => i >= from && i < to)) continue;
+          current.map.push(at + i);
+          current.text += child.text[i];
+        }
         current.end = at + child.text.length;
       }
     });

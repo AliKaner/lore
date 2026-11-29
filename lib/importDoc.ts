@@ -326,3 +326,14 @@ export async function parseFile(file: File): Promise<Parsed> {
   if (name.endsWith(".txt")) return parsePlainText(text);
   throw new Error("Bu dosya türü desteklenmiyor. .docx, .md ya da .txt yükle.");
 }
+
+// Turkish or English, from the letters only Turkish uses and a few of each
+// language's most common words.
+export function guessLanguage(text: string): "tr" | "en" {
+  const raw = text.slice(0, 20_000);
+  const sample = raw.toLocaleLowerCase("tr-TR");
+  const letters = (sample.match(/[çğışöü]/gu) ?? []).length;
+  const words = (sample.match(/(?<!\p{L})(?:ve|bir|bu|da|de|ne|için|ile|çok|gibi|ama)(?!\p{L})/gu) ?? []).length;
+  const english = (raw.toLowerCase().match(/(?<!\p{L})(?:the|and|of|to|is|you|that|it|was|for)(?!\p{L})/gu) ?? []).length;
+  return letters + words * 2 > english * 2 ? "tr" : "en";
+}

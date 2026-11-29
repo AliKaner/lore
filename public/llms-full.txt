@@ -9,6 +9,7 @@ Each kind has its own template and words:
 - Book (Kitap): novels and long narratives. Chapters branch; a story map shows every path. Readers can open their own branch.
 - Short story (Öykü): read in one sitting; readers can write other endings.
 - Poetry (Şiir): a poetry collection; each poem on its own page; readers answer with a "nazire" (a reply poem).
+- Song lyrics (Şarkı sözü): verse–chorus–bridge template; chords written in brackets ([Am]) float above the syllable when read; syllable and rhyme help while writing.
 - Essay (Deneme): a single-author piece that follows one thought.
 - Column (Köşe yazısı): the writer's own column; each piece opens with a standfirst.
 - Interview (Röportaj): question–answer template with the guest introduced at the top.

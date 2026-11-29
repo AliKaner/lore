@@ -59,7 +59,14 @@ function words(doc: PMNode, store: SpellStorage, lang: Lang) {
   doc.descendants((node, pos) => {
     if (!node.isText || !node.text) return;
     if (node.marks.some((m) => m.type.name === "code")) return;
+    // Anything in square brackets is markup, not prose: chords ("[Am]"),
+    // song sections ("[Nakarat]"), editorial notes.
+    const bracketed = [...node.text.matchAll(/\[[^\]\n]{0,40}\]/gu)].map((m) => [m.index, m.index + m[0].length]);
     for (const match of node.text.matchAll(WORD)) {
+      if (bracketed.some(([from, to]) => match.index >= from && match.index < to)) continue;
+      // A word cut by a chord ("ya[G]nıma") is only a piece of a word.
+      const end = match.index + match[0].length;
+      if (node.text[match.index - 1] === "]" || node.text[end] === "[") continue;
       const word = normal(match[0]);
       if (!candidate(word, store, lang)) continue;
       found.push({ from: pos + match.index, to: pos + match.index + match[0].length, word });

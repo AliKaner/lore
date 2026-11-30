@@ -105,7 +105,7 @@ export default function BookPage({
     "inline-flex h-10 items-center gap-2 rounded-full border border-border px-4 text-sm transition-colors hover:border-accent hover:text-accent";
 
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-6">
+    <main className="book-opening mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-6">
       {isOwner && book.trashedAt !== undefined && <TrashBanner bookId={bookId} trashedAt={book.trashedAt} />}
       {/* The book itself: cover, name, who wrote it, how long, read it. */}
       <section className="relative grid gap-8 sm:grid-cols-[13rem_1fr] sm:gap-10">

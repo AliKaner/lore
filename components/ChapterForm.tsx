@@ -35,6 +35,8 @@ import type { EntityKind } from "@/convex/entityKinds";
 import EntityDrawer from "@/components/entity/EntityDrawer";
 import { ThemeButton } from "@/components/ThemePicker";
 import { WritingGoalBadge } from "@/components/Goals";
+import WritingInsights from "@/components/WritingInsights";
+import WritingNudge from "@/components/WritingNudge";
 import { todayTitle } from "@/lib/localized";
 import { intlLocale, useI18n, type Locale } from "@/lib/i18n";
 import { useOnline } from "@/lib/useOnline";
@@ -153,6 +155,8 @@ export default function ChapterForm({
   const [content, setContent] = useState(initial.content);
   const [saved, setSaved] = useState<Snapshot>(initial);
   const [words, setWords] = useState(0);
+  const [wordGain, setWordGain] = useState(0);
+  const [combo, setCombo] = useState(0);
   const [saveState, setSaveState] = useState<SaveState>({ kind: "idle" });
   // Without a connection the text waits on this device; saving resumes when
   // the connection is back.
@@ -166,6 +170,21 @@ export default function ChapterForm({
   // Page view: the text on sheets of a real paper size.
   const [paper, choosePaper] = usePaperChoice();
   const [modes, changeModes] = useWritingModes();
+  function handleWordCount(next: number) {
+    const gained = next - words;
+    setWords(next);
+    if (!modes.arcade) {
+      setCombo(0);
+      return;
+    }
+    if (gained <= 0) {
+      if (gained < 0) setCombo(0);
+      return;
+    }
+    setCombo((value) => value + gained);
+    setWordGain(gained);
+    window.setTimeout(() => setWordGain(0), 700);
+  }
   const viewportWidth = useViewportWidth();
   const sheetRef = useRef<HTMLDivElement>(null);
   const pageContentRef = useRef<HTMLDivElement>(null);
@@ -467,14 +486,20 @@ export default function ChapterForm({
   const disabled = submitting !== null || (title.trim().length === 0 && words === 0);
 
   return (
-    <div className={`min-h-screen ${paper ? "bg-background" : "bg-surface"}`}>
+    <div className={`min-h-screen ${paper ? "bg-background" : "bg-surface"} ${modes.arcade ? "arcade-mode" : ""}`}>
       {/* Top bar */}
       <header
         className={`sticky top-0 z-40 border-b bg-surface/85 backdrop-blur-md transition-[opacity,border-color] duration-500 ${
           calm ? "border-transparent opacity-[0.18] hover:opacity-100 focus-within:opacity-100" : "border-border/70 opacity-100"
         }`}
       >
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
+        <div className="relative mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
+          {modes.arcade && wordGain > 0 && (
+            <span key={wordGain} aria-live="polite" className="pointer-events-none absolute right-4 top-14 z-50 arcade-score">
+              +{wordGain}
+            </span>
+          )}
+          {modes.arcade && combo >= 3 && <span className="pointer-events-none absolute right-4 top-20 z-50 arcade-combo">COMBO ×{combo}</span>}
           <Link
             href={backHref}
             aria-label={backLabel}
@@ -512,12 +537,12 @@ export default function ChapterForm({
             type="button"
             onClick={() => setNotesOpen(true)}
             title={t("Notların")}
-            className="relative inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+            aria-label={t("Notların")}
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
           >
             <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-[2px] bg-caramel/70" />
-            <span className="hidden lg:inline">{t("Notlar")}</span>
             {notes.length > 0 && (
-              <span className="min-w-5 rounded-full bg-caramel-soft px-1.5 text-center text-[11px] font-semibold text-foreground">
+              <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-caramel-soft px-1.5 text-center text-[11px] font-semibold text-foreground">
                 {notes.length}
               </span>
             )}
@@ -527,12 +552,12 @@ export default function ChapterForm({
               type="button"
               onClick={() => setWorldOpen(true)}
               title={t("Bu yazının karakterleri, yerleri ve fazlası")}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+              aria-label={t("Evren")}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
             >
               <span aria-hidden="true" className="text-[13px] leading-none text-sapphire">✦</span>
-              <span className="hidden lg:inline">{t("Evren")}</span>
               {names.length > 0 && (
-                <span className="min-w-5 rounded-full bg-sapphire-soft px-1.5 text-center text-[11px] font-semibold text-foreground">
+                <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-sapphire-soft px-1.5 text-center text-[11px] font-semibold text-foreground">
                   {names.length}
                 </span>
               )}
@@ -543,12 +568,11 @@ export default function ChapterForm({
             onClick={() => setHistoryOpen(true)}
             title={t("Sürüm geçmişi")}
             aria-label={t("Sürüm geçmişi")}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
           >
             <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
               <path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6M3.5 3.5v2.6h2.6M10 6.5V10l2.4 1.6" />
             </svg>
-            <span className="hidden xl:inline">{t("Geçmiş")}</span>
           </button>
           {savedChapterId && (
             <button
@@ -560,12 +584,12 @@ export default function ChapterForm({
                   ? t("Okurların gördüğü yayındaki metni aç. Değişikliklerin bu cihazda bekler.")
                   : t("Bu bölümü okurların gördüğü gibi aç")
               }
-              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground disabled:opacity-50"
+              aria-label={t("Oku")}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground disabled:opacity-50"
             >
               <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
                 <path d="M10 5.5C8.5 4.3 6.3 3.8 3 4v11c3.3-.2 5.5.3 7 1.5 1.5-1.2 3.7-1.7 7-1.5V4c-3.3-.2-5.5.3-7 1.5zM10 5.5v11" />
               </svg>
-              <span className="hidden lg:inline">{t("Oku")}</span>
             </button>
           )}
           {savedChapterId && (
@@ -575,14 +599,13 @@ export default function ChapterForm({
               disabled={splitting || submitting !== null}
               title={t("Bölümü buradan böl")}
               aria-label={t("Bölümü buradan böl")}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground disabled:opacity-50"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground disabled:opacity-50"
             >
               <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                 <circle cx="5.5" cy="6" r="2.2" />
                 <circle cx="5.5" cy="14" r="2.2" />
                 <path d="M7.4 7.2 16.5 14M7.4 12.8 16.5 6" />
               </svg>
-              <span className="hidden 2xl:inline">{splitting ? t("Bölünüyor…") : t("Böl")}</span>
             </button>
           )}
           <ThemeButton />
@@ -697,7 +720,7 @@ export default function ChapterForm({
                 key={editorKey}
                 content={content}
                 onChange={setContent}
-                onWordCount={setWords}
+                onWordCount={handleWordCount}
                 onNotesChange={setNotes}
                 names={names}
                 onAddName={isOwner ? addName : undefined}
@@ -723,6 +746,8 @@ export default function ChapterForm({
             {t("ara başlık")} · <kbd className="font-sans">&gt;</kbd> {t("alıntı")} · <kbd className="font-sans">-</kbd>{" "}
             {t("liste")} · <kbd className="font-sans">Ctrl+S</kbd> {t("kaydet")}
           </p>
+          {content.trim().length > 0 && <WritingInsights content={content} />}
+          {words > 0 && <WritingNudge words={words} />}
           {footer && <div className="mt-10 border-t border-border/70 pt-5">{footer}</div>}
         </div>
       </main>

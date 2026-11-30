@@ -82,12 +82,11 @@ export default function WritingModeMenu({
           setOpen((o) => !o);
           preloadSound(modes.sound);
         }}
-        className={`relative inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm transition-colors ${
+        className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
           open || active ? "bg-accent-soft/70 text-foreground" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
         }`}
       >
         <QuillIcon />
-        <span className="hidden xl:inline">{t("Mod")}</span>
         <span className="sr-only">{t("Yazma modu")}</span>
       </button>
       {open && (
@@ -121,6 +120,12 @@ export default function WritingModeMenu({
             onChange={(spell) => onChange({ spell })}
             title={t("Yazım denetimi")}
             hint={t("Sözlükte olmayan kelimelerin altı dalgalı çizilir; tıklayınca öneriler çıkar. Karakter adları işaretlenmez.")}
+          />
+          <Toggle
+            on={modes.arcade}
+            onChange={(arcade) => onChange({ arcade })}
+            title={t("Arcade modu")}
+            hint={t("Her yeni kelimede +1 kazanırsın; yazı piksel oyun havasına bürünür.")}
           />
           <Toggle
             on={modes.poetry}

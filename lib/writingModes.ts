@@ -19,6 +19,8 @@ export type WritingModes = {
   spell: boolean;
   // In a poem: syllables, rhymes and stanza schemes beside the lines.
   poetry: boolean;
+  // Arcade feedback: a pixel-like writing surface with a +1 per word.
+  arcade: boolean;
 };
 
 export const SOUNDS: { id: TypingSound; label: string; hint: string }[] = [
@@ -30,7 +32,7 @@ export const SOUNDS: { id: TypingSound; label: string; hint: string }[] = [
   { id: "kalem", label: "Kalem", hint: "Kâğıtta kurşun kalem hışırtısı" },
 ];
 
-const DEFAULTS: WritingModes = { typewriter: false, focus: false, sound: "none", volume: 0.6, complete: true, spell: true, poetry: true };
+const DEFAULTS: WritingModes = { typewriter: false, focus: false, sound: "none", volume: 0.6, complete: true, spell: true, poetry: true, arcade: false };
 const KEY = "booktion:yazma-modu";
 const listeners = new Set<() => void>();
 let cached: { raw: string | null; value: WritingModes } | null = null;

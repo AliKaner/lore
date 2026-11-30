@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import WritingActivity from "@/components/WritingActivity";
 import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
@@ -220,9 +221,12 @@ export default function MyWritingsPage() {
   const shared = useQuery(api.members.sharedWithMe, me ? {} : "skip");
   const now = useNow();
   const { t, num } = useI18n();
+  const [shelf, setShelf] = useState(false);
+  const [bookFilter, setBookFilter] = useState("");
 
   const totalWords = (books ?? []).reduce((sum, b) => sum + (b.wordCount ?? 0), 0);
   const [first, ...rest] = books ?? [];
+  const shownRest = rest.filter((book) => book.title.toLocaleLowerCase().includes(bookFilter.trim().toLocaleLowerCase()));
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
@@ -278,14 +282,39 @@ export default function MyWritingsPage() {
           <Drafts skip={first?.lastChapter?._id} />
           {rest.length > 0 && (
             <>
-              <h2 className="mb-3 mt-12 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-                {t("Diğer yazıların")}
-              </h2>
-              <ul className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
-                {rest.map((book) => (
-                  <DeskRow key={book._id} book={book} now={now} />
-                ))}
-              </ul>
+              <div className="mb-3 mt-12 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">{t("Diğer yazıların")}</h2>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="search"
+                    value={bookFilter}
+                    onChange={(event) => setBookFilter(event.target.value)}
+                    placeholder={t("Yazı ara")}
+                    aria-label={t("Yazı ara")}
+                    className="h-8 w-36 rounded-full border border-border bg-surface px-3 text-xs outline-none focus:border-accent"
+                  />
+                  <button
+                    type="button"
+                    aria-pressed={shelf}
+                    onClick={() => setShelf((value) => !value)}
+                    title={shelf ? t("Izgara görünümü") : t("Raf görünümü")}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border text-sm text-muted hover:border-accent hover:text-accent"
+                  >
+                    {shelf ? "▦" : "▤"}
+                  </button>
+                </div>
+              </div>
+              {shownRest.length > 0 ? (
+                <ul className={shelf ? "flex gap-5 overflow-x-auto pb-4" : "grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5"}>
+                  {shownRest.map((book) => (
+                    <li key={book._id} className={shelf ? "w-28 shrink-0 sm:w-36" : undefined}>
+                      <DeskRow book={book} now={now} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted">{t("Bu adla bir yazı yok.")}</p>
+              )}
             </>
           )}
           <p className="mt-8 text-center text-xs text-muted">

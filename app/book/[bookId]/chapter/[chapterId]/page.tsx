@@ -18,6 +18,7 @@ import { ChapterReader } from "@/components/Editor";
 import LikeButton from "@/components/LikeButton";
 import ShareButton from "@/components/ShareButton";
 import CommentSection from "@/components/CommentSection";
+import QuoteCard from "@/components/QuoteCard";
 import ReportButton from "@/components/ReportButton";
 import Loading from "@/components/Loading";
 import DeleteButton from "@/components/DeleteButton";
@@ -55,7 +56,18 @@ export default function ChapterPage({
   const [bionic, setBionic] = useState(() => readPref("bionic", false));
   const [showNames, setShowNames] = useState(() => readPref("names", true));
   const [flowOpen, setFlowOpen] = useState(false);
+  const bookmarkKey = `booktion:bookmark:${bookId}`;
+  const [bookmark, setBookmark] = useState<number | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const value = Number(window.localStorage.getItem(bookmarkKey));
+      return Number.isFinite(value) && value >= 0 && value <= 1 ? value : null;
+    } catch {
+      return null;
+    }
+  });
   const { t, num, locale } = useI18n();
+  const [scrollProgress, setScrollProgress] = useState(0);
   const when = useWhen();
   const readerRef = useRef<HTMLDivElement>(null);
   const localizedCfg = useKindConfig(book);
@@ -85,6 +97,19 @@ export default function ChapterPage({
     window.addEventListener("keydown", turnPage);
     return () => window.removeEventListener("keydown", turnPage);
   }, []);
+  useEffect(() => {
+    const updateProgress = () => {
+      const height = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(height > 0 ? Math.round((window.scrollY / height) * 100) : 0);
+    };
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
+  }, []);
 
   function chooseBionic(value: boolean) {
     setBionic(value);
@@ -93,6 +118,23 @@ export default function ChapterPage({
   function chooseNames(value: boolean) {
     setShowNames(value);
     writePref("names", value);
+  }
+
+  function saveBookmark() {
+    const height = document.documentElement.scrollHeight - window.innerHeight;
+    const value = height > 0 ? Math.min(1, Math.max(0, window.scrollY / height)) : 0;
+    setBookmark(value);
+    try {
+      window.localStorage.setItem(bookmarkKey, String(value));
+    } catch {
+      // Keep the bookmark for this visit even when storage is blocked.
+    }
+  }
+
+  function goBookmark() {
+    if (bookmark === null) return;
+    const height = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo({ top: Math.max(0, bookmark * height), behavior: "smooth" });
   }
 
   useEffect(() => {
@@ -209,6 +251,14 @@ export default function ChapterPage({
           ▶ {t("Akış ile oku")}
         </button>
         {words.length > 0 && <ReadAloud container={readerRef} lang={book?.language ?? locale} />}
+        <button type="button" onClick={saveBookmark} title={t("Buraya ayraç koy")} className={pillInactive}>
+          ⚑ {t("Ayraç")}
+        </button>
+        {bookmark !== null && (
+          <button type="button" onClick={goBookmark} title={t("Ayraçlı yere git")} className={pillInactive}>
+            {t("Ayraçlı yere dön")}
+          </button>
+        )}
         {bookNames.length > 0 && (
           <label className="inline-flex cursor-pointer items-center gap-1.5 text-muted">
             <input
@@ -242,6 +292,17 @@ export default function ChapterPage({
         <NoteLayer container={readerRef} chapterId={chapterId} />
       </div>
       <NotesList container={readerRef} chapterId={chapterId} />
+      <section className="mt-10 rounded-2xl border border-accent/25 bg-accent-soft/35 p-5 text-center">
+        <div className="mx-auto mb-4 flex max-w-xs items-center gap-3 text-xs text-muted">
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
+            <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${scrollProgress}%` }} />
+          </div>
+          <span className="tabular-nums">{scrollProgress}%</span>
+        </div>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">{t("Bölüm tamamlandı")}</p>
+        <h2 className="mt-2 font-display text-2xl">{t("{n} kelimelik bir bölüm", { n: num(words.length) })}</h2>
+        <p className="mt-2 text-sm text-muted">{t("İstersen ayraç koy, paylaş veya sonraki bölüme geç.")}</p>
+      </section>
 
       {flowOpen && (
         <SpeedReader words={words} title={chapter.title} onClose={() => setFlowOpen(false)} />
@@ -260,6 +321,7 @@ export default function ChapterPage({
           targetId={chapterId}
           shareCount={chapter.shareCount}
         />
+        <QuoteCard container={readerRef} title={chapter.title} />
         {canBranch && writeNextLabel && (
           <Link
             href={`/book/${bookId}/chapter/${chapterId}/write`}

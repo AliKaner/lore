@@ -121,6 +121,8 @@ export default function BookPage({
         <BookCover
           storageId={book.coverStorageId}
           title={book.title}
+          kind={book.kind}
+          genre={book.genre}
           author={book.classic?.author}
           overlay={!!book.classic}
           className="mx-auto aspect-[2/3] w-44 rounded-md shadow-[0_28px_60px_-28px_rgba(15,25,57,0.7)] sm:w-52"

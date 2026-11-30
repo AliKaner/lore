@@ -58,6 +58,8 @@ function BookCard({ book }: { book: Doc<"books"> }) {
         <BookCover
           storageId={book.coverStorageId}
           title={book.title}
+          kind={book.kind}
+          genre={book.genre}
           placeholder={t("kapak yok")}
           className="h-20 w-14 rounded shrink-0"
         />

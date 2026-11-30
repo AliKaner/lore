@@ -390,7 +390,6 @@ export default function ChapterForm({
     const chapterId = chapterIdRef.current;
     const parts = editorRef.current?.splitAtCursor();
     if (!chapterId || !parts) return;
-    if (!window.confirm(t("İmlecin olduğu yerden sonrası yeni bir bölüm olur; bu bölümün devamı yeni bölüme bağlanır. Devam edilsin mi?"))) return;
     setSplitting(true);
     setError(null);
     try {

@@ -16,7 +16,7 @@ const PAD = 18;
 const COLLAPSED = 8;
 // Lane colours: the main line in the accent, branches in the others.
 const LANE_COLORS = ["var(--accent)", "var(--caramel)", "var(--sapphire)", "#c0587a", "#4f8f6a", "#8a6bd1"];
-const laneColor = (lane: number) => LANE_COLORS[lane % LANE_COLORS.length];
+export const laneColor = (lane: number) => LANE_COLORS[lane % LANE_COLORS.length];
 
 // Rows in reading order, like `git log --graph`: each chapter, then the
 // branches that leave from it (each in a lane of its own), then the main

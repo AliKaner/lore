@@ -4,10 +4,12 @@ import { useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
+import type { Genre } from "@/convex/writingKinds";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { pillInactive } from "@/lib/ui";
 import { useT } from "@/lib/i18n";
 import { useKindConfig } from "@/lib/localized";
+import { GENRE_LABELS, GENRE_ORDER } from "@/lib/genres";
 
 export default function BookTitleEditor({ book }: { book: Doc<"books"> }) {
   const untitled = useKindConfig(book).untitled;
@@ -32,6 +34,14 @@ export default function BookTitleEditor({ book }: { book: Doc<"books"> }) {
     if (description === (book.description ?? "")) return;
     try {
       await updateBook({ bookId: book._id, description: description || undefined });
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    }
+  }
+
+  async function changeGenre(next: string) {
+    try {
+      await updateBook({ bookId: book._id, genre: next === "" ? null : (next as Genre) });
     } catch (err) {
       showToast(toastErrorMessage(err));
     }
@@ -67,9 +77,26 @@ export default function BookTitleEditor({ book }: { book: Doc<"books"> }) {
         rows={2}
         className="w-full resize-none border-none bg-transparent p-0 text-sm text-muted focus:outline-none"
       />
-      <button onClick={() => void toggleVisibility()} className={`${pillInactive} self-start`}>
-        {book.visibility === "public" ? t("Herkese açık") : t("Gizli — herkese aç")}
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button onClick={() => void toggleVisibility()} className={pillInactive}>
+          {book.visibility === "public" ? t("Herkese açık") : t("Gizli — herkese aç")}
+        </button>
+        {(book.kind ?? "book") === "book" || book.kind === "story" ? (
+          <select
+            value={book.genre ?? ""}
+            onChange={(event) => void changeGenre(event.target.value)}
+            aria-label={t("Tür")}
+            className={`${pillInactive} cursor-pointer pr-1.5`}
+          >
+            <option value="">{t("Tür yok")}</option>
+            {GENRE_ORDER.map((genre) => (
+              <option key={genre} value={genre}>
+                {t(GENRE_LABELS[genre])}
+              </option>
+            ))}
+          </select>
+        ) : null}
+      </div>
     </div>
   );
 }

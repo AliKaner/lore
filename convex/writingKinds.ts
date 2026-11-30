@@ -4,6 +4,19 @@ import { v, type Infer } from "convex/values";
 export const bookLanguageValidator = v.union(v.literal("tr"), v.literal("en"));
 export type BookLanguage = Infer<typeof bookLanguageValidator>;
 
+// A fiction genre, set on a book or story: a small, optional flourish on
+// top of its kind. "sciFi" also changes the cover's material (see
+// BookCover's `materialFor`); the rest are a label for now.
+export const genreValidator = v.union(
+  v.literal("fantasy"),
+  v.literal("sciFi"),
+  v.literal("romance"),
+  v.literal("mystery"),
+  v.literal("horror"),
+  v.literal("historical"),
+);
+export type Genre = Infer<typeof genreValidator>;
+
 export const writingKindValidator = v.union(
   v.literal("book"),
   v.literal("story"),

@@ -6,6 +6,9 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useI18n } from "@/lib/i18n";
+import { useKindConfig } from "@/lib/localized";
+import { layoutGraph, laneColor } from "@/components/ChapterTree";
+import { materialFor, swatchFor } from "@/components/BookCover";
 
 // Live cards for the side boards: they show what is already elsewhere in
 // Booktions (the writing's timeline, its corkboard, today's goal), so the
@@ -69,6 +72,123 @@ export function PlanCard({ bookId }: { bookId: Id<"books"> }) {
               <span className="w-4 shrink-0 text-right text-[11px] tabular-nums text-muted">{i + 1}</span>
               <span aria-hidden="true" className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${STATUS_DOT[card.status]}`} />
               <span className={card.status === "done" ? "text-muted line-through decoration-1" : ""}>{card.title}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+const ROW = 22;
+const LANE = 9;
+const PAD = 7;
+
+// A compact git-log graph: the same lanes and lines as the book page's
+// story map, shrunk to fit beside the editor. Only worth a card once a
+// chapter has branched; otherwise the "pages" card below says it plainer.
+export function BranchesCard({ bookId }: { bookId: Id<"books"> }) {
+  const { t, num } = useI18n();
+  const chapters = useQuery(api.chapters.getTree, { bookId });
+  const rows = useMemo(() => layoutGraph(chapters ?? []), [chapters]);
+  const shown = rows.slice(0, 12);
+  const lanes = shown.length ? Math.max(...shown.map((r) => r.lane)) + 1 : 1;
+  const width = PAD * 2 + (lanes - 1) * LANE;
+  const x = (lane: number) => PAD + lane * LANE;
+  const y = (row: number) => row * ROW + ROW / 2;
+  const branchCount = rows.filter((r) => r.branchStart).length;
+
+  return (
+    <div className={shell}>
+      <p className={head}>
+        {t("Bölüm haritası")}
+        <Link href={`/book/${bookId}`} className="normal-case tracking-normal text-accent">
+          {t("Aç →")}
+        </Link>
+      </p>
+      {chapters === undefined ? null : shown.length === 0 ? (
+        <p className="text-xs text-muted">{t("Henüz bölüm yok.")}</p>
+      ) : (
+        <div className="relative max-h-64 overflow-y-auto">
+          <svg aria-hidden="true" className="absolute left-0 top-0" width={width} height={shown.length * ROW}>
+            {shown.map((r, i) => {
+              if (r.parentRow === null || r.parentRow >= shown.length) return null;
+              const parent = rows[r.parentRow];
+              const px = x(parent.lane);
+              const py = y(r.parentRow);
+              const cx = x(r.lane);
+              const cy = y(i);
+              const d =
+                parent.lane === r.lane
+                  ? `M${px},${py} V${cy}`
+                  : `M${px},${py} C${px},${py + ROW * 0.6} ${cx},${py + ROW * 0.2} ${cx},${py + ROW * 0.8} V${cy}`;
+              return <path key={r.chapter._id} d={d} fill="none" stroke={laneColor(r.lane)} strokeWidth={1.5} opacity={r.lane === 0 ? 1 : 0.55} />;
+            })}
+            {shown.map((r, i) => (
+              <circle
+                key={r.chapter._id}
+                cx={x(r.lane)}
+                cy={y(i)}
+                r={r.lane === 0 ? 4 : 3}
+                fill={r.chapter.status === "draft" ? "var(--surface)" : laneColor(r.lane)}
+                stroke={laneColor(r.lane)}
+                strokeWidth={1.5}
+                opacity={r.lane === 0 ? 1 : 0.6}
+              />
+            ))}
+          </svg>
+          <ol>
+            {shown.map((r) => (
+              <li key={r.chapter._id} style={{ paddingLeft: width + 6, height: ROW }} className="flex items-center border-b border-border/50 pr-1 text-sm leading-none last:border-b-0">
+                <Link href={`/book/${bookId}/chapter/${r.chapter._id}`} className={`min-w-0 flex-1 truncate hover:text-accent ${r.lane > 0 ? "italic text-muted" : ""}`}>
+                  {r.chapter.title || t("(başlıksız bölüm)")}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {branchCount > 0 && <p className="mt-1.5 text-[11px] text-muted">{t("{n} dal", { n: num(branchCount) })}</p>}
+    </div>
+  );
+}
+
+// Every page so far, in reading order, tinted like this writing's own
+// cover — a newsroom's grey for a column, cream paper for a poem file.
+export function PagesCard({ bookId }: { bookId: Id<"books"> }) {
+  const { t, num } = useI18n();
+  const book = useQuery(api.books.get, { bookId });
+  const cfg = useKindConfig(book);
+  const chapters = useQuery(api.chapters.getTree, { bookId });
+  const swatch = useMemo(
+    () => swatchFor(materialFor(book?.kind, book?.genre), book?.title ?? ""),
+    [book?.kind, book?.genre, book?.title],
+  );
+  // The main line only: each poem, song or chapter in reading order, not
+  // the reader-written branches off it (those belong on the branch map).
+  const pages = layoutGraph(chapters ?? [])
+    .filter((r) => r.lane === 0)
+    .map((r) => r.chapter);
+
+  return (
+    <div className={shell}>
+      <p className={head}>
+        {cfg.mapLabel}
+        <Link href={`/book/${bookId}`} className="normal-case tracking-normal text-accent">
+          {t("Aç →")}
+        </Link>
+      </p>
+      {chapters === undefined ? null : pages.length === 0 ? (
+        <p className="text-xs text-muted">{t("Henüz sayfa yok.")}</p>
+      ) : (
+        <ol className="flex flex-col gap-1">
+          {pages.slice(0, 12).map((page, i) => (
+            <li key={page._id} className="flex items-center gap-2">
+              <span aria-hidden="true" className="h-5 w-3.5 shrink-0 rounded-[2px]" style={{ background: swatch.bg, boxShadow: `inset -2px 0 0 ${swatch.spine}` }} />
+              <Link href={`/book/${bookId}/chapter/${page._id}`} className="min-w-0 flex-1 truncate text-sm leading-snug hover:text-accent">
+                {page.title || t("({n}. sayfa)", { n: num(i + 1) })}
+              </Link>
+              {page.status === "draft" && <span className="shrink-0 text-[10px] text-muted">{t("taslak")}</span>}
             </li>
           ))}
         </ol>

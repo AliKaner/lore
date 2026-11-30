@@ -5,7 +5,7 @@ import { paginationOptsValidator } from "convex/server";
 import { internal } from "./_generated/api";
 import { requireUserId } from "./users";
 import { isMember, optionalUserId, viewableBook } from "./access";
-import { bookLanguageValidator, writingKindValidator } from "./writingKinds";
+import { bookLanguageValidator, genreValidator, writingKindValidator } from "./writingKinds";
 
 export const create = mutation({
   args: {
@@ -137,6 +137,7 @@ export const update = mutation({
     description: v.optional(v.string()),
     visibility: v.optional(v.union(v.literal("public"), v.literal("private"))),
     language: v.optional(bookLanguageValidator),
+    genre: v.optional(v.union(genreValidator, v.null())),
   },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
@@ -147,8 +148,9 @@ export const update = mutation({
     if (book.trashedAt !== undefined && args.visibility !== undefined) {
       throw new Error("Çöp kutusundaki bir yazının görünürlüğü değişmez; önce geri yükle.");
     }
-    const { bookId, ...patch } = args;
-    await ctx.db.patch(bookId, patch);
+    const { bookId, genre, ...patch } = args;
+    // null clears the genre; omitted leaves it as it was.
+    await ctx.db.patch(bookId, { ...patch, ...(genre !== undefined ? { genre: genre ?? undefined } : {}) });
     return null;
   },
 });

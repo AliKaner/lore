@@ -111,6 +111,8 @@ function ContinueCard({ book, now }: { book: DeskBook; now: number }) {
         <BookCover
           storageId={book.coverStorageId}
           title={book.title}
+          kind={book.kind}
+          genre={book.genre}
           placeholder={cfg.label}
           className="hidden h-36 w-24 shrink-0 rounded-md shadow-[0_12px_30px_-18px_rgba(15,25,57,0.6)] sm:block"
         />
@@ -186,6 +188,8 @@ function DeskRow({ book, now }: { book: DeskBook; now: number }) {
           <BookCover
             storageId={book.coverStorageId}
             title={book.title}
+            kind={book.kind}
+            genre={book.genre}
             className="aspect-[2/3] w-full rounded-md shadow-[0_18px_36px_-22px_rgba(15,25,57,0.6)] transition-transform duration-300 group-hover:-translate-y-1"
           />
         </Link>

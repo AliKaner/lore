@@ -1,7 +1,7 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { notificationKind } from "./notificationKinds";
-import { bookLanguageValidator, writingKindValidator } from "./writingKinds";
+import { bookLanguageValidator, genreValidator, writingKindValidator } from "./writingKinds";
 import { entityKindValidator } from "./entityKinds";
 import { themeValidator } from "./themes";
 
@@ -33,6 +33,8 @@ export default defineSchema({
     coverStorageId: v.optional(v.id("_storage")),
     ownerId: v.id("users"),
     kind: v.optional(writingKindValidator),
+    // A fiction flourish (book/story only); unset elsewhere.
+    genre: v.optional(genreValidator),
     // Unset on older writings: the writer's interface language stands in.
     language: v.optional(bookLanguageValidator),
     // A public-domain work brought in from an open library: who wrote it,
@@ -156,10 +158,13 @@ export default defineSchema({
       v.literal("checklist"),
       v.literal("entity"),
       v.literal("image"),
-      // Live views: this writing's timeline, its corkboard, today's goal.
+      // Live views: this writing's timeline, its corkboard, today's goal,
+      // its chapter/branch graph, its pages at a glance.
       v.literal("timeline"),
       v.literal("plan"),
       v.literal("goal"),
+      v.literal("branches"),
+      v.literal("pages"),
       // A research link: title and address.
       v.literal("link"),
     ),

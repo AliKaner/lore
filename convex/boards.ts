@@ -92,10 +92,13 @@ export const add = mutation({
       v.literal("checklist"),
       v.literal("entity"),
       v.literal("image"),
-      // Live views: this writing's timeline, its corkboard, today's goal.
+      // Live views: this writing's timeline, its corkboard, today's goal,
+      // its chapter/branch graph, its pages at a glance.
       v.literal("timeline"),
       v.literal("plan"),
       v.literal("goal"),
+      v.literal("branches"),
+      v.literal("pages"),
       // A research link: title and address.
       v.literal("link"),
     ),

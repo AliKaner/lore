@@ -7,7 +7,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { KindGlyph, errorText, useImageUpload } from "@/components/entity/shared";
 import { useToast } from "@/components/Toaster";
-import { GoalCard, LinkCard, PlanCard, TimelineCard } from "@/components/BoardWidgets";
+import { BranchesCard, GoalCard, LinkCard, PagesCard, PlanCard, TimelineCard } from "@/components/BoardWidgets";
 import { useT } from "@/lib/i18n";
 
 type Card = FunctionReturnType<typeof api.boards.list>[number];
@@ -325,6 +325,12 @@ function AddMenu({ bookId, side }: { bookId: Id<"books">; side: Side }) {
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "goal" }))}>
                 <span aria-hidden="true" className="text-xs">◔</span> {t("Bugünkü hedef")}
               </button>
+              <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "branches" }))}>
+                <span aria-hidden="true" className="text-xs text-sapphire">⑂</span> {t("Bölüm haritası")}
+              </button>
+              <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "pages" }))}>
+                <span aria-hidden="true" className="text-xs">▤</span> {t("Sayfalar")}
+              </button>
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "link" }))}>
                 <span aria-hidden="true" className="text-xs">↗</span> {t("Kaynak bağlantısı")}
               </button>
@@ -419,6 +425,8 @@ function Board({
             {card.kind === "timeline" && <TimelineCard bookId={bookId} />}
             {card.kind === "plan" && <PlanCard bookId={bookId} />}
             {card.kind === "goal" && <GoalCard />}
+            {card.kind === "branches" && <BranchesCard bookId={bookId} />}
+            {card.kind === "pages" && <PagesCard bookId={bookId} />}
             {card.kind === "link" && <LinkCard itemId={card._id} title={card.title ?? ""} url={card.text ?? ""} />}
           </div>
         ))}

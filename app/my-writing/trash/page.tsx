@@ -31,7 +31,7 @@ export default function TrashPage() {
         <ul className="mt-8 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
           {books.map((book) => (
             <li key={book._id} className="flex flex-wrap items-center gap-4 px-4 py-4 sm:px-5">
-              <BookCover storageId={book.coverStorageId ?? undefined} title={book.title} className="aspect-[2/3] w-12 shrink-0 rounded opacity-70 grayscale" />
+              <BookCover storageId={book.coverStorageId ?? undefined} title={book.title} kind={book.kind} className="aspect-[2/3] w-12 shrink-0 rounded opacity-70 grayscale" />
               <div className="min-w-0 flex-1">
                 <Link href={`/book/${book._id}`} className="block truncate font-display text-xl hover:text-accent">
                   {book.title}

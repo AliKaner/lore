@@ -49,7 +49,7 @@ export default function BetaInvitationPage({ params }: { params: Promise<{ token
 
   return (
     <main className="mx-auto flex max-w-xl flex-col items-center px-4 py-14 text-center">
-      <BookCover storageId={invite.coverStorageId ?? undefined} title={invite.title} className="aspect-[2/3] w-36 rounded-md shadow-[0_24px_50px_-24px_rgba(15,25,57,0.6)]" />
+      <BookCover storageId={invite.coverStorageId ?? undefined} title={invite.title} kind={invite.kind} className="aspect-[2/3] w-36 rounded-md shadow-[0_24px_50px_-24px_rgba(15,25,57,0.6)]" />
       <p className="mt-8 text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">{t("Beta okuma daveti")}</p>
       <h1 className="mt-2 font-display text-4xl leading-tight">{invite.title}</h1>
       <p className="mt-3 max-w-md text-muted">

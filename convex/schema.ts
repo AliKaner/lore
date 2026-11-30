@@ -318,6 +318,21 @@ export default defineSchema({
     .index("by_book", ["bookId"])
     .index("by_user", ["userId"]),
 
+  // Where a reader left off in a chapter, by their own choice — not a note
+  // for anyone else, just a private marker they can drop anywhere in the
+  // text and come back to. One per reader per chapter; placing a new one
+  // replaces the last.
+  bookmarks: defineTable({
+    bookId: v.id("books"),
+    chapterId: v.id("chapters"),
+    userId: v.id("users"),
+    quote: v.string(),
+    before: v.string(),
+    createdAt: v.number(),
+  })
+    .index("by_user_and_chapter", ["userId", "chapterId"])
+    .index("by_user", ["userId"]),
+
   // A writer taking on the month: a word target for that calendar month
   // ("2026-11"), counted from their daily writing.
   challenges: defineTable({

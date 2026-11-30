@@ -5,6 +5,7 @@ import ReadAloud from "@/components/ReadAloud";
 import Proposals from "@/components/Proposals";
 import MarginCards from "@/components/MarginCards";
 import { NoteLayer, NotesList } from "@/components/PassageNotes";
+import ChapterBookmark from "@/components/Bookmark";
 import { useRouter } from "next/navigation";
 import SpeedReader from "@/components/SpeedReader";
 import { useBookNames } from "@/lib/bookNames";
@@ -221,6 +222,7 @@ export default function ChapterPage({
           </label>
         )}
         <span className="ml-auto" />
+        <ChapterBookmark container={readerRef} chapterId={chapterId} />
         <ReadingTracker chapterId={chapterId} />
         <span className="text-xs text-muted tabular-nums">
           {t("{n} kelime", { n: num(words.length) })} · {t("~{n} dk", { n: Math.max(1, Math.round(words.length / 220)) })}

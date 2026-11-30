@@ -22,6 +22,7 @@ export const SERVER: Record<string, Entry> = {
   "Kitap bulunamadı.": "Book not found.",
   "Bu bölümü düzenleyemezsin.": "You can't edit this chapter.",
   "Bölüm bulunamadı.": "Chapter not found.",
+  "Ayracı koyacağın bir yer seç.": "Pick a spot for your bookmark.",
   "Sadece kitabın sahibi bir dalı gizleyebilir.": "Only the book's owner can hide a branch.",
   "Bu bölümü silemezsin.": "You can't delete this chapter.",
   "Bu bölümün devamı var; önce devamındaki bölümleri sil.": "This chapter has chapters after it; delete those first.",

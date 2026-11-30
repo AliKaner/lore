@@ -8,6 +8,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
 import { timeAgo, useNow } from "@/lib/useNow";
+import { locate, surface, textMap } from "@/lib/textAnchor";
 
 // Notes on passages, for a writing's writers and its beta readers: select
 // words, leave a note; noted words are tinted in the text (CSS highlights,
@@ -18,54 +19,6 @@ type Note = NonNullable<FunctionReturnType<typeof api.beta.forChapter>>["notes"]
 const FOCUS_EVENT = "booktions:note-focus";
 const HIGHLIGHT = "booktions-note";
 const HIGHLIGHT_ACTIVE = "booktions-note-active";
-
-function surface(container: HTMLElement | null) {
-  return container?.querySelector<HTMLElement>(".ProseMirror") ?? null;
-}
-
-// The text nodes of the page and, for each non-space character, where it is:
-// quotes are matched ignoring spaces and line breaks.
-function textMap(root: HTMLElement) {
-  const nodes: Text[] = [];
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n as Text);
-  let flat = "";
-  const at: { node: Text; offset: number }[] = [];
-  for (const node of nodes) {
-    const text = node.data;
-    for (let i = 0; i < text.length; i++) {
-      if (/\s/u.test(text[i])) continue;
-      flat += text[i];
-      at.push({ node, offset: i });
-    }
-  }
-  return { flat, at };
-}
-
-const squash = (s: string) => s.replace(/\s+/gu, "");
-
-// Where a note's words are: the occurrence whose preceding text matches what
-// was before them when the note was left, else the first.
-function locate(map: ReturnType<typeof textMap>, note: { quote: string; before: string }) {
-  const q = squash(note.quote);
-  if (!q) return null;
-  const before = squash(note.before);
-  let best = -1;
-  for (let i = map.flat.indexOf(q); i >= 0; i = map.flat.indexOf(q, i + 1)) {
-    if (best < 0) best = i;
-    if (before && map.flat.slice(Math.max(0, i - before.length), i) === before) {
-      best = i;
-      break;
-    }
-  }
-  if (best < 0) return null;
-  const start = map.at[best];
-  const end = map.at[best + q.length - 1];
-  const range = document.createRange();
-  range.setStart(start.node, start.offset);
-  range.setEnd(end.node, end.offset + 1);
-  return range;
-}
 
 type CSSHighlights = { set(name: string, h: unknown): void; delete(name: string): void };
 const highlights = () => (typeof CSS !== "undefined" && "highlights" in CSS ? (CSS as unknown as { highlights: CSSHighlights }).highlights : null);

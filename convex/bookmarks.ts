@@ -1,0 +1,67 @@
+import { mutation, query } from "./_generated/server";
+import { v } from "convex/values";
+import { requireUserId } from "./users";
+import { canViewChapter, optionalUserId } from "./access";
+
+const MAX_ANCHOR = 400;
+
+// A reader's own bookmark in a chapter: not a note for anyone else, just
+// where they chose to leave off. One per reader per chapter.
+export const mine = query({
+  args: { chapterId: v.id("chapters") },
+  handler: async (ctx, args) => {
+    const userId = await optionalUserId(ctx);
+    if (userId === null) return null;
+    const chapter = await ctx.db.get(args.chapterId);
+    if (!chapter || !(await canViewChapter(ctx, chapter, userId))) return null;
+    return await ctx.db
+      .query("bookmarks")
+      .withIndex("by_user_and_chapter", (q) => q.eq("userId", userId).eq("chapterId", args.chapterId))
+      .unique();
+  },
+});
+
+// Drop it wherever the reader clicked: replaces any earlier bookmark in
+// this chapter, since there is only ever one.
+export const set = mutation({
+  args: { chapterId: v.id("chapters"), quote: v.string(), before: v.string() },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const chapter = await ctx.db.get(args.chapterId);
+    if (!chapter || !(await canViewChapter(ctx, chapter, userId))) {
+      throw new Error("Bölüm bulunamadı.");
+    }
+    const quote = args.quote.trim().slice(0, MAX_ANCHOR);
+    if (!quote) throw new Error("Ayracı koyacağın bir yer seç.");
+    const before = args.before.trim().slice(0, MAX_ANCHOR);
+    const existing = await ctx.db
+      .query("bookmarks")
+      .withIndex("by_user_and_chapter", (q) => q.eq("userId", userId).eq("chapterId", args.chapterId))
+      .unique();
+    if (existing) {
+      await ctx.db.patch(existing._id, { quote, before, createdAt: Date.now() });
+      return existing._id;
+    }
+    return await ctx.db.insert("bookmarks", {
+      bookId: chapter.bookId,
+      chapterId: args.chapterId,
+      userId,
+      quote,
+      before,
+      createdAt: Date.now(),
+    });
+  },
+});
+
+export const remove = mutation({
+  args: { chapterId: v.id("chapters") },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const existing = await ctx.db
+      .query("bookmarks")
+      .withIndex("by_user_and_chapter", (q) => q.eq("userId", userId).eq("chapterId", args.chapterId))
+      .unique();
+    if (existing) await ctx.db.delete(existing._id);
+    return null;
+  },
+});

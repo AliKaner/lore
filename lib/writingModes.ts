@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 
 // How the writing screen behaves while typing, remembered on this device.
 
-export type TypingSound = "none" | "daktilo" | "mekanik" | "tiklama" | "yumusak" | "kalem";
+export type TypingSound = "none" | "daktilo" | "mekanik" | "tiklama" | "yumusak" | "kalem" | "arcade" | "piyano" | "glitch";
 
 export type WritingModes = {
   // The line being written stays at the same height; the text scrolls up.
@@ -21,6 +21,10 @@ export type WritingModes = {
   poetry: boolean;
   // Arcade feedback: a pixel-like writing surface with a +1 per word.
   arcade: boolean;
+  // Editorial layout: print-oriented page breaks and typography controls.
+  editorial: boolean;
+  // Zen mode keeps the writing surface quiet and the chrome recessed.
+  zen: boolean;
 };
 
 export const SOUNDS: { id: TypingSound; label: string; hint: string }[] = [
@@ -30,12 +34,23 @@ export const SOUNDS: { id: TypingSound; label: string; hint: string }[] = [
   { id: "tiklama", label: "Tıkırtılı mekanik", hint: "Net tık, mavi switch" },
   { id: "yumusak", label: "Yumuşak tuş", hint: "Membran klavye, kısık" },
   { id: "kalem", label: "Kalem", hint: "Kâğıtta kurşun kalem hışırtısı" },
+  { id: "arcade", label: "Arcade bipleri", hint: "Piksel tuşları ve kısa zıplama sesleri" },
+  { id: "piyano", label: "Piyano", hint: "Yumuşak, tek notalı yazma sesi" },
+  { id: "glitch", label: "Glitch", hint: "Dijital, kesik ve enerjik" },
 ];
 
-const DEFAULTS: WritingModes = { typewriter: false, focus: false, sound: "none", volume: 0.6, complete: true, spell: true, poetry: true, arcade: false };
+const DEFAULTS: WritingModes = { typewriter: false, focus: false, sound: "none", volume: 0.6, complete: true, spell: true, poetry: true, arcade: false, editorial: false, zen: false };
 const KEY = "booktion:yazma-modu";
 const listeners = new Set<() => void>();
 let cached: { raw: string | null; value: WritingModes } | null = null;
+
+function normalize(value: WritingModes): WritingModes {
+  if (value.editorial) return { ...value, typewriter: false, focus: false, arcade: false, zen: false };
+  if (value.zen) return { ...value, typewriter: false, focus: false, arcade: false, editorial: false };
+  if (value.arcade) return { ...value, typewriter: false, focus: false, editorial: false, zen: false };
+  if (value.focus) return { ...value, typewriter: false, editorial: false, zen: false };
+  return value;
+}
 
 function read(): WritingModes {
   let raw: string | null = null;
@@ -47,6 +62,7 @@ function read(): WritingModes {
   try {
     if (raw) value = { ...DEFAULTS, ...(JSON.parse(raw) as Partial<WritingModes>) };
   } catch {}
+  value = normalize(value);
   cached = { raw, value };
   return value;
 }
@@ -61,9 +77,11 @@ export function useWritingModes() {
     () => DEFAULTS,
   );
   function change(patch: Partial<WritingModes>) {
+    const next = normalize({ ...read(), ...patch });
     try {
-      window.localStorage.setItem(KEY, JSON.stringify({ ...read(), ...patch }));
+      window.localStorage.setItem(KEY, JSON.stringify(next));
     } catch {}
+    cached = { raw: JSON.stringify(next), value: next };
     for (const listener of listeners) listener();
   }
   return [modes, change] as const;

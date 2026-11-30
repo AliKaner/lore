@@ -13,6 +13,9 @@ export const themeValidator = v.union(
   v.literal("gul"),
   v.literal("ates"),
   v.literal("pembik"),
+  v.literal("arcade"),
+  v.literal("gameboy"),
+  v.literal("terminal"),
 );
 
 export type ThemeId = Infer<typeof themeValidator>;

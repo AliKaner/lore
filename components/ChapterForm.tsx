@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useEffectEvent,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 import Link from "next/link";
@@ -21,8 +23,10 @@ import { ChapterEditor, type ChapterEditorHandle, type PageView } from "@/compon
 import PaperPicker from "@/components/PaperPicker";
 import SideBoards from "@/components/SideBoards";
 import WritingModeMenu from "@/components/WritingModeMenu";
+import EditorialSettings from "@/components/EditorialSettings";
 import { useWritingModes } from "@/lib/writingModes";
 import { MM, usePaperChoice } from "@/lib/paper";
+import { editorialFont, useEditorialSettings } from "@/lib/editorial";
 import {
   BookSettingsButton,
   HistoryDrawer,
@@ -157,6 +161,8 @@ export default function ChapterForm({
   const [words, setWords] = useState(0);
   const [wordGain, setWordGain] = useState(0);
   const [combo, setCombo] = useState(0);
+  const [arcadeScoreId, setArcadeScoreId] = useState(0);
+  const [arcadePosition, setArcadePosition] = useState<{ left: number; top: number } | null>(null);
   const [saveState, setSaveState] = useState<SaveState>({ kind: "idle" });
   // Without a connection the text waits on this device; saving resumes when
   // the connection is back.
@@ -170,6 +176,7 @@ export default function ChapterForm({
   // Page view: the text on sheets of a real paper size.
   const [paper, choosePaper] = usePaperChoice();
   const [modes, changeModes] = useWritingModes();
+  const [editorial] = useEditorialSettings();
   function handleWordCount(next: number) {
     const gained = next - words;
     setWords(next);
@@ -183,6 +190,7 @@ export default function ChapterForm({
     }
     setCombo((value) => value + gained);
     setWordGain(gained);
+    setArcadeScoreId((value) => value + 1);
     window.setTimeout(() => setWordGain(0), 700);
   }
   const viewportWidth = useViewportWidth();
@@ -192,6 +200,20 @@ export default function ChapterForm({
   const [sheetHeight, setSheetHeight] = useState(0);
   const sheetWidth = paper ? paper.width * MM : 0;
   const scale = paper ? Math.min(1, (viewportWidth - 32) / sheetWidth) : 1;
+  const updateArcadePosition = useCallback(
+    (position: { top: number; left: number }) => {
+      const container = pageContentRef.current?.getBoundingClientRect();
+      if (!container) {
+        setArcadePosition(null);
+        return;
+      }
+      setArcadePosition({
+        left: (position.left - container.left) / scale,
+        top: (position.top - container.top) / scale - 30,
+      });
+    },
+    [scale],
+  );
   const pageView = useMemo<PageView | undefined>(
     () =>
       paper
@@ -486,20 +508,14 @@ export default function ChapterForm({
   const disabled = submitting !== null || (title.trim().length === 0 && words === 0);
 
   return (
-    <div className={`min-h-screen ${paper ? "bg-background" : "bg-surface"} ${modes.arcade ? "arcade-mode" : ""}`}>
+    <div className={`min-h-screen ${paper ? "bg-background" : "bg-surface"} ${modes.arcade ? "arcade-mode" : ""} ${modes.editorial ? "editorial-mode" : ""} ${modes.zen ? "zen-mode" : ""}`}>
       {/* Top bar */}
       <header
         className={`sticky top-0 z-40 border-b bg-surface/85 backdrop-blur-md transition-[opacity,border-color] duration-500 ${
-          calm ? "border-transparent opacity-[0.18] hover:opacity-100 focus-within:opacity-100" : "border-border/70 opacity-100"
+          modes.zen || calm ? "border-transparent opacity-[0.18] hover:opacity-100 focus-within:opacity-100" : "border-border/70 opacity-100"
         }`}
       >
         <div className="relative mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
-          {modes.arcade && wordGain > 0 && (
-            <span key={wordGain} aria-live="polite" className="pointer-events-none absolute right-4 top-14 z-50 arcade-score">
-              +{wordGain}
-            </span>
-          )}
-          {modes.arcade && combo >= 3 && <span className="pointer-events-none absolute right-4 top-20 z-50 arcade-combo">COMBO ×{combo}</span>}
           <Link
             href={backHref}
             aria-label={backLabel}
@@ -530,6 +546,7 @@ export default function ChapterForm({
           <WritingSprint words={words} />
           <PaperPicker paper={paper} pages={pageLayout.pages} onChoose={choosePaper} />
           <WritingModeMenu modes={modes} onChange={changeModes} />
+          {modes.editorial && <EditorialSettings />}
           <span className="hidden text-xs tabular-nums text-muted xl:inline">
             {t("{n} kelime", { n: num(words) })}
           </span>
@@ -661,7 +678,7 @@ export default function ChapterForm({
       {/* The sheet */}
       <main
         data-writing-canvas
-        className={`${paper ? "overflow-x-clip px-4 pt-8 sm:pt-12" : "mx-auto max-w-[42rem] px-6 pt-12 sm:pt-20"} ${
+        className={`${paper ? "overflow-x-clip px-4 pt-8 sm:pt-12" : `mx-auto ${modes.zen ? "max-w-[36rem]" : "max-w-[42rem]"} px-6 pt-12 sm:pt-20`} ${
           // Room below the last line, so the typewriter can keep it mid-screen.
           modes.typewriter ? "pb-[62vh]" : "pb-40"
         }`}
@@ -680,14 +697,28 @@ export default function ChapterForm({
                 ? {
                     width: sheetWidth,
                     padding: `${paper.marginTop * MM}px ${paper.marginX * MM}px 0`,
-                    fontSize: `${paper.fontPt}pt`,
+                    fontSize: modes.editorial ? `${editorial.fontSize}pt` : `${paper.fontPt}pt`,
                     transform: scale < 1 ? `scale(${scale})` : undefined,
                     transformOrigin: "top left",
                   }
                 : undefined
             }
           >
-            <div ref={pageContentRef}>
+            <div
+              ref={pageContentRef}
+              className="relative"
+              style={
+                modes.editorial
+                  ? ({
+                      "--editorial-body-font": editorialFont(editorial.bodyFont),
+                      "--editorial-title-font": editorialFont(editorial.titleFont),
+                      "--editorial-font-size": `${editorial.fontSize}pt`,
+                      "--editorial-line-height": editorial.lineHeight,
+                      "--editorial-title-size": `${editorial.titleSize}em`,
+                    } as CSSProperties)
+                  : undefined
+              }
+            >
               {eyebrow && !paper && (
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-sapphire">{eyebrow}</p>
               )}
@@ -715,12 +746,28 @@ export default function ChapterForm({
                 <span className="h-px w-10 bg-caramel/60" />
                 <span className="h-1.5 w-1.5 rotate-45 bg-caramel" />
               </div>
+                {modes.arcade && wordGain > 0 && arcadePosition && (
+                  <span
+                    key={arcadeScoreId}
+                    aria-live="polite"
+                    className="pointer-events-none absolute z-20 arcade-score"
+                    style={{ left: arcadePosition.left, top: arcadePosition.top }}
+                  >
+                    +{wordGain}
+                  </span>
+                )}
+                {modes.arcade && combo >= 3 && arcadePosition && (
+                  <span className="pointer-events-none absolute z-20 arcade-combo" style={{ left: arcadePosition.left, top: arcadePosition.top - 22 }}>
+                    COMBO ×{combo}
+                  </span>
+                )}
               <ChapterEditor
                 ref={editorRef}
                 key={editorKey}
                 content={content}
                 onChange={setContent}
                 onWordCount={handleWordCount}
+                onCursorRect={updateArcadePosition}
                 onNotesChange={setNotes}
                 names={names}
                 onAddName={isOwner ? addName : undefined}

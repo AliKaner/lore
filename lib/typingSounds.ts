@@ -17,8 +17,10 @@ type Pack = {
   // How much the pitch may wander, as a fraction (0.03 = ±3%).
   pitch: number;
 };
+type SynthSound = "arcade" | "piyano" | "glitch";
+type RecordedSound = Exclude<TypingSound, "none" | SynthSound>;
 
-const PACKS: Record<Exclude<TypingSound, "none">, Pack> = {
+const PACKS: Record<RecordedSound, Pack> = {
   daktilo: {
     file: "/sounds/typing/typewriter.wav",
     pitch: 0.04,
@@ -73,12 +75,18 @@ const PACKS: Record<Exclude<TypingSound, "none">, Pack> = {
 };
 
 // Levels per sound, so switching doesn't jump in loudness.
-const LEVEL: Record<Exclude<TypingSound, "none">, number> = {
+const LEVEL: Record<RecordedSound, number> = {
   daktilo: 0.75,
   mekanik: 0.8,
   tiklama: 0.7,
   yumusak: 0.8,
   kalem: 0.6,
+};
+
+const SYNTH: Record<SynthSound, { wave: OscillatorType; frequency: number; duration: number }> = {
+  arcade: { wave: "square", frequency: 520, duration: 0.055 },
+  piyano: { wave: "triangle", frequency: 330, duration: 0.2 },
+  glitch: { wave: "sawtooth", frequency: 180, duration: 0.07 },
 };
 
 let context: AudioContext | null = null;
@@ -111,11 +119,11 @@ function load(ac: AudioContext, file: string) {
   return pending;
 }
 
-// Fetch a sound ahead of the first key, so the first press isn't silent.
+// Fetch a recorded sound ahead of the first key. Synth sounds need no preload.
 export function preloadSound(sound: TypingSound) {
-  if (sound === "none") return;
+  if (sound === "none" || sound in SYNTH) return;
   const ac = audio();
-  if (ac) void load(ac, PACKS[sound].file);
+  if (ac) void load(ac, PACKS[sound as RecordedSound].file);
 }
 
 const vary = (amount: number) => 1 + (Math.random() * 2 - 1) * amount;
@@ -139,11 +147,32 @@ function play(ac: AudioContext, buffer: AudioBuffer, take: Take, at: number, gai
   source.onended = () => level.disconnect();
 }
 
+function playSynth(ac: AudioContext, sound: SynthSound, key: KeyKind, volume: number) {
+  const profile = SYNTH[sound];
+  const multiplier = key === "space" ? 0.72 : key === "enter" ? 1.35 : key === "backspace" ? 0.58 : 1;
+  const now = ac.currentTime + 0.001;
+  const oscillator = ac.createOscillator();
+  const gain = ac.createGain();
+  oscillator.type = profile.wave;
+  oscillator.frequency.setValueAtTime(profile.frequency * multiplier, now);
+  if (sound === "glitch") oscillator.frequency.exponentialRampToValueAtTime(profile.frequency * multiplier * 0.55, now + profile.duration);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, volume * 0.18), now + 0.006);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + profile.duration);
+  oscillator.connect(gain).connect(ac.destination);
+  oscillator.start(now);
+  oscillator.stop(now + profile.duration + 0.01);
+}
+
 export function playKey(sound: TypingSound, key: KeyKind, volume: number) {
   if (sound === "none" || volume <= 0) return;
   const ac = audio();
   if (!ac) return;
-  const pack = PACKS[sound];
+  if (sound in SYNTH) {
+    playSynth(ac, sound as SynthSound, key, volume);
+    return;
+  }
+  const pack = PACKS[sound as RecordedSound];
   const takes = pack.takes[key] ?? (key === "space" ? undefined : pack.takes.char);
   if (!takes) return;
   const asked = performance.now();
@@ -152,7 +181,7 @@ export function playKey(sound: TypingSound, key: KeyKind, volume: number) {
     // A sound that arrives late would only confuse; drop it.
     if (!buffer || performance.now() - asked > 250) return;
     const at = ac.currentTime + 0.001;
-    const gain = volume * LEVEL[sound] * vary(0.12);
+    const gain = volume * LEVEL[sound as RecordedSound] * vary(0.12);
     play(ac, buffer, pick(sound, key, takes), at, gain, vary(pack.pitch));
     const bell = pack.takes.bell;
     if (key === "enter" && bell) play(ac, buffer, bell[0], at + 0.12, gain * 0.7, 1);

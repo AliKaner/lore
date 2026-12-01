@@ -5,6 +5,7 @@ import { EB_Garamond, Literata } from "next/font/google";
 import { ConvexAuthNextjsServerProvider } from "@/lib/convexAuth";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { WritingRoomPanel } from "@/components/WritingRoom";
 import OfflineNotice from "@/components/OfflineNotice";
 import ServiceWorker from "@/components/ServiceWorker";
 import ToastProvider from "@/components/Toaster";
@@ -119,6 +120,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <Header />
                 <div className="flex-1 overflow-x-clip">{children}</div>
                 <Footer />
+                <WritingRoomPanel />
                 <OfflineNotice />
                 <ServiceWorker />
               </ToastProvider>

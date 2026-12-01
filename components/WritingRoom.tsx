@@ -38,20 +38,15 @@ function useNow(active: boolean) {
   return now;
 }
 
-export default function WritingRoom({ words }: { words: number }) {
-  const { t } = useI18n();
-  const showToast = useToast();
+// Reports live progress while actually writing a chapter: mount this
+// (invisible) wherever a live word count is available. The room button
+// below is pure display/management and never heartbeats itself, so it can
+// be shown in several places (the header, a chapter's toolbar) without
+// racing to report different word counts.
+export function RoomHeartbeat({ words }: { words: number }) {
   const room = useQuery(api.rooms.mine, {});
-  const create = useMutation(api.rooms.create);
-  const join = useMutation(api.rooms.join);
-  const leave = useMutation(api.rooms.leave);
   const heartbeat = useMutation(api.rooms.heartbeat);
-
-  const [open, setOpen] = useState(false);
-  const [joinCode, setJoinCode] = useState(codeFromUrl);
-  const [busy, setBusy] = useState(false);
   const wordsRef = useRef(words);
-  const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     wordsRef.current = words;
@@ -62,6 +57,26 @@ export default function WritingRoom({ words }: { words: number }) {
     const timer = window.setInterval(() => void heartbeat({ words: wordsRef.current }), HEARTBEAT_MS);
     return () => window.clearInterval(timer);
   }, [room, heartbeat]);
+
+  return null;
+}
+
+// The room button: create, join or leave, shown in the header so it's
+// reachable from anywhere. `words` only seeds a freshly created or joined
+// room's starting count — pass the live count when one is at hand (e.g.
+// while already writing a chapter), otherwise it defaults to 0.
+export default function WritingRoom({ words = 0 }: { words?: number }) {
+  const { t } = useI18n();
+  const showToast = useToast();
+  const room = useQuery(api.rooms.mine, {});
+  const create = useMutation(api.rooms.create);
+  const join = useMutation(api.rooms.join);
+  const leave = useMutation(api.rooms.leave);
+
+  const [open, setOpen] = useState(false);
+  const [joinCode, setJoinCode] = useState(codeFromUrl);
+  const [busy, setBusy] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;

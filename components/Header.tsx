@@ -10,6 +10,7 @@ import { levelInfo } from "@/lib/levels";
 import { useCommunityOpen } from "@/lib/community";
 import Wordmark from "@/components/Wordmark";
 import NotificationBell from "@/components/NotificationBell";
+import WritingRoom from "@/components/WritingRoom";
 import { ThemeButton } from "@/components/ThemePicker";
 import { LanguageSwitch, useT } from "@/lib/i18n";
 
@@ -88,6 +89,9 @@ export default function Header() {
         </Authenticated>
       </div>
       <div className="flex items-center gap-2 text-sm">
+        <Authenticated>
+          <WritingRoom />
+        </Authenticated>
         <LanguageSwitch />
         <ThemeButton />
         <AuthLoading>

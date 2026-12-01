@@ -14,7 +14,7 @@ import {
 import Link from "next/link";
 import { ArrowLeft, BookOpen, History as HistoryIcon, Scissors, Sparkles, StickyNote } from "lucide-react";
 import WritingSprint from "@/components/WritingSprint";
-import WritingRoom, { WritingRoomPanel } from "@/components/WritingRoom";
+import { RoomHeartbeat } from "@/components/WritingRoom";
 import { errorText } from "@/components/entity/shared";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
@@ -545,7 +545,7 @@ export default function ChapterForm({
           </div>
           <WritingGoalBadge />
           <WritingSprint words={words} />
-          <WritingRoom words={words} />
+          <RoomHeartbeat words={words} />
           <PaperPicker paper={paper} pages={pageLayout.pages} onChoose={choosePaper} />
           <WritingModeMenu modes={modes} onChange={changeModes} />
           {modes.editorial && <EditorialSettings />}
@@ -836,7 +836,6 @@ export default function ChapterForm({
           }}
         />
       )}
-      <WritingRoomPanel />
       <HistoryDrawer
         chapterId={savedChapterId}
         open={historyOpen}

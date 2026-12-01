@@ -43,6 +43,7 @@ import { ThemeButton } from "@/components/ThemePicker";
 import { WritingGoalBadge } from "@/components/Goals";
 import WritingInsights from "@/components/WritingInsights";
 import WritingNudge from "@/components/WritingNudge";
+import StoryOverview from "@/components/StoryOverview";
 import { todayTitle } from "@/lib/localized";
 import { intlLocale, useI18n, type Locale } from "@/lib/i18n";
 import { useOnline } from "@/lib/useOnline";
@@ -174,7 +175,8 @@ export default function ChapterForm({
   const [editorKey, setEditorKey] = useState(0);
   const [notes, setNotes] = useState<NoteEntry[]>([]);
   const [notesOpen, setNotesOpen] = useState(false);
-
+  const [overviewOpen, setOverviewOpen] = useState(false);
+  const [draftChapterSummary, setDraftChapterSummary] = useState("");
   // Page view: the text on sheets of a real paper size.
   const [paper, choosePaper] = usePaperChoice();
   const [modes, changeModes] = useWritingModes();
@@ -549,6 +551,20 @@ export default function ChapterForm({
           <WritingSprint words={words} />
           <PaperPicker paper={paper} pages={pageLayout.pages} onChoose={choosePaper} />
           <WritingModeMenu modes={modes} onChange={changeModes} />
+          {isOwner && book && (
+            <button
+              type="button"
+              onClick={() => setOverviewOpen(true)}
+              title={t("Hikâye özeti ve adımları")}
+              aria-label={t("Hikâye özeti ve adımları")}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 4.5h12M4 9.5h8M4 14.5h5" />
+                <path d="m13.5 13.5 1.5 1.5 3-3" />
+              </svg>
+            </button>
+          )}
           {modes.editorial && <EditorialSettings />}
           <span className="hidden text-xs tabular-nums text-muted xl:inline">
             {t("{n} kelime", { n: num(words) })}
@@ -818,6 +834,17 @@ export default function ChapterForm({
           onClose={() => setWorldOpen(false)}
           openId={worldEntity}
           onOpenId={setWorldEntity}
+        />
+      )}
+      {isOwner && book && (
+        <StoryOverview
+          book={book}
+          chapterId={savedChapterId}
+          chapterTitle={title}
+          draftChapterSummary={draftChapterSummary}
+          onDraftChapterSummaryChange={setDraftChapterSummary}
+          open={overviewOpen}
+          onClose={() => setOverviewOpen(false)}
         />
       )}
       {me && (

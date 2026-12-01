@@ -33,14 +33,17 @@ export default function ChooseKindPage() {
       <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {KIND_ORDER.filter((kind) => kind !== "book").map((kind) => {
           const cfg = kinds[kind];
+          const featured = kind === "book";
           return (
-            <li key={kind}>
+            <li key={kind} className={featured ? "lg:col-span-4" : undefined}>
               <NewBookButton
                 kind={kind}
-                className="flex h-full w-full flex-col gap-3 rounded-lg border border-border bg-surface p-6 text-left transition-colors hover:border-accent disabled:opacity-60"
+                className={`flex h-full w-full flex-col gap-3 rounded-lg border border-border bg-surface p-6 text-left transition-colors hover:border-accent disabled:opacity-60 ${
+                  featured ? "lg:min-h-48 lg:flex-row lg:items-end lg:justify-between lg:gap-10" : ""
+                }`}
               >
                 <span className="font-display text-2xl">{cfg.label}</span>
-                <span className="text-sm leading-relaxed text-muted">{cfg.pitch}</span>
+                <span className={`text-sm leading-relaxed text-muted ${featured ? "lg:max-w-2xl" : ""}`}>{cfg.pitch}</span>
                 <span className="mt-auto pt-2 text-sm font-medium text-accent">
                   {cfg.firstUnitCta} →
                 </span>

@@ -51,6 +51,7 @@ export default function ChapterPage({
   const me = useQuery(api.users.me);
   const book = useQuery(api.books.get, { bookId });
   const role = useQuery(api.members.myRole, { bookId });
+  const planCards = useQuery(api.planCards.list, { bookId });
   const markRead = useMutation(api.reading.markChapterRead);
   const markCanonical = useMutation(api.chapters.markCanonical);
   const showToast = useToast();
@@ -140,6 +141,7 @@ export default function ChapterPage({
   const ownsBook = me?._id === book?.ownerId;
   const isBookOwner = ownsBook || role === "coauthor";
   const cfg = localizedCfg;
+  const chapterPlan = planCards?.find((card) => card.chapterId === chapterId);
   const writeNextLabel = isBookOwner
     ? cfg.continueCta
     : (communityOpen || !!book?.classic) && book?.visibility === "public" && book && isOpenToBranches(book)
@@ -187,6 +189,12 @@ export default function ChapterPage({
             />
           )}
         </p>
+      )}
+      {isBookOwner && chapterPlan?.synopsis && (
+        <section className="mb-6 rounded-2xl border border-border bg-surface px-4 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{t("Bölüm özeti")}</p>
+          <p className="mt-1 text-sm leading-relaxed text-foreground/80">{chapterPlan.synopsis}</p>
+        </section>
       )}
 
       <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">

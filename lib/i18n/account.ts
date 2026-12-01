@@ -77,6 +77,8 @@ export const ACCOUNT: Record<string, Entry> = {
   "Yazdıkça taslağın kendiliğinden kaydedilir": "Your draft saves itself as you write",
   "Notların ve gizli yazıların yalnızca sana görünür": "Your notes and private writing are visible only to you",
   "İstersen bir oda açıp arkadaşlarınla aynı anda yazarsın": "Open a room and write alongside friends at the same time, if you like",
+  "Bir bölümü bitirince hikâyen dallanabilir, tek bir sonla bitmek zorunda değil": "Once you finish a chapter your story can branch — it doesn't have to end with just one ending",
+  "İstersen bir kitabı ortak yazarlarla toplu da yazarsın": "You can also write a book collectively, with co-authors, if you like",
   "Okurken altını çizdiklerin Alıntılarım'da birikir": "What you underline while reading collects in My quotes",
   "Kullanıcı adı çok kısa.": "The username is too short.",
   "Kullanıcı adı çok uzun.": "The username is too long.",

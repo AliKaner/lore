@@ -110,7 +110,8 @@ function SpeedPreview() {
 const promises = [
   "Kullanıcı adın ve şifrenle her cihazdan girersin",
   "Yazdıkça taslağın kendiliğinden kaydedilir",
-  "Notların ve gizli yazıların yalnızca sana görünür",
+  "Bir bölümü bitirince hikâyen dallanabilir, tek bir sonla bitmek zorunda değil",
+  "İstersen bir kitabı ortak yazarlarla toplu da yazarsın",
   "İstersen bir oda açıp arkadaşlarınla aynı anda yazarsın",
   "Okurken altını çizdiklerin Alıntılarım'da birikir",
 ];

@@ -191,4 +191,54 @@ export const LANDING: Record<string, Entry> = {
   // Closing
   "İlk sayfanı bu akşam yaz.": "Write your first page tonight.",
   "Alt bağlantılar": "Footer links",
+
+  // Reading tools feature row
+  "Okuma ekranı: bir satırın altı çizili, sağda ayraç, alt çizgi ve postit düğmeleri, altta kaydedilen bir alıntı":
+    "The reading screen: a line underlined, a bookmark/underline/post-it stack on the right, a saved quote below",
+  "3. bölüm — okurken": "Chapter 3 — while reading",
+  "Fenerin ışığı üçüncü kez döndüğünde ": "When the lighthouse beam swept round for the third time, ",
+  "Selin iskelede bağlı teknenin gitmiş olduğunu fark etti.": "Selin noticed the boat moored at the dock was gone.",
+  "Halat suda yüzüyordu.": "The rope floated on the water.",
+  "“…teknenin gitmiş olduğunu fark etti.”": "“…noticed the boat was gone.”",
+  "Alıntılarım →": "My quotes →",
+  "Okurken": "While reading",
+  "Bir satırın altını çiz, kalsın.": "Underline a line, and keep it.",
+  "Sağda seni izleyen bir çizgi: üstüne tıkla, ayraç bırak, bir satırın altını çiz ya da renkli bir postit yapıştır. Hepsi sana özel — altını çizdiklerin “Alıntılarım”da birikir, kimse başkasının postitini görmez.":
+    "A ruler on the right follows you down the page: tap it to drop a bookmark, underline a line, or stick on a coloured post-it. All private to you — what you underline collects in “My quotes”, and nobody sees anyone else's post-its.",
+
+  // Write-together rooms feature row
+  "Yazma odası: üç yazarın ilerleme çubuğu ve kelime sayısı; kimse birbirinin metnini görmüyor":
+    "A writing room: three writers' progress bars and word counts; nobody sees anyone else's text",
+  "Kimse kimsenin yazdığını görmez; yalnızca ilerleme paylaşılır.": "Nobody sees what anyone else writes; only the progress is shared.",
+  "Birlikte yazanlar için": "For writing together",
+  "Aynı anda yaz,": "Write at the same time,",
+  "kimse metnini görmesin.": "let nobody see your text.",
+  "Bir oda aç, kodunu arkadaşlarına gönder; en fazla beş kişi aynı anda yazar. Kimse kimsenin kelimesini okumaz — yalnızca ne kadar yazdığınız, yan yana, canlı olarak görünür.":
+    "Open a room and send its code to your friends; up to five people write at once. Nobody reads anyone else's words — only how much you've each written shows, side by side, live.",
+
+  // The rest, in a compact grid
+  "Yazma modları": "Writing modes",
+  "Daktilo, odak, arcade, editoryal ya da zen modu; her birinin kendi yazma sesi var.":
+    "Typewriter, focus, arcade, editorial or zen mode; each with its own typing sound.",
+  "Sprint ve seri": "Sprints and streaks",
+  "Süreli sprintler, günlük yazma hedefi, kesintisiz seri ve rozetler.":
+    "Timed sprints, a daily writing goal, an unbroken streak and badges.",
+  "Pano ve harita": "Boards and maps",
+  "Not, yapılacaklar, zaman çizelgesi, bölüm haritası ve kaynak bağlantıların bir kenarda dursun.":
+    "Keep notes, a to-do list, a timeline, a branch map and research links right beside you.",
+  "Beta okurlar": "Beta readers",
+  "Yayınlamadan önce güvendiğin okurlara göster; önerdikleri değişikliği görüp birleştir.":
+    "Show it to readers you trust before publishing; review their suggested changes and merge them.",
+  "Dışa ve içe aktar": "Export and import",
+  "EPUB ve Word olarak dışa aktar; Word, Google Docs ya da düz metinden içe aktar.":
+    "Export as EPUB and Word; import from Word, Google Docs or plain text.",
+  "Yazım ve okuma yardımcıları": "Writing and reading aids",
+  "Yazım denetimi, biyonik okuma, akışla okuma ve sesli okuma.":
+    "Spell check, bionic reading, flow reading and read-aloud.",
+  "Kendi kapağı, kendi rafı": "Its own cover, its own shelf",
+  "Her tür kendi cilt malzemesiyle bir kapak alır; kitaplığını sırtlarıyla da görebilirsin.":
+    "Every kind gets a cover in its own binding material; you can see your shelf by its spines too.",
+  "Bir dünya kur": "Build a world",
+  "Karakterler, mekânlar, zaman çizelgesi ve aralarındaki ilişkiler — her kitabında seninle.":
+    "Characters, places, a timeline and the relations between them — with you in every book.",
 };

@@ -405,6 +405,85 @@ function ReaderMock({ t }: { t: T }) {
 const mockCard =
   "rounded-lg border border-border bg-surface p-7 shadow-[0_30px_70px_-45px_rgba(15,25,57,0.5)]";
 
+function ReadingToolsMock({ t }: { t: T }) {
+  return (
+    <div
+      role="img"
+      aria-label={t("Okuma ekranı: bir satırın altı çizili, sağda ayraç, alt çizgi ve postit düğmeleri, altta kaydedilen bir alıntı")}
+      className={`${mockCard} relative`}
+    >
+      <span className="text-[11px] uppercase tracking-wider text-muted">{t("3. bölüm — okurken")}</span>
+      <p className="mt-4 max-w-[85%] font-serif text-[16px] leading-[1.9] text-foreground/90">
+        {t("Fenerin ışığı üçüncü kez döndüğünde ")}
+        <span className="underline decoration-2 decoration-sapphire underline-offset-4">
+          {t("Selin iskelede bağlı teknenin gitmiş olduğunu fark etti.")}
+        </span>{" "}
+        {t("Halat suda yüzüyordu.")}
+      </p>
+      <div aria-hidden="true" className="absolute right-6 top-16 flex flex-col gap-2.5">
+        <span className="flex size-8 items-center justify-center rounded-full border border-border bg-surface shadow-sm">
+          <span className="size-2.5 rotate-45 bg-caramel" />
+        </span>
+        <span className="flex size-8 items-center justify-center rounded-full border border-sapphire/60 bg-sapphire-soft shadow-sm">
+          <span className="h-0.5 w-3.5 rounded-full bg-sapphire" />
+        </span>
+        <span className="flex size-8 items-center justify-center rounded-full border border-border bg-surface shadow-sm">
+          <span className="grid grid-cols-2 gap-0.5">
+            <span className="size-1 rounded-full bg-caramel" />
+            <span className="size-1 rounded-full bg-sapphire" />
+            <span className="size-1 rounded-full bg-[#d9667f]" />
+            <span className="size-1 rounded-full bg-[#6f9c7d]" />
+          </span>
+        </span>
+      </div>
+      <div className="mt-7 flex items-center gap-3 rounded-sm border-l-2 border-sapphire bg-sapphire-soft/60 px-3.5 py-2.5">
+        <span className="font-serif text-[14px] italic leading-snug text-foreground/85">
+          {t("“…teknenin gitmiş olduğunu fark etti.”")}
+        </span>
+        <span className="ml-auto shrink-0 text-xs font-medium text-accent">{t("Alıntılarım →")}</span>
+      </div>
+    </div>
+  );
+}
+
+function RoomMock({ t }: { t: T }) {
+  const writers = [
+    { name: t("Sen"), words: 412, share: 0.78 },
+    { name: "Deniz Aksoy", words: 290, share: 0.55 },
+    { name: "Mert Kaya", words: 530, share: 1 },
+  ];
+  return (
+    <div
+      role="img"
+      aria-label={t("Yazma odası: üç yazarın ilerleme çubuğu ve kelime sayısı; kimse birbirinin metnini görmüyor")}
+      className={mockCard}
+    >
+      <div className="flex items-center justify-between gap-3 text-[11px]">
+        <span className="uppercase tracking-wider text-muted">{t("Oda")}</span>
+        <span className="rounded-full border border-dashed border-border-hover px-2.5 py-1 font-display tracking-[0.2em] text-foreground">
+          7F3K2A
+        </span>
+      </div>
+      <ul className="mt-5 flex flex-col gap-4">
+        {writers.map((writer) => (
+          <li key={writer.name}>
+            <div className="mb-1.5 flex items-center justify-between text-[14px]">
+              <span className="font-serif font-medium">{writer.name}</span>
+              <span className="text-xs tabular-nums text-muted">{t("{n} kelime", { n: writer.words })}</span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-border">
+              <div className="h-full rounded-full bg-accent" style={{ width: `${writer.share * 100}%` }} />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-5 text-xs leading-relaxed text-muted">
+        {t("Kimse kimsenin yazdığını görmez; yalnızca ilerleme paylaşılır.")}
+      </p>
+    </div>
+  );
+}
+
 function InterviewMock({ t }: { t: T }) {
   return (
     <div
@@ -490,6 +569,17 @@ function FeatureRow({
     </div>
   );
 }
+
+const extraFeatures: { title: string; body: string }[] = [
+  { title: "Yazma modları", body: "Daktilo, odak, arcade, editoryal ya da zen modu; her birinin kendi yazma sesi var." },
+  { title: "Sprint ve seri", body: "Süreli sprintler, günlük yazma hedefi, kesintisiz seri ve rozetler." },
+  { title: "Pano ve harita", body: "Not, yapılacaklar, zaman çizelgesi, bölüm haritası ve kaynak bağlantıların bir kenarda dursun." },
+  { title: "Beta okurlar", body: "Yayınlamadan önce güvendiğin okurlara göster; önerdikleri değişikliği görüp birleştir." },
+  { title: "Dışa ve içe aktar", body: "EPUB ve Word olarak dışa aktar; Word, Google Docs ya da düz metinden içe aktar." },
+  { title: "Yazım ve okuma yardımcıları", body: "Yazım denetimi, biyonik okuma, akışla okuma ve sesli okuma." },
+  { title: "Kendi kapağı, kendi rafı", body: "Her tür kendi cilt malzemesiyle bir kapak alır; kitaplığını sırtlarıyla da görebilirsin." },
+  { title: "Bir dünya kur", body: "Karakterler, mekânlar, zaman çizelgesi ve aralarındaki ilişkiler — her kitabında seninle." },
+];
 
 const faqs: { q: string; a: string; only?: "open" | "closed" }[] = [
   {
@@ -780,6 +870,35 @@ export default async function Landing() {
             >
               {t("Bir karakteri ya da mekânı bir kez oluştur, görseliyle birlikte istediğin kitaba paket gibi ekle. Aynı liman, aynı kaptan — bütün evreninde tutarlı.")}
             </FeatureRow>
+          </div>
+        </section>
+
+        <section className="bg-surface pb-24 sm:pb-32">
+          <SectionThread />
+          <div className={`${container} mt-12 flex flex-col gap-24 sm:gap-32`}>
+            <FeatureRow
+              label={t("Okurken")}
+              title={t("Bir satırın altını çiz, kalsın.")}
+              visual={<ReadingToolsMock t={t} />}
+            >
+              {t("Sağda seni izleyen bir çizgi: üstüne tıkla, ayraç bırak, bir satırın altını çiz ya da renkli bir postit yapıştır. Hepsi sana özel — altını çizdiklerin “Alıntılarım”da birikir, kimse başkasının postitini görmez.")}
+            </FeatureRow>
+            <FeatureRow
+              label={t("Birlikte yazanlar için")}
+              title={<>{t("Aynı anda yaz,")} <em>{t("kimse metnini görmesin.")}</em></>}
+              visual={<RoomMock t={t} />}
+              flip
+            >
+              {t("Bir oda aç, kodunu arkadaşlarına gönder; en fazla beş kişi aynı anda yazar. Kimse kimsenin kelimesini okumaz — yalnızca ne kadar yazdığınız, yan yana, canlı olarak görünür.")}
+            </FeatureRow>
+            <div className="reveal grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+              {extraFeatures.map((feature) => (
+                <div key={feature.title} className="flex flex-col gap-2 bg-surface p-6">
+                  <span className="font-serif text-[17px] font-medium">{t(feature.title)}</span>
+                  <span className="text-[14px] leading-relaxed text-muted">{t(feature.body)}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 

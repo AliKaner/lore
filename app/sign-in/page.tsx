@@ -111,6 +111,8 @@ const promises = [
   "Kullanıcı adın ve şifrenle her cihazdan girersin",
   "Yazdıkça taslağın kendiliğinden kaydedilir",
   "Notların ve gizli yazıların yalnızca sana görünür",
+  "İstersen bir oda açıp arkadaşlarınla aynı anda yazarsın",
+  "Okurken altını çizdiklerin Alıntılarım'da birikir",
 ];
 
 type Mode = "signIn" | "signUp";

@@ -543,9 +543,10 @@ export default function ChapterForm({
               {status.label}
             </span>
           </div>
+          <RoomHeartbeat words={words} />
+          <div className="flex min-w-0 items-center gap-2 overflow-x-auto sm:gap-3 [scrollbar-width:thin] [&>*]:shrink-0 [&>*]:whitespace-nowrap">
           <WritingGoalBadge />
           <WritingSprint words={words} />
-          <RoomHeartbeat words={words} />
           <PaperPicker paper={paper} pages={pageLayout.pages} onChoose={choosePaper} />
           <WritingModeMenu modes={modes} onChange={changeModes} />
           {modes.editorial && <EditorialSettings />}
@@ -645,6 +646,7 @@ export default function ChapterForm({
           >
             {submitting === "published" ? t("Yayınlanıyor…") : liveEdit ? t("Güncelle") : t("Yayınla")}
           </button>
+          </div>
         </div>
       </header>
 

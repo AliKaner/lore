@@ -130,8 +130,8 @@ export const LANDING: Record<string, Entry> = {
   "Resmî devamı": "The official continuation —",
   "sen": "you",
   "seçersin.": "choose it.",
-  "Bir bölümden kaç dal çıkarsa çıksın, kitabın ana hattını tek tıkla belirlersin. Uygunsuz bir dalı gizlemek de aynı kolaylıkta; bildirilen içerikler moderasyon ekranında seni bekler.":
-    "However many branches grow from a chapter, you set the book's main line in one click. Hiding an unsuitable branch is just as easy; reported content waits for you in moderation.",
+  "Bir bölümden kaç dal çıkarsa çıksın, kitabın ana hattını tek tıkla belirlersin. Uygunsuz bir dalı gizlemek de aynı kolaylıkta; bildirilen içerikler moderasyon ekranında seni bekler. İstersen bir kitabı tek başına değil, ortak yazarlarla toplu olarak da yazarsın — kim hangi bölümü yazdıysa adı orada kalır.":
+    "However many branches grow from a chapter, you set the book's main line in one click. Hiding an unsuitable branch is just as easy; reported content waits for you in moderation. If you'd rather not write a book alone, write it collectively with co-authors — whoever wrote a chapter stays credited for it.",
   "Paketler": "Packages",
   "Karakterlerin her kitapta seninle.": "Your characters, in every book.",
   "Bir karakteri ya da mekânı bir kez oluştur, görseliyle birlikte istediğin kitaba paket gibi ekle. Aynı liman, aynı kaptan — bütün evreninde tutarlı.":
@@ -240,6 +240,16 @@ export const LANDING: Record<string, Entry> = {
   "Evren: üç karakter arasındaki ilişkiler ve kitabın zaman çizelgesinden üç olay":
     "World: the relations between three characters and three events from the book's timeline",
   "Evren": "World",
+  "Toplu yazım": "Collective writing",
+  "Hiçbir hikâye tek bir sonla bitmek zorunda değil.": "No story has to end with just one ending.",
+  "Bir bölümü bitirdiğinde orada durmaz; istersen devamını sen yaz, istersen okurlarına bırak. Aynı bölümden onlarca farklı yön çıkabilir — hepsi yan yana durur.":
+    "Finishing a chapter isn't the end of it; continue it yourself, or leave it to your readers. Dozens of different directions can grow from the same chapter — all standing side by side.",
+  "Senin sesin hiç kaybolmaz.": "Your own voice never gets lost.",
+  "Hangi dalın hikâyenin resmî devamı sayılacağına her zaman sen karar verirsin. Başkalarının dalları eklenir, üstüne yazılmaz; uygunsuz bulduğunu gizlersin.":
+    "You always decide which branch counts as the story's official continuation. Other people's branches are added, never written over; you hide the ones you find unsuitable.",
+  "Birlikte büyüyen bir dünya.": "A world that grows together.",
+  "Karakterlerin ve mekânların her dalda aynı kalır. Bir okurun açtığı dal bile senin kurduğun dünyadan beslenir — hikâye çoğalır, dünya dağılmaz.":
+    "Your characters and places stay the same across every branch. Even a branch a reader opens draws on the world you built — the story multiplies, the world doesn't fall apart.",
   "kızı": "daughter",
   "tayfası": "crewmate",
   "Fener yapıldı": "The lighthouse was built",

@@ -623,6 +623,21 @@ function FeatureRow({
   );
 }
 
+const branchBenefits: { title: string; body: string }[] = [
+  {
+    title: "Hiçbir hikâye tek bir sonla bitmek zorunda değil.",
+    body: "Bir bölümü bitirdiğinde orada durmaz; istersen devamını sen yaz, istersen okurlarına bırak. Aynı bölümden onlarca farklı yön çıkabilir — hepsi yan yana durur.",
+  },
+  {
+    title: "Senin sesin hiç kaybolmaz.",
+    body: "Hangi dalın hikâyenin resmî devamı sayılacağına her zaman sen karar verirsin. Başkalarının dalları eklenir, üstüne yazılmaz; uygunsuz bulduğunu gizlersin.",
+  },
+  {
+    title: "Birlikte büyüyen bir dünya.",
+    body: "Karakterlerin ve mekânların her dalda aynı kalır. Bir okurun açtığı dal bile senin kurduğun dünyadan beslenir — hikâye çoğalır, dünya dağılmaz.",
+  },
+];
+
 const extraFeatures: { title: string; body: string }[] = [
   { title: "Yazma modları", body: "Daktilo, odak, arcade, editoryal ya da zen modu; her birinin kendi yazma sesi ve kendi rengi var." },
   { title: "Sprint ve seri", body: "Süreli sprintler, günlük yazma hedefi, kesintisiz seri ve rozetler." },
@@ -851,14 +866,6 @@ export default async function Landing() {
                       {t(cfg.label)}
                     </span>
                     <span className="text-[15px] leading-relaxed text-muted">{t(cfg.pitch)}</span>
-                    <ul className="mt-auto flex flex-col gap-1.5 pt-3 text-sm text-foreground/80">
-                      {cfg.traits.map((trait) => (
-                        <li key={trait} className="flex gap-2.5">
-                          <span aria-hidden="true" className="mt-[7px] size-1.5 shrink-0 rotate-45 bg-caramel" />
-                          {t(trait)}
-                        </li>
-                      ))}
-                    </ul>
                   </li>
                 );
               })}
@@ -901,6 +908,14 @@ export default async function Landing() {
                 </p>
               )}
             </div>
+            <ul className="reveal grid gap-10 sm:grid-cols-3 sm:gap-8">
+              {branchBenefits.map((benefit) => (
+                <li key={benefit.title} className="flex flex-col gap-3 border-t-2 border-caramel pt-5">
+                  <span className="font-display text-2xl leading-tight">{t(benefit.title)}</span>
+                  <span className="text-[15px] leading-relaxed text-muted">{t(benefit.body)}</span>
+                </li>
+              ))}
+            </ul>
             <FeatureRow
               label={t("Yazmak")}
               title={t("Formu doldurma, doğrudan yaz.")}
@@ -914,7 +929,7 @@ export default async function Landing() {
               visual={<MainLineMock t={t} />}
               flip
             >
-              {t("Bir bölümden kaç dal çıkarsa çıksın, kitabın ana hattını tek tıkla belirlersin. Uygunsuz bir dalı gizlemek de aynı kolaylıkta; bildirilen içerikler moderasyon ekranında seni bekler.")}
+              {t("Bir bölümden kaç dal çıkarsa çıksın, kitabın ana hattını tek tıkla belirlersin. Uygunsuz bir dalı gizlemek de aynı kolaylıkta; bildirilen içerikler moderasyon ekranında seni bekler. İstersen bir kitabı tek başına değil, ortak yazarlarla toplu olarak da yazarsın — kim hangi bölümü yazdıysa adı orada kalır.")}
             </FeatureRow>
             <FeatureRow
               label={t("Paketler")}
@@ -945,7 +960,7 @@ export default async function Landing() {
               {t("Sağda seni izleyen bir çizgi: üstüne tıkla, ayraç bırak, bir satırın altını çiz ya da renkli bir postit yapıştır. Hepsi sana özel — altını çizdiklerin “Alıntılarım”da birikir, kimse başkasının postitini görmez.")}
             </FeatureRow>
             <FeatureRow
-              label={t("Birlikte yazanlar için")}
+              label={t("Toplu yazım")}
               title={<>{t("Aynı anda yaz,")} <em>{t("kimse metnini görmesin.")}</em></>}
               visual={<RoomMock t={t} />}
               flip

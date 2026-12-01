@@ -944,6 +944,11 @@ export default async function Landing() {
             )}
             <Link href="/sign-in" className="hover:text-foreground">{t("Giriş yap")}</Link>
             <a href="#sss" className="hover:text-foreground">{t("SSS")}</a>
+            <Link href="/privacy" className="hover:text-foreground">{t("Gizlilik")}</Link>
+            <Link href="/terms" className="hover:text-foreground">{t("Kullanım şartları")}</Link>
+            <a href="https://alikaner.com" target="_blank" rel="noreferrer" className="hover:text-foreground">
+              {t("Ali Kaner tarafından yapıldı")}
+            </a>
           </nav>
           <span className="text-sm text-muted">© 2026 Booktions</span>
         </div>

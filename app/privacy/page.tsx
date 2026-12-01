@@ -1,0 +1,166 @@
+"use client";
+
+import Link from "next/link";
+import { useI18n } from "@/lib/i18n";
+
+const UPDATED = { tr: "30 Kasım 2026", en: "30 November 2026" };
+
+const TEXT = {
+  tr: {
+    title: "Gizlilik Politikası",
+    intro:
+      "Booktions, yazdıklarını ve bilgilerini olabildiğince azıyla, olabildiğince şeffaf şekilde saklar. Bu sayfa ne topladığımızı, neden topladığımızı ve nasıl kullandığımızı anlatır.",
+    sections: [
+      {
+        h: "Hesabın",
+        p: [
+          "Booktions'a katılmak için yalnızca bir kullanıcı adı ve şifre istenir; e-posta adresi istemeyiz. Şifren düz metin olarak hiçbir yerde saklanmaz; kimlik doğrulama altyapımız (Convex Auth) onu tek yönlü olarak hashler.",
+          "İstersen profiline bir biyografi, profil fotoğrafı ve bir arka plan görseli ekleyebilirsin; bunlar yalnızca sen ekleyip kaldırana kadar durur.",
+        ],
+      },
+      {
+        h: "Yazdıkların",
+        p: [
+          "Yazdığın her kitap, bölüm ve dünya kaydı (karakter, yer, olay…) sunucularımızda saklanır. Bir yazıyı “gizli” tuttuğun sürece onu yalnızca sen (ve eklediğin ortak yazarlar ya da beta okurlar) görür; “bağlantıyla açık” yaptığında bağlantısını bilen herkes okuyabilir.",
+          "Yüklediğin kapak ve dünya görselleri de aynı şekilde saklanır ve yalnızca o yazıyı görebilenlere gösterilir.",
+          "Bir yazıyı sildiğinde önce 30 gün çöp kutusunda bekler (bu sürede geri alabilirsin), sonra kalıcı olarak silinir.",
+        ],
+      },
+      {
+        h: "Birlikte yazma ve okuma",
+        p: [
+          "Ortak yazar ya da beta okur eklediğin kişiler, eklediğin yazıyı görür ve (izin verdiğin ölçüde) bölüm yazabilir ya da not bırakabilir.",
+          "“Birlikte yazma odaları”nda, odadaki diğer kişiler yalnızca o an kaç kelime yazdığını görür; yazdığın metnin kendisini hiçbir zaman görmezler.",
+          "Ayracın, altını çizdiğin satırlar (“Alıntılarım”) ve postitlerin tamamen sana özeldir; başka hiç kimse görmez.",
+        ],
+      },
+      {
+        h: "Herkese açık profilin",
+        p: [
+          "Herkese açık (gizli olmayan) yazıların, kullanıcı adın, rozetlerin ve seviyende, beğeni/yorum/takip gibi etkileşimlerin, giriş yapmış ya da yapmamış herkese görünür olabilir.",
+        ],
+      },
+      {
+        h: "Çerezler ve cihazında saklananlar",
+        p: [
+          "Üçüncü taraf reklam ya da takip çerezi kullanmıyoruz; Google Analytics, Meta Pixel gibi hiçbir izleme aracı yok.",
+          "Kullandığımız tek çerezler: oturumunu açık tutan kimlik doğrulama çerezi ve dil tercihini hatırlayan bir çerez.",
+          "Tarayıcının yerel depolamasında (localStorage) tema tercihin, pano ve raf görünümü gibi arayüz tercihlerin ve bağlantın koptuğunda kaybolmasın diye taslağının bir kopyası tutulur; bunlar cihazından çıkmaz.",
+        ],
+      },
+      {
+        h: "Verilerini nerede tutuyoruz",
+        p: [
+          "Verilerin, barındırma sağlayıcımız Convex'in Avrupa (eu-west) sunucularında tutulur.",
+        ],
+      },
+      {
+        h: "Haklarin",
+        p: [
+          "Hesap ayarlarından verilerini istediğin an indirebilir, düzenleyebilir ya da hesabını tamamen silebilirsin. Hesabını sildiğinde kişisel bilgilerin kaldırılır; başkalarının senin bölümünden devam ettiği dallar, yazarı “silinmiş hesap” olarak kalmaya devam eder.",
+        ],
+      },
+      {
+        h: "Değişiklikler",
+        p: [
+          "Bu politikayı değiştirirsek, güncellenme tarihini yukarıda güncelleriz. Önemli bir değişiklik olursa seni ayrıca bilgilendiririz.",
+        ],
+      },
+      {
+        h: "Bize ulaş",
+        p: ["Sorularını alikaner.com üzerinden bana ulaştırabilirsin."],
+      },
+    ],
+  },
+  en: {
+    title: "Privacy Policy",
+    intro:
+      "Booktions keeps as little about you as it can, and as openly as it can. This page explains what we collect, why, and how we use it.",
+    sections: [
+      {
+        h: "Your account",
+        p: [
+          "Joining Booktions only asks for a username and a password; we never ask for an email address. Your password is never stored as plain text anywhere; our authentication layer (Convex Auth) hashes it one-way.",
+          "You can optionally add a bio, a profile picture and a background image to your profile; these stay until you remove them yourself.",
+        ],
+      },
+      {
+        h: "What you write",
+        p: [
+          "Every book, chapter and world entry (character, place, event…) you write is stored on our servers. As long as a writing stays “private”, only you (and any co-authors or beta readers you add) can see it; once you make it “open by link”, anyone with the link can read it.",
+          "Covers and world images you upload are stored the same way, and shown only to whoever can already see that writing.",
+          "Deleting a writing moves it to trash for 30 days (you can still restore it), after which it's permanently removed.",
+        ],
+      },
+      {
+        h: "Writing and reading together",
+        p: [
+          "People you add as co-authors or beta readers can see the writing you added them to, and — to the extent you allow — write chapters or leave notes on it.",
+          "In “write-together rooms”, the other people in the room only ever see how many words you've written that session; they never see the words themselves.",
+          "Your bookmark, the lines you've underlined (“My quotes”) and your post-its are private to you; nobody else sees them.",
+        ],
+      },
+      {
+        h: "Your public profile",
+        p: [
+          "Your public (non-private) writings, username, badges and level, and interactions like likes, comments and follows, may be visible to anyone, signed in or not.",
+        ],
+      },
+      {
+        h: "Cookies and what stays on your device",
+        p: [
+          "We don't use third-party advertising or tracking cookies; there's no Google Analytics, Meta Pixel or similar tracker.",
+          "The only cookies we set are the authentication cookie that keeps you signed in, and one that remembers your language choice.",
+          "Your browser's local storage keeps your theme choice, interface preferences like board and shelf view, and a local copy of your draft so it survives a dropped connection; none of this leaves your device.",
+        ],
+      },
+      {
+        h: "Where your data lives",
+        p: ["Your data is stored with our hosting provider, Convex, on servers in the EU (eu-west)."],
+      },
+      {
+        h: "Your rights",
+        p: [
+          "From your account settings you can export, edit, or permanently delete your data at any time. Deleting your account removes your personal information; branches others wrote from your chapters keep existing, with the author shown as a deleted account.",
+        ],
+      },
+      {
+        h: "Changes",
+        p: ["If we change this policy, we'll update the date above, and let you know directly for anything significant."],
+      },
+      {
+        h: "Reach us",
+        p: ["You can reach me through alikaner.com with any questions."],
+      },
+    ],
+  },
+};
+
+export default function PrivacyPage() {
+  const { locale } = useI18n();
+  const text = TEXT[locale];
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
+      <Link href="/" className="text-sm text-muted hover:text-foreground">
+        ← Booktions
+      </Link>
+      <h1 className="mt-4 font-display text-4xl tracking-tight">{text.title}</h1>
+      <p className="mt-1 text-xs text-muted">{locale === "tr" ? `Son güncelleme: ${UPDATED.tr}` : `Last updated: ${UPDATED.en}`}</p>
+      <p className="mt-5 text-[15px] leading-relaxed text-muted">{text.intro}</p>
+      <div className="mt-8 flex flex-col gap-7">
+        {text.sections.map((section) => (
+          <section key={section.h}>
+            <h2 className="font-display text-xl">{section.h}</h2>
+            <div className="mt-2 flex flex-col gap-2.5">
+              {section.p.map((paragraph, i) => (
+                <p key={i} className="text-[15px] leading-relaxed">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </main>
+  );
+}

@@ -561,7 +561,6 @@ export default function ChapterForm({
             className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
           >
             <StickyNote aria-hidden="true" className="h-4 w-4 text-caramel" />
-            <span className="hidden lg:inline">{t("Notlar")}</span>
             {notes.length > 0 && (
               <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-caramel-soft px-1.5 text-center text-[11px] font-semibold text-foreground">
                 {notes.length}
@@ -577,7 +576,6 @@ export default function ChapterForm({
               className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
             >
               <Sparkles aria-hidden="true" className="h-4 w-4 text-sapphire" />
-              <span className="hidden lg:inline">{t("Evren")}</span>
               {names.length > 0 && (
                 <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-sapphire-soft px-1.5 text-center text-[11px] font-semibold text-foreground">
                   {names.length}
@@ -593,7 +591,6 @@ export default function ChapterForm({
             className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
           >
             <HistoryIcon aria-hidden="true" className="h-4 w-4" />
-            <span className="hidden xl:inline">{t("Geçmiş")}</span>
           </button>
           {savedChapterId && (
             <button
@@ -609,7 +606,6 @@ export default function ChapterForm({
               className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground disabled:opacity-50"
             >
               <BookOpen aria-hidden="true" className="h-4 w-4" />
-              <span className="hidden lg:inline">{t("Oku")}</span>
             </button>
           )}
           {savedChapterId && (
@@ -622,7 +618,6 @@ export default function ChapterForm({
               className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground disabled:opacity-50"
             >
               <Scissors aria-hidden="true" className="h-4 w-4" />
-              <span className="hidden 2xl:inline">{splitting ? t("Bölünüyor…") : t("Böl")}</span>
             </button>
           )}
           <ThemeButton />

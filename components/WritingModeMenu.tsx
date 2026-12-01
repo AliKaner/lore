@@ -92,7 +92,6 @@ export default function WritingModeMenu({
         }`}
       >
         <Feather aria-hidden="true" className="h-4 w-4" />
-        <span className="hidden xl:inline">{t("Mod")}</span>
         <span className="sr-only">{t("Yazma modu")}</span>
       </button>
       {open && (

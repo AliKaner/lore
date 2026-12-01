@@ -72,8 +72,7 @@ export default function PaperPicker({
         }`}
       >
         <SheetIcon paper={paper} />
-        <span className="hidden sm:inline">{paper ? paper.label : t("Sayfa")}</span>
-        {paper && <span className="hidden text-xs tabular-nums text-muted xl:inline">· {t("{n} sayfa", { n: pages })}</span>}
+        {paper && <span className="hidden text-xs tabular-nums text-muted xl:inline">{t("{n} sayfa", { n: pages })}</span>}
       </button>
       {open && (
         <div

@@ -74,7 +74,7 @@ export function BookSettingsButton({ book }: { book: Doc<"books"> }) {
         }`}
       >
         <Settings aria-hidden="true" className="h-4 w-4" />
-        {untitled && <span className="hidden text-foreground lg:inline">{t("Ad ver")}</span>}
+        {untitled && <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-caramel" />}
       </button>
       {open && (
         <>

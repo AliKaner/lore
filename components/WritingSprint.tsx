@@ -127,7 +127,6 @@ export default function WritingSprint({ words }: { words: number }) {
           }`}
         >
           <Timer aria-hidden="true" className="h-4 w-4" />
-          <span className="hidden 2xl:inline">{t("Sprint")}</span>
         </button>
       )}
 

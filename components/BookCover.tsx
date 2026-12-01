@@ -217,17 +217,34 @@ export default function BookCover({
     <div
       role="img"
       aria-label={title}
-      style={{ background: swatch.bg, color: swatch.ink }}
-      className={`@container relative flex flex-col overflow-hidden ${className ?? ""}`}
+      style={{ color: swatch.ink }}
+      className={`@container group/book relative overflow-visible ${className ?? ""}`}
     >
-      <Texture material={material} />
-      <CoverEdges material={material} swatch={swatch} />
-      <div className="relative flex flex-1 flex-col items-center justify-center px-[12cqw] text-center">
-        <span aria-hidden="true" className="mb-[6cqw] h-px w-[28cqw]" style={{ background: swatch.rule }} />
-        <p className="font-display text-[13cqw] leading-[1.05] [overflow-wrap:anywhere]">{title}</p>
-        <span aria-hidden="true" className="mt-[6cqw] h-px w-[28cqw]" style={{ background: swatch.rule }} />
-        {byline && <p className="mt-[5cqw] text-[6cqw] uppercase tracking-[0.16em] opacity-85">{byline}</p>}
-      </div>
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-[3%] left-0 w-[13%] -skew-y-[3deg] rounded-l-[0.18em] border-y border-l border-black/20 bg-black/20 shadow-[-0.35em_0.45em_0.8em_-0.5em_rgba(15,25,57,0.55)]"
+        style={{ backgroundColor: swatch.spine }}
+      >
+        <span className="absolute inset-y-[8%] left-[22%] w-px bg-white/15" />
+      </span>
+      <span
+        className="absolute inset-y-0 right-0 w-[90%] origin-left overflow-hidden rounded-r-[0.18em] border border-black/20 shadow-[0.45em_0.55em_1em_-0.55em_rgba(15,25,57,0.55)] transition-transform duration-500 group-hover/book:[transform:perspective(40rem)_rotateY(-7deg)]"
+        style={{ background: swatch.bg }}
+      >
+        <Texture material={material} />
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[6%] bg-black/15" />
+        <span
+          aria-hidden="true"
+          className="absolute inset-y-[2%] right-0 w-[4%]"
+          style={{ background: `repeating-linear-gradient(to bottom, ${swatch.edge}, ${swatch.edge} 2px, rgba(0,0,0,0.12) 2px, rgba(0,0,0,0.12) 3px)` }}
+        />
+        <span className="relative flex h-full flex-col items-center justify-center px-[10cqw] text-center">
+          <span aria-hidden="true" className="mb-[6cqw] h-px w-[30cqw]" style={{ background: swatch.rule }} />
+          <span className="font-display text-[13cqw] leading-[1.05] [overflow-wrap:anywhere]">{title}</span>
+          <span aria-hidden="true" className="mt-[6cqw] h-px w-[30cqw]" style={{ background: swatch.rule }} />
+          {byline && <span className="mt-[5cqw] text-[6cqw] uppercase tracking-[0.16em] opacity-85">{byline}</span>}
+        </span>
+      </span>
     </div>
   );
 }

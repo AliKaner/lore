@@ -47,9 +47,9 @@
   --color-on-ink: var(--on-ink);
   --color-on-caramel: var(--on-caramel);
   --color-caramel-strong: var(--caramel-strong);
-  --font-sans: var(--font-literata);
-  --font-serif: var(--font-literata);
-  --font-display: var(--font-garamond);
+  --font-sans: var(--theme-body-font, var(--font-literata));
+  --font-serif: var(--theme-body-font, var(--font-literata));
+  --font-display: var(--theme-display-font, var(--font-garamond));
 }
 
 /* The default theme follows the system; a chosen theme does not. */
@@ -265,6 +265,75 @@
   color-scheme: light;
 }
 
+:root[data-theme="arcade"] {
+  --background: #120f2a;
+  --surface: #211a46;
+  --foreground: #f2ecff;
+  --foreground-hover: #ffffff;
+  --muted: #b7abd6;
+  --border: #403276;
+  --border-hover: #5d48a0;
+  --accent: #ff4fd8;
+  --accent-hover: #ff7be2;
+  --accent-soft: #3a2354;
+  --accent-contrast: #180d2c;
+  --sapphire: #5ee7ff;
+  --sapphire-soft: #173c56;
+  --caramel: #ffe66d;
+  --caramel-soft: #4a3b25;
+  --ink: #0c081d;
+  --on-ink: #f2ecff;
+  --on-caramel: #180d2c;
+  --caramel-strong: #ffe66d;
+  color-scheme: dark;
+}
+
+:root[data-theme="gameboy"] {
+  --background: #dfe7b2;
+  --surface: #f2f7c5;
+  --foreground: #233c29;
+  --foreground-hover: #172b1d;
+  --muted: #5f7650;
+  --border: #b7c884;
+  --border-hover: #90a860;
+  --accent: #365c3b;
+  --accent-hover: #284b2e;
+  --accent-soft: #c9d998;
+  --accent-contrast: #f2f7c5;
+  --sapphire: #527a4a;
+  --sapphire-soft: #d0dfa5;
+  --caramel: #9caf52;
+  --caramel-soft: #e4edb9;
+  --ink: #233c29;
+  --on-ink: #f2f7c5;
+  --on-caramel: #233c29;
+  --caramel-strong: #66833b;
+  color-scheme: light;
+}
+
+:root[data-theme="terminal"] {
+  --background: #08110d;
+  --surface: #0e1d15;
+  --foreground: #b8f7c8;
+  --foreground-hover: #e0ffe7;
+  --muted: #70a982;
+  --border: #1d4930;
+  --border-hover: #2c7044;
+  --accent: #62e58b;
+  --accent-hover: #8cf2aa;
+  --accent-soft: #123622;
+  --accent-contrast: #08110d;
+  --sapphire: #6de4d3;
+  --sapphire-soft: #123c38;
+  --caramel: #d9ff70;
+  --caramel-soft: #334c1f;
+  --ink: #030806;
+  --on-ink: #b8f7c8;
+  --on-caramel: #08110d;
+  --caramel-strong: #d9ff70;
+  color-scheme: dark;
+}
+
 /* Switching themes fades the colours instead of snapping. */
 :root.theme-fade,
 :root.theme-fade * {
@@ -275,7 +344,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-literata), Georgia, "Times New Roman", serif;
+  font-family: var(--theme-body-font, var(--font-literata)), Georgia, "Times New Roman", serif;
 }
 
 /* Words a beta reader or co-writer left a note on (see PassageNotes). */
@@ -310,18 +379,18 @@ body {
 }
 
 h1, h2, h3 {
-  font-family: var(--font-garamond), Garamond, Georgia, serif;
+  font-family: var(--theme-display-font, var(--font-garamond)), Garamond, Georgia, serif;
   text-wrap: balance;
 }
 
 .brand {
-  font-family: var(--font-garamond), Garamond, Georgia, serif;
+  font-family: var(--theme-display-font, var(--font-garamond)), Garamond, Georgia, serif;
   font-weight: 500;
   letter-spacing: -0.005em;
 }
 
 .title-input {
-  font-family: var(--font-garamond), Garamond, Georgia, serif;
+  font-family: var(--theme-display-font, var(--font-garamond)), Garamond, Georgia, serif;
 }
 
 .title-input::placeholder {
@@ -710,6 +779,27 @@ h1, h2, h3 {
   font-style: italic;
 }
 
+.editorial-mode .writing-surface .ProseMirror {
+  font-family: var(--editorial-body-font, var(--font-literata)), Georgia, serif;
+  font-size: var(--editorial-font-size, 11pt);
+  line-height: var(--editorial-line-height, 1.75);
+}
+.editorial-mode .writing-surface .ProseMirror h1,
+.editorial-mode .writing-surface .ProseMirror h2,
+.editorial-mode .writing-surface .ProseMirror h3 {
+  font-family: var(--editorial-title-font, var(--font-garamond)), Garamond, Georgia, serif;
+  font-size: var(--editorial-title-size, 2.25em);
+}
+.editorial-mode .title-input {
+  font-family: var(--editorial-title-font, var(--font-garamond)), Garamond, Georgia, serif;
+}
+
+.print-book .editorial-copy .ProseMirror {
+  font-family: var(--editorial-body-font, var(--font-literata)), Georgia, serif;
+  font-size: var(--editorial-font-size, 11pt);
+  line-height: var(--editorial-line-height, 1.75);
+}
+
 /* The PDF export: book margins, a page per chapter, no screen chrome. */
 @media print {
   @page {
@@ -719,7 +809,7 @@ h1, h2, h3 {
   body {
     background: white;
   }
-  .print-book .print-chapter {
+  .print-book .chapter-page-break {
     break-before: page;
   }
   .print-book p {
@@ -854,4 +944,51 @@ h1, h2, h3 {
 }
 .focus-mode .ProseMirror-focused > *:not(.has-focus) .name-mark {
   text-decoration-color: color-mix(in srgb, var(--caramel) 30%, transparent);
+}
+
+/* Arcade writing mode: compact pixel-like score feedback without requiring a new font download. */
+.arcade-mode .ProseMirror,
+.arcade-mode textarea,
+.arcade-mode input {
+  font-family: var(--theme-body-font, ui-monospace), "Courier New", monospace;
+  letter-spacing: 0.025em;
+  text-shadow: 1px 0 currentColor;
+}
+.arcade-score {
+  color: var(--caramel);
+  font-family: ui-monospace, "Courier New", monospace;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-shadow: 2px 2px 0 color-mix(in srgb, var(--foreground) 22%, transparent);
+  animation: arcade-score-pop 700ms steps(4, end) both;
+}
+@keyframes arcade-score-pop {
+  from { opacity: 0; transform: translateY(0.35rem) scale(0.8); }
+  25% { opacity: 1; transform: translateY(0) scale(1.15); }
+  to { opacity: 0; transform: translateY(-0.75rem) scale(1); }
+}
+
+.arcade-combo {
+  color: var(--accent);
+  font-family: ui-monospace, "Courier New", monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  animation: arcade-combo-in 240ms steps(2, end) both;
+}
+@keyframes arcade-combo-in {
+  from { opacity: 0; transform: translateX(0.4rem); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.book-opening {
+  animation: book-opening 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes book-opening {
+  from { opacity: 0; transform: perspective(70rem) rotateX(2deg) translateY(0.65rem); }
+  to { opacity: 1; transform: perspective(70rem) rotateX(0) translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-opening { animation: none; }
 }

@@ -8,6 +8,7 @@ export type Theme = {
   scheme: "light" | "dark" | "system";
   // Page, accent and highlight, for the picker's swatch.
   swatch: [string, string, string];
+  font?: 1 | 2 | 3;
 };
 
 export const THEMES: Theme[] = [
@@ -20,7 +21,20 @@ export const THEMES: Theme[] = [
   { id: "gul", label: "Gül", scheme: "light", swatch: ["#f8f0f0", "#9a4757", "#66836a"] },
   { id: "ates", label: "Ateş", scheme: "dark", swatch: ["#1a0f0c", "#ff7a2f", "#ffc247"] },
   { id: "pembik", label: "PEMBİK", scheme: "light", swatch: ["#fff0f7", "#c4217c", "#9461dc"] },
+  { id: "arcade", label: "Arcade Neon", scheme: "dark", swatch: ["#120f2a", "#ff4fd8", "#ffe66d"], font: 1 },
+  { id: "gameboy", label: "Game Boy", scheme: "light", swatch: ["#dfe7b2", "#365c3b", "#9caf52"], font: 2 },
+  { id: "terminal", label: "Terminal", scheme: "dark", swatch: ["#08110d", "#62e58b", "#d9ff70"], font: 3 },
 ];
+
+const FONT_PAIRS: Record<number, [string, string]> = {
+  1: ['ui-monospace, "Courier New", monospace', '"Courier New", monospace'],
+  2: ['"Courier New", monospace', '"Courier New", monospace'],
+  3: ['ui-monospace, "SFMono-Regular", Consolas, monospace', 'ui-monospace, "SFMono-Regular", Consolas, monospace'],
+};
+
+function fontPair(theme: Theme): [string | null, string | null] {
+  return FONT_PAIRS[theme.font ?? 0] ?? [null, null];
+}
 
 export const DEFAULT_THEME: ThemeId = "booktion";
 export const THEME_STORAGE_KEY = "booktion:tema";
@@ -44,6 +58,11 @@ export function applyTheme(id: ThemeId, { fade = false } = {}) {
   }
   if (theme.id === DEFAULT_THEME) root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", theme.id);
+  const [bodyFont, displayFont] = fontPair(theme);
+  if (bodyFont) root.style.setProperty("--theme-body-font", bodyFont);
+  else root.style.removeProperty("--theme-body-font");
+  if (displayFont) root.style.setProperty("--theme-display-font", displayFont);
+  else root.style.removeProperty("--theme-display-font");
   root.setAttribute("data-scheme", theme.scheme === "system" ? systemScheme() : theme.scheme);
 }
 
@@ -68,8 +87,10 @@ export function storeTheme(id: ThemeId) {
 // default one first. Kept in sync with applyTheme by hand.
 export const THEME_BOOT_SCRIPT = `(function(){try{var ids=${JSON.stringify(
   Object.fromEntries(THEMES.map((t) => [t.id, t.scheme])),
+)};var fonts=${JSON.stringify(
+  Object.fromEntries(THEMES.map((t) => [t.id, fontPair(t)])),
 )};var id=null;try{id=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})}catch(e){}if(!ids[id])id=${JSON.stringify(
   DEFAULT_THEME,
 )};var r=document.documentElement;var s=ids[id];if(s==="system")s=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(id!==${JSON.stringify(
   DEFAULT_THEME,
-)})r.setAttribute("data-theme",id);r.setAttribute("data-scheme",s)}catch(e){}})();`;
+)})r.setAttribute("data-theme",id);else r.removeAttribute("data-theme");var f=fonts[id]||[];if(f[0])r.style.setProperty("--theme-body-font",f[0]);else r.style.removeProperty("--theme-body-font");if(f[1])r.style.setProperty("--theme-display-font",f[1]);else r.style.removeProperty("--theme-display-font");r.setAttribute("data-scheme",s)}catch(e){}})();`;

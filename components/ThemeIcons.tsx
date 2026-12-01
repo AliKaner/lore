@@ -146,6 +146,35 @@ function Heart() {
   );
 }
 
+function Arcade() {
+  return (
+    <>
+      <rect x="8" y="9" width="32" height="30" rx="4" fill="#211a46" stroke="#ff4fd8" strokeWidth="2" />
+      <path d="M14 18h20M14 24h12M14 30h16" stroke="#5ee7ff" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="34" cy="29" r="3" fill="#ffe66d" />
+    </>
+  );
+}
+
+function Gameboy() {
+  return (
+    <>
+      <rect x="12" y="5" width="24" height="38" rx="4" fill="#9caf52" stroke="#365c3b" strokeWidth="2" />
+      <rect x="16" y="10" width="16" height="13" rx="1" fill="#dfe7b2" stroke="#365c3b" strokeWidth="1.5" />
+      <path d="M18 31h6M21 28v6M29 30h2M29 34h2" stroke="#365c3b" strokeWidth="2" strokeLinecap="round" />
+    </>
+  );
+}
+
+function Terminal() {
+  return (
+    <>
+      <rect x="7" y="9" width="34" height="29" rx="3" fill="#0e1d15" stroke="#62e58b" strokeWidth="2" />
+      <path d="m13 17 5 4-5 4M22 26h10" stroke="#d9ff70" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  );
+}
+
 const DRAWINGS: Record<ThemeId, () => React.JSX.Element> = {
   booktion: Booktions,
   cilek: Strawberry,
@@ -156,6 +185,9 @@ const DRAWINGS: Record<ThemeId, () => React.JSX.Element> = {
   gul: Rose,
   ates: Fire,
   pembik: Heart,
+  arcade: Arcade,
+  gameboy: Gameboy,
+  terminal: Terminal,
 };
 
 export default function ThemeIcon({ id, className = "h-6 w-6" }: { id: ThemeId; className?: string }) {

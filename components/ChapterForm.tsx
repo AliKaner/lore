@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useEffectEvent,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 import Link from "next/link";
@@ -23,8 +25,10 @@ import { ChapterEditor, type ChapterEditorHandle, type PageView } from "@/compon
 import PaperPicker from "@/components/PaperPicker";
 import SideBoards from "@/components/SideBoards";
 import WritingModeMenu from "@/components/WritingModeMenu";
+import EditorialSettings from "@/components/EditorialSettings";
 import { useWritingModes } from "@/lib/writingModes";
 import { MM, usePaperChoice } from "@/lib/paper";
+import { editorialFont, useEditorialSettings } from "@/lib/editorial";
 import {
   BookSettingsButton,
   HistoryDrawer,
@@ -37,6 +41,8 @@ import type { EntityKind } from "@/convex/entityKinds";
 import EntityDrawer from "@/components/entity/EntityDrawer";
 import { ThemeButton } from "@/components/ThemePicker";
 import { WritingGoalBadge } from "@/components/Goals";
+import WritingInsights from "@/components/WritingInsights";
+import WritingNudge from "@/components/WritingNudge";
 import { todayTitle } from "@/lib/localized";
 import { intlLocale, useI18n, type Locale } from "@/lib/i18n";
 import { useOnline } from "@/lib/useOnline";
@@ -155,6 +161,10 @@ export default function ChapterForm({
   const [content, setContent] = useState(initial.content);
   const [saved, setSaved] = useState<Snapshot>(initial);
   const [words, setWords] = useState(0);
+  const [wordGain, setWordGain] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [arcadeScoreId, setArcadeScoreId] = useState(0);
+  const [arcadePosition, setArcadePosition] = useState<{ left: number; top: number } | null>(null);
   const [saveState, setSaveState] = useState<SaveState>({ kind: "idle" });
   // Without a connection the text waits on this device; saving resumes when
   // the connection is back.
@@ -168,6 +178,23 @@ export default function ChapterForm({
   // Page view: the text on sheets of a real paper size.
   const [paper, choosePaper] = usePaperChoice();
   const [modes, changeModes] = useWritingModes();
+  const [editorial] = useEditorialSettings();
+  function handleWordCount(next: number) {
+    const gained = next - words;
+    setWords(next);
+    if (!modes.arcade) {
+      setCombo(0);
+      return;
+    }
+    if (gained <= 0) {
+      if (gained < 0) setCombo(0);
+      return;
+    }
+    setCombo((value) => value + gained);
+    setWordGain(gained);
+    setArcadeScoreId((value) => value + 1);
+    window.setTimeout(() => setWordGain(0), 700);
+  }
   const viewportWidth = useViewportWidth();
   const sheetRef = useRef<HTMLDivElement>(null);
   const pageContentRef = useRef<HTMLDivElement>(null);
@@ -175,6 +202,20 @@ export default function ChapterForm({
   const [sheetHeight, setSheetHeight] = useState(0);
   const sheetWidth = paper ? paper.width * MM : 0;
   const scale = paper ? Math.min(1, (viewportWidth - 32) / sheetWidth) : 1;
+  const updateArcadePosition = useCallback(
+    (position: { top: number; left: number }) => {
+      const container = pageContentRef.current?.getBoundingClientRect();
+      if (!container) {
+        setArcadePosition(null);
+        return;
+      }
+      setArcadePosition({
+        left: (position.left - container.left) / scale,
+        top: (position.top - container.top) / scale - 30,
+      });
+    },
+    [scale],
+  );
   const pageView = useMemo<PageView | undefined>(
     () =>
       paper
@@ -468,14 +509,14 @@ export default function ChapterForm({
   const disabled = submitting !== null || (title.trim().length === 0 && words === 0);
 
   return (
-    <div className={`min-h-screen ${paper ? "bg-background" : "bg-surface"}`}>
+    <div className={`min-h-screen ${paper ? "bg-background" : "bg-surface"} ${modes.arcade ? "arcade-mode" : ""} ${modes.editorial ? "editorial-mode" : ""} ${modes.zen ? "zen-mode" : ""}`}>
       {/* Top bar */}
       <header
         className={`sticky top-0 z-40 border-b bg-surface/85 backdrop-blur-md transition-[opacity,border-color] duration-500 ${
-          calm ? "border-transparent opacity-[0.18] hover:opacity-100 focus-within:opacity-100" : "border-border/70 opacity-100"
+          modes.zen || calm ? "border-transparent opacity-[0.18] hover:opacity-100 focus-within:opacity-100" : "border-border/70 opacity-100"
         }`}
       >
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
+        <div className="relative mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
           <Link
             href={backHref}
             aria-label={backLabel}
@@ -507,6 +548,7 @@ export default function ChapterForm({
           <WritingRoom words={words} />
           <PaperPicker paper={paper} pages={pageLayout.pages} onChoose={choosePaper} />
           <WritingModeMenu modes={modes} onChange={changeModes} />
+          {modes.editorial && <EditorialSettings />}
           <span className="hidden text-xs tabular-nums text-muted xl:inline">
             {t("{n} kelime", { n: num(words) })}
           </span>
@@ -514,12 +556,13 @@ export default function ChapterForm({
             type="button"
             onClick={() => setNotesOpen(true)}
             title={t("Notların")}
-            className="relative inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+            aria-label={t("Notların")}
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
           >
             <StickyNote aria-hidden="true" className="h-4 w-4 text-caramel" />
             <span className="hidden lg:inline">{t("Notlar")}</span>
             {notes.length > 0 && (
-              <span className="min-w-5 rounded-full bg-caramel-soft px-1.5 text-center text-[11px] font-semibold text-foreground">
+              <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-caramel-soft px-1.5 text-center text-[11px] font-semibold text-foreground">
                 {notes.length}
               </span>
             )}
@@ -529,12 +572,13 @@ export default function ChapterForm({
               type="button"
               onClick={() => setWorldOpen(true)}
               title={t("Bu yazının karakterleri, yerleri ve fazlası")}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+              aria-label={t("Evren")}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
             >
               <Sparkles aria-hidden="true" className="h-4 w-4 text-sapphire" />
               <span className="hidden lg:inline">{t("Evren")}</span>
               {names.length > 0 && (
-                <span className="min-w-5 rounded-full bg-sapphire-soft px-1.5 text-center text-[11px] font-semibold text-foreground">
+                <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-sapphire-soft px-1.5 text-center text-[11px] font-semibold text-foreground">
                   {names.length}
                 </span>
               )}
@@ -545,7 +589,7 @@ export default function ChapterForm({
             onClick={() => setHistoryOpen(true)}
             title={t("Sürüm geçmişi")}
             aria-label={t("Sürüm geçmişi")}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
           >
             <HistoryIcon aria-hidden="true" className="h-4 w-4" />
             <span className="hidden xl:inline">{t("Geçmiş")}</span>
@@ -560,7 +604,8 @@ export default function ChapterForm({
                   ? t("Okurların gördüğü yayındaki metni aç. Değişikliklerin bu cihazda bekler.")
                   : t("Bu bölümü okurların gördüğü gibi aç")
               }
-              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground disabled:opacity-50"
+              aria-label={t("Oku")}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground disabled:opacity-50"
             >
               <BookOpen aria-hidden="true" className="h-4 w-4" />
               <span className="hidden lg:inline">{t("Oku")}</span>
@@ -573,7 +618,7 @@ export default function ChapterForm({
               disabled={splitting || submitting !== null}
               title={t("Bölümü buradan böl")}
               aria-label={t("Bölümü buradan böl")}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground disabled:opacity-50"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground disabled:opacity-50"
             >
               <Scissors aria-hidden="true" className="h-4 w-4" />
               <span className="hidden 2xl:inline">{splitting ? t("Bölünüyor…") : t("Böl")}</span>
@@ -632,7 +677,7 @@ export default function ChapterForm({
       {/* The sheet */}
       <main
         data-writing-canvas
-        className={`${paper ? "overflow-x-clip px-4 pt-8 sm:pt-12" : "mx-auto max-w-[42rem] px-6 pt-12 sm:pt-20"} ${
+        className={`${paper ? "overflow-x-clip px-4 pt-8 sm:pt-12" : `mx-auto ${modes.zen ? "max-w-[36rem]" : "max-w-[42rem]"} px-6 pt-12 sm:pt-20`} ${
           // Room below the last line, so the typewriter can keep it mid-screen.
           modes.typewriter ? "pb-[62vh]" : "pb-40"
         }`}
@@ -651,14 +696,28 @@ export default function ChapterForm({
                 ? {
                     width: sheetWidth,
                     padding: `${paper.marginTop * MM}px ${paper.marginX * MM}px 0`,
-                    fontSize: `${paper.fontPt}pt`,
+                    fontSize: modes.editorial ? `${editorial.fontSize}pt` : `${paper.fontPt}pt`,
                     transform: scale < 1 ? `scale(${scale})` : undefined,
                     transformOrigin: "top left",
                   }
                 : undefined
             }
           >
-            <div ref={pageContentRef}>
+            <div
+              ref={pageContentRef}
+              className="relative"
+              style={
+                modes.editorial
+                  ? ({
+                      "--editorial-body-font": editorialFont(editorial.bodyFont),
+                      "--editorial-title-font": editorialFont(editorial.titleFont),
+                      "--editorial-font-size": `${editorial.fontSize}pt`,
+                      "--editorial-line-height": editorial.lineHeight,
+                      "--editorial-title-size": `${editorial.titleSize}em`,
+                    } as CSSProperties)
+                  : undefined
+              }
+            >
               {eyebrow && !paper && (
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-sapphire">{eyebrow}</p>
               )}
@@ -686,12 +745,28 @@ export default function ChapterForm({
                 <span className="h-px w-10 bg-caramel/60" />
                 <span className="h-1.5 w-1.5 rotate-45 bg-caramel" />
               </div>
+                {modes.arcade && wordGain > 0 && arcadePosition && (
+                  <span
+                    key={arcadeScoreId}
+                    aria-live="polite"
+                    className="pointer-events-none absolute z-20 arcade-score"
+                    style={{ left: arcadePosition.left, top: arcadePosition.top }}
+                  >
+                    +{wordGain}
+                  </span>
+                )}
+                {modes.arcade && combo >= 3 && arcadePosition && (
+                  <span className="pointer-events-none absolute z-20 arcade-combo" style={{ left: arcadePosition.left, top: arcadePosition.top - 22 }}>
+                    COMBO ×{combo}
+                  </span>
+                )}
               <ChapterEditor
                 ref={editorRef}
                 key={editorKey}
                 content={content}
                 onChange={setContent}
-                onWordCount={setWords}
+                onWordCount={handleWordCount}
+                onCursorRect={updateArcadePosition}
                 onNotesChange={setNotes}
                 names={names}
                 onAddName={isOwner ? addName : undefined}
@@ -717,6 +792,8 @@ export default function ChapterForm({
             {t("ara başlık")} · <kbd className="font-sans">&gt;</kbd> {t("alıntı")} · <kbd className="font-sans">-</kbd>{" "}
             {t("liste")} · <kbd className="font-sans">Ctrl+S</kbd> {t("kaydet")}
           </p>
+          {content.trim().length > 0 && <WritingInsights content={content} />}
+          {words > 0 && <WritingNudge words={words} />}
           {footer && <div className="mt-10 border-t border-border/70 pt-5">{footer}</div>}
         </div>
       </main>

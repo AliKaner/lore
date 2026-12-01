@@ -23,7 +23,7 @@ function Toggle({
       role="switch"
       aria-checked={on}
       onClick={() => onChange(!on)}
-      className="flex w-full items-start gap-3 rounded-xl px-2.5 py-2 text-left hover:bg-accent-soft/40"
+      className={`group flex w-full items-start gap-3 rounded-xl px-2.5 py-2 text-left transition-colors ${on ? "bg-accent-soft/50 ring-1 ring-accent/30" : "hover:bg-accent-soft/40"}`}
     >
       <span
         aria-hidden="true"
@@ -39,7 +39,8 @@ function Toggle({
   );
 }
 
-// Typewriter and focus modes, and the typing sound.
+// Mutually exclusive primary writing modes, independent writing assistants,
+// and the typing sound selector.
 export default function WritingModeMenu({
   modes,
   onChange,
@@ -50,7 +51,16 @@ export default function WritingModeMenu({
   const [open, setOpen] = useState(false);
   const t = useT();
   const boxRef = useRef<HTMLDivElement>(null);
-  const active = modes.typewriter || modes.focus || modes.sound !== "none";
+  const active = modes.typewriter || modes.focus || modes.arcade || modes.editorial || modes.zen || modes.sound !== "none";
+  const selectPrimary = (mode: "typewriter" | "focus" | "arcade" | "editorial" | "zen", enabled: boolean) => {
+    onChange({
+      typewriter: enabled && mode === "typewriter",
+      focus: enabled && mode === "focus",
+      arcade: enabled && mode === "arcade",
+      editorial: enabled && mode === "editorial",
+      zen: enabled && mode === "zen",
+    });
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -77,7 +87,7 @@ export default function WritingModeMenu({
           setOpen((o) => !o);
           preloadSound(modes.sound);
         }}
-        className={`relative inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm transition-colors ${
+        className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
           open || active ? "bg-accent-soft/70 text-foreground" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
         }`}
       >
@@ -89,22 +99,43 @@ export default function WritingModeMenu({
         <div
           role="dialog"
           aria-label={t("Yazma modu")}
-          className="menu-pop absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border border-border bg-surface p-1.5 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
+          className="menu-pop absolute right-0 top-full z-50 mt-2 max-h-[min(80vh,42rem)] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto rounded-2xl border border-border bg-surface p-2 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
           style={{ transformOrigin: "100% 0" }}
         >
-          <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Yazma modu")}</p>
+          <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Ana yazma modu")}</p>
+          <p className="px-2.5 pb-1 text-xs leading-snug text-muted">{t("Daktilo, odak, arcade, editoryal veya zen modlarından yalnızca biri açık olabilir.")}</p>
           <Toggle
             on={modes.typewriter}
-            onChange={(typewriter) => onChange({ typewriter })}
+            onChange={(enabled) => selectPrimary("typewriter", enabled)}
             title={t("Daktilo")}
             hint={t("Yazdığın satır ekranda hep aynı yerde durur, yazı yukarı akar.")}
           />
           <Toggle
             on={modes.focus}
-            onChange={(focus) => onChange({ focus })}
+            onChange={(enabled) => selectPrimary("focus", enabled)}
             title={t("Odak")}
             hint={t("Yalnızca üzerinde çalıştığın paragraf belirgin kalır.")}
           />
+          <Toggle
+            on={modes.arcade}
+            onChange={(enabled) => selectPrimary("arcade", enabled)}
+            title={t("Arcade modu")}
+            hint={t("Her yeni kelimede +1 kazanırsın; yazı piksel oyun havasına bürünür.")}
+          />
+          <Toggle
+            on={modes.editorial}
+            onChange={(enabled) => selectPrimary("editorial", enabled)}
+            title={t("Editoryal mod")}
+            hint={t("Baskı düzenini, bölüm başlangıçlarını ve kitap tipografisini hazırlamaya odaklanır.")}
+          />
+          <Toggle
+            on={modes.zen}
+            onChange={(enabled) => selectPrimary("zen", enabled)}
+            title={t("Zen modu")}
+            hint={t("Araç çubuğunu geri çeker, yazı alanını daraltır ve dikkatini metne bırakır.")}
+          />
+          <div className="my-1.5 h-px bg-border" />
+          <p className="px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Yazı yardımcıları")}</p>
           <Toggle
             on={modes.complete}
             onChange={(complete) => onChange({ complete })}
@@ -132,6 +163,7 @@ export default function WritingModeMenu({
                 type="button"
                 role="radio"
                 aria-checked={modes.sound === sound.id}
+                title={t(sound.hint)}
                 onPointerEnter={() => preloadSound(sound.id)}
                 onFocus={() => preloadSound(sound.id)}
                 onClick={() => {
@@ -143,8 +175,8 @@ export default function WritingModeMenu({
                     );
                   }
                 }}
-                className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm ${
-                  modes.sound === sound.id ? "bg-accent-soft/70" : "hover:bg-accent-soft/40"
+                className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm transition-colors ${
+                  modes.sound === sound.id ? "bg-accent-soft/70 ring-1 ring-accent/30" : "hover:bg-accent-soft/40"
                 }`}
               >
                 <span
@@ -159,8 +191,9 @@ export default function WritingModeMenu({
             ))}
           </div>
           {modes.sound !== "none" && (
-            <label className="flex items-center gap-3 px-2.5 pb-2 pt-2 text-xs text-muted">
+            <label className="flex items-center gap-3 px-2.5 pb-2 pt-3 text-xs text-muted">
               {t("Ses")}
+              <span className="tabular-nums">{Math.round(modes.volume * 100)}%</span>
               <input
                 type="range"
                 min={0.05}

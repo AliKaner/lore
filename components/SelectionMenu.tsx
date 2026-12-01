@@ -194,7 +194,13 @@ export default function SelectionMenu({
     }),
   });
 
+  function isValidRange(range: Range) {
+    const max = editor.state.doc.content.size;
+    return Number.isInteger(range.from) && Number.isInteger(range.to) && range.from >= 0 && range.to <= max && range.from < range.to;
+  }
+
   function anchorFor(range: Range): Anchor {
+    if (!isValidRange(range)) return { x: window.innerWidth / 2, y: 72, placement: "pointer" };
     const start = editor.view.coordsAtPos(range.from);
     const end = editor.view.coordsAtPos(range.to);
     const oneLine = Math.abs(start.top - end.top) < 4;
@@ -220,12 +226,14 @@ export default function SelectionMenu({
   }
 
   function noteRangeAround(pos: number): Range | null {
+    if (editor.isDestroyed || pos < 0 || pos > editor.state.doc.content.size) return null;
     const type = editor.schema.marks.authorNote;
     const range = getMarkRange(editor.state.doc.resolve(pos), type);
     return range ?? null;
   }
 
   function existingNote(range: Range) {
+    if (!isValidRange(range)) return "";
     const mark = editor.state.doc
       .resolve(range.from + 1 <= range.to ? range.from + 1 : range.from)
       .marks()
@@ -234,6 +242,7 @@ export default function SelectionMenu({
   }
 
   function textOf(range: Range) {
+    if (!isValidRange(range)) return "";
     return editor.state.doc.textBetween(range.from, range.to, " ");
   }
 
@@ -268,27 +277,32 @@ export default function SelectionMenu({
     const dom = editor.view.dom as HTMLElement;
 
     function onContextMenu(event: MouseEvent) {
-      if (event.shiftKey) return; // Shift+right-click keeps the browser's own menu.
-      const hit = editor.view.posAtCoords({ left: event.clientX, top: event.clientY });
-      if (!hit) return;
-      event.preventDefault();
-      const { selection } = editor.state;
-      let range: Range | null = null;
-      let autoWord = false;
-      if (!selection.empty && hit.pos >= selection.from && hit.pos <= selection.to) {
-        range = { from: selection.from, to: selection.to };
-      } else {
-        range = noteRangeAround(hit.pos) ?? wordRangeAt(editor.state.doc, hit.pos);
-        autoWord = range !== null;
-        if (range) editor.chain().focus().setTextSelection(range).run();
+      if (event.shiftKey || editor.isDestroyed) return; // Shift+right-click keeps the browser's own menu.
+      try {
+        const hit = editor.view.posAtCoords({ left: event.clientX, top: event.clientY });
+        if (!hit) return;
+        event.preventDefault();
+        const { selection } = editor.state;
+        let range: Range | null = null;
+        let autoWord = false;
+        if (!selection.empty && hit.pos >= selection.from && hit.pos <= selection.to) {
+          range = { from: selection.from, to: selection.to };
+        } else {
+          range = noteRangeAround(hit.pos) ?? wordRangeAt(editor.state.doc, hit.pos);
+          autoWord = range !== null;
+          if (range) editor.chain().focus().setTextSelection(range).run();
+        }
+        if (!range || !isValidRange(range)) return close();
+        show({
+          mode: "actions",
+          range,
+          autoWord,
+          anchor: { x: event.clientX, y: event.clientY, placement: "pointer" },
+        });
+      } catch {
+        // Selection can become stale while ProseMirror is replacing a document.
+        close();
       }
-      if (!range) return close();
-      show({
-        mode: "actions",
-        range,
-        autoWord,
-        anchor: { x: event.clientX, y: event.clientY, placement: "pointer" },
-      });
     }
 
     function openFromSelection() {

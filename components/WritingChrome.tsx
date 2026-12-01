@@ -19,9 +19,10 @@ function LanguagePicker({ book }: { book: Doc<"books"> }) {
   const { t, locale } = useI18n();
   const current = book.language ?? locale;
   return (
-    <div className="mt-4">
-      <p className="mb-1.5 text-sm text-muted">{t("Yazının dili")}</p>
-      <div role="radiogroup" aria-label={t("Yazının dili")} className="inline-flex rounded-full bg-accent-soft/60 p-0.5 text-sm">
+    <div className="mt-4 rounded-xl border border-accent/25 bg-accent-soft/35 p-3.5">
+      <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">{t("Kelime ve yazım dili")}</p>
+      <p className="mb-2.5 text-sm font-medium text-foreground">{t("Yazının dili")}</p>
+      <div role="radiogroup" aria-label={t("Yazının dili")} className="grid grid-cols-2 gap-1 rounded-xl bg-surface/80 p-1 text-sm shadow-sm">
         {(
           [
             ["tr", "Türkçe"],
@@ -34,15 +35,15 @@ function LanguagePicker({ book }: { book: Doc<"books"> }) {
             role="radio"
             aria-checked={current === value}
             onClick={() => void update({ bookId: book._id, language: value })}
-            className={`rounded-full px-3.5 py-1 transition-colors ${
-              current === value ? "bg-surface font-medium text-foreground shadow-sm" : "text-muted hover:text-foreground"
+            className={`rounded-lg px-3 py-2.5 font-medium transition-colors ${
+              current === value ? "bg-accent text-accent-contrast shadow-sm" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
             }`}
           >
             {label}
           </button>
         ))}
       </div>
-      <p className="mt-1.5 text-xs leading-relaxed text-muted">{t("Kelime tamamlama bu dilin sözlüğünü kullanır.")}</p>
+      <p className="mt-2 text-xs leading-relaxed text-muted">{t("Kelime tamamlama ve yazım denetimi bu sözlüğü kullanır.")}</p>
     </div>
   );
 }
@@ -67,10 +68,10 @@ export function BookSettingsButton({ book }: { book: Doc<"books"> }) {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={untitled ? t("Yazına ad ver") : t("Yazı ayarları")}
-        title={t("Yazı ayarları")}
-        className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full transition-colors ${
-          untitled ? "border border-dashed border-caramel px-3 text-sm" : "w-9"
-        } ${open ? "bg-accent-soft text-accent" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"}`}
+        title={untitled ? t("Yazına ad ver") : t("Yazı ayarları")}
+        className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+          open ? "bg-accent-soft text-accent" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
+        }`}
       >
         <Settings aria-hidden="true" className="h-4 w-4" />
         {untitled && <span className="hidden text-foreground lg:inline">{t("Ad ver")}</span>}

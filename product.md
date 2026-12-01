@@ -264,6 +264,13 @@ aynı tanımla doğrular. Yeni bir tür ya da alan eklemek = o dosyaya bir satı
       simgesi): 10/15/25/45 dk, isteğe bağlı kelime hedefi; çubukta geri sayım
       ve "+213/500"; bitince kaç kelime yazıldığı, dakika başına kelimede
       cihazdaki rekor kırıldıysa "Yeni rekor"
+
+- [x] **Arcade modu** (`lib/writingModes.ts`): kelime başına `+1`, kesintisiz
+      yazımda combo sayacı, piksel görünümlü metin, 25 dakikada mola uyarısı
+      ve bağlama göre kısa yazma dürtüleri.
+- [x] **Metin içgörüleri** (`lib/textInsights.ts`,
+      `components/WritingInsights.tsx`): kelime/cümle sayısı, uzun cümleler
+      ve sık tekrarlanan kelimeler; analiz yalnızca cihazda yapılır.
 - [x] Akış kontrolünden düzeltmeler: boş masada önce "ilk yazın" kartı
       (hedef kartı yazı olunca çıkar); adsız yazıda çubukta "Ad ver"; kapak
       ve görsel yükleme düğmesi tasarıma uygun; dar ekranda çubuk etiketleri
@@ -331,6 +338,12 @@ aynı tanımla doğrular. Yeni bir tür ya da alan eklemek = o dosyaya bir satı
       ← →, ↑ ↓, Esc. Karakter/mekan vurgusu açılıp kapanabilir; tercihler
       cihazda hatırlanır (`lib/readingPrefs.ts`). Kelime sayısı ve tahmini
       okuma süresi gösterilir
+
+- [x] **Ayraç ve okuma ilerlemesi** (`app/book/[bookId]/chapter/[chapterId]/page.tsx`):
+      bölüm konumu cihazda saklanır, ayraçlı yere dönülebilir ve okuma yüzdesi
+      bölüm sonunda görünür.
+- [x] **Alıntı kartı** (`components/QuoteCard.tsx`): metinden seçilen alıntı
+      kitap başlığıyla görsel karta dönüşür ve panoya kopyalanabilir.
 
 - [x] Okunan kitaplar listesi / kişisel kitaplık
 - [x] Kitaplık seviyesi — okudukça XP kazanıp seviye atlama

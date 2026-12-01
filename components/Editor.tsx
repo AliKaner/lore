@@ -303,6 +303,11 @@ export function ChapterReader({
   return <EditorContent editor={editor} className={`${prose} reading-surface`} />;
 }
 
+function cursorPosition(editor: Editor) {
+  const { top, left } = editor.view.coordsAtPos(editor.state.selection.head);
+  return { top, left };
+}
+
 const EMPTY_NAMES: NameEntry[] = [];
 
 type AddableKind = EntityKind;
@@ -318,6 +323,7 @@ export function ChapterEditor({
   content,
   onChange,
   onWordCount,
+  onCursorRect,
   onNotesChange,
   names = EMPTY_NAMES,
   onAddName,
@@ -333,6 +339,7 @@ export function ChapterEditor({
   onChange: (json: string) => void;
   onWordCount?: (words: number) => void;
   onNotesChange?: (notes: NoteEntry[]) => void;
+  onCursorRect?: (position: { top: number; left: number }) => void;
   names?: NameEntry[];
   onAddName?: (name: string, kind: AddableKind, description?: string) => Promise<void>;
   placeholder?: string;
@@ -363,12 +370,26 @@ export function ChapterEditor({
       Placeholder.configure({ placeholder }),
     ],
     content: parseContent(content),
-    onCreate: ({ editor }) => onWordCount?.(countWords(editor.getText({ blockSeparator: "\n" }))),
+    onCreate: ({ editor }) => {
+      onWordCount?.(countWords(editor.getText({ blockSeparator: "\n" })));
+      onCursorRect?.(cursorPosition(editor));
+    },
     onUpdate: ({ editor }) => {
       onChange(JSON.stringify(editor.getJSON()));
       onWordCount?.(countWords(editor.getText({ blockSeparator: "\n" })));
+      onCursorRect?.(cursorPosition(editor));
     },
   });
+  useEffect(() => {
+    if (!editor || !onCursorRect) return;
+    const report = () => onCursorRect(cursorPosition(editor));
+    editor.on("selectionUpdate", report);
+    editor.on("focus", report);
+    return () => {
+      editor.off("selectionUpdate", report);
+      editor.off("focus", report);
+    };
+  }, [editor, onCursorRect]);
   useReadingAids(editor, names, false);
   usePagination(editor, pageView);
   useTypewriter(editor, modes?.typewriter ?? false);

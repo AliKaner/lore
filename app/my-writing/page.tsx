@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import WritingActivity from "@/components/WritingActivity";
 import { useQuery } from "convex/react";
@@ -261,9 +261,11 @@ export default function MyWritingsPage() {
   const now = useNow();
   const { t, num } = useI18n();
   const [shelfView, setShelfView] = useShelfView();
+  const [bookFilter, setBookFilter] = useState("");
 
   const totalWords = (books ?? []).reduce((sum, b) => sum + (b.wordCount ?? 0), 0);
   const [first, ...rest] = books ?? [];
+  const shownRest = rest.filter((book) => book.title.toLocaleLowerCase().includes(bookFilter.trim().toLocaleLowerCase()));
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
@@ -319,47 +321,59 @@ export default function MyWritingsPage() {
           <Drafts skip={first?.lastChapter?._id} />
           {rest.length > 0 && (
             <>
-              <div className="mb-3 mt-12 flex items-center justify-between">
+              <div className="mb-3 mt-12 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
                   {t("Diğer yazıların")}
                 </h2>
-                <div role="radiogroup" aria-label={t("Görünüm")} className="inline-flex rounded-full bg-accent-soft/60 p-0.5">
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={shelfView === "covers"}
-                    title={t("Kapaklar")}
-                    onClick={() => setShelfView("covers")}
-                    className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-                      shelfView === "covers" ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
-                    }`}
-                  >
-                    <LayoutGrid aria-hidden="true" className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={shelfView === "spines"}
-                    title={t("Raf (sırtlar)")}
-                    onClick={() => setShelfView("spines")}
-                    className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-                      shelfView === "spines" ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
-                    }`}
-                  >
-                    <Rows3 aria-hidden="true" className="h-3.5 w-3.5 rotate-90" />
-                  </button>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="search"
+                    value={bookFilter}
+                    onChange={(event) => setBookFilter(event.target.value)}
+                    placeholder={t("Yazı ara")}
+                    aria-label={t("Yazı ara")}
+                    className="h-8 w-36 rounded-full border border-border bg-surface px-3 text-xs outline-none focus:border-accent"
+                  />
+                  <div role="radiogroup" aria-label={t("Görünüm")} className="inline-flex rounded-full bg-accent-soft/60 p-0.5">
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={shelfView === "covers"}
+                      title={t("Kapaklar")}
+                      onClick={() => setShelfView("covers")}
+                      className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+                        shelfView === "covers" ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
+                      }`}
+                    >
+                      <LayoutGrid aria-hidden="true" className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={shelfView === "spines"}
+                      title={t("Raf (sırtlar)")}
+                      onClick={() => setShelfView("spines")}
+                      className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+                        shelfView === "spines" ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
+                      }`}
+                    >
+                      <Rows3 aria-hidden="true" className="h-3.5 w-3.5 rotate-90" />
+                    </button>
+                  </div>
                 </div>
               </div>
-              {shelfView === "covers" ? (
+              {shownRest.length === 0 ? (
+                <p className="text-sm text-muted">{t("Bu adla bir yazı yok.")}</p>
+              ) : shelfView === "covers" ? (
                 <ul className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
-                  {rest.map((book) => (
+                  {shownRest.map((book) => (
                     <DeskRow key={book._id} book={book} now={now} />
                   ))}
                 </ul>
               ) : (
                 <div className="overflow-x-auto rounded-xl border border-border bg-surface px-4 pb-3 pt-6">
                   <div className="flex items-end gap-1">
-                    {rest.map((book) => (
+                    {shownRest.map((book) => (
                       <Link
                         key={book._id}
                         href={`/book/${book._id}`}

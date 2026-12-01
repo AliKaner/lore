@@ -59,16 +59,6 @@ export default function ChapterPage({
   const [bionic, setBionic] = useState(() => readPref("bionic", false));
   const [showNames, setShowNames] = useState(() => readPref("names", true));
   const [flowOpen, setFlowOpen] = useState(false);
-  const bookmarkKey = `booktion:bookmark:${bookId}`;
-  const [bookmark, setBookmark] = useState<number | null>(() => {
-    if (typeof window === "undefined") return null;
-    try {
-      const value = Number(window.localStorage.getItem(bookmarkKey));
-      return Number.isFinite(value) && value >= 0 && value <= 1 ? value : null;
-    } catch {
-      return null;
-    }
-  });
   const { t, num, locale } = useI18n();
   const [scrollProgress, setScrollProgress] = useState(0);
   const when = useWhen();
@@ -121,23 +111,6 @@ export default function ChapterPage({
   function chooseNames(value: boolean) {
     setShowNames(value);
     writePref("names", value);
-  }
-
-  function saveBookmark() {
-    const height = document.documentElement.scrollHeight - window.innerHeight;
-    const value = height > 0 ? Math.min(1, Math.max(0, window.scrollY / height)) : 0;
-    setBookmark(value);
-    try {
-      window.localStorage.setItem(bookmarkKey, String(value));
-    } catch {
-      // Keep the bookmark for this visit even when storage is blocked.
-    }
-  }
-
-  function goBookmark() {
-    if (bookmark === null) return;
-    const height = document.documentElement.scrollHeight - window.innerHeight;
-    window.scrollTo({ top: Math.max(0, bookmark * height), behavior: "smooth" });
   }
 
   useEffect(() => {
@@ -254,14 +227,6 @@ export default function ChapterPage({
           <Play aria-hidden="true" className="h-3.5 w-3.5" /> {t("Akış ile oku")}
         </button>
         {words.length > 0 && <ReadAloud container={readerRef} lang={book?.language ?? locale} />}
-        <button type="button" onClick={saveBookmark} title={t("Buraya ayraç koy")} className={pillInactive}>
-          ⚑ {t("Ayraç")}
-        </button>
-        {bookmark !== null && (
-          <button type="button" onClick={goBookmark} title={t("Ayraçlı yere git")} className={pillInactive}>
-            {t("Ayraçlı yere dön")}
-          </button>
-        )}
         {bookNames.length > 0 && (
           <label className="inline-flex cursor-pointer items-center gap-1.5 text-muted">
             <input

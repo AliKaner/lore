@@ -484,6 +484,59 @@ function RoomMock({ t }: { t: T }) {
   );
 }
 
+function WorldMock({ t }: { t: T }) {
+  const people = [
+    { initials: "KR", name: t("Kaptan Rıza") },
+    { initials: "SA", name: "Selin Aras" },
+    { initials: "EK", name: "Ece K." },
+  ];
+  const timeline = [
+    { year: "1932", title: t("Fener yapıldı") },
+    { year: "1958", title: t("Kayıp tekne") },
+    { year: "1961", title: t("Dönüş") },
+  ];
+  return (
+    <div
+      role="img"
+      aria-label={t("Evren: üç karakter arasındaki ilişkiler ve kitabın zaman çizelgesinden üç olay")}
+      className={mockCard}
+    >
+      <span className="text-[11px] uppercase tracking-wider text-muted">{t("Evren")}</span>
+      <div className="mt-5 flex items-center justify-between">
+        {people.map((person, i) => (
+          <div key={person.name} className="flex items-center">
+            <div className="flex flex-col items-center gap-2">
+              <span className="flex size-11 items-center justify-center rounded-full bg-sapphire-soft font-display text-sm text-accent">
+                {person.initials}
+              </span>
+              <span className="whitespace-nowrap text-xs font-medium">{person.name}</span>
+            </div>
+            {i < people.length - 1 && (
+              <div className="mx-2 flex flex-col items-center gap-1 sm:mx-3">
+                <span aria-hidden="true" className="h-px w-8 bg-border-hover sm:w-12" />
+                <span className="whitespace-nowrap text-[10px] text-muted">{i === 0 ? t("kızı") : t("tayfası")}</span>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="mt-7 border-t border-border pt-6">
+        <span className="text-[11px] uppercase tracking-wider text-muted">{t("Zaman çizelgesi")}</span>
+        <div className="relative mt-5 flex justify-between">
+          <span aria-hidden="true" className="absolute left-0 right-0 top-1.5 h-px bg-border" />
+          {timeline.map((event) => (
+            <div key={event.year} className="relative flex flex-col items-center gap-2 text-center">
+              <span aria-hidden="true" className="size-3 rotate-45 bg-caramel" />
+              <span className="text-xs font-semibold tabular-nums text-foreground">{event.year}</span>
+              <span className="max-w-[5.5rem] text-[11px] leading-snug text-muted">{event.title}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function InterviewMock({ t }: { t: T }) {
   return (
     <div
@@ -571,12 +624,12 @@ function FeatureRow({
 }
 
 const extraFeatures: { title: string; body: string }[] = [
-  { title: "Yazma modları", body: "Daktilo, odak, arcade, editoryal ya da zen modu; her birinin kendi yazma sesi var." },
+  { title: "Yazma modları", body: "Daktilo, odak, arcade, editoryal ya da zen modu; her birinin kendi yazma sesi ve kendi rengi var." },
   { title: "Sprint ve seri", body: "Süreli sprintler, günlük yazma hedefi, kesintisiz seri ve rozetler." },
   { title: "Pano ve harita", body: "Not, yapılacaklar, zaman çizelgesi, bölüm haritası ve kaynak bağlantıların bir kenarda dursun." },
   { title: "Beta okurlar", body: "Yayınlamadan önce güvendiğin okurlara göster; önerdikleri değişikliği görüp birleştir." },
   { title: "Dışa ve içe aktar", body: "EPUB ve Word olarak dışa aktar; Word, Google Docs ya da düz metinden içe aktar." },
-  { title: "Yazım ve okuma yardımcıları", body: "Yazım denetimi, biyonik okuma, akışla okuma ve sesli okuma." },
+  { title: "Hızlı ve sesli okuma", body: "Biyonik okuma, hızlı okuma akışı ve sesli okuma; yazarken de yazım denetimi seninle." },
   { title: "Kendi kapağı, kendi rafı", body: "Her tür kendi cilt malzemesiyle bir kapak alır; kitaplığını sırtlarıyla da görebilirsin." },
   { title: "Bir dünya kur", body: "Karakterler, mekânlar, zaman çizelgesi ve aralarındaki ilişkiler — her kitabında seninle." },
 ];
@@ -776,13 +829,13 @@ export default async function Landing() {
             <div className="reveal flex max-w-3xl flex-col gap-5">
               <span className={eyebrow}>{t("Yazı türleri")}</span>
               <h2 className="font-display text-5xl leading-[1.02] font-normal sm:text-6xl">
-                {t("Sekiz tür, sekiz ayrı masa.")}
+                {t("Dokuz tür, dokuz ayrı masa.")}
               </h2>
               <p className="max-w-2xl text-lg leading-relaxed text-muted">
                 {t("Ne yazacağını seçtiğin an şablon, başlık, kimin görebileceği ve okurların neler yapabileceği ona göre ayarlanır. Ayar menüsü yok — doğrudan yazarsın.")}
               </p>
             </div>
-            <ul className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
               {KIND_ORDER.map((kind) => {
                 const cfg = KINDS[kind];
                 return (
@@ -870,6 +923,14 @@ export default async function Landing() {
             >
               {t("Bir karakteri ya da mekânı bir kez oluştur, görseliyle birlikte istediğin kitaba paket gibi ekle. Aynı liman, aynı kaptan — bütün evreninde tutarlı.")}
             </FeatureRow>
+            <FeatureRow
+              label={t("Evren")}
+              title={t("Kim kimin nesi, ne zaman oldu — hepsi bir arada.")}
+              visual={<WorldMock t={t} />}
+              flip
+            >
+              {t("Karakterlerini ve mekânlarını birbirine bağla: kim kiminle akraba, kim kimin tayfası. Olayları zaman çizelgesine ekle, yılını işaretle. Bölümlerin hangi olaya bağlı olduğunu sonra sen de unutmazsın.")}
+            </FeatureRow>
           </div>
         </section>
 
@@ -955,14 +1016,14 @@ export default async function Landing() {
                 <ul className="flex flex-col gap-3 text-[15px] text-foreground/85">
                   {(community.open
                     ? [
-                        "Sekiz yazı türünün hepsi",
+                        "Dokuz yazı türünün hepsi",
                         "Sınırsız okuma, beğeni ve yorum",
                         "İstediğin kadar yazı ve bölüm",
                         "Herkese açık kitaplardan dal açma",
                         "Karakter ve mekân paketleri",
                       ]
                     : [
-                        "Sekiz yazı türünün hepsi",
+                        "Dokuz yazı türünün hepsi",
                         "İstediğin kadar yazı ve bölüm",
                         "Bağlantıyla paylaşma",
                         "Karakter ve mekân paketleri",

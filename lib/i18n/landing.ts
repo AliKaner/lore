@@ -104,7 +104,7 @@ export const LANDING: Record<string, Entry> = {
   "Ana hat seçildi": "Main line chosen",
   "Bölüm 3 · Dönüş": "Chapter 3 · Return",
   // Kinds section
-  "Sekiz tür, sekiz ayrı masa.": "Eight kinds, eight desks.",
+  "Dokuz tür, dokuz ayrı masa.": "Nine kinds, nine desks.",
   "Ne yazacağını seçtiğin an şablon, başlık, kimin görebileceği ve okurların neler yapabileceği ona göre ayarlanır. Ayar menüsü yok — doğrudan yazarsın.":
     "The moment you choose what to write, the template, the title, who can see it and what readers can do are set to match. No settings menu — you just write.",
   // Columns and journals
@@ -153,7 +153,7 @@ export const LANDING: Record<string, Entry> = {
   "Yazmak da.": "So is writing.",
   "Daha büyük evrenler kuranlar için Premium yolda.": "Premium is on its way for those building bigger worlds.",
   "Ücretsiz": "Free",
-  "Sekiz yazı türünün hepsi": "All eight kinds of writing",
+  "Dokuz yazı türünün hepsi": "All nine kinds of writing",
   "Sınırsız okuma, beğeni ve yorum": "Unlimited reading, likes and comments",
   "İstediğin kadar yazı ve bölüm": "As many writings and chapters as you like",
   "Herkese açık kitaplardan dal açma": "Branching from open books",
@@ -218,8 +218,8 @@ export const LANDING: Record<string, Entry> = {
 
   // The rest, in a compact grid
   "Yazma modları": "Writing modes",
-  "Daktilo, odak, arcade, editoryal ya da zen modu; her birinin kendi yazma sesi var.":
-    "Typewriter, focus, arcade, editorial or zen mode; each with its own typing sound.",
+  "Daktilo, odak, arcade, editoryal ya da zen modu; her birinin kendi yazma sesi ve kendi rengi var.":
+    "Typewriter, focus, arcade, editorial or zen mode; each with its own typing sound and its own colour.",
   "Sprint ve seri": "Sprints and streaks",
   "Süreli sprintler, günlük yazma hedefi, kesintisiz seri ve rozetler.":
     "Timed sprints, a daily writing goal, an unbroken streak and badges.",
@@ -232,9 +232,21 @@ export const LANDING: Record<string, Entry> = {
   "Dışa ve içe aktar": "Export and import",
   "EPUB ve Word olarak dışa aktar; Word, Google Docs ya da düz metinden içe aktar.":
     "Export as EPUB and Word; import from Word, Google Docs or plain text.",
-  "Yazım ve okuma yardımcıları": "Writing and reading aids",
-  "Yazım denetimi, biyonik okuma, akışla okuma ve sesli okuma.":
-    "Spell check, bionic reading, flow reading and read-aloud.",
+  "Hızlı ve sesli okuma": "Speed and read-aloud",
+  "Biyonik okuma, hızlı okuma akışı ve sesli okuma; yazarken de yazım denetimi seninle.":
+    "Bionic reading, a speed-reading flow and read-aloud; spell check stays with you while writing, too.",
+
+  // World feature row
+  "Evren: üç karakter arasındaki ilişkiler ve kitabın zaman çizelgesinden üç olay":
+    "World: the relations between three characters and three events from the book's timeline",
+  "Evren": "World",
+  "kızı": "daughter",
+  "tayfası": "crewmate",
+  "Fener yapıldı": "The lighthouse was built",
+  "Kayıp tekne": "The lost boat",
+  "Kim kimin nesi, ne zaman oldu — hepsi bir arada.": "Who's who, when it happened — all in one place.",
+  "Karakterlerini ve mekânlarını birbirine bağla: kim kiminle akraba, kim kimin tayfası. Olayları zaman çizelgesine ekle, yılını işaretle. Bölümlerin hangi olaya bağlı olduğunu sonra sen de unutmazsın.":
+    "Link your characters and places to each other: who's related to whom, who crews for whom. Add events to the timeline and mark their year. You won't forget which chapter ties to which event either.",
   "Kendi kapağı, kendi rafı": "Its own cover, its own shelf",
   "Her tür kendi cilt malzemesiyle bir kapak alır; kitaplığını sırtlarıyla da görebilirsin.":
     "Every kind gets a cover in its own binding material; you can see your shelf by its spines too.",

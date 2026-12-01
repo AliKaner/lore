@@ -6,7 +6,9 @@ import Proposals from "@/components/Proposals";
 import MarginCards from "@/components/MarginCards";
 import { NoteLayer, NotesList } from "@/components/PassageNotes";
 import ChapterBookmark from "@/components/Bookmark";
+import ReaderTools from "@/components/ReaderTools";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, PencilLine, Play } from "lucide-react";
 import SpeedReader from "@/components/SpeedReader";
 import { useBookNames } from "@/lib/bookNames";
 import { flowWords, type NameEntry } from "@/lib/editorExtensions";
@@ -139,8 +141,8 @@ export default function ChapterPage({
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      <Link href={`/book/${bookId}`} className="text-sm text-muted">
-        ← {cfg.mapLabel}
+      <Link href={`/book/${bookId}`} className="inline-flex items-center gap-1.5 text-sm text-muted">
+        <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {cfg.mapLabel}
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-2 mt-2 mb-4">
         <h1 className="text-2xl font-semibold">{chapter.title}</h1>
@@ -207,7 +209,7 @@ export default function ChapterPage({
           title={t("Kelimeler tek tek, seçtiğin hızda akar")}
           className={`${pillInactive} disabled:opacity-40`}
         >
-          ▶ {t("Akış ile oku")}
+          <Play aria-hidden="true" className="h-3.5 w-3.5" /> {t("Akış ile oku")}
         </button>
         {words.length > 0 && <ReadAloud container={readerRef} lang={book?.language ?? locale} />}
         {bookNames.length > 0 && (
@@ -242,6 +244,7 @@ export default function ChapterPage({
         />
         {showNames && <MarginCards container={readerRef} bookId={bookId} />}
         <NoteLayer container={readerRef} chapterId={chapterId} />
+        <ReaderTools container={readerRef} chapterId={chapterId} />
       </div>
       <NotesList container={readerRef} chapterId={chapterId} />
 
@@ -267,7 +270,7 @@ export default function ChapterPage({
             href={`/book/${bookId}/chapter/${chapterId}/write`}
             className={pillInactive}
           >
-            ✎ {writeNextLabel}
+            <PencilLine aria-hidden="true" className="h-3.5 w-3.5" /> {writeNextLabel}
           </Link>
         )}
         {communityOpen && canBranch && !isAuthor && (
@@ -295,7 +298,9 @@ export default function ChapterPage({
             href={prevHref}
             className="group rounded-xl border border-border bg-surface px-5 py-4 transition-colors hover:border-border-hover"
           >
-            <span className="text-xs text-muted">← {t("Önceki")}</span>
+            <span className="inline-flex items-center gap-1 text-xs text-muted">
+              <ArrowLeft aria-hidden="true" className="h-3 w-3" /> {t("Önceki")}
+            </span>
             <span className="mt-1 block truncate font-display text-lg text-foreground group-hover:text-accent">
               {parent.title}
             </span>
@@ -308,7 +313,9 @@ export default function ChapterPage({
             href={nextHref}
             className="group rounded-xl border border-accent/30 bg-accent-soft/50 px-5 py-4 text-right transition-colors hover:border-accent"
           >
-            <span className="text-xs text-accent">{t("Sonraki")} →</span>
+            <span className="inline-flex items-center justify-end gap-1 text-xs text-accent">
+              {t("Sonraki")} <ArrowRight aria-hidden="true" className="h-3 w-3" />
+            </span>
             <span className="mt-1 block truncate font-display text-lg text-foreground group-hover:text-accent">
               {next.title}
             </span>

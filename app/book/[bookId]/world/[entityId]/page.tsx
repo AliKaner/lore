@@ -2,6 +2,7 @@
 
 import { use } from "react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel";
 import EntityView from "@/components/entity/EntityView";
 import { useT } from "@/lib/i18n";
@@ -15,8 +16,8 @@ export default function BookEntityPage({
   const t = useT();
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <Link href={`/book/${bookId}`} className="text-sm text-muted hover:text-foreground">
-        ← {t("Yazıya dön")}
+      <Link href={`/book/${bookId}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
+        <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Yazıya dön")}
       </Link>
       <div className="mt-8">
         <EntityView entityId={entityId} bookId={bookId} />

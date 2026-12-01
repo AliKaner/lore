@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useEditorState, type Editor } from "@tiptap/react";
+import { ArrowRight, X } from "lucide-react";
 import type { Lang } from "@/lib/completion";
 import { spellChecker } from "@/lib/spellClient";
 import { spellKey } from "@/lib/spellExtension";
@@ -85,7 +86,7 @@ export default function SpellFixAll({ editor, lang }: { editor: Editor; lang: La
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <p className="font-medium">{t("Düzeltilecekler")}</p>
             <button type="button" onClick={() => setOpen(false)} aria-label={t("Kapat")} className="text-muted hover:text-foreground">
-              ✕
+              <X aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
           <ul className="max-h-[50vh] overflow-y-auto">
@@ -106,7 +107,7 @@ export default function SpellFixAll({ editor, lang }: { editor: Editor; lang: La
                     <del className="text-[#a23a55] decoration-1 dark:text-[#f0a3b4]">{fix.word}</del>
                     {fix.count > 1 && <span className="ml-1 text-xs text-muted">×{num(fix.count)}</span>}
                   </span>
-                  <span aria-hidden="true" className="text-muted">→</span>
+                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" />
                   {fix.choices.length === 0 ? (
                     <span className="text-xs text-muted">{t("Öneri yok")}</span>
                   ) : (

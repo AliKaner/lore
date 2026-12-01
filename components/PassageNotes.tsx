@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
+import { PencilLine } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
@@ -146,9 +147,9 @@ export function NoteLayer({ container, chapterId }: { container: RefObject<HTMLE
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => setWriting(true)}
-          className="-translate-x-1/2 -translate-y-[calc(100%+8px)] whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-xs font-medium text-on-ink shadow-lg"
+          className="inline-flex -translate-x-1/2 -translate-y-[calc(100%+8px)] items-center gap-1 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-xs font-medium text-on-ink shadow-lg"
         >
-          ✎ {t("Not ekle")}
+          <PencilLine aria-hidden="true" className="h-3 w-3" /> {t("Not ekle")}
         </button>
       ) : (
         <div className="menu-pop w-[min(20rem,80vw)] -translate-x-1/2 -translate-y-[calc(100%+8px)] rounded-xl border border-border bg-surface p-3 shadow-[0_20px_50px_-24px_rgba(15,25,57,0.6)]">

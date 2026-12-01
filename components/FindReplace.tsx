@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
+import { X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
@@ -77,7 +78,7 @@ function Dialog({ bookId, onClose }: { bookId: Id<"books">; onClose: () => void 
         <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
           <h2 className="font-display text-2xl">{t("Bul ve değiştir")}</h2>
           <button type="button" onClick={onClose} disabled={busy} aria-label={t("Kapat")} className="text-muted hover:text-foreground">
-            ✕
+            <X aria-hidden="true" className="h-4 w-4" />
           </button>
         </div>
         <div className="grid gap-3 px-5 pt-4 sm:grid-cols-2">

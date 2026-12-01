@@ -12,7 +12,8 @@ import {
 import { createPortal } from "react-dom";
 import { getMarkRange, useEditorState, type Editor } from "@tiptap/react";
 import { sentenceRangeAt, wordRangeAt, type NameEntry } from "@/lib/editorExtensions";
-import { ENTITY_KINDS, ENTITY_KIND_ORDER, markStyleOf, type EntityKind } from "@/convex/entityKinds";
+import { KIND_ICON } from "@/components/entity/shared";
+import { ENTITY_KIND_ORDER, markStyleOf, type EntityKind } from "@/convex/entityKinds";
 import { useT } from "@/lib/i18n";
 import { useEntityKinds } from "@/lib/localized";
 
@@ -578,24 +579,27 @@ export default function SelectionMenu({
         {menu.mode === "name" && (
           <FormShell eyebrow={t("Yeni: {kind}", { kind: kinds[nameKind].label })} quote={excerpt(text)}>
             <div role="radiogroup" aria-label={t("Türü")} className="mt-2.5 flex flex-wrap gap-1">
-              {ENTITY_KIND_ORDER.map((kind) => (
-                <button
-                  key={kind}
-                  type="button"
-                  role="radio"
-                  aria-checked={kind === nameKind}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => setNameKind(kind)}
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] transition-colors duration-150 ${
-                    kind === nameKind
-                      ? "bg-caramel text-on-caramel font-semibold"
-                      : "bg-white/[0.06] text-on-ink/70 hover:bg-white/[0.12] hover:text-on-ink"
-                  }`}
-                >
-                  <span aria-hidden="true" className="text-[10px] leading-none">{ENTITY_KINDS[kind].glyph}</span>
-                  {kinds[kind].label}
-                </button>
-              ))}
+              {ENTITY_KIND_ORDER.map((kind) => {
+                const KindIcon = KIND_ICON[kind];
+                return (
+                  <button
+                    key={kind}
+                    type="button"
+                    role="radio"
+                    aria-checked={kind === nameKind}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => setNameKind(kind)}
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] transition-colors duration-150 ${
+                      kind === nameKind
+                        ? "bg-caramel text-on-caramel font-semibold"
+                        : "bg-white/[0.06] text-on-ink/70 hover:bg-white/[0.12] hover:text-on-ink"
+                    }`}
+                  >
+                    <KindIcon aria-hidden="true" className="h-3 w-3 shrink-0" />
+                    {kinds[kind].label}
+                  </button>
+                );
+              })}
             </div>
             <form
               className="mt-2.5 flex flex-col gap-2"

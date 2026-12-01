@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Timer } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
 // A writing sprint: a set time (and a word target, if wanted), a quiet
@@ -125,10 +126,7 @@ export default function WritingSprint({ words }: { words: number }) {
             open ? "bg-accent-soft/70 text-foreground" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
           }`}
         >
-          <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-            <circle cx="10" cy="11" r="6" />
-            <path d="M10 8v3l2 1.5M8.5 2.5h3M15 5l1.2-1.2" />
-          </svg>
+          <Timer aria-hidden="true" className="h-4 w-4" />
           <span className="hidden 2xl:inline">{t("Sprint")}</span>
         </button>
       )}

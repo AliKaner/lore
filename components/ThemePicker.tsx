@@ -13,6 +13,7 @@ import {
   type ThemeId,
 } from "@/lib/themes";
 import ThemeIcon from "@/components/ThemeIcons";
+import { Check } from "lucide-react";
 import { useT } from "@/lib/i18n";
 
 /* ---------- The current theme, shared by every picker on the page ---------- */
@@ -170,7 +171,7 @@ export function ThemeButton({ className = "" }: { className?: string }) {
             >
               <Swatch theme={option} />
               <span className="flex-1">{t(option.label)}</span>
-              {option.id === theme && <span aria-hidden="true" className="text-accent">✓</span>}
+              {option.id === theme && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" />}
             </button>
           ))}
         </div>

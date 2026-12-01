@@ -20,8 +20,18 @@ export default function ChooseKindPage() {
       <p className="mt-3 max-w-xl text-muted">
         {t("Her tür kendi masasıyla gelir: şablonu, başlığı, kimin görebileceği ve okurların neler yapabileceği ona göre ayarlanır.")}
       </p>
-      <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {KIND_ORDER.map((kind) => {
+      <NewBookButton
+        kind="book"
+        className="mt-10 flex w-full flex-col gap-2 rounded-lg border border-border bg-surface p-7 text-left transition-colors hover:border-accent disabled:opacity-60 sm:flex-row sm:items-center sm:gap-6"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="font-display text-3xl">{kinds.book.label}</span>
+          <span className="mt-1.5 block text-sm leading-relaxed text-muted">{kinds.book.pitch}</span>
+        </span>
+        <span className="shrink-0 text-sm font-medium text-accent">{kinds.book.firstUnitCta} →</span>
+      </NewBookButton>
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {KIND_ORDER.filter((kind) => kind !== "book").map((kind) => {
           const cfg = kinds[kind];
           return (
             <li key={kind}>

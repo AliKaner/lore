@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "convex/react";
+import { Check, ChevronDown, ChevronUp, CornerDownRight } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
 import { useI18n } from "@/lib/i18n";
@@ -110,7 +111,7 @@ export default function ChapterTree({
                   </span>
                   {r.chapter.status === "draft" && <span className="shrink-0 text-[11px] text-muted">{t("taslak")}</span>}
                   <span className="shrink-0 text-xs tabular-nums text-muted">
-                    {done ? <span className="text-caramel-strong">✓</span> : t("{n} dk", { n: num(minutes) })}
+                    {done ? <Check aria-hidden="true" className="ml-auto h-3.5 w-3.5 text-caramel-strong" /> : t("{n} dk", { n: num(minutes) })}
                   </span>
                 </Link>
               </li>
@@ -250,9 +251,11 @@ export default function ChapterTree({
                     aria-expanded={isOpen}
                     onClick={() => toggle(r.chapter._id)}
                     title={isOpen ? t("Dalları gizle") : t("Bu bölümden açılan dalları göster")}
-                    className="shrink-0 rounded-full px-2.5 py-1 text-xs text-muted/80 transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs text-muted/80 transition-colors hover:bg-accent-soft/60 hover:text-foreground"
                   >
-                    ↳ {branchWord(count)} <span aria-hidden="true">{isOpen ? "▴" : "▾"}</span>
+                    <CornerDownRight aria-hidden="true" className="h-3 w-3" />
+                    {branchWord(count)}
+                    {isOpen ? <ChevronUp aria-hidden="true" className="h-3 w-3" /> : <ChevronDown aria-hidden="true" className="h-3 w-3" />}
                   </button>
                 )}
               </li>

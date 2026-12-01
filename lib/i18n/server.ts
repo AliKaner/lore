@@ -23,6 +23,13 @@ export const SERVER: Record<string, Entry> = {
   "Bu bölümü düzenleyemezsin.": "You can't edit this chapter.",
   "Bölüm bulunamadı.": "Chapter not found.",
   "Ayracı koyacağın bir yer seç.": "Pick a spot for your bookmark.",
+  "Altını çizecek bir yer seç.": "Pick a spot to underline.",
+  "Bu satırın altı zaten çizili.": "This line is already underlined.",
+  "Bu alıntıyı silemezsin.": "You can't remove this quote.",
+  "Postiti koyacağın bir yer seç.": "Pick a spot for your post-it.",
+  "Postite bir ad ver.": "Give your post-it a name.",
+  "Postitlerin doldu; yeni biri için önce birini kaldır.": "Your post-its are full; remove one to add another.",
+  "Bu postiti silemezsin.": "You can't remove this post-it.",
   "Sadece kitabın sahibi bir dalı gizleyebilir.": "Only the book's owner can hide a branch.",
   "Bu bölümü silemezsin.": "You can't delete this chapter.",
   "Bu bölümün devamı var; önce devamındaki bölümleri sil.": "This chapter has chapters after it; delete those first.",
@@ -54,4 +61,8 @@ export const SERVER: Record<string, Entry> = {
   "Bu bildirimi çözemezsin.": "You can't resolve this report.",
   "Hedef bulunamadı.": "Not found.",
   "Yorum boş olamaz.": "A comment can't be empty.",
+  // Writing rooms
+  "Oda açılamadı, tekrar dener misin?": "Couldn't open a room, try again?",
+  "Böyle bir oda yok.": "No room with that code.",
+  "Oda dolu; en fazla 5 kişi yazabilir.": "The room is full; at most 5 people can write together.",
 };

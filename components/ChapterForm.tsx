@@ -10,7 +10,9 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { ArrowLeft, BookOpen, History as HistoryIcon, Scissors, Sparkles, StickyNote } from "lucide-react";
 import WritingSprint from "@/components/WritingSprint";
+import WritingRoom, { WritingRoomPanel } from "@/components/WritingRoom";
 import { errorText } from "@/components/entity/shared";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
@@ -478,9 +480,9 @@ export default function ChapterForm({
             href={backHref}
             aria-label={backLabel}
             title={backLabel}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
           >
-            ←
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           </Link>
           <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
             <p className="hidden min-w-0 truncate text-sm sm:block">
@@ -502,6 +504,7 @@ export default function ChapterForm({
           </div>
           <WritingGoalBadge />
           <WritingSprint words={words} />
+          <WritingRoom words={words} />
           <PaperPicker paper={paper} pages={pageLayout.pages} onChoose={choosePaper} />
           <WritingModeMenu modes={modes} onChange={changeModes} />
           <span className="hidden text-xs tabular-nums text-muted xl:inline">
@@ -513,7 +516,7 @@ export default function ChapterForm({
             title={t("Notların")}
             className="relative inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
           >
-            <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-[2px] bg-caramel/70" />
+            <StickyNote aria-hidden="true" className="h-4 w-4 text-caramel" />
             <span className="hidden lg:inline">{t("Notlar")}</span>
             {notes.length > 0 && (
               <span className="min-w-5 rounded-full bg-caramel-soft px-1.5 text-center text-[11px] font-semibold text-foreground">
@@ -528,7 +531,7 @@ export default function ChapterForm({
               title={t("Bu yazının karakterleri, yerleri ve fazlası")}
               className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
             >
-              <span aria-hidden="true" className="text-[13px] leading-none text-sapphire">✦</span>
+              <Sparkles aria-hidden="true" className="h-4 w-4 text-sapphire" />
               <span className="hidden lg:inline">{t("Evren")}</span>
               {names.length > 0 && (
                 <span className="min-w-5 rounded-full bg-sapphire-soft px-1.5 text-center text-[11px] font-semibold text-foreground">
@@ -544,9 +547,7 @@ export default function ChapterForm({
             aria-label={t("Sürüm geçmişi")}
             className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
           >
-            <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-              <path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6M3.5 3.5v2.6h2.6M10 6.5V10l2.4 1.6" />
-            </svg>
+            <HistoryIcon aria-hidden="true" className="h-4 w-4" />
             <span className="hidden xl:inline">{t("Geçmiş")}</span>
           </button>
           {savedChapterId && (
@@ -561,9 +562,7 @@ export default function ChapterForm({
               }
               className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground disabled:opacity-50"
             >
-              <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
-                <path d="M10 5.5C8.5 4.3 6.3 3.8 3 4v11c3.3-.2 5.5.3 7 1.5 1.5-1.2 3.7-1.7 7-1.5V4c-3.3-.2-5.5.3-7 1.5zM10 5.5v11" />
-              </svg>
+              <BookOpen aria-hidden="true" className="h-4 w-4" />
               <span className="hidden lg:inline">{t("Oku")}</span>
             </button>
           )}
@@ -576,11 +575,7 @@ export default function ChapterForm({
               aria-label={t("Bölümü buradan böl")}
               className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground disabled:opacity-50"
             >
-              <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                <circle cx="5.5" cy="6" r="2.2" />
-                <circle cx="5.5" cy="14" r="2.2" />
-                <path d="M7.4 7.2 16.5 14M7.4 12.8 16.5 6" />
-              </svg>
+              <Scissors aria-hidden="true" className="h-4 w-4" />
               <span className="hidden 2xl:inline">{splitting ? t("Bölünüyor…") : t("Böl")}</span>
             </button>
           )}
@@ -764,6 +759,7 @@ export default function ChapterForm({
           }}
         />
       )}
+      <WritingRoomPanel />
       <HistoryDrawer
         chapterId={savedChapterId}
         open={historyOpen}

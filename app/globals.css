@@ -288,6 +288,27 @@ body {
   background-color: color-mix(in srgb, var(--caramel) 55%, transparent);
 }
 
+/* A reader's own underline, kept as a saved quote (see ReaderTools). A
+   different hue from the note highlight above so the two never blend
+   together for a writer who is also reading their own book. */
+::highlight(booktions-quote) {
+  text-decoration: underline 2px color-mix(in srgb, var(--sapphire) 75%, transparent);
+  text-underline-offset: 3px;
+}
+/* A reader's own post-it, tinted by the colour they picked for it. */
+::highlight(booktions-postit-caramel) {
+  background-color: color-mix(in srgb, var(--caramel) 32%, transparent);
+}
+::highlight(booktions-postit-sapphire) {
+  background-color: color-mix(in srgb, var(--sapphire) 28%, transparent);
+}
+::highlight(booktions-postit-rose) {
+  background-color: rgba(217, 102, 127, 0.3);
+}
+::highlight(booktions-postit-sage) {
+  background-color: rgba(111, 156, 125, 0.3);
+}
+
 h1, h2, h3 {
   font-family: var(--font-garamond), Garamond, Georgia, serif;
   text-wrap: balance;

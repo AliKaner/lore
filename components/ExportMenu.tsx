@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useConvex } from "convex/react";
+import { Download } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { download, slugify, toDocx, toMarkdown, type Scope } from "@/lib/exportFormats";
@@ -99,7 +100,7 @@ export default function ExportMenu({ bookId }: { bookId: Id<"books"> }) {
           open ? "border-accent text-accent" : "border-border text-foreground hover:border-border-hover"
         }`}
       >
-        <span aria-hidden="true">↓</span> {t("Dışa aktar")}
+        <Download aria-hidden="true" className="h-4 w-4" /> {t("Dışa aktar")}
       </button>
       {open && (
         <>

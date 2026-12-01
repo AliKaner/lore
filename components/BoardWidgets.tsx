@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
+import { ExternalLink } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useI18n } from "@/lib/i18n";
@@ -281,7 +282,10 @@ export function LinkCard({ itemId, title, url }: { itemId: Id<"boardItems">; tit
     <div className={shell}>
       <a href={href} target="_blank" rel="noreferrer noopener" className="block">
         <span className="block text-sm font-medium leading-snug hover:text-accent">{title || host}</span>
-        <span className="mt-0.5 block truncate text-xs text-muted">↗ {host}</span>
+        <span className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted">
+          <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
+          {host}
+        </span>
       </a>
       <button type="button" onClick={() => setEditing(true)} className="mt-1.5 text-[11px] text-muted hover:text-foreground">
         {t("Düzenle")}

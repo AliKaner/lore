@@ -1,0 +1,252 @@
+"use client";
+
+import { useEffect, useState, type RefObject } from "react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
+import { toastErrorMessage, useToast } from "@/components/Toaster";
+import { useI18n } from "@/lib/i18n";
+import { anchorForRange, lineRangeAtY, locate, surface, textMap } from "@/lib/textAnchor";
+import { Bookmark as BookmarkIcon, StickyNote, Underline as UnderlineIcon, X } from "lucide-react";
+
+// Follows the reader down the page (desktop only): a ruler that tracks
+// whichever line sits under it, with three things you can do to that one
+// line — bookmark it, underline it (kept as a quote, in "Alıntılarım"), or
+// pin a post-it on it. Saved quotes and post-its are tinted back into the
+// text with the CSS custom highlight API, so the page itself never changes.
+
+const RULER_FRACTION = 0.42;
+
+type PostitColor = "caramel" | "sapphire" | "rose" | "sage";
+const COLORS: { id: PostitColor; dot: string; border: string }[] = [
+  { id: "caramel", dot: "bg-caramel", border: "var(--caramel)" },
+  { id: "sapphire", dot: "bg-sapphire", border: "var(--sapphire)" },
+  { id: "rose", dot: "bg-[#d9667f]", border: "#d9667f" },
+  { id: "sage", dot: "bg-[#6f9c7d]", border: "#6f9c7d" },
+];
+
+type CSSHighlights = { set(name: string, h: unknown): void; delete(name: string): void };
+const highlights = () =>
+  typeof CSS !== "undefined" && "highlights" in CSS ? (CSS as unknown as { highlights: CSSHighlights }).highlights : null;
+const Highlight = () =>
+  typeof window !== "undefined" ? (window as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight : undefined;
+
+type Line = { rect: DOMRect; anchor: { quote: string; before: string } };
+
+export default function ReaderTools({
+  container,
+  chapterId,
+}: {
+  container: RefObject<HTMLElement | null>;
+  chapterId: Id<"chapters">;
+}) {
+  const { isAuthenticated } = useConvexAuth();
+  const quotes = useQuery(api.quotes.forChapter, isAuthenticated ? { chapterId } : "skip");
+  const postits = useQuery(api.postits.forChapter, isAuthenticated ? { chapterId } : "skip");
+  const setBookmark = useMutation(api.bookmarks.set);
+  const addQuote = useMutation(api.quotes.add);
+  const removeQuote = useMutation(api.quotes.remove);
+  const addPostit = useMutation(api.postits.add);
+  const showToast = useToast();
+  const { t } = useI18n();
+
+  const [line, setLine] = useState<Line | null>(null);
+  const [composer, setComposer] = useState(false);
+  const [color, setColor] = useState<PostitColor>("caramel");
+  const [name, setName] = useState("");
+  const [body, setBody] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  // Where the ruler is pointing, kept in sync as the reader scrolls.
+  useEffect(() => {
+    if (!isAuthenticated || composer) return;
+    let frame = 0;
+    const place = () => {
+      frame = 0;
+      const root = surface(container.current);
+      if (!root) {
+        setLine(null);
+        return;
+      }
+      const range = lineRangeAtY(root, window.innerHeight * RULER_FRACTION);
+      const anchor = range && anchorForRange(root, range);
+      setLine(range && anchor ? { rect: range.getBoundingClientRect(), anchor } : null);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(place);
+    };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [container, isAuthenticated, composer]);
+
+  // Tint the reader's own saved quotes and post-its back into the text.
+  useEffect(() => {
+    const root = surface(container.current);
+    if (!root || !quotes || !postits) return;
+    const paint = () => {
+      const registry = highlights();
+      const H = Highlight();
+      if (!registry || !H) return;
+      const map = textMap(root);
+      registry.set("booktions-quote", new H(...quotes.map((q) => locate(map, q)).filter((r): r is Range => r !== null)));
+      for (const { id } of COLORS) {
+        const ranges = postits.filter((p) => p.color === id).map((p) => locate(map, p)).filter((r): r is Range => r !== null);
+        registry.set(`booktions-postit-${id}`, new H(...ranges));
+      }
+    };
+    paint();
+    let frame = 0;
+    const observer = new MutationObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(paint);
+    });
+    observer.observe(root, { subtree: true, childList: true, characterData: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      highlights()?.delete("booktions-quote");
+      for (const { id } of COLORS) highlights()?.delete(`booktions-postit-${id}`);
+    };
+  }, [container, quotes, postits]);
+
+  if (!isAuthenticated || !line) return null;
+
+  const existingQuote = (quotes ?? []).find((q) => q.quote === line.anchor.quote && q.before === line.anchor.before);
+
+  async function act(run: () => Promise<unknown>) {
+    try {
+      await run();
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    }
+  }
+
+  async function savePostit() {
+    if (!name.trim()) return;
+    setBusy(true);
+    try {
+      await addPostit({ chapterId, ...line!.anchor, color, name, body: body.trim() || undefined });
+      setComposer(false);
+      setName("");
+      setBody("");
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const composerTop = Math.min(
+    typeof window === "undefined" ? 0 : window.innerHeight - 280,
+    Math.max(16, line.rect.top - 60),
+  );
+
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed z-20 hidden rounded-sm bg-accent-soft/40 lg:block"
+        style={{ top: line.rect.top, left: line.rect.left, width: line.rect.width, height: line.rect.height }}
+      />
+      <div
+        className="fixed right-4 z-20 hidden -translate-y-1/2 flex-col gap-1.5 lg:flex"
+        style={{ top: line.rect.top + line.rect.height / 2 }}
+      >
+        <button
+          type="button"
+          onClick={() => void act(async () => {
+            await setBookmark({ chapterId, ...line.anchor });
+            showToast(t("Ayraç buraya kondu."), "success");
+          })}
+          title={t("Buraya ayraç koy")}
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted shadow-sm hover:border-accent hover:text-accent"
+        >
+          <BookmarkIcon aria-hidden="true" className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            void act(() =>
+              existingQuote ? removeQuote({ quoteId: existingQuote._id }) : addQuote({ chapterId, ...line.anchor }),
+            )
+          }
+          title={t("Bu satırın altını çiz")}
+          className={`flex h-8 w-8 items-center justify-center rounded-full border shadow-sm ${
+            existingQuote ? "border-sapphire bg-sapphire-soft text-sapphire" : "border-border bg-surface text-muted hover:border-accent hover:text-accent"
+          }`}
+        >
+          <UnderlineIcon aria-hidden="true" className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setComposer(true)}
+          title={t("Postit bırak")}
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted shadow-sm hover:border-accent hover:text-accent"
+        >
+          <StickyNote aria-hidden="true" className="h-4 w-4" />
+        </button>
+      </div>
+      {composer && (
+        <div
+          className="menu-pop fixed right-4 z-30 w-64 rounded-xl border border-border bg-surface p-3 shadow-[0_20px_50px_-24px_rgba(15,25,57,0.6)]"
+          style={{ top: composerTop }}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <p className="line-clamp-2 flex-1 border-l-2 pl-2 text-xs italic text-muted" style={{ borderColor: COLORS.find((c) => c.id === color)!.border }}>
+              {line.anchor.quote}
+            </p>
+            <button type="button" onClick={() => setComposer(false)} className="shrink-0 text-muted hover:text-foreground">
+              <X aria-hidden="true" className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <div className="mt-2 flex gap-1.5">
+            {COLORS.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-label={c.id}
+                aria-pressed={color === c.id}
+                onClick={() => setColor(c.id)}
+                className={`h-6 w-6 rounded-full ${c.dot} ${color === c.id ? "ring-2 ring-offset-2 ring-offset-surface ring-foreground/60" : ""}`}
+              />
+            ))}
+          </div>
+          <input
+            autoFocus
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder={t("Ad ver (ör. güzel replik)")}
+            aria-label={t("Postitin adı")}
+            className="mt-2 w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm outline-none focus:border-accent"
+          />
+          <textarea
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            placeholder={t("İstersen birkaç kelime ekle…")}
+            rows={2}
+            className="mt-1.5 w-full resize-none rounded-md border border-border bg-background px-2.5 py-1.5 text-sm outline-none focus:border-accent"
+          />
+          <div className="mt-2 flex justify-end gap-2">
+            <button type="button" onClick={() => setComposer(false)} className="px-2 text-sm text-muted hover:text-foreground">
+              {t("Vazgeç")}
+            </button>
+            <button
+              type="button"
+              disabled={busy || !name.trim()}
+              onClick={() => void savePostit()}
+              className="rounded-full bg-accent px-3 py-1 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-45"
+            >
+              {t("Postiti bırak")}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

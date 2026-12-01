@@ -333,6 +333,37 @@ export default defineSchema({
     .index("by_user_and_chapter", ["userId", "chapterId"])
     .index("by_user", ["userId"]),
 
+  // A saved excerpt: a reader underlined it while reading, so it's kept
+  // ("Alıntılarım") and the underline reappears next time. Unlike a note or
+  // post-it, there's no body text — just the words themselves.
+  quotes: defineTable({
+    bookId: v.id("books"),
+    chapterId: v.id("chapters"),
+    userId: v.id("users"),
+    quote: v.string(),
+    before: v.string(),
+    createdAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_and_chapter", ["userId", "chapterId"]),
+
+  // A reader's own sticky note on a passage: a colour, a short name (so it
+  // means something at a glance) and, optionally, a few words. Capped per
+  // reader across every writing (see convex/postits.ts).
+  postits: defineTable({
+    bookId: v.id("books"),
+    chapterId: v.id("chapters"),
+    userId: v.id("users"),
+    quote: v.string(),
+    before: v.string(),
+    color: v.union(v.literal("caramel"), v.literal("sapphire"), v.literal("rose"), v.literal("sage")),
+    name: v.string(),
+    body: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_and_chapter", ["userId", "chapterId"]),
+
   // A writer taking on the month: a word target for that calendar month
   // ("2026-11"), counted from their daily writing.
   challenges: defineTable({
@@ -391,6 +422,29 @@ export default defineSchema({
     .index("by_user", ["userId"])
     .index("by_user_and_book", ["userId", "bookId"])
     .index("by_chapter", ["chapterId"]),
+
+  // A shared "write together" room: up to 5 people writing side by side
+  // (each their own book/chapter — nobody reads anybody else's words),
+  // joined with a short code. See convex/rooms.ts.
+  writingRooms: defineTable({
+    code: v.string(),
+    ownerId: v.id("users"),
+    createdAt: v.number(),
+  }).index("by_code", ["code"]),
+
+  // One room member's live progress: their word count when they joined
+  // (so progress is words - startWords) and the last count and time they
+  // reported. A user is in at most one room at a time.
+  roomMembers: defineTable({
+    roomId: v.id("writingRooms"),
+    userId: v.id("users"),
+    joinedAt: v.number(),
+    startWords: v.number(),
+    words: v.number(),
+    lastSeenAt: v.number(),
+  })
+    .index("by_room", ["roomId"])
+    .index("by_user", ["userId"]),
 
   reports: defineTable({
     reporterId: v.id("users"),

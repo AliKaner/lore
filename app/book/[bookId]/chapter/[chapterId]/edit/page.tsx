@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "convex/react";
+import { ArrowLeft } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import ChapterForm from "@/components/ChapterForm";
@@ -34,8 +35,8 @@ export default function EditChapterPage({
   }, [chapter, book, me]);
 
   const backLink = (
-    <Link href={`/book/${bookId}/chapter/${chapterId}`} className={buttonLink}>
-      ← {t("Bölüme dön")}
+    <Link href={`/book/${bookId}/chapter/${chapterId}`} className={`${buttonLink} inline-flex items-center gap-1.5`}>
+      <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Bölüme dön")}
     </Link>
   );
 

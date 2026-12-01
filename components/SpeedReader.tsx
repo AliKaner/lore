@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState } from "react";
+import { ArrowLeft, ArrowRight, Minus, Plus } from "lucide-react";
 import type { FlowWord } from "@/lib/editorExtensions";
 import { readPref, writePref } from "@/lib/readingPrefs";
 import { useT } from "@/lib/i18n";
@@ -163,9 +164,9 @@ export default function SpeedReader({
               <button
                 onClick={() => jump(-10)}
                 aria-label={t("10 kelime geri")}
-                className="rounded-sm px-2 py-1 text-muted hover:text-foreground"
+                className="inline-flex items-center gap-1 rounded-sm px-2 py-1 text-muted hover:text-foreground"
               >
-                ← 10
+                <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> 10
               </button>
               <button
                 onClick={toggle}
@@ -177,26 +178,26 @@ export default function SpeedReader({
               <button
                 onClick={() => jump(10)}
                 aria-label={t("10 kelime ileri")}
-                className="rounded-sm px-2 py-1 text-muted hover:text-foreground"
+                className="inline-flex items-center gap-1 rounded-sm px-2 py-1 text-muted hover:text-foreground"
               >
-                10 →
+                10 <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
               </button>
             </div>
             <div className="flex items-center gap-1" role="group" aria-label={t("Hız")}>
               <button
                 onClick={() => changeSpeed(-25)}
                 aria-label={t("Yavaşlat")}
-                className="h-8 w-8 rounded-sm border border-border hover:border-border-hover"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-border hover:border-border-hover"
               >
-                −
+                <Minus aria-hidden="true" className="h-3.5 w-3.5" />
               </button>
               <span className="w-24 text-center tabular-nums">{t("{n} kelime/dk", { n: wpm })}</span>
               <button
                 onClick={() => changeSpeed(25)}
                 aria-label={t("Hızlandır")}
-                className="h-8 w-8 rounded-sm border border-border hover:border-border-hover"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-border hover:border-border-hover"
               >
-                +
+                <Plus aria-hidden="true" className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>

@@ -53,7 +53,7 @@ export const WORLD: Record<string, Entry> = {
   "Bu yazının evreni": "This writing's world",
   "Bu yazının": "This writing's",
   "Evreni": "World",
-  "Tam sayfa ↗": "Full page ↗",
+  "Tam sayfa": "Full page",
   "Evreni kapat": "Close world",
   "Yeni ekle": "Add new",
   "Henüz bir şey yok. Yukarıdan ekle ya da metinde bir adı seçip sağ tıkla.": "Nothing yet. Add one above, or select a name in the text and right-click.",

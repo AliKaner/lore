@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Feather } from "lucide-react";
 import { playKey, preloadSound } from "@/lib/typingSounds";
 import { SOUNDS, type WritingModes } from "@/lib/writingModes";
 import { useT } from "@/lib/i18n";
@@ -37,12 +38,6 @@ function Toggle({
     </button>
   );
 }
-
-const QuillIcon = () => (
-  <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M16.5 3.5C11 4 7 8 5.5 14.5M16.5 3.5c.5 5-3 9.5-9 10.6M5.5 14.5 3.5 17M8 11h4" />
-  </svg>
-);
 
 // Typewriter and focus modes, and the typing sound.
 export default function WritingModeMenu({
@@ -86,7 +81,7 @@ export default function WritingModeMenu({
           open || active ? "bg-accent-soft/70 text-foreground" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
         }`}
       >
-        <QuillIcon />
+        <Feather aria-hidden="true" className="h-4 w-4" />
         <span className="hidden xl:inline">{t("Mod")}</span>
         <span className="sr-only">{t("Yazma modu")}</span>
       </button>

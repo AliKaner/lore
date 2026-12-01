@@ -3,6 +3,7 @@
 import { useMutation, useQuery } from "convex/react";
 import type { OptimisticUpdate } from "convex/browser";
 import type { FunctionArgs } from "convex/server";
+import { Star } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { pillBase, pillInactive } from "@/lib/ui";
@@ -68,7 +69,8 @@ export default function FavoriteButton({
         isFavorited ? `${pillBase} border-amber-500 bg-amber-500 text-white` : pillInactive
       }
     >
-      {isFavorited ? t("★ Favoride") : t("☆ Favorile")}
+      <Star aria-hidden="true" className={`h-3.5 w-3.5 ${isFavorited ? "fill-current" : ""}`} />
+      {isFavorited ? t("Favoride") : t("Favorile")}
     </button>
   );
 }

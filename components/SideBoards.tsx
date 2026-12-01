@@ -9,11 +9,40 @@ import { KindGlyph, errorText, useImageUpload } from "@/components/entity/shared
 import { useToast } from "@/components/Toaster";
 import { BranchesCard, GoalCard, LinkCard, PagesCard, PlanCard, TimelineCard } from "@/components/BoardWidgets";
 import { useT } from "@/lib/i18n";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Check,
+  Files,
+  GitBranch,
+  Image as ImageIcon,
+  Link2,
+  ListTodo,
+  Milestone,
+  Pin,
+  Plus,
+  Sparkles,
+  Target,
+  X,
+} from "lucide-react";
 
 type Card = FunctionReturnType<typeof api.boards.list>[number];
 type Side = "left" | "right";
+// Live views that mirror something elsewhere in the writing; adding a
+// second one would just show the same thing twice, so the menu marks
+// whichever of these are already on either board.
+const SINGLETON_KINDS = ["timeline", "plan", "goal", "branches", "pages"] as const;
 
 const lower = (text: string) => text.toLocaleLowerCase("tr-TR");
+
+// A live view already sitting on one of the boards: shown with a check
+// instead of hidden, since it's harmless (if pointless) to add again.
+function Added({ kind, present }: { kind: (typeof SINGLETON_KINDS)[number]; present: Set<(typeof SINGLETON_KINDS)[number]> }) {
+  if (!present.has(kind)) return null;
+  return <Check aria-hidden="true" className="ml-auto h-3.5 w-3.5 shrink-0 text-accent" />;
+}
 
 /* ---------- Shown or tucked away, remembered on this device ---------- */
 
@@ -82,10 +111,10 @@ function CardTools({ card, side }: { card: Card; side: Side }) {
   return (
     <div className="absolute right-1.5 top-1.5 z-10 flex gap-0.5 rounded-full bg-surface/95 opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
       <button type="button" className={button} title={t("Yukarı")} aria-label={t("Yukarı taşı")} onClick={() => void move({ itemId: card._id, to: "up" })}>
-        ↑
+        <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />
       </button>
       <button type="button" className={button} title={t("Aşağı")} aria-label={t("Aşağı taşı")} onClick={() => void move({ itemId: card._id, to: "down" })}>
-        ↓
+        <ArrowDown aria-hidden="true" className="h-3.5 w-3.5" />
       </button>
       <button
         type="button"
@@ -94,10 +123,10 @@ function CardTools({ card, side }: { card: Card; side: Side }) {
         aria-label={side === "left" ? t("Sağ panoya taşı") : t("Sol panoya taşı")}
         onClick={() => void move({ itemId: card._id, to: side === "left" ? "right" : "left" })}
       >
-        {side === "left" ? "→" : "←"}
+        {side === "left" ? <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" /> : <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />}
       </button>
       <button type="button" className={`${button} hover:text-red-700`} title={t("Kaldır")} aria-label={t("Kartı kaldır")} onClick={() => void remove({ itemId: card._id })}>
-        ✕
+        <X aria-hidden="true" className="h-3.5 w-3.5" />
       </button>
     </div>
   );
@@ -176,9 +205,9 @@ function ChecklistCard({ card }: { card: Card }) {
               type="button"
               aria-label={t("Maddeyi sil")}
               onClick={() => change(items.filter((_, i) => i !== index))}
-              className="text-xs text-muted opacity-0 group-hover/check:opacity-100 focus:opacity-100 hover:text-red-700"
+              className="text-muted opacity-0 group-hover/check:opacity-100 focus:opacity-100 hover:text-red-700"
             >
-              ✕
+              <X aria-hidden="true" className="h-3.5 w-3.5" />
             </button>
           </li>
         ))}
@@ -192,7 +221,7 @@ function ChecklistCard({ card }: { card: Card }) {
         }}
         className="mt-1.5 flex items-center gap-2"
       >
-        <span aria-hidden="true" className="text-sm text-muted">+</span>
+        <Plus aria-hidden="true" className="h-3.5 w-3.5 text-muted" />
         <input
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
@@ -255,7 +284,7 @@ function ImageCard({ card }: { card: Card }) {
 
 /* ---------- Adding ---------- */
 
-function AddMenu({ bookId, side }: { bookId: Id<"books">; side: Side }) {
+function AddMenu({ bookId, side, allCards }: { bookId: Id<"books">; side: Side; allCards: Card[] }) {
   const add = useMutation(api.boards.add);
   const upload = useImageUpload();
   const showToast = useToast();
@@ -265,6 +294,9 @@ function AddMenu({ bookId, side }: { bookId: Id<"books">; side: Side }) {
   const mine = useQuery(api.entities.listMine, mode === "entity" ? {} : "skip");
   const boxRef = useRef<HTMLDivElement>(null);
   const t = useT();
+  const present = new Set(
+    allCards.map((card) => card.kind).filter((kind): kind is (typeof SINGLETON_KINDS)[number] => (SINGLETON_KINDS as readonly string[]).includes(kind)),
+  );
 
   useEffect(() => {
     if (mode === "closed") return;
@@ -307,36 +339,41 @@ function AddMenu({ bookId, side }: { bookId: Id<"books">; side: Side }) {
           {mode === "menu" ? (
             <>
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "note" }))}>
-                <span aria-hidden="true" className="h-3 w-3 rounded-[3px] bg-caramel/70" /> {t("Not")}
+                <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-[3px] bg-caramel/70" /> {t("Not")}
               </button>
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "checklist" }))}>
-                <span aria-hidden="true" className="text-xs">☑</span> {t("Yapılacaklar")}
+                <ListTodo aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" /> {t("Yapılacaklar")}
               </button>
               <button type="button" className={option} onClick={() => setMode("entity")}>
-                <span aria-hidden="true" className="text-xs text-sapphire">✦</span> {t("Evrenden bir kayıt")}
+                <Sparkles aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-sapphire" /> {t("Evrenden bir kayıt")}
               </button>
               <div className="my-1 h-px bg-border" />
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "timeline" }))}>
-                <span aria-hidden="true" className="text-xs text-caramel">⟶</span> {t("Zaman çizelgesi")}
+                <Milestone aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-caramel" /> {t("Zaman çizelgesi")}
+                <Added kind="timeline" present={present} />
               </button>
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "plan" }))}>
-                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-caramel" /> {t("Mantar pano")}
+                <Pin aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-caramel" /> {t("Mantar pano")}
+                <Added kind="plan" present={present} />
               </button>
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "goal" }))}>
-                <span aria-hidden="true" className="text-xs">◔</span> {t("Bugünkü hedef")}
+                <Target aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" /> {t("Bugünkü hedef")}
+                <Added kind="goal" present={present} />
               </button>
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "branches" }))}>
-                <span aria-hidden="true" className="text-xs text-sapphire">⑂</span> {t("Bölüm haritası")}
+                <GitBranch aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-sapphire" /> {t("Bölüm haritası")}
+                <Added kind="branches" present={present} />
               </button>
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "pages" }))}>
-                <span aria-hidden="true" className="text-xs">▤</span> {t("Sayfalar")}
+                <Files aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" /> {t("Sayfalar")}
+                <Added kind="pages" present={present} />
               </button>
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "link" }))}>
-                <span aria-hidden="true" className="text-xs">↗</span> {t("Kaynak bağlantısı")}
+                <Link2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" /> {t("Kaynak bağlantısı")}
               </button>
               <div className="my-1 h-px bg-border" />
               <label className={`${option} cursor-pointer`}>
-                <span aria-hidden="true" className="text-xs">▧</span> {t("Görsel")}
+                <ImageIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" /> {t("Görsel")}
                 <input
                   type="file"
                   accept="image/*"
@@ -387,6 +424,7 @@ function AddMenu({ bookId, side }: { bookId: Id<"books">; side: Side }) {
 function Board({
   side,
   cards,
+  allCards,
   bookId,
   width,
   onOpenEntity,
@@ -394,6 +432,7 @@ function Board({
 }: {
   side: Side;
   cards: Card[];
+  allCards: Card[];
   bookId: Id<"books">;
   width: number;
   onOpenEntity: (id: Id<"entities">) => void;
@@ -438,7 +477,7 @@ function Board({
           </p>
         )}
       </div>
-      <AddMenu bookId={bookId} side={side} />
+      <AddMenu bookId={bookId} side={side} allCards={allCards} />
     </aside>
   );
 }
@@ -485,6 +524,7 @@ export default function SideBoards({
           bookId={bookId}
           width={width}
           cards={cards.filter((card) => card.side === side)}
+          allCards={cards}
           onOpenEntity={onOpenEntity}
           onHide={() => setHidden(true)}
         />

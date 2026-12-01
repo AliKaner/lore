@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
+import { ChevronDown, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import {
@@ -606,12 +607,10 @@ function EditorBody({
                     <span className="text-xs text-muted">
                       {filled > 0 ? t("{n} alan dolu", { n: filled }) : t("{n} alan", { n: section.fields.length })}
                     </span>
-                    <span
+                    <ChevronDown
                       aria-hidden="true"
-                      className={`ml-auto text-muted transition-transform duration-300 group-hover:text-foreground ${isOpen ? "rotate-180" : ""}`}
-                    >
-                      ⌄
-                    </span>
+                      className={`ml-auto h-4 w-4 shrink-0 text-muted transition-transform duration-300 group-hover:text-foreground ${isOpen ? "rotate-180" : ""}`}
+                    />
                   </button>
                 ) : (
                   <h2 className="border-b border-border pb-2 font-display text-2xl">{section.title}</h2>
@@ -675,7 +674,7 @@ function EditorBody({
                     onClick={() => setCustom(draft.custom.filter((_, i) => i !== index))}
                     className="justify-self-end px-1 text-sm text-muted opacity-0 transition-opacity hover:text-red-700 group-hover:opacity-100 focus:opacity-100"
                   >
-                    ✕
+                    <X aria-hidden="true" className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ))}
@@ -729,7 +728,7 @@ function EditorBody({
                       onClick={() => void run(() => detachFromBook({ bookId: book._id, entityId: entity._id }))}
                       className="inline-flex h-5 w-5 items-center justify-center rounded-full text-xs text-muted hover:bg-accent-soft hover:text-foreground"
                     >
-                      ✕
+                      <X aria-hidden="true" className="h-3.5 w-3.5" />
                     </button>
                   </span>
                 ))}

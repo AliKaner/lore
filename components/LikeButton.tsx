@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "convex/react";
+import { Heart } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { pillBase, pillInactive } from "@/lib/ui";
@@ -67,7 +68,7 @@ export default function LikeButton({
         liked ? `${pillBase} border-rose-600 bg-rose-600 text-white` : pillInactive
       }
     >
-      ♥ {likeCount}
+      <Heart aria-hidden="true" className={`h-3.5 w-3.5 ${liked ? "fill-current" : ""}`} /> {likeCount}
     </button>
   );
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
+import { X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { errorText } from "@/components/entity/shared";
@@ -38,9 +39,9 @@ export default function CoAuthors({ bookId }: { bookId: Id<"books"> }) {
                 type="button"
                 aria-label={t("{name} yazarlardan çıkar", { name: person.username ?? "" })}
                 onClick={() => void remove({ bookId, userId: person.userId }).catch((err) => setError(errorText(err)))}
-                className="inline-flex h-6 w-6 items-center justify-center rounded-full text-xs text-muted hover:bg-accent-soft hover:text-foreground"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted hover:bg-accent-soft hover:text-foreground"
               >
-                ✕
+                <X aria-hidden="true" className="h-3.5 w-3.5" />
               </button>
             ) : person.userId === me?._id ? (
               <button

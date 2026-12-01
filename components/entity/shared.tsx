@@ -1,16 +1,30 @@
 "use client";
 
 import { useMutation } from "convex/react";
+import { Building2, Dna, Flag, MapPin, Package, Sword, User, Users, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { ENTITY_KINDS, markStyleOf, type EntityKind } from "@/convex/entityKinds";
+import { markStyleOf, type EntityKind } from "@/convex/entityKinds";
 import { useT } from "@/lib/i18n";
 
 export type Chip = { _id: Id<"entities">; kind: EntityKind; name: string };
 
 export const eyebrow = "text-[10px] font-semibold uppercase tracking-[0.18em]";
 
-// A kind's glyph in a small tinted diamond: caramel for people, sapphire for
+// A kind's icon, client-side only (convex/entityKinds.ts is shared with the
+// backend and stays plain data).
+export const KIND_ICON: Record<EntityKind, typeof User> = {
+  character: User,
+  place: MapPin,
+  country: Flag,
+  race: Dna,
+  group: Users,
+  building: Building2,
+  weapon: Sword,
+  item: Package,
+};
+
+// A kind's icon in a small tinted diamond: caramel for people, sapphire for
 // places, ink for everything else.
 export function KindGlyph({ kind, size = "sm" }: { kind: EntityKind; size?: "sm" | "lg" }) {
   const tone = {
@@ -18,14 +32,15 @@ export function KindGlyph({ kind, size = "sm" }: { kind: EntityKind; size?: "sm"
     place: "bg-sapphire-soft text-sapphire",
     thing: "bg-accent-soft text-accent",
   }[markStyleOf(kind)];
+  const Icon = KIND_ICON[kind];
   return (
     <span
       aria-hidden="true"
       className={`inline-flex shrink-0 items-center justify-center rounded-full ${tone} ${
-        size === "lg" ? "h-16 w-16 text-3xl" : "h-5 w-5 text-[11px]"
+        size === "lg" ? "h-16 w-16" : "h-5 w-5"
       }`}
     >
-      {ENTITY_KINDS[kind].glyph}
+      <Icon className={size === "lg" ? "h-8 w-8" : "h-3 w-3"} />
     </span>
   );
 }
@@ -68,9 +83,9 @@ export function EntityChip({
           type="button"
           onClick={onRemove}
           aria-label={t("{name} bağlantısını kaldır", { name: chip.name })}
-          className="-ml-1 mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full text-xs text-muted hover:bg-accent-soft hover:text-foreground"
+          className="-ml-1 mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full text-muted hover:bg-accent-soft hover:text-foreground"
         >
-          ✕
+          <X aria-hidden="true" className="h-3 w-3" />
         </button>
       )}
     </span>

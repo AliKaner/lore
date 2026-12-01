@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type MouseEvent as ReactMouseEvent, type RefObject } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
+import { X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
@@ -138,9 +139,9 @@ export default function ChapterBookmark({
             onClick={handleRemove}
             title={t("Ayracı kaldır")}
             aria-label={t("Ayracı kaldır")}
-            className="absolute inset-0 hidden h-7 w-7 items-center justify-center rounded-full bg-ink text-xs text-on-ink shadow-md group-hover:flex"
+            className="absolute inset-0 hidden h-7 w-7 items-center justify-center rounded-full bg-ink text-on-ink shadow-md group-hover:flex"
           >
-            ✕
+            <X aria-hidden="true" className="h-3.5 w-3.5" />
           </button>
         </div>
       )}

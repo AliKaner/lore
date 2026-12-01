@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
+import { ArrowDown, ArrowLeft, ArrowUp, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { KindGlyph, errorText, eyebrow, type Chip } from "@/components/entity/shared";
@@ -62,9 +63,9 @@ function Participants({
               type="button"
               aria-label={t("{name} bağlantısını kaldır", { name: chip.name })}
               onClick={() => onChange(value.filter((c) => c._id !== chip._id))}
-              className="inline-flex h-5 w-5 items-center justify-center rounded-full text-xs text-muted hover:bg-accent-soft"
+              className="inline-flex h-5 w-5 items-center justify-center rounded-full text-muted hover:bg-accent-soft"
             >
-              ✕
+              <X aria-hidden="true" className="h-3 w-3" />
             </button>
           </span>
         ))}
@@ -295,8 +296,8 @@ function TimelinePage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
-      <Link href="/world" className="text-sm text-muted hover:text-foreground">
-        ← {t("Evren")}
+      <Link href="/world" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
+        <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Evren")}
       </Link>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -382,13 +383,13 @@ function TimelinePage() {
                             </button>
                             <div className="flex shrink-0 gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                               {index > 0 && (
-                                <button type="button" aria-label={t("Yukarı taşı")} onClick={() => void move({ eventId: event._id, direction: "up" })} className="h-7 w-7 rounded-full text-muted hover:bg-accent-soft">
-                                  ↑
+                                <button type="button" aria-label={t("Yukarı taşı")} onClick={() => void move({ eventId: event._id, direction: "up" })} className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-accent-soft">
+                                  <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />
                                 </button>
                               )}
                               {index < group.items.length - 1 && (
-                                <button type="button" aria-label={t("Aşağı taşı")} onClick={() => void move({ eventId: event._id, direction: "down" })} className="h-7 w-7 rounded-full text-muted hover:bg-accent-soft">
-                                  ↓
+                                <button type="button" aria-label={t("Aşağı taşı")} onClick={() => void move({ eventId: event._id, direction: "down" })} className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-accent-soft">
+                                  <ArrowDown aria-hidden="true" className="h-3.5 w-3.5" />
                                 </button>
                               )}
                             </div>

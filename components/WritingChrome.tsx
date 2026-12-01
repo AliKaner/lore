@@ -8,18 +8,10 @@ import BookTitleEditor from "@/components/BookTitleEditor";
 import { ChapterReader } from "@/components/Editor";
 import type { NoteEntry } from "@/lib/editorExtensions";
 import { intlLocale, useI18n, useT, type Locale } from "@/lib/i18n";
+import { ArrowLeft, ArrowRight, Settings, X } from "lucide-react";
 
 // Small pieces of the writing screen's top bar: the writing's settings and
 // the drawer of private notes.
-
-function GearIcon() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <circle cx="10" cy="10" r="2.6" />
-      <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 // The writing's language: word completion uses its word list.
 function LanguagePicker({ book }: { book: Doc<"books"> }) {
@@ -80,7 +72,7 @@ export function BookSettingsButton({ book }: { book: Doc<"books"> }) {
           untitled ? "border border-dashed border-caramel px-3 text-sm" : "w-9"
         } ${open ? "bg-accent-soft text-accent" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"}`}
       >
-        <GearIcon />
+        <Settings aria-hidden="true" className="h-4 w-4" />
         {untitled && <span className="hidden text-foreground lg:inline">{t("Ad ver")}</span>}
       </button>
       {open && (
@@ -162,7 +154,7 @@ export function PublishPrivateDialog({
               <span className="block font-medium">{t("Bağlantıyla aç ve yayınla")}</span>
               <span className="block text-xs opacity-80">{t("Bağlantısı olan herkes okuyabilir")}</span>
             </span>
-            <span aria-hidden="true">→</span>
+            <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
           </button>
           <button
             type="button"
@@ -269,7 +261,7 @@ export function HistoryDrawer({
           aria-label={selectedId ? t("Listeye dön") : t("Geçmişi kapat")}
           className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-accent-soft/60 hover:text-foreground"
         >
-          {selectedId ? "←" : "✕"}
+          {selectedId ? <ArrowLeft aria-hidden="true" className="h-4 w-4" /> : <X aria-hidden="true" className="h-4 w-4" />}
         </button>
       </div>
 
@@ -401,7 +393,7 @@ export function NotesDrawer({
           aria-label={t("Notları kapat")}
           className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-accent-soft/60 hover:text-foreground"
         >
-          ✕
+          <X aria-hidden="true" className="h-4 w-4" />
         </button>
       </div>
       {notes.length === 0 ? (

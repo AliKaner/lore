@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useConvex } from "convex/react";
+import { Download } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { download, slugify, toMarkdown } from "@/lib/exportFormats";
 import { useT } from "@/lib/i18n";
@@ -50,7 +51,7 @@ export default function BackupButton() {
         disabled={busy}
         className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-surface px-5 text-sm font-medium text-foreground transition-colors hover:border-border-hover disabled:cursor-wait disabled:opacity-60"
       >
-        <span aria-hidden="true">↓</span>
+        <Download aria-hidden="true" className="h-4 w-4" />
         {busy ? `${t("Hazırlanıyor…")} ${state.done}/${state.total}` : t("Tüm yazılarımı indir (.zip)")}
       </button>
       {state.kind === "error" && (

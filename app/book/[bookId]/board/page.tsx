@@ -4,6 +4,7 @@ import { use, useRef, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
+import { ArrowLeft } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import Loading from "@/components/Loading";
@@ -182,8 +183,8 @@ export default function BoardPage({ params }: { params: Promise<{ bookId: Id<"bo
   return (
     <main className="min-h-screen bg-[radial-gradient(#c9a77a22_1px,transparent_1px)] [background-size:14px_14px] px-4 py-10 sm:px-8">
       <div className="mx-auto max-w-6xl">
-        <Link href={`/book/${bookId}`} className="text-sm text-muted hover:text-foreground">
-          ← {book.title}
+        <Link href={`/book/${bookId}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
+          <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {book.title}
         </Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
           <div>

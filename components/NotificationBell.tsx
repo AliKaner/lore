@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
+import { Bell } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { useI18n } from "@/lib/i18n";
 import { timeAgo, useNow } from "@/lib/useNow";
@@ -95,10 +96,7 @@ export default function NotificationBell() {
         onClick={() => setOpen((o) => !o)}
         className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
       >
-        <svg viewBox="0 0 20 20" aria-hidden="true" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 8a5 5 0 0 1 10 0c0 4 1.5 5.5 1.5 5.5h-13S5 12 5 8Z" />
-          <path d="M8.5 16.5a1.6 1.6 0 0 0 3 0" />
-        </svg>
+        <Bell aria-hidden="true" className="h-[18px] w-[18px]" />
         {unread > 0 && (
           <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#c2410c] px-1 text-[10px] font-semibold leading-[18px] text-white">
             {unread >= 100 ? "99+" : unread}

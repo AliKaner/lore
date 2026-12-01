@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMutation } from "convex/react";
+import { Flag } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { buttonPrimary, pillInactive } from "@/lib/ui";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
@@ -44,7 +45,7 @@ export default function ReportButton({
   if (!open) {
     return (
       <button onClick={() => setOpen(true)} className={pillInactive}>
-        ⚑ {t("Bildir")}
+        <Flag aria-hidden="true" className="h-3.5 w-3.5" /> {t("Bildir")}
       </button>
     );
   }

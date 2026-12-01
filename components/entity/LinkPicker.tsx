@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useRef, useState } from "react";
+import { Plus } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel";
 import type { EntityKind, LinkField } from "@/convex/entityKinds";
 import { EntityChip, KindGlyph, type Chip } from "@/components/entity/shared";
@@ -100,7 +101,7 @@ export default function LinkPicker({
           onClick={open}
           className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-sm text-muted transition-colors hover:bg-accent-soft/70 hover:text-foreground"
         >
-          <span aria-hidden="true">+</span>
+          <Plus aria-hidden="true" className="h-3.5 w-3.5" />
           {value.length === 0 ? t("Seç ya da oluştur") : t("Ekle")}
         </button>
       )}
@@ -164,7 +165,9 @@ export default function LinkPicker({
                       </>
                     ) : (
                       <>
-                        <span aria-hidden="true" className="inline-flex h-5 w-5 items-center justify-center">+</span>
+                        <span aria-hidden="true" className="inline-flex h-5 w-5 items-center justify-center">
+                          <Plus className="h-3.5 w-3.5" />
+                        </span>
                         <span className="truncate">
                           {t("“{name}” adında yeni: {kind}", { name: option.name, kind: kinds[option.kind].label })}
                         </span>

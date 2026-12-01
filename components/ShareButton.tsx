@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation } from "convex/react";
+import { Share2 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { pillInactive } from "@/lib/ui";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
@@ -35,8 +36,9 @@ export default function ShareButton({
   }
 
   return (
-    <button onClick={() => void handleShare()} className={pillInactive}>
-      ↗ {t("Paylaş")}{shareCount > 0 ? ` (${shareCount})` : ""}
+    <button onClick={() => void handleShare()} className={`inline-flex items-center gap-1.5 ${pillInactive}`}>
+      <Share2 aria-hidden="true" className="h-3.5 w-3.5" />
+      {t("Paylaş")}{shareCount > 0 ? ` (${shareCount})` : ""}
     </button>
   );
 }

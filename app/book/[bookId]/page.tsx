@@ -3,6 +3,7 @@
 import { use, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
+import { ArrowRight, ChevronDown, ChevronUp } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import ChapterTree from "@/components/ChapterTree";
@@ -166,12 +167,12 @@ export default function BookPage({
 
           <div className="mt-7 flex flex-wrap items-center gap-2">
             {book.rootChapterId && progress.next ? (
-              <Link href={`/book/${bookId}/chapter/${progress.next._id}`} className={`${buttonPrimary} h-11 rounded-full px-6 text-[15px]`}>
-                {t("Okumaya devam et")} →
+              <Link href={`/book/${bookId}/chapter/${progress.next._id}`} className={`${buttonPrimary} inline-flex h-11 items-center gap-1.5 rounded-full px-6 text-[15px]`}>
+                {t("Okumaya devam et")} <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
             ) : book.rootChapterId ? (
-              <Link href={`/book/${bookId}/chapter/${book.rootChapterId}`} className={`${buttonPrimary} h-11 rounded-full px-6 text-[15px]`}>
-                {t("Okumaya başla")} →
+              <Link href={`/book/${bookId}/chapter/${book.rootChapterId}`} className={`${buttonPrimary} inline-flex h-11 items-center gap-1.5 rounded-full px-6 text-[15px]`}>
+                {t("Okumaya başla")} <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
             ) : isWriter ? (
               <Link href={`/book/${bookId}/write`} className={`${buttonPrimary} h-11 rounded-full px-6 text-[15px]`}>
@@ -231,7 +232,7 @@ export default function BookPage({
             )}
             {isOwner && (
               <button type="button" onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen} className={`${ghost} ml-auto`}>
-                {t("Ad, açıklama ve kapak")} <span aria-hidden="true">{settingsOpen ? "▴" : "▾"}</span>
+                {t("Ad, açıklama ve kapak")} {settingsOpen ? <ChevronUp aria-hidden="true" className="h-4 w-4" /> : <ChevronDown aria-hidden="true" className="h-4 w-4" />}
               </button>
             )}
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { Pause, Play, SkipBack, SkipForward, Volume2, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 
 type Lang = "tr" | "en";
@@ -151,7 +152,7 @@ export default function ReadAloud({ container, lang }: { container: RefObject<HT
         title={t("Bölümü yüksek sesle okur; takılan cümleler kulakla daha kolay yakalanır")}
         className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-sm text-muted transition-colors hover:border-border-hover hover:text-foreground"
       >
-        <SpeakerIcon />
+        <Volume2 aria-hidden="true" className="h-4 w-4" />
         {t("Sesli oku")}
       </button>
     );
@@ -170,7 +171,7 @@ export default function ReadAloud({ container, lang }: { container: RefObject<HT
         onClick={() => readFrom(Math.max(0, index.current - 1))}
         className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-accent-soft/60 hover:text-foreground"
       >
-        ⏮
+        <SkipBack aria-hidden="true" className="h-4 w-4" />
       </button>
       {state === "speaking" ? (
         <button
@@ -181,7 +182,7 @@ export default function ReadAloud({ container, lang }: { container: RefObject<HT
           }}
           className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-medium text-accent-contrast"
         >
-          ❚❚ {t("Duraklat")}
+          <Pause aria-hidden="true" className="h-4 w-4" /> {t("Duraklat")}
         </button>
       ) : (
         <button
@@ -196,7 +197,7 @@ export default function ReadAloud({ container, lang }: { container: RefObject<HT
           }}
           className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-medium text-accent-contrast"
         >
-          ▶ {t("Devam")}
+          <Play aria-hidden="true" className="h-4 w-4" /> {t("Devam")}
         </button>
       )}
       <button
@@ -205,7 +206,7 @@ export default function ReadAloud({ container, lang }: { container: RefObject<HT
         onClick={() => readFrom(index.current + 1)}
         className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-accent-soft/60 hover:text-foreground"
       >
-        ⏭
+        <SkipForward aria-hidden="true" className="h-4 w-4" />
       </button>
       <button
         type="button"
@@ -226,16 +227,8 @@ export default function ReadAloud({ container, lang }: { container: RefObject<HT
         onClick={stop}
         className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-accent-soft/60 hover:text-foreground"
       >
-        ✕
+        <X aria-hidden="true" className="h-4 w-4" />
       </button>
     </div>
-  );
-}
-
-function SpeakerIcon() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3.5 8h2.5l4-3v10l-4-3H3.5zM13 7.5a3.5 3.5 0 0 1 0 5M15.2 5.3a6.5 6.5 0 0 1 0 9.4" />
-    </svg>
   );
 }

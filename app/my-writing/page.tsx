@@ -1,11 +1,13 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import WritingActivity from "@/components/WritingActivity";
 import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import BookCover from "@/components/BookCover";
+import BookSpine from "@/components/BookSpine";
 import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import EmptyState from "@/components/EmptyState";
@@ -16,6 +18,40 @@ import type { KindConfig } from "@/lib/writingKinds";
 import { GoalsCard } from "@/components/Goals";
 import Drafts from "@/components/Drafts";
 import { ChallengeCard, NewBadgeToaster } from "@/components/Badges";
+import { LayoutGrid, Rows3 } from "lucide-react";
+
+// Which view "Diğer yazıların" uses, remembered on this device.
+const SHELF_KEY = "booktion:raf-gorunumu";
+const shelfListeners = new Set<() => void>();
+function readShelfView(): "covers" | "spines" {
+  try {
+    return window.localStorage.getItem(SHELF_KEY) === "sirtlar" ? "spines" : "covers";
+  } catch {
+    return "covers";
+  }
+}
+function useShelfView() {
+  const view = useSyncExternalStore(
+    (listener) => {
+      shelfListeners.add(listener);
+      return () => shelfListeners.delete(listener);
+    },
+    readShelfView,
+    () => "covers" as const,
+  );
+  function setView(next: "covers" | "spines") {
+    try {
+      window.localStorage.setItem(SHELF_KEY, next === "spines" ? "sirtlar" : "kapaklar");
+    } catch {}
+    for (const listener of shelfListeners) listener();
+  }
+  return [view, setView] as const;
+}
+
+// A spine a little thicker for a longer book.
+function spineWidth(words: number) {
+  return Math.max(14, Math.min(40, 14 + Math.sqrt(words) * 0.55));
+}
 
 // A quiet way into the trash, only when something is in it.
 function TrashLink() {
@@ -224,6 +260,7 @@ export default function MyWritingsPage() {
   const shared = useQuery(api.members.sharedWithMe, me ? {} : "skip");
   const now = useNow();
   const { t, num } = useI18n();
+  const [shelfView, setShelfView] = useShelfView();
 
   const totalWords = (books ?? []).reduce((sum, b) => sum + (b.wordCount ?? 0), 0);
   const [first, ...rest] = books ?? [];
@@ -282,14 +319,66 @@ export default function MyWritingsPage() {
           <Drafts skip={first?.lastChapter?._id} />
           {rest.length > 0 && (
             <>
-              <h2 className="mb-3 mt-12 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-                {t("Diğer yazıların")}
-              </h2>
-              <ul className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
-                {rest.map((book) => (
-                  <DeskRow key={book._id} book={book} now={now} />
-                ))}
-              </ul>
+              <div className="mb-3 mt-12 flex items-center justify-between">
+                <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+                  {t("Diğer yazıların")}
+                </h2>
+                <div role="radiogroup" aria-label={t("Görünüm")} className="inline-flex rounded-full bg-accent-soft/60 p-0.5">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={shelfView === "covers"}
+                    title={t("Kapaklar")}
+                    onClick={() => setShelfView("covers")}
+                    className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+                      shelfView === "covers" ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
+                    }`}
+                  >
+                    <LayoutGrid aria-hidden="true" className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={shelfView === "spines"}
+                    title={t("Raf (sırtlar)")}
+                    onClick={() => setShelfView("spines")}
+                    className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+                      shelfView === "spines" ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
+                    }`}
+                  >
+                    <Rows3 aria-hidden="true" className="h-3.5 w-3.5 rotate-90" />
+                  </button>
+                </div>
+              </div>
+              {shelfView === "covers" ? (
+                <ul className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
+                  {rest.map((book) => (
+                    <DeskRow key={book._id} book={book} now={now} />
+                  ))}
+                </ul>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-border bg-surface px-4 pb-3 pt-6">
+                  <div className="flex items-end gap-1">
+                    {rest.map((book) => (
+                      <Link
+                        key={book._id}
+                        href={`/book/${book._id}`}
+                        title={book.title}
+                        className="transition-transform hover:-translate-y-1"
+                      >
+                        <BookSpine
+                          title={book.title}
+                          kind={book.kind}
+                          genre={book.genre}
+                          className="h-44"
+                          style={{ width: spineWidth(book.wordCount ?? 0) }}
+                        />
+                      </Link>
+                    ))}
+                  </div>
+                  <div aria-hidden="true" className="mt-1.5 h-2 rounded-full bg-[linear-gradient(to_bottom,rgba(0,0,0,0.12),transparent)]" />
+                </div>
+              )}
             </>
           )}
           <p className="mt-8 text-center text-xs text-muted">
@@ -319,6 +408,11 @@ export default function MyWritingsPage() {
           </ul>
         </section>
       )}
+      <p className="mt-3 text-center text-xs">
+        <Link href="/my-quotes" className="text-muted underline decoration-dotted underline-offset-4 hover:text-foreground">
+          {t("Alıntılarım")}
+        </Link>
+      </p>
       <TrashLink />
     </main>
   );

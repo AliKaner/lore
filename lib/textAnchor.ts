@@ -75,3 +75,34 @@ export function anchorAtPoint(root: HTMLElement, point: Range): { quote: string;
   const before = map.flat.slice(Math.max(0, index - BEFORE_LEN), index);
   return quote ? { quote, before } : null;
 }
+
+// The anchor for a whole range (a selection, or one line): its own text as
+// the quote, and the words just before its start for disambiguation.
+export function anchorForRange(root: HTMLElement, range: Range): { quote: string; before: string } | null {
+  const quote = range.toString();
+  if (!squash(quote)) return null;
+  const point = anchorAtPoint(root, range);
+  return point ? { quote, before: point.before } : null;
+}
+
+// The one visual line of text sitting at viewport height `y`, inside a
+// block-level element (paragraph, heading, list item…) under it — not a
+// whole wrapped paragraph, the single line a ruler would be pointing at.
+export function lineRangeAtY(root: HTMLElement, y: number): Range | null {
+  const box = root.getBoundingClientRect();
+  const el = document.elementFromPoint(box.left + box.width / 2, y);
+  if (!el || !root.contains(el)) return null;
+  const block = el.closest("p, li, h1, h2, h3, h4, blockquote") as HTMLElement | null;
+  if (!block || !root.contains(block)) return null;
+  const whole = document.createRange();
+  whole.selectNodeContents(block);
+  const line = Array.from(whole.getClientRects()).find((r) => y >= r.top && y <= r.bottom && r.width > 0);
+  if (!line) return null;
+  const start = document.caretRangeFromPoint?.(line.left + 1, (line.top + line.bottom) / 2);
+  const end = document.caretRangeFromPoint?.(line.right - 1, (line.top + line.bottom) / 2);
+  if (!start || !end) return null;
+  const range = document.createRange();
+  range.setStart(start.startContainer, start.startOffset);
+  range.setEnd(end.startContainer, end.startOffset);
+  return range.collapsed ? null : range;
+}

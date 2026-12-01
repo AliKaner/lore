@@ -4,6 +4,7 @@ import { use, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
+import { ArrowLeft } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { ChapterEditor } from "@/components/Editor";
@@ -42,8 +43,8 @@ export default function ProposePage({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <Link href={back} className="text-sm text-muted hover:text-foreground">
-        ← {t("Bölüme dön")}
+      <Link href={back} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
+        <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Bölüme dön")}
       </Link>
       <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-caramel">{t("Değişiklik önerisi")}</p>
       <p className="mt-1 max-w-xl text-sm text-muted">

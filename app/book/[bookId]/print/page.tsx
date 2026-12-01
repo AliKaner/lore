@@ -4,6 +4,7 @@ import { use } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "convex/react";
+import { ArrowLeft } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { ChapterReader } from "@/components/Editor";
@@ -45,8 +46,8 @@ export default function PrintPage({ params }: { params: Promise<{ bookId: Id<"bo
   return (
     <div className="print-book bg-background print:bg-white">
       <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-surface/90 px-4 py-3 backdrop-blur print:hidden sm:px-6">
-        <Link href={`/book/${bookId}`} className="text-sm text-muted hover:text-foreground">
-          ← {t("Yazıya dön")}
+        <Link href={`/book/${bookId}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
+          <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Yazıya dön")}
         </Link>
         <p className="hidden text-sm text-muted sm:block">
           {t("Yazdır penceresinde hedef olarak “PDF olarak kaydet”i seç.")}

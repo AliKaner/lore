@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
+import { X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
@@ -53,7 +54,7 @@ function Panel({ bookId, onClose }: { bookId: Id<"books">; onClose: () => void }
         <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
           <h2 className="font-display text-2xl">{t("Beta okurlar")}</h2>
           <button type="button" onClick={onClose} aria-label={t("Kapat")} className="text-muted hover:text-foreground">
-            ✕
+            <X aria-hidden="true" className="h-4 w-4" />
           </button>
         </div>
         <div className="px-5 py-4">

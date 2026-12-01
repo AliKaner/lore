@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
+import { Check, Flame as FlameIcon } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useNow } from "@/lib/useNow";
@@ -82,9 +83,7 @@ export function GoalRing({
 }
 
 const Flame = ({ lit }: { lit: boolean }) => (
-  <svg viewBox="0 0 16 16" aria-hidden="true" className={`h-3.5 w-3.5 ${lit ? "text-caramel" : "text-muted/50"}`} fill="currentColor">
-    <path d="M8.6 1c.3 2-1 3-2 4.2C5.4 6.6 4 8 4 10.2A4 4 0 0 0 8 14a4 4 0 0 0 4-4c0-1.6-.8-2.8-1.6-3.6.1 1-.3 1.9-1 2.2.3-1.9-.2-4.3-.8-7.6z" />
-  </svg>
+  <FlameIcon aria-hidden="true" className={`h-3.5 w-3.5 ${lit ? "fill-caramel text-caramel" : "text-muted/50"}`} />
 );
 
 function WeekBars({ week, kind, goal, today }: { week: Summary["week"]; kind: Kind; goal: number | null; today: string }) {
@@ -227,7 +226,7 @@ function GoalHalf({ kind, summary, today }: { kind: Kind; summary: Summary; toda
           <div className="mt-3 flex items-center gap-4">
             <GoalRing value={value} goal={goal}>
               <span className={`text-xs font-semibold tabular-nums ${done ? "text-caramel-strong" : ""}`}>
-                {done ? "✓" : `%${Math.floor((value / goal!) * 100)}`}
+                {done ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : `%${Math.floor((value / goal!) * 100)}`}
               </span>
             </GoalRing>
             <div className="min-w-0">

@@ -15,6 +15,9 @@ const PUBLIC_PAGES = [
   /^\/book\/[^/]+\/world\/[^/]+$/,
   // A beta reading invitation says whose writing it is before asking to sign in.
   /^\/beta\/[^/]+$/,
+  // Legal pages: readable by anyone, signed in or not.
+  /^\/privacy$/,
+  /^\/terms$/,
 ];
 
 // Files for crawlers and link previews (WhatsApp, X…), static sounds, word

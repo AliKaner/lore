@@ -196,6 +196,15 @@ export default defineSchema({
     updatedAt: v.number(),
   }).index("by_creator_and_kind", ["creatorId", "kind"]),
 
+  // A book's own tags (lowercased, for matching), one row per tag so a tag
+  // can be looked up by index instead of scanning every book's array.
+  bookTags: defineTable({
+    bookId: v.id("books"),
+    tag: v.string(),
+  })
+    .index("by_book", ["bookId"])
+    .index("by_tag", ["tag"]),
+
   // The writer's side boards on the writing screen, one pair per writer and
   // writing: notes, checklists, pinned entities and pictures.
   boardItems: defineTable({

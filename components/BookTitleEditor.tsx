@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
+import { X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
 import type { Genre } from "@/convex/writingKinds";
@@ -11,6 +12,62 @@ import { useT } from "@/lib/i18n";
 import { useKindConfig } from "@/lib/localized";
 import { GENRE_LABELS, GENRE_ORDER } from "@/lib/genres";
 import WorldPicker from "@/components/WorldPicker";
+
+const MAX_TAGS = 8;
+
+function TagEditor({ bookId }: { bookId: Doc<"books">["_id"] }) {
+  const tags = useQuery(api.bookTags.forBook, { bookId });
+  const setTags = useMutation(api.bookTags.set);
+  const showToast = useToast();
+  const t = useT();
+  const [draft, setDraft] = useState("");
+
+  async function addTag(event: React.FormEvent) {
+    event.preventDefault();
+    const next = draft.trim();
+    if (!next || !tags) return;
+    setDraft("");
+    try {
+      await setTags({ bookId, tags: [...tags, next] });
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    }
+  }
+
+  async function removeTag(tag: string) {
+    if (!tags) return;
+    try {
+      await setTags({ bookId, tags: tags.filter((existing) => existing !== tag) });
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {(tags ?? []).map((tag) => (
+        <span key={tag} className={`${pillInactive} gap-1`}>
+          {tag}
+          <button type="button" onClick={() => void removeTag(tag)} aria-label={t("Etiketi kaldır")} className="text-muted hover:text-foreground">
+            <X aria-hidden="true" className="h-3 w-3" />
+          </button>
+        </span>
+      ))}
+      {(tags ?? []).length < MAX_TAGS && (
+        <form onSubmit={addTag}>
+          <input
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder={t("+ Etiket ekle")}
+            aria-label={t("Etiket ekle")}
+            maxLength={24}
+            className="h-7 w-28 rounded-full border border-dashed border-border bg-transparent px-3 text-sm outline-none focus:border-accent"
+          />
+        </form>
+      )}
+    </div>
+  );
+}
 
 export default function BookTitleEditor({ book }: { book: Doc<"books"> }) {
   const untitled = useKindConfig(book).untitled;
@@ -96,6 +153,7 @@ export default function BookTitleEditor({ book }: { book: Doc<"books"> }) {
           </select>
         ) : null}
       </div>
+      <TagEditor bookId={book._id} />
     </div>
   );
 }

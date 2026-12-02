@@ -106,6 +106,7 @@ async function brief(ctx: QueryCtx, entity: Doc<"entities">) {
     summary: entity.summary ?? null,
     coverUrl: await coverUrl(ctx, entity),
     updatedAt: entity.updatedAt,
+    fields: entity.fields,
   };
 }
 

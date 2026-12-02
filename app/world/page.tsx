@@ -12,6 +12,7 @@ import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import { useToast } from "@/components/Toaster";
 import { buttonPrimary } from "@/lib/ui";
+import { parseHeightMeters } from "@/lib/entityHeight";
 import { useT } from "@/lib/i18n";
 import { useEntityKinds } from "@/lib/localized";
 
@@ -94,6 +95,9 @@ function Universe() {
   const kinds = useEntityKinds();
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(params.get("new") !== null || params.get("yeni") !== null);
+  const [gender, setGender] = useState("");
+  const [hair, setHair] = useState("");
+  const [minHeight, setMinHeight] = useState("");
 
   const counts = useMemo(() => {
     const map = new Map<EntityKind, number>();
@@ -103,9 +107,20 @@ function Universe() {
 
   if (me === null) return <SignInPrompt title={t("Kayıtlarını görmek için giriş yap")} />;
 
-  const shown = (all ?? []).filter(
-    (entity) => (kind === null || entity.kind === kind) && (query === "" || lower(entity.name).includes(lower(query))),
-  );
+  const minHeightM = minHeight.trim() === "" ? null : Number.parseFloat(minHeight.replace(",", "."));
+  const shown = (all ?? []).filter((entity) => {
+    if (kind !== null && entity.kind !== kind) return false;
+    if (query !== "" && !lower(entity.name).includes(lower(query))) return false;
+    if (kind === "character") {
+      if (gender !== "" && lower(entity.fields.gender ?? "").trim() !== lower(gender)) return false;
+      if (hair !== "" && !lower(entity.fields.hair ?? "").includes(lower(hair))) return false;
+      if (minHeightM !== null && Number.isFinite(minHeightM)) {
+        const height = parseHeightMeters(entity.fields.height);
+        if (height === null || height < minHeightM) return false;
+      }
+    }
+    return true;
+  });
 
   function pick(next: EntityKind | null) {
     router.replace(next ? `/world?kind=${ENTITY_KINDS[next].slug}` : "/world", { scroll: false });
@@ -191,6 +206,51 @@ function Universe() {
           />
         )}
       </div>
+
+      {kind === "character" && (all?.length ?? 0) > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <select
+            value={gender}
+            onChange={(event) => setGender(event.target.value)}
+            aria-label={t("Cinsiyete göre")}
+            className="h-9 rounded-full border border-border bg-surface px-3 text-sm outline-none focus:border-accent"
+          >
+            <option value="">{t("Her cinsiyet")}</option>
+            <option value="Kadın">{t("Kadın")}</option>
+            <option value="Erkek">{t("Erkek")}</option>
+          </select>
+          <input
+            value={hair}
+            onChange={(event) => setHair(event.target.value)}
+            placeholder={t("Saçına göre (ör. siyah)")}
+            aria-label={t("Saçına göre (ör. siyah)")}
+            className="h-9 w-40 rounded-full border border-border bg-surface px-3 text-sm outline-none focus:border-accent"
+          />
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            value={minHeight}
+            onChange={(event) => setMinHeight(event.target.value)}
+            placeholder={t("En az boy (m)")}
+            aria-label={t("En az boy (m)")}
+            className="h-9 w-32 rounded-full border border-border bg-surface px-3 text-sm outline-none focus:border-accent"
+          />
+          {(gender || hair || minHeight) && (
+            <button
+              type="button"
+              onClick={() => {
+                setGender("");
+                setHair("");
+                setMinHeight("");
+              }}
+              className="text-sm text-muted underline decoration-dotted underline-offset-4 hover:text-foreground"
+            >
+              {t("Filtreleri temizle")}
+            </button>
+          )}
+        </div>
+      )}
 
       {all === undefined ? (
         <Loading />

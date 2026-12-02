@@ -297,6 +297,7 @@ export const KINDS_EN: Record<string, Entry> = {
   "Arcade Neon": "Arcade Neon",
   "Game Boy": "Game Boy",
   "Terminal": "Terminal",
+  "Hasat": "Harvest",
   // ---------- Paper sizes ----------
   "Roman, cep kitabı": "Novel, paperback",
   "Kitap, dergi": "Book, magazine",

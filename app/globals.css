@@ -334,6 +334,31 @@
   color-scheme: dark;
 }
 
+/* A jewel-toned nature palette: olive, cherry, fig, forest, violet night,
+   neon navy, abyssal teal (github.com/purelivn, status/2127767181081374886). */
+:root[data-theme="hasat"] {
+  --background: #180f16;
+  --surface: #241621;
+  --foreground: #f3e9e6;
+  --foreground-hover: #ffffff;
+  --muted: #b39aa6;
+  --border: #3a232f;
+  --border-hover: #4d2f3d;
+  --accent: #d1435f;
+  --accent-hover: #e05a74;
+  --accent-soft: #3a1018;
+  --accent-contrast: #fdf3f0;
+  --sapphire: #7a5bb0;
+  --sapphire-soft: #2d1c42;
+  --caramel: #b7c24a;
+  --caramel-soft: #2b2e12;
+  --ink: #120a10;
+  --on-ink: #f3e9e6;
+  --on-caramel: #180f16;
+  --caramel-strong: #b7c24a;
+  color-scheme: dark;
+}
+
 /* Switching themes fades the colours instead of snapping. */
 :root.theme-fade,
 :root.theme-fade * {

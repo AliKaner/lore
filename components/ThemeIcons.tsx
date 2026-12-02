@@ -175,6 +175,22 @@ function Terminal() {
   );
 }
 
+function Fig() {
+  return (
+    <>
+      <path d="M24 8c6 1 10 6 10 13 0 11-6 20-10 20S14 32 14 21c0-7 4-12 10-13z" fill="#3B1F3A" />
+      <path d="M18 6.5c2-1.5 4.5-1.8 6-1 1.5-.8 4-.5 6 1-1.8 1.6-4 2.2-6 1.6-2 .6-4.2 0-6-1.6z" fill="#5c7a4a" />
+      <ellipse cx="24" cy="24" rx="7.5" ry="11" fill="#8a2f45" />
+      <g stroke="#f2c6c0" strokeWidth="0.9" strokeLinecap="round" opacity="0.9">
+        <path d="M24 15v18M19 17l10 14M29 17l-10 14M17 24h14" />
+      </g>
+      {[[20, 19], [27, 19], [24, 24], [20, 29], [27, 29]].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="1" fill="#f6d9d4" />
+      ))}
+    </>
+  );
+}
+
 const DRAWINGS: Record<ThemeId, () => React.JSX.Element> = {
   booktion: Booktions,
   cilek: Strawberry,
@@ -188,6 +204,7 @@ const DRAWINGS: Record<ThemeId, () => React.JSX.Element> = {
   arcade: Arcade,
   gameboy: Gameboy,
   terminal: Terminal,
+  hasat: Fig,
 };
 
 export default function ThemeIcon({ id, className = "h-6 w-6" }: { id: ThemeId; className?: string }) {

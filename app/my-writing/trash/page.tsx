@@ -6,14 +6,18 @@ import { ArrowLeft } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import BookCover from "@/components/BookCover";
 import Loading from "@/components/Loading";
+import SignInPrompt from "@/components/SignInPrompt";
 import { TrashActions } from "@/components/TrashBanner";
 import { intlLocale, useI18n } from "@/lib/i18n";
 
 // Deleted writings, kept for 30 days: restore one, or delete it for good.
 export default function TrashPage() {
-  const books = useQuery(api.books.trashed);
+  const me = useQuery(api.users.me);
+  const books = useQuery(api.books.trashed, me ? {} : "skip");
   const { t, num, locale } = useI18n();
   const date = (time: number) => new Date(time).toLocaleDateString(intlLocale(locale), { day: "numeric", month: "long" });
+
+  if (me === null) return <SignInPrompt title={t("Çöp kutusunu görmek için giriş yap")} />;
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:py-14">

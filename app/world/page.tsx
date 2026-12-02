@@ -9,6 +9,7 @@ import { ENTITY_KINDS, ENTITY_KIND_ORDER, kindFromSlug, type EntityKind } from "
 import { KindGlyph, errorText, eyebrow } from "@/components/entity/shared";
 import EmptyState from "@/components/EmptyState";
 import Loading from "@/components/Loading";
+import SignInPrompt from "@/components/SignInPrompt";
 import { useToast } from "@/components/Toaster";
 import { buttonPrimary } from "@/lib/ui";
 import { useT } from "@/lib/i18n";
@@ -87,7 +88,8 @@ function Universe() {
   const params = useSearchParams();
   const router = useRouter();
   const kind = kindFromSlug(params.get("kind") ?? params.get("tur"));
-  const all = useQuery(api.entities.listMine, {});
+  const me = useQuery(api.users.me);
+  const all = useQuery(api.entities.listMine, me ? {} : "skip");
   const t = useT();
   const kinds = useEntityKinds();
   const [query, setQuery] = useState("");
@@ -98,6 +100,8 @@ function Universe() {
     for (const entity of all ?? []) map.set(entity.kind, (map.get(entity.kind) ?? 0) + 1);
     return map;
   }, [all]);
+
+  if (me === null) return <SignInPrompt title={t("Kayıtlarını görmek için giriş yap")} />;
 
   const shown = (all ?? []).filter(
     (entity) => (kind === null || entity.kind === kind) && (query === "" || lower(entity.name).includes(lower(query))),

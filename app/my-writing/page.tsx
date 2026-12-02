@@ -269,9 +269,11 @@ export default function MyWritingsPage() {
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">
-            {me?.username ? `${t(greeting(now))}, @${me.username}` : t(greeting(now))}
-          </p>
+          {me && (
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">
+              {me.username ? `${t(greeting(now))}, @${me.username}` : t(greeting(now))}
+            </p>
+          )}
           <h1 className="mt-2 font-display text-4xl leading-tight">{t("Yazılarım")}</h1>
           {books && books.length > 0 && (
             <p className="mt-1 text-sm tabular-nums text-muted">
@@ -279,12 +281,14 @@ export default function MyWritingsPage() {
             </p>
           )}
         </div>
-        <div className="flex flex-col items-end gap-2">
-          <Link href="/new" className={`${buttonPrimary} rounded-full px-5`}>
-            {t("+ Yeni yazı")}
-          </Link>
-          <TrashLink />
-        </div>
+        {me && (
+          <div className="flex flex-col items-end gap-2">
+            <Link href="/new" className={`${buttonPrimary} rounded-full px-5`}>
+              {t("+ Yeni yazı")}
+            </Link>
+            <TrashLink />
+          </div>
+        )}
       </div>
 
       {/* A year of writing first; on an empty desk the first step is a writing. */}

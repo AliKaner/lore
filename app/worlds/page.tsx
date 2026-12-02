@@ -7,17 +7,21 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { buttonPrimary } from "@/lib/ui";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
+import SignInPrompt from "@/components/SignInPrompt";
 import { useI18n } from "@/lib/i18n";
 
 export default function WorldsPage() {
   const { t } = useI18n();
   const router = useRouter();
-  const worlds = useQuery(api.worlds.listMine, {});
+  const me = useQuery(api.users.me);
+  const worlds = useQuery(api.worlds.listMine, me ? {} : "skip");
   const create = useMutation(api.worlds.create);
   const showToast = useToast();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [adding, setAdding] = useState(false);
+
+  if (me === null) return <SignInPrompt title={t("Dünyalarını görmek için giriş yap")} />;
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();

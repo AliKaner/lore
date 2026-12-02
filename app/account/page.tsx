@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import Loading from "@/components/Loading";
+import SignInPrompt from "@/components/SignInPrompt";
 import BackupButton from "@/components/BackupButton";
 import DeleteAccount from "@/components/DeleteAccount";
 import { ThemeGrid } from "@/components/ThemePicker";
@@ -117,6 +118,7 @@ export default function AccountPage() {
       </main>
     );
   }
+  if (me === null) return <SignInPrompt title={t("Hesabını görmek için giriş yap")} />;
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-12">

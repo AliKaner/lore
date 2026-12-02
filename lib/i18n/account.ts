@@ -2,6 +2,8 @@ import type { Entry } from "@/lib/translate";
 
 export const ACCOUNT: Record<string, Entry> = {
   "Kütüphaneni görmek için giriş yap": "Sign in to see your library",
+  "Hesabını görmek için giriş yap": "Sign in to see your account",
+  "Çöp kutusunu görmek için giriş yap": "Sign in to see your trash",
   "Henüz bir bölüm okumadın. Sana paylaşılan bir bağlantıdan okumaya başla.": "You haven't read a chapter yet. Start reading from a link someone shared with you.",
   "{n} bölüm okundu": (v) => String(v.n) === "1" ? `${v.n} chapter read` : `${v.n} chapters read`,
   "Dal gizlendi.": "Branch hidden.",

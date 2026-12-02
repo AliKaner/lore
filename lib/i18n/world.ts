@@ -113,6 +113,8 @@ export const WORLD: Record<string, Entry> = {
   "Bütün dünyalar": "All worlds",
   "Dünya bulunamadı": "World not found",
   "Dünyaların": "Your worlds",
+  "Kayıtlarını görmek için giriş yap": "Sign in to see your records",
+  "Dünyalarını görmek için giriş yap": "Sign in to see your worlds",
   "Bu dünyanın zaman çizelgesi": "This world's timeline",
   "Dünya adı": "World name",
   "Bu dünya hangi kitapları ve hikâyeleri kapsıyor?": "Which books and stories does this world contain?",

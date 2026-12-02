@@ -548,7 +548,7 @@ export default function ChapterForm({
             </span>
           </div>
           <RoomHeartbeat words={words} />
-          <div className="flex min-w-0 items-center gap-2 overflow-x-auto sm:gap-3 [scrollbar-width:thin] [&>*]:shrink-0 [&>*]:whitespace-nowrap">
+          <div className="flex min-w-0 items-center gap-2 overflow-x-auto py-1 sm:gap-3 [scrollbar-width:thin] [&>*]:shrink-0 [&>*]:whitespace-nowrap">
           <WritingGoalBadge />
           <WritingSprint words={words} />
           <PaperPicker paper={paper} pages={pageLayout.pages} onChoose={choosePaper} />

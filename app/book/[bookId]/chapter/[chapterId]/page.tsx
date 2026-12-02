@@ -92,9 +92,12 @@ export default function ChapterPage({
     return () => window.removeEventListener("keydown", turnPage);
   }, []);
   useEffect(() => {
+    // Tracks the furthest point reached, not the live scroll position, so
+    // scrolling back up to bookmark a passage never undoes "chapter complete".
     const updateProgress = () => {
       const height = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(height > 0 ? Math.round((window.scrollY / height) * 100) : 0);
+      const next = height > 0 ? Math.round((window.scrollY / height) * 100) : 0;
+      setScrollProgress((prev) => Math.max(prev, next));
     };
     updateProgress();
     window.addEventListener("scroll", updateProgress, { passive: true });

@@ -48,7 +48,7 @@ function UserBadge() {
   if (!me) return null;
   const { badge, title } = levelInfo(me.level, me.xp);
   return (
-    <div className="flex items-center gap-3 text-sm">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
       <NotificationBell />
       <Link
         href={`/profile/${me._id}`}
@@ -90,7 +90,7 @@ export default function Header() {
           <NavLinks />
         </Authenticated>
       </div>
-      <div className="flex items-center gap-2 text-sm">
+      <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-sm">
         <Authenticated>
           <WritingRoom />
         </Authenticated>

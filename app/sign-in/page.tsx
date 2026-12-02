@@ -152,6 +152,11 @@ export default function SignInPage() {
       usernameRef.current?.focus();
       return;
     }
+    if (signingUpNow && name.startsWith("@")) {
+      setError(t("Kullanıcı adı @ ile başlayamaz."));
+      usernameRef.current?.focus();
+      return;
+    }
     if (password.length === 0) {
       setError(t("Şifreni yaz."));
       passwordRef.current?.focus();

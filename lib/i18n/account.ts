@@ -69,6 +69,7 @@ export const ACCOUNT: Record<string, Entry> = {
   "Taslak kaydedildi": "Draft saved",
   "1.284 kelime": "1,284 words",
   "Önce bir kullanıcı adı yaz.": "Type a username first.",
+  "Kullanıcı adı @ ile başlayamaz.": "A username can't start with @.",
   "Booktions'ta yazmak": "Writing on Booktions",
   "Romanın, köşe yazın, günlüğün —": "Your novel, your column, your diary —",
   "her birinin kendi masası var.": "each has a desk of its own.",

@@ -4,11 +4,11 @@ import { use, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import ImageUploader from "@/components/ImageUploader";
+import ImageHoverUpload from "@/components/ImageHoverUpload";
 import StoredImage from "@/components/StoredImage";
 import ClassicShelf from "@/components/ClassicShelf";
 import FollowButton from "@/components/FollowButton";
-import { BadgeShelf } from "@/components/Badges";
+import { BadgeStack } from "@/components/Badges";
 import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
@@ -39,6 +39,7 @@ export default function ProfilePage({
   const isOwnProfile = me?._id === userId;
   const [bio, setBio] = useState<string | null>(null);
   const [savingBio, setSavingBio] = useState(false);
+  const [editingBio, setEditingBio] = useState(false);
 
   if (profile === undefined) {
     return (
@@ -61,6 +62,7 @@ export default function ProfilePage({
     try {
       await updateProfile({ bio: bio ?? profile!.bio ?? "" });
       showToast(t("Kaydedildi."), "success");
+      setEditingBio(false);
     } catch (err) {
       showToast(toastErrorMessage(err));
     } finally {
@@ -106,21 +108,25 @@ export default function ProfilePage({
             <div className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-ink/35 px-3 py-1 text-xs font-medium tracking-[0.16em] text-white/80 backdrop-blur sm:left-6">
               {profile.classicAuthor ? t("Klasik yazar") : t("Yazar profili")}
             </div>
+            {isOwnProfile && <ImageHoverUpload label={t("Duvar kağıdı")} onUploaded={(id) => void handleSetWallpaper(id)} />}
           </div>
 
           <div className="relative px-5 pb-6 sm:px-8 sm:pb-8">
             <div className="-mt-14 flex flex-col gap-5 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex min-w-0 items-end gap-4">
-                <StoredImage
-                  storageId={profile.avatarStorageId}
-                  alt={displayName}
-                  className="h-28 w-28 shrink-0 rounded-3xl border-4 border-surface shadow-[0_16px_32px_-18px_rgba(15,25,57,0.8)] sm:h-32 sm:w-32"
-                  fallback={
-                    <span className="inline-flex h-28 w-28 shrink-0 items-center justify-center rounded-3xl border-4 border-surface bg-ink font-display text-5xl text-on-ink shadow-[0_16px_32px_-18px_rgba(15,25,57,0.8)] sm:h-32 sm:w-32">
-                      {initial}
-                    </span>
-                  }
-                />
+                <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-3xl sm:h-32 sm:w-32">
+                  <StoredImage
+                    storageId={profile.avatarStorageId}
+                    alt={displayName}
+                    className="h-full w-full border-4 border-surface shadow-[0_16px_32px_-18px_rgba(15,25,57,0.8)]"
+                    fallback={
+                      <span className="inline-flex h-full w-full items-center justify-center border-4 border-surface bg-ink font-display text-5xl text-on-ink shadow-[0_16px_32px_-18px_rgba(15,25,57,0.8)]">
+                        {initial}
+                      </span>
+                    }
+                  />
+                  {isOwnProfile && <ImageHoverUpload label={t("Profil fotoğrafı")} onUploaded={(id) => void handleSetAvatar(id)} />}
+                </div>
                 <div className="min-w-0 pb-1">
                   <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-muted">{t("Yazar profili")}</p>
                   <h1 className="truncate font-display text-3xl leading-tight sm:text-4xl">{displayName}</h1>
@@ -162,20 +168,41 @@ export default function ProfilePage({
                     <section className="rounded-2xl border border-border bg-surface p-5">
                       <div className="mb-3 flex items-center justify-between gap-3">
                         <h2 className="font-display text-2xl">{t("Hakkında")}</h2>
-                        {isOwnProfile && <span className="text-xs uppercase tracking-[0.14em] text-muted">{t("Düzenlenebilir")}</span>}
+                        {isOwnProfile && !editingBio && (
+                          <button
+                            type="button"
+                            onClick={() => setEditingBio(true)}
+                            className="text-xs font-semibold uppercase tracking-[0.14em] text-accent hover:text-accent-hover"
+                          >
+                            {t("Düzenle")}
+                          </button>
+                        )}
                       </div>
-                      {isOwnProfile ? (
+                      {isOwnProfile && editingBio ? (
                         <form onSubmit={handleSaveBio} className="flex flex-col gap-3">
                           <textarea
+                            autoFocus
                             value={bio ?? profile.bio ?? ""}
                             onChange={(event) => setBio(event.target.value)}
                             rows={4}
                             className={`${inputBase} resize-y bg-background text-sm`}
                             placeholder={t("Kendinden bahset…")}
                           />
-                          <button disabled={savingBio} className={`${buttonPrimary} self-start rounded-full px-5`}>
-                            {savingBio ? t("Kaydediliyor…") : t("Profili kaydet")}
-                          </button>
+                          <div className="flex items-center gap-3">
+                            <button disabled={savingBio} className={`${buttonPrimary} self-start rounded-full px-5`}>
+                              {savingBio ? t("Kaydediliyor…") : t("Profili kaydet")}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingBio(false);
+                                setBio(profile.bio ?? "");
+                              }}
+                              className="text-sm text-muted hover:text-foreground"
+                            >
+                              {t("Vazgeç")}
+                            </button>
+                          </div>
                         </form>
                       ) : (
                         <p className="whitespace-pre-wrap leading-7 text-foreground/85">
@@ -183,8 +210,6 @@ export default function ProfilePage({
                         </p>
                       )}
                     </section>
-
-                    <BadgeShelf userId={profile._id} />
                   </div>
                 )}
               </div>
@@ -206,26 +231,7 @@ export default function ProfilePage({
                   </div>
                 )}
 
-                {isOwnProfile && (
-                  <section className="rounded-2xl border border-border bg-surface p-5">
-                    <div className="mb-4">
-                      <p className="font-display text-2xl">{t("Profil görünümü")}</p>
-                      <p className="mt-1 text-sm text-muted">{t("Profil fotoğrafını ve sahne arka planını yenile.")}</p>
-                    </div>
-                    <div className="space-y-4">
-                      <ImageUploader
-                        label={t("Profil fotoğrafı")}
-                        storageId={profile.avatarStorageId}
-                        onUploaded={(storageId) => void handleSetAvatar(storageId)}
-                      />
-                      <ImageUploader
-                        label={t("Duvar kağıdı")}
-                        storageId={profile.wallpaperStorageId}
-                        onUploaded={(storageId) => void handleSetWallpaper(storageId)}
-                      />
-                    </div>
-                  </section>
-                )}
+                {!profile.classicAuthor && <BadgeStack userId={profile._id} />}
               </aside>
             </div>
           </div>

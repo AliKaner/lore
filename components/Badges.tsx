@@ -151,6 +151,40 @@ export function BadgeShelf({ userId }: { userId: Id<"users"> }) {
   );
 }
 
+// A quieter badge shelf: just the ones earned, as a stack of overlapping
+// circles (no cards, no locked ones) — for a sidebar, not the main column.
+export function BadgeStack({ userId }: { userId: Id<"users"> }) {
+  const data = useQuery(api.badges.forUser, { userId });
+  const { t, num } = useI18n();
+  if (!data) return null;
+  const earned = data.badges.filter((b) => b.earned);
+  if (earned.length === 0) return null;
+  return (
+    <div>
+      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+        {t("Rozetler")} <span className="font-normal normal-case tracking-normal text-muted/70">· {num(earned.length)}</span>
+      </p>
+      <div className="flex flex-wrap">
+        {earned.map((b, i) => {
+          const info = INFO[b.id];
+          return (
+            <span
+              key={b.id}
+              title={`${t(info.title)} — ${t(info.text)}`}
+              style={{ zIndex: earned.length - i }}
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-surface bg-caramel-soft text-xl shadow-sm transition-transform hover:z-10 hover:-translate-y-1 ${
+                i > 0 ? "-ml-3" : ""
+              }`}
+            >
+              {info.icon}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 // On the desk: a toast the first time a badge shows up as earned. The first
 // visit only remembers what is already there.
 export function NewBadgeToaster({ userId }: { userId: Id<"users"> }) {

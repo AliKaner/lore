@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { LogOut, Users } from "lucide-react";
+import Link from "next/link";
+import { Globe2, Lock, LogOut, Users } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
@@ -75,6 +76,9 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
 
   const [open, setOpen] = useState(false);
   const [joinCode, setJoinCode] = useState(codeFromUrl);
+  const [joinPassword, setJoinPassword] = useState("");
+  const [isPublic, setIsPublic] = useState(false);
+  const [createPassword, setCreatePassword] = useState("");
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
@@ -95,7 +99,13 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
   async function handleCreate() {
     setBusy(true);
     try {
-      await create({ words });
+      await create({
+        words,
+        visibility: isPublic ? "public" : "private",
+        password: createPassword.trim() || undefined,
+      });
+      setCreatePassword("");
+      setIsPublic(false);
     } catch (err) {
       showToast(toastErrorMessage(err));
     } finally {
@@ -107,7 +117,8 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
     if (!joinCode.trim()) return;
     setBusy(true);
     try {
-      await join({ code: joinCode.trim(), words });
+      await join({ code: joinCode.trim(), words, password: joinPassword.trim() || undefined });
+      setJoinPassword("");
     } catch (err) {
       showToast(toastErrorMessage(err));
     } finally {
@@ -163,7 +174,17 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
           >
             {room ? (
               <>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Birlikte yazıyorsun")}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Birlikte yazıyorsun")}</p>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft/60 px-2 py-0.5 text-[10px] font-medium text-foreground">
+                    {room.visibility === "public" ? (
+                      <Globe2 aria-hidden="true" className="h-3 w-3" />
+                    ) : (
+                      <Lock aria-hidden="true" className="h-3 w-3" />
+                    )}
+                    {room.visibility === "public" ? t("Herkese açık") : t("Özel")}
+                  </span>
+                </div>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
                   {t("Kimse ne yazdığını görmez; yalnızca ne kadar yazdığın görünür.")}
                 </p>
@@ -195,11 +216,28 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
                 <p className="mt-1 text-xs leading-relaxed text-muted">
                   {t("En fazla 5 kişi aynı anda yazar; kimse kimsenin yazdığını görmez, yalnızca ilerlemesini.")}
                 </p>
+                <label className="mt-3 flex items-center gap-2 text-xs text-muted">
+                  <input
+                    type="checkbox"
+                    checked={isPublic}
+                    onChange={(event) => setIsPublic(event.target.checked)}
+                    className="size-3.5 rounded border-border accent-accent"
+                  />
+                  {t("Herkese açık yap (odalar sayfasında görünsün)")}
+                </label>
+                <input
+                  value={createPassword}
+                  onChange={(event) => setCreatePassword(event.target.value)}
+                  placeholder={t("Şifre (opsiyonel)")}
+                  aria-label={t("Şifre (opsiyonel)")}
+                  maxLength={40}
+                  className="mt-2 h-9 w-full rounded-full border border-border bg-background px-3 text-sm outline-none focus:border-accent"
+                />
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void handleCreate()}
-                  className="mt-3 w-full rounded-full bg-accent py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+                  className="mt-2 w-full rounded-full bg-accent py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
                 >
                   {t("Oda aç")}
                 </button>
@@ -221,6 +259,21 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
                     {t("Katıl")}
                   </button>
                 </div>
+                <input
+                  value={joinPassword}
+                  onChange={(event) => setJoinPassword(event.target.value)}
+                  placeholder={t("Şifre (gerekirse)")}
+                  aria-label={t("Şifre (gerekirse)")}
+                  maxLength={40}
+                  className="mt-2 h-9 w-full rounded-full border border-border bg-background px-3 text-sm outline-none focus:border-accent"
+                />
+                <Link
+                  href="/rooms"
+                  onClick={() => setOpen(false)}
+                  className="mt-3 block text-center text-xs text-muted underline decoration-dotted underline-offset-4 hover:text-foreground"
+                >
+                  {t("Herkese açık odalara göz at →")}
+                </Link>
               </>
             )}
           </div>

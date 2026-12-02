@@ -483,7 +483,11 @@ export default defineSchema({
     code: v.string(),
     ownerId: v.id("users"),
     createdAt: v.number(),
-  }).index("by_code", ["code"]),
+    visibility: v.optional(v.union(v.literal("private"), v.literal("public"))),
+    passwordHash: v.optional(v.string()),
+  })
+    .index("by_code", ["code"])
+    .index("by_visibility", ["visibility", "createdAt"]),
 
   // One room member's live progress: their word count when they joined
   // (so progress is words - startWords) and the last count and time they

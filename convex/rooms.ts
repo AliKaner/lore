@@ -13,11 +13,24 @@ const MAX_MEMBERS = 5;
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I, easy to read aloud
 const CODE_LENGTH = 6;
 const CODE_ATTEMPTS = 8;
+const PASSWORD_MAX_LENGTH = 40;
 
 function randomCode() {
   let code = "";
   for (let i = 0; i < CODE_LENGTH; i++) code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
   return code;
+}
+
+async function hashPassword(password: string): Promise<string> {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(password));
+  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function checkPassword(room: { passwordHash?: string }, password?: string) {
+  if (!room.passwordHash) return;
+  if (!password || (await hashPassword(password)) !== room.passwordHash) {
+    throw new Error("Oda şifresi yanlış.");
+  }
 }
 
 async function roomByCode(ctx: QueryCtx | MutationCtx, code: string) {
@@ -44,19 +57,68 @@ async function removeMember(ctx: MutationCtx, member: { _id: Id<"roomMembers">; 
   if (remaining.length === 0) await ctx.db.delete(member.roomId);
 }
 
+// Shared by join-by-code and join-from-the-public-list: swap out any
+// membership the writer already has, enforce the room's capacity, and seat
+// them.
+async function enterRoom(
+  ctx: MutationCtx,
+  room: { _id: Id<"writingRooms">; code: string },
+  userId: Id<"users">,
+  words: number,
+) {
+  const existing = await myMembership(ctx, userId);
+  const now = Date.now();
+  if (existing && existing.roomId === room._id) {
+    await ctx.db.patch(existing._id, { words, lastSeenAt: now });
+    return { roomId: room._id, code: room.code };
+  }
+
+  const members = await ctx.db
+    .query("roomMembers")
+    .withIndex("by_room", (q) => q.eq("roomId", room._id))
+    .take(MAX_MEMBERS);
+  if (members.length >= MAX_MEMBERS) throw new Error("Oda dolu; en fazla 5 kişi yazabilir.");
+
+  if (existing) await removeMember(ctx, existing);
+  await ctx.db.insert("roomMembers", {
+    roomId: room._id,
+    userId,
+    joinedAt: now,
+    startWords: words,
+    words,
+    lastSeenAt: now,
+  });
+  return { roomId: room._id, code: room.code };
+}
+
 export const create = mutation({
-  args: { words: v.number() },
+  args: {
+    words: v.number(),
+    visibility: v.optional(v.union(v.literal("private"), v.literal("public"))),
+    password: v.optional(v.string()),
+  },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
     const existing = await myMembership(ctx, userId);
     if (existing) await removeMember(ctx, existing);
+
+    const password = args.password?.trim();
+    if (password && password.length > PASSWORD_MAX_LENGTH) {
+      throw new Error("Oda şifresi çok uzun.");
+    }
 
     let code = randomCode();
     for (let i = 0; i < CODE_ATTEMPTS && (await roomByCode(ctx, code)); i++) code = randomCode();
     if (await roomByCode(ctx, code)) throw new Error("Oda açılamadı, tekrar dener misin?");
 
     const now = Date.now();
-    const roomId = await ctx.db.insert("writingRooms", { code, ownerId: userId, createdAt: now });
+    const roomId = await ctx.db.insert("writingRooms", {
+      code,
+      ownerId: userId,
+      createdAt: now,
+      visibility: args.visibility ?? "private",
+      passwordHash: password ? await hashPassword(password) : undefined,
+    });
     await ctx.db.insert("roomMembers", {
       roomId,
       userId,
@@ -70,36 +132,28 @@ export const create = mutation({
 });
 
 export const join = mutation({
-  args: { code: v.string(), words: v.number() },
+  args: { code: v.string(), words: v.number(), password: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
     const code = args.code.trim().toLocaleUpperCase("en-US");
     const room = await roomByCode(ctx, code);
     if (!room) throw new Error("Böyle bir oda yok.");
+    await checkPassword(room, args.password);
+    return await enterRoom(ctx, room, userId, args.words);
+  },
+});
 
-    const existing = await myMembership(ctx, userId);
-    const now = Date.now();
-    if (existing && existing.roomId === room._id) {
-      await ctx.db.patch(existing._id, { words: args.words, lastSeenAt: now });
-      return { roomId: room._id, code: room.code };
-    }
-
-    const members = await ctx.db
-      .query("roomMembers")
-      .withIndex("by_room", (q) => q.eq("roomId", room._id))
-      .take(MAX_MEMBERS);
-    if (members.length >= MAX_MEMBERS) throw new Error("Oda dolu; en fazla 5 kişi yazabilir.");
-
-    if (existing) await removeMember(ctx, existing);
-    await ctx.db.insert("roomMembers", {
-      roomId: room._id,
-      userId,
-      joinedAt: now,
-      startWords: args.words,
-      words: args.words,
-      lastSeenAt: now,
-    });
-    return { roomId: room._id, code: room.code };
+// Joining a room found on the public list: by id, not code, and only when
+// it's actually still public (an owner could flip it private after it was
+// listed).
+export const joinPublic = mutation({
+  args: { roomId: v.id("writingRooms"), words: v.number(), password: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const room = await ctx.db.get(args.roomId);
+    if (!room || room.visibility !== "public") throw new Error("Böyle bir oda yok.");
+    await checkPassword(room, args.password);
+    return await enterRoom(ctx, room, userId, args.words);
   },
 });
 
@@ -156,6 +210,50 @@ export const mine = query({
         };
       }),
     );
-    return { code: room.code, members: shaped };
+    return {
+      code: room.code,
+      visibility: room.visibility ?? "private",
+      hasPassword: !!room.passwordHash,
+      isOwner: room.ownerId === userId,
+      members: shaped,
+    };
+  },
+});
+
+// Public rooms, for the "who's writing right now" page: open desks anyone
+// can sit at, found without a code. Never exposes the password itself,
+// only whether one is needed to join.
+export const publicRooms = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await optionalUserId(ctx);
+    const rooms = await ctx.db
+      .query("writingRooms")
+      .withIndex("by_visibility", (q) => q.eq("visibility", "public"))
+      .order("desc")
+      .take(30);
+    return await Promise.all(
+      rooms.map(async (room) => {
+        const members = await ctx.db
+          .query("roomMembers")
+          .withIndex("by_room", (q) => q.eq("roomId", room._id))
+          .take(MAX_MEMBERS);
+        const shaped = await Promise.all(
+          members.map(async (member) => {
+            const username: string | null = await ctx.runQuery(components.authUsername.public.getUsername, {
+              userId: member.userId,
+            });
+            return {
+              isMe: member.userId === userId,
+              username,
+              words: member.words,
+              startWords: member.startWords,
+              lastSeenAt: member.lastSeenAt,
+            };
+          }),
+        );
+        return { roomId: room._id, hasPassword: !!room.passwordHash, members: shaped };
+      }),
+    );
   },
 });

@@ -65,4 +65,6 @@ export const SERVER: Record<string, Entry> = {
   "Oda açılamadı, tekrar dener misin?": "Couldn't open a room, try again?",
   "Böyle bir oda yok.": "No room with that code.",
   "Oda dolu; en fazla 5 kişi yazabilir.": "The room is full; at most 5 people can write together.",
+  "Oda şifresi yanlış.": "Wrong room password.",
+  "Oda şifresi çok uzun.": "That room password is too long.",
 };

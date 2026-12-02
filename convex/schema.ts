@@ -398,7 +398,8 @@ export default defineSchema({
     createdAt: v.number(),
   })
     .index("by_user", ["userId"])
-    .index("by_user_and_chapter", ["userId", "chapterId"]),
+    .index("by_user_and_chapter", ["userId", "chapterId"])
+    .index("by_chapter", ["chapterId"]),
 
   // A reader's own sticky note on a passage: a colour, a short name (so it
   // means something at a glance) and, optionally, a few words. Capped per

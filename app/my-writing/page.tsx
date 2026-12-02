@@ -59,11 +59,9 @@ function TrashLink() {
   const { t, num } = useI18n();
   if (!trashed || trashed.length === 0) return null;
   return (
-    <p className="mt-3 text-center text-xs">
-      <Link href="/my-writing/trash" className="text-muted underline decoration-dotted underline-offset-4 hover:text-foreground">
-        {t("Çöp kutusu ({n})", { n: num(trashed.length) })}
-      </Link>
-    </p>
+    <Link href="/my-writing/trash" className="text-xs text-muted underline decoration-dotted underline-offset-4 hover:text-foreground">
+      {t("Çöp kutusu ({n})", { n: num(trashed.length) })}
+    </Link>
   );
 }
 import { timeAgo, useNow } from "@/lib/useNow";
@@ -281,9 +279,12 @@ export default function MyWritingsPage() {
             </p>
           )}
         </div>
-        <Link href="/new" className={`${buttonPrimary} rounded-full px-5`}>
-          {t("+ Yeni yazı")}
-        </Link>
+        <div className="flex flex-col items-end gap-2">
+          <Link href="/new" className={`${buttonPrimary} rounded-full px-5`}>
+            {t("+ Yeni yazı")}
+          </Link>
+          <TrashLink />
+        </div>
       </div>
 
       {/* A year of writing first; on an empty desk the first step is a writing. */}
@@ -422,12 +423,6 @@ export default function MyWritingsPage() {
           </ul>
         </section>
       )}
-      <p className="mt-3 text-center text-xs">
-        <Link href="/my-quotes" className="text-muted underline decoration-dotted underline-offset-4 hover:text-foreground">
-          {t("Alıntılarım")}
-        </Link>
-      </p>
-      <TrashLink />
     </main>
   );
 }

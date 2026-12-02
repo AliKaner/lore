@@ -552,6 +552,12 @@ body {
   text-decoration: underline 2px color-mix(in srgb, var(--sapphire) 75%, transparent);
   text-underline-offset: 3px;
 }
+/* Lines other readers underlined, never attributed to anyone — a quieter,
+   dotted line so it never reads as the reader's own mark. */
+::highlight(booktions-quote-popular) {
+  text-decoration: underline dotted 2px color-mix(in srgb, var(--foreground) 40%, transparent);
+  text-underline-offset: 3px;
+}
 /* A reader's own post-it, tinted by the colour they picked for it. */
 ::highlight(booktions-postit-caramel) {
   background-color: color-mix(in srgb, var(--caramel) 32%, transparent);

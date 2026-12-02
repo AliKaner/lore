@@ -9,6 +9,8 @@ import { canViewChapter, optionalUserId } from "./access";
 
 const MAX_ANCHOR = 400;
 const MAX_PER_CHAPTER = 200;
+const MAX_CHAPTER_READ = 800;
+const MAX_POPULAR = 20;
 
 export const forChapter = query({
   args: { chapterId: v.id("chapters") },
@@ -87,5 +89,62 @@ export const mine = query({
         };
       }),
     );
+  },
+});
+
+// Another reader's saved quotes, for their profile — only the ones whose
+// chapter this viewer can still see, in case a writing went private or a
+// branch was never published after the quote was saved.
+export const forUser = query({
+  args: { userId: v.id("users") },
+  handler: async (ctx, args) => {
+    const viewerId = await optionalUserId(ctx);
+    const rows = await ctx.db
+      .query("quotes")
+      .withIndex("by_user", (q) => q.eq("userId", args.userId))
+      .order("desc")
+      .take(300);
+    const shaped = await Promise.all(
+      rows.map(async (row) => {
+        const chapter = await ctx.db.get(row.chapterId);
+        if (!chapter || !(await canViewChapter(ctx, chapter, viewerId))) return null;
+        const book = await ctx.db.get(row.bookId);
+        return {
+          _id: row._id,
+          quote: row.quote,
+          createdAt: row.createdAt,
+          bookId: row.bookId,
+          chapterId: row.chapterId,
+          bookTitle: book?.title ?? null,
+          chapterTitle: chapter.title,
+        };
+      }),
+    );
+    return shaped.filter((row) => row !== null);
+  },
+});
+
+// The lines readers underline most in this chapter — everyone's, tallied
+// together and never attributed to anyone by name. Shown on the chapter
+// page itself alongside the reader's own underline.
+export const popularForChapter = query({
+  args: { chapterId: v.id("chapters") },
+  handler: async (ctx, args) => {
+    const viewerId = await optionalUserId(ctx);
+    const chapter = await ctx.db.get(args.chapterId);
+    if (!chapter || !(await canViewChapter(ctx, chapter, viewerId))) return [];
+    const rows = await ctx.db
+      .query("quotes")
+      .withIndex("by_chapter", (q) => q.eq("chapterId", args.chapterId))
+      .take(MAX_CHAPTER_READ);
+    const counts = new Map<string, { quote: string; before: string; count: number }>();
+    for (const row of rows) {
+      const existing = counts.get(row.quote);
+      if (existing) existing.count++;
+      else counts.set(row.quote, { quote: row.quote, before: row.before, count: 1 });
+    }
+    return Array.from(counts.values())
+      .sort((a, b) => b.count - a.count)
+      .slice(0, MAX_POPULAR);
   },
 });

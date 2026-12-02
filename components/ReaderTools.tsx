@@ -43,6 +43,7 @@ export default function ReaderTools({
   const { isAuthenticated } = useConvexAuth();
   const quotes = useQuery(api.quotes.forChapter, isAuthenticated ? { chapterId } : "skip");
   const postits = useQuery(api.postits.forChapter, isAuthenticated ? { chapterId } : "skip");
+  const popular = useQuery(api.quotes.popularForChapter, { chapterId });
   const setBookmark = useMutation(api.bookmarks.set);
   const addQuote = useMutation(api.quotes.add);
   const removeQuote = useMutation(api.quotes.remove);
@@ -85,18 +86,28 @@ export default function ReaderTools({
     };
   }, [container, isAuthenticated, composer]);
 
-  // Tint the reader's own saved quotes and post-its back into the text.
+  // Tint the reader's own saved quotes and post-its back into the text, and
+  // the lines other readers underlined too (never attributed, just a quiet
+  // dotted line — see popularForChapter).
   useEffect(() => {
     const root = surface(container.current);
-    if (!root || !quotes || !postits) return;
+    if (!root || !popular) return;
+    const mineQuotes = quotes ?? [];
+    const minePostits = postits ?? [];
     const paint = () => {
       const registry = highlights();
       const H = Highlight();
       if (!registry || !H) return;
       const map = textMap(root);
-      registry.set("booktions-quote", new H(...quotes.map((q) => locate(map, q)).filter((r): r is Range => r !== null)));
+      registry.set("booktions-quote", new H(...mineQuotes.map((q) => locate(map, q)).filter((r): r is Range => r !== null)));
+      const mine = new Set(mineQuotes.map((q) => `${q.quote}\u0000${q.before}`));
+      const othersRanges = popular
+        .filter((p) => !mine.has(`${p.quote}\u0000${p.before}`))
+        .map((p) => locate(map, p))
+        .filter((r): r is Range => r !== null);
+      registry.set("booktions-quote-popular", new H(...othersRanges));
       for (const { id } of COLORS) {
-        const ranges = postits.filter((p) => p.color === id).map((p) => locate(map, p)).filter((r): r is Range => r !== null);
+        const ranges = minePostits.filter((p) => p.color === id).map((p) => locate(map, p)).filter((r): r is Range => r !== null);
         registry.set(`booktions-postit-${id}`, new H(...ranges));
       }
     };
@@ -111,9 +122,10 @@ export default function ReaderTools({
       cancelAnimationFrame(frame);
       observer.disconnect();
       highlights()?.delete("booktions-quote");
+      highlights()?.delete("booktions-quote-popular");
       for (const { id } of COLORS) highlights()?.delete(`booktions-postit-${id}`);
     };
-  }, [container, quotes, postits]);
+  }, [container, quotes, postits, popular]);
 
   if (!isAuthenticated || !line) return null;
 

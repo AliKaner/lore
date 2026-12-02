@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useState } from "react";
+import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -15,7 +16,36 @@ import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { levelInfo } from "@/lib/levels";
 import { useCommunityOpen } from "@/lib/community";
 import { buttonPrimary, inputBase } from "@/lib/ui";
-import { useT } from "@/lib/i18n";
+import { useI18n, useT } from "@/lib/i18n";
+
+// Another reader's underlines — read-only here; a visitor manages their own
+// from "Alıntılar" in the header, not from someone else's profile.
+function ProfileQuotes({ userId }: { userId: Id<"users"> }) {
+  const quotes = useQuery(api.quotes.forUser, { userId });
+  const { t } = useI18n();
+  if (!quotes || quotes.length === 0) return null;
+  return (
+    <section className="rounded-2xl border border-border bg-surface p-5">
+      <h2 className="font-display text-2xl">{t("Alıntılar")}</h2>
+      <ul className="mt-3 flex flex-col gap-3">
+        {quotes.slice(0, 20).map((quote) => (
+          <li key={quote._id} className="rounded-xl border border-border bg-background/60 px-4 py-3">
+            <p className="border-l-2 border-sapphire pl-3 font-display italic leading-snug">“{quote.quote}”</p>
+            {quote.bookTitle && (
+              <Link
+                href={`/book/${quote.bookId}/chapter/${quote.chapterId}`}
+                className="mt-2 block text-xs text-muted hover:text-accent"
+              >
+                {quote.bookTitle}
+                {quote.chapterTitle ? ` · ${quote.chapterTitle}` : ""}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export default function ProfilePage({
   params,
@@ -210,6 +240,8 @@ export default function ProfilePage({
                         </p>
                       )}
                     </section>
+
+                    <ProfileQuotes userId={profile._id} />
                   </div>
                 )}
               </div>

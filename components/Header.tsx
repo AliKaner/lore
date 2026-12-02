@@ -26,6 +26,7 @@ function NavLinks() {
       <Link href="/world">{t("Evren")}</Link>
       <Link href="/books">{t("Kitaplar")}</Link>
       <Link href="/following">{t("Takip")}</Link>
+      <Link href="/my-quotes">{t("Alıntılar")}</Link>
       <Link href="/rooms">{t("Odalar")}</Link>
       {communityOpen && (
         <>

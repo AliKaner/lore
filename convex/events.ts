@@ -22,18 +22,32 @@ async function ownEvent(ctx: MutationCtx, eventId: Id<"events">) {
   return { userId, event };
 }
 
-// The book and chapter must be the writer's own (the chapter in that book).
+// The book, chapter and world must belong to the writer. A book can only be
+// used inside a world after the writer links it there.
 async function checkPlace(
   ctx: MutationCtx,
   userId: Id<"users">,
+  worldId: Id<"worlds"> | undefined,
   bookId: Id<"books"> | undefined,
   chapterId: Id<"chapters"> | undefined,
 ) {
+  if (worldId !== undefined) {
+    const world = await ctx.db.get(worldId);
+    if (!world || world.ownerId !== userId) throw new Error("Bu dünyaya bir şey ekleyemezsin.");
+  }
   if (bookId !== undefined) {
     const book = await ctx.db.get(bookId);
     if (!book || book.ownerId !== userId) throw new Error("Bu yazıya bir şey ekleyemezsin.");
   }
+  if (worldId !== undefined && bookId !== undefined) {
+    const link = await ctx.db
+      .query("bookWorlds")
+      .withIndex("by_world_and_book", (q) => q.eq("worldId", worldId).eq("bookId", bookId))
+      .unique();
+    if (!link) throw new Error("Bu kitap dünyaya bağlı değil.");
+  }
   if (chapterId !== undefined) {
+    if (bookId === undefined) throw new Error("Bölüm seçmek için önce kitap seç.");
     const chapter = await ctx.db.get(chapterId);
     if (!chapter || chapter.bookId !== bookId) throw new Error("Bu bölüm o yazıda değil.");
   }
@@ -78,6 +92,7 @@ async function shape(ctx: QueryCtx, event: Doc<"events">) {
     }));
   const chapter = event.chapterId ? await ctx.db.get(event.chapterId) : null;
   const book = event.bookId ? await ctx.db.get(event.bookId) : null;
+  const world = event.worldId ? await ctx.db.get(event.worldId) : null;
   return {
     _id: event._id,
     title: event.title,
@@ -85,6 +100,8 @@ async function shape(ctx: QueryCtx, event: Doc<"events">) {
     year: event.year ?? null,
     dateLabel: event.dateLabel ?? null,
     order: event.order,
+    worldId: world?._id ?? null,
+    worldTitle: world?.title ?? null,
     bookId: book?._id ?? null,
     bookTitle: book?.title ?? null,
     chapterId: chapter?._id ?? null,
@@ -106,7 +123,11 @@ function sortEvents<T extends { year: number | null; order: number }>(events: T[
 }
 
 export const list = query({
-  args: { bookId: v.optional(v.id("books")), entityId: v.optional(v.id("entities")) },
+  args: {
+    bookId: v.optional(v.id("books")),
+    worldId: v.optional(v.id("worlds")),
+    entityId: v.optional(v.id("entities")),
+  },
   handler: async (ctx, args) => {
     const userId = await optionalUserId(ctx);
     if (userId === null) return [];
@@ -121,14 +142,30 @@ export const list = query({
       events = (await Promise.all(rows.map((row) => ctx.db.get(row.eventId)))).filter(
         (e): e is Doc<"events"> => e !== null && e.creatorId === userId,
       );
-    } else {
+      if (args.bookId !== undefined) events = events.filter((event) => event.bookId === args.bookId);
+      if (args.worldId !== undefined) events = events.filter((event) => event.worldId === args.worldId);
+    } else if (args.worldId !== undefined && args.bookId !== undefined) {
+      const world = await ctx.db.get(args.worldId);
+      if (!world || world.ownerId !== userId) return [];
       events = await ctx.db
         .query("events")
-        .withIndex("by_creator_and_year", (q) => q.eq("creatorId", userId))
+        .withIndex("by_world_and_book", (q) => q.eq("worldId", args.worldId).eq("bookId", args.bookId))
         .take(LIMITS.events);
+      events = events.filter((event) => event.creatorId === userId);
+    } else if (args.worldId !== undefined) {
+      const world = await ctx.db.get(args.worldId);
+      if (!world || world.ownerId !== userId) return [];
+      events = await ctx.db.query("events").withIndex("by_world", (q) => q.eq("worldId", args.worldId)).take(LIMITS.events);
+      events = events.filter((event) => event.creatorId === userId);
+    } else if (args.bookId !== undefined) {
+      const book = await ctx.db.get(args.bookId);
+      if (!book || book.ownerId !== userId) return [];
+      events = await ctx.db.query("events").withIndex("by_book", (q) => q.eq("bookId", args.bookId)).take(LIMITS.events);
+      events = events.filter((event) => event.creatorId === userId);
+    } else {
+      events = await ctx.db.query("events").withIndex("by_creator_and_year", (q) => q.eq("creatorId", userId)).take(LIMITS.events);
     }
-    if (args.bookId !== undefined) events = events.filter((e) => e.bookId === args.bookId);
-    return sortEvents(await Promise.all(events.map((e) => shape(ctx, e))));
+    return sortEvents(await Promise.all(events.map((event) => shape(ctx, event))));
   },
 });
 
@@ -138,6 +175,7 @@ export const create = mutation({
     description: v.optional(v.string()),
     year: yearValidator,
     dateLabel: v.optional(v.string()),
+    worldId: v.optional(v.id("worlds")),
     bookId: v.optional(v.id("books")),
     chapterId: v.optional(v.id("chapters")),
     entityIds: v.optional(v.array(v.id("entities"))),
@@ -146,13 +184,14 @@ export const create = mutation({
     const userId = await requireUserId(ctx);
     const title = clean(args.title, LIMITS.title, "Başlık");
     if (!title) throw new Error("Olaya bir ad ver.");
-    await checkPlace(ctx, userId, args.bookId, args.chapterId);
+    await checkPlace(ctx, userId, args.worldId, args.bookId, args.chapterId);
     const eventId = await ctx.db.insert("events", {
       creatorId: userId,
       title,
       description: clean(args.description, LIMITS.description, "Açıklama"),
       year: cleanYear(args.year) ?? undefined,
       dateLabel: clean(args.dateLabel, LIMITS.dateLabel, "Tarih"),
+      worldId: args.worldId,
       bookId: args.bookId,
       chapterId: args.chapterId,
       order: Date.now(),
@@ -170,6 +209,7 @@ export const update = mutation({
     description: v.optional(v.string()),
     year: yearValidator,
     dateLabel: v.optional(v.string()),
+    worldId: v.optional(v.union(v.id("worlds"), v.null())),
     bookId: v.optional(v.union(v.id("books"), v.null())),
     chapterId: v.optional(v.union(v.id("chapters"), v.null())),
     entityIds: v.optional(v.array(v.id("entities"))),
@@ -186,10 +226,12 @@ export const update = mutation({
     if (args.dateLabel !== undefined) patch.dateLabel = clean(args.dateLabel, LIMITS.dateLabel, "Tarih");
     const year = cleanYear(args.year);
     if (year !== undefined) patch.year = year ?? undefined;
+    const worldId = args.worldId === undefined ? event.worldId : (args.worldId ?? undefined);
     const bookId = args.bookId === undefined ? event.bookId : (args.bookId ?? undefined);
     let chapterId = args.chapterId === undefined ? event.chapterId : (args.chapterId ?? undefined);
     if (bookId !== event.bookId && args.chapterId === undefined) chapterId = undefined;
-    await checkPlace(ctx, userId, bookId, chapterId);
+    await checkPlace(ctx, userId, worldId, bookId, chapterId);
+    patch.worldId = worldId;
     patch.bookId = bookId;
     patch.chapterId = chapterId;
     await ctx.db.patch(event._id, patch);

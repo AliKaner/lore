@@ -39,6 +39,7 @@ import { useBookNames } from "@/lib/bookNames";
 import type { NoteEntry } from "@/lib/editorExtensions";
 import type { EntityKind } from "@/convex/entityKinds";
 import EntityDrawer from "@/components/entity/EntityDrawer";
+import WorkDiaryPanel from "@/components/WorkDiaryPanel";
 import { ThemeButton } from "@/components/ThemePicker";
 import { WritingGoalBadge } from "@/components/Goals";
 import WritingInsights from "@/components/WritingInsights";
@@ -176,6 +177,7 @@ export default function ChapterForm({
   const [notes, setNotes] = useState<NoteEntry[]>([]);
   const [notesOpen, setNotesOpen] = useState(false);
   const [overviewOpen, setOverviewOpen] = useState(false);
+  const [workDiaryOpen, setWorkDiaryOpen] = useState(false);
   const [draftChapterSummary, setDraftChapterSummary] = useState("");
   // Page view: the text on sheets of a real paper size.
   const [paper, choosePaper] = usePaperChoice();
@@ -566,6 +568,17 @@ export default function ChapterForm({
             </button>
           )}
           {modes.editorial && <EditorialSettings />}
+          {isOwner && book?.kind === "diary" && (
+            <button
+              type="button"
+              onClick={() => setWorkDiaryOpen(true)}
+              title={t("İş günlüğü")}
+              aria-label={t("İş günlüğü")}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+            >
+              <BookOpen aria-hidden="true" className="h-4 w-4" />
+            </button>
+          )}
           <span className="hidden text-xs tabular-nums text-muted xl:inline">
             {t("{n} kelime", { n: num(words) })}
           </span>
@@ -871,7 +884,19 @@ export default function ChapterForm({
           setHistoryOpen(false);
         }}
       />
-      {(notesOpen || historyOpen || worldOpen) && (
+      {isOwner && book?.kind === "diary" && workDiaryOpen && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-ink/20 p-3 backdrop-blur-sm sm:p-8">
+          <div className="mx-auto max-w-3xl">
+            <div className="mb-3 flex justify-end">
+              <button type="button" onClick={() => setWorkDiaryOpen(false)} className="rounded-full bg-surface px-4 py-2 text-sm shadow-lg hover:bg-accent-soft">
+                {t("Kapat")}
+              </button>
+            </div>
+            <WorkDiaryPanel bookId={bookId} />
+          </div>
+        </div>
+      )}
+      {(notesOpen || historyOpen || worldOpen || workDiaryOpen) && (
         <button
           type="button"
           aria-label={t("Kapat")}
@@ -879,6 +904,7 @@ export default function ChapterForm({
             setNotesOpen(false);
             setHistoryOpen(false);
             setWorldOpen(false);
+            setWorkDiaryOpen(false);
           }}
           className="fixed inset-0 z-40 cursor-default bg-ink/10 backdrop-blur-[1px]"
         />

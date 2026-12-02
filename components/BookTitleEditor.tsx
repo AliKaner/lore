@@ -10,6 +10,7 @@ import { pillInactive } from "@/lib/ui";
 import { useT } from "@/lib/i18n";
 import { useKindConfig } from "@/lib/localized";
 import { GENRE_LABELS, GENRE_ORDER } from "@/lib/genres";
+import WorldPicker from "@/components/WorldPicker";
 
 export default function BookTitleEditor({ book }: { book: Doc<"books"> }) {
   const untitled = useKindConfig(book).untitled;
@@ -51,17 +52,14 @@ export default function BookTitleEditor({ book }: { book: Doc<"books"> }) {
     const next = book.visibility === "public" ? "private" : "public";
     try {
       await updateBook({ bookId: book._id, visibility: next });
-      showToast(
-        next === "public" ? t("Herkese açıldı.") : t("Gizli yapıldı."),
-        "success",
-      );
+      showToast(next === "public" ? t("Herkese açıldı.") : t("Gizli yapıldı."), "success");
     } catch (err) {
       showToast(toastErrorMessage(err));
     }
   }
 
   return (
-    <div className="flex flex-col gap-2 mb-6">
+    <div className="mb-6 flex flex-col gap-2">
       <input
         value={title}
         onChange={(event) => setTitle(event.target.value)}
@@ -77,6 +75,7 @@ export default function BookTitleEditor({ book }: { book: Doc<"books"> }) {
         rows={2}
         className="w-full resize-none border-none bg-transparent p-0 text-sm text-muted focus:outline-none"
       />
+      <WorldPicker bookId={book._id} />
       <div className="flex flex-wrap items-center gap-2">
         <button onClick={() => void toggleVisibility()} className={pillInactive}>
           {book.visibility === "public" ? t("Herkese açık") : t("Gizli — herkese aç")}

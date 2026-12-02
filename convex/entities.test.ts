@@ -147,4 +147,18 @@ describe("entities", () => {
     ]);
     expect(await t.run(async (ctx) => ctx.storage.getUrl(map1))).toBeNull();
   });
+  test("books and entities can share optional worlds", async () => {
+    const { asOwner, bookId } = await writer();
+    const otherBook = await asOwner.mutation(api.books.create, { title: "Güney", visibility: "private" });
+    const worldId = await asOwner.mutation(api.worlds.create, { title: "Kuzey Dünyası" });
+    await asOwner.mutation(api.worlds.attachBook, { worldId, bookId });
+    const shared = await asOwner.mutation(api.entities.create, { kind: "character", name: "Selin", worldId });
+    await asOwner.mutation(api.entities.attachToBook, { bookId, entityId: shared });
+    const world = await asOwner.query(api.worlds.get, { worldId });
+    expect(world?.books.map((book) => book._id)).toEqual([bookId]);
+    expect(world?.entities.map((entity) => entity._id)).toEqual([shared]);
+    expect((await asOwner.query(api.entities.get, { entityId: shared }))?.worlds).toEqual([{ _id: worldId, title: "Kuzey Dünyası" }]);
+    await asOwner.mutation(api.worlds.attachBook, { worldId, bookId: otherBook });
+    expect((await asOwner.query(api.worlds.get, { worldId }))?.books.map((book) => book._id)).toEqual([bookId, otherBook]);
+  });
 });

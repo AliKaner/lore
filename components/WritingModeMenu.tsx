@@ -98,7 +98,7 @@ export default function WritingModeMenu({
         <div
           role="dialog"
           aria-label={t("Yazma modu")}
-          className="menu-pop absolute right-0 top-full z-50 mt-2 max-h-[min(80vh,42rem)] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto rounded-2xl border border-border bg-surface p-2 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
+          className="menu-pop fixed right-2 top-16 z-[60] max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto rounded-2xl border border-border bg-surface p-2 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
           style={{ transformOrigin: "100% 0" }}
         >
           <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Ana yazma modu")}</p>

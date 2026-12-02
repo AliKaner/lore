@@ -45,6 +45,8 @@ import type * as stats from "../stats.js";
 import type * as themes from "../themes.js";
 import type * as users from "../users.js";
 import type * as versions from "../versions.js";
+import type * as workLog from "../workLog.js";
+import type * as worlds from "../worlds.js";
 import type * as writingKinds from "../writingKinds.js";
 
 import type {
@@ -91,6 +93,8 @@ declare const fullApi: ApiFromModules<{
   themes: typeof themes;
   users: typeof users;
   versions: typeof versions;
+  workLog: typeof workLog;
+  worlds: typeof worlds;
   writingKinds: typeof writingKinds;
 }>;
 

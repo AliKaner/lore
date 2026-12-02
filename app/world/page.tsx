@@ -111,13 +111,19 @@ function Universe() {
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className={`${eyebrow} text-caramel`}>{t("Evrenin")}</p>
+          <p className={`${eyebrow} text-caramel`}>{t("Kayıtların")}</p>
           <h1 className="mt-2 font-display text-5xl tracking-tight">{t("Karakterler, yerler ve fazlası")}</h1>
           <p className="mt-3 max-w-xl text-muted">
-            {t("Hikâyelerindeki her adın kendi sayfası: kim kimin çocuğu, hangi krallığa bağlı, haritası, silahı. Bir kere oluştur, istediğin yazıda kullan.")}
+            {t("Tek bir dünyaya bağlı olmak zorunda değilsin: kayıtlarını doğrudan kitaplara ya da birden fazla kitabı kapsayan dünyalara bağla.")}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href="/worlds"
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm transition-colors hover:border-accent hover:text-accent"
+          >
+            {t("Dünyalar")}
+          </Link>
           <Link
             href="/world/timeline"
             className="inline-flex h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm transition-colors hover:border-accent hover:text-accent"

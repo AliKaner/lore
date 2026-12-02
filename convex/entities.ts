@@ -32,6 +32,20 @@ async function ownBook(ctx: MutationCtx, bookId: Id<"books">, userId: Id<"users"
   }
   return book;
 }
+async function ownWorld(ctx: MutationCtx, worldId: Id<"worlds">, userId: Id<"users">) {
+  const world = await ctx.db.get(worldId);
+  if (!world || world.ownerId !== userId) throw new Error("Bu dünyaya bir şey ekleyemezsin.");
+  return world;
+}
+
+async function checkWorldBook(ctx: MutationCtx, worldId: Id<"worlds"> | undefined, bookId: Id<"books"> | undefined) {
+  if (worldId === undefined || bookId === undefined) return;
+  const link = await ctx.db
+    .query("bookWorlds")
+    .withIndex("by_world_and_book", (q) => q.eq("worldId", worldId).eq("bookId", bookId))
+    .unique();
+  if (!link) throw new Error("Bu kitap dünyaya bağlı değil.");
+}
 
 function cleanName(name: string) {
   const trimmed = name.trim().replace(/\s+/gu, " ");
@@ -53,6 +67,13 @@ async function attach(ctx: MutationCtx, bookId: Id<"books">, entityId: Id<"entit
     .unique();
   if (existing === null) await ctx.db.insert("bookEntities", { bookId, entityId });
 }
+async function attachWorldLink(ctx: MutationCtx, worldId: Id<"worlds">, entityId: Id<"entities">) {
+  const existing = await ctx.db
+    .query("worldEntities")
+    .withIndex("by_world_and_entity", (q) => q.eq("worldId", worldId).eq("entityId", entityId))
+    .unique();
+  if (existing === null) await ctx.db.insert("worldEntities", { worldId, entityId, createdAt: Date.now() });
+}
 
 async function isInBook(ctx: QueryCtx, bookId: Id<"books">, entityId: Id<"entities">) {
   const link = await ctx.db
@@ -66,6 +87,15 @@ async function coverUrl(ctx: QueryCtx, entity: Doc<"entities">) {
   const cover = entity.images.find((image) => image.slot === undefined);
   return cover ? await ctx.storage.getUrl(cover.storageId) : null;
 }
+
+const briefValidator = v.object({
+  _id: v.id("entities"),
+  kind: entityKindValidator,
+  name: v.string(),
+  summary: v.union(v.string(), v.null()),
+  coverUrl: v.union(v.string(), v.null()),
+  updatedAt: v.number(),
+});
 
 // What a list or a chip needs.
 async function brief(ctx: QueryCtx, entity: Doc<"entities">) {
@@ -113,6 +143,18 @@ export const listForBook = query({
     return await Promise.all(
       entities.filter((entity) => entity !== null).map((entity) => brief(ctx, entity)),
     );
+  },
+});
+export const listForWorld = query({
+  args: { worldId: v.id("worlds") },
+  returns: v.array(briefValidator),
+  handler: async (ctx, args) => {
+    const userId = await optionalUserId(ctx);
+    const world = await ctx.db.get(args.worldId);
+    if (!world || world.ownerId !== userId) return [];
+    const links = await ctx.db.query("worldEntities").withIndex("by_world", (q) => q.eq("worldId", args.worldId)).take(500);
+    const entities = await Promise.all(links.map((link) => ctx.db.get(link.entityId)));
+    return await Promise.all(entities.filter((entity) => entity !== null).map((entity) => brief(ctx, entity)));
   },
 });
 
@@ -234,6 +276,15 @@ export const get = query({
       const found = await Promise.all(bookLinks.map((link) => ctx.db.get(link.bookId)));
       books = found.filter((b) => b !== null).map((b) => ({ _id: b._id, title: b.title }));
     }
+    let worlds: { _id: Id<"worlds">; title: string }[] = [];
+    if (canEdit) {
+      const worldLinks = await ctx.db
+        .query("worldEntities")
+        .withIndex("by_entity", (q) => q.eq("entityId", entity._id))
+        .take(100);
+      const found = await Promise.all(worldLinks.map((link) => ctx.db.get(link.worldId)));
+      worlds = found.filter((world) => world !== null).map((world) => ({ _id: world._id, title: world.title }));
+    }
 
     return {
       _id: entity._id,
@@ -249,6 +300,7 @@ export const get = query({
       incoming,
       family,
       books,
+      worlds,
     };
   },
 });
@@ -262,10 +314,13 @@ export const create = mutation({
     summary: v.optional(v.string()),
     // Made while writing: it becomes part of that writing.
     bookId: v.optional(v.id("books")),
+    worldId: v.optional(v.id("worlds")),
   },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
     if (args.bookId !== undefined) await ownBook(ctx, args.bookId, userId);
+    if (args.worldId !== undefined) await ownWorld(ctx, args.worldId, userId);
+    await checkWorldBook(ctx, args.worldId, args.bookId);
     const now = Date.now();
     const entityId = await ctx.db.insert("entities", {
       kind: args.kind,
@@ -279,6 +334,7 @@ export const create = mutation({
       updatedAt: now,
     });
     if (args.bookId !== undefined) await attach(ctx, args.bookId, entityId);
+    if (args.worldId !== undefined) await attachWorldLink(ctx, args.worldId, entityId);
     return entityId;
   },
 });
@@ -431,6 +487,31 @@ export const detachFromBook = mutation({
     const link = await ctx.db
       .query("bookEntities")
       .withIndex("by_book_and_entity", (q) => q.eq("bookId", args.bookId).eq("entityId", args.entityId))
+      .unique();
+    if (link) await ctx.db.delete(link._id);
+    return null;
+  },
+});
+export const attachToWorld = mutation({
+  args: { worldId: v.id("worlds"), entityId: v.id("entities") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const { userId } = await ownEntity(ctx, args.entityId);
+    await ownWorld(ctx, args.worldId, userId);
+    await attachWorldLink(ctx, args.worldId, args.entityId);
+    return null;
+  },
+});
+
+export const detachFromWorld = mutation({
+  args: { worldId: v.id("worlds"), entityId: v.id("entities") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const { userId } = await ownEntity(ctx, args.entityId);
+    await ownWorld(ctx, args.worldId, userId);
+    const link = await ctx.db
+      .query("worldEntities")
+      .withIndex("by_world_and_entity", (q) => q.eq("worldId", args.worldId).eq("entityId", args.entityId))
       .unique();
     if (link) await ctx.db.delete(link._id);
     return null;

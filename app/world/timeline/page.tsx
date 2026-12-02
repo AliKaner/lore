@@ -21,6 +21,7 @@ type Draft = {
   year: string;
   dateLabel: string;
   description: string;
+  worldId: string;
   bookId: string;
   chapterId: string;
   entities: Chip[];
@@ -116,6 +117,7 @@ function EventForm({
   const [draft, setDraft] = useState(initial);
   const [busy, setBusy] = useState(false);
   const books = useQuery(api.books.listMine, {});
+  const worlds = useQuery(api.worlds.listMine, {});
   const chapters = useQuery(api.chapters.getTree, draft.bookId ? { bookId: draft.bookId as Id<"books"> } : "skip");
   const field = "h-10 w-full rounded-lg border border-border bg-surface px-3 text-[15px] outline-none focus:border-accent";
 
@@ -175,6 +177,17 @@ function EventForm({
           <Participants value={draft.entities} onChange={(entities) => setDraft({ ...draft, entities })} />
         </div>
       </div>
+      <label className="mt-3 block text-sm text-muted">
+        {t("Hangi dünyada")}
+        <select
+          value={draft.worldId}
+          onChange={(event) => setDraft({ ...draft, worldId: event.target.value, bookId: "", chapterId: "" })}
+          className={`${field} mt-1`}
+        >
+          <option value="">{t("Dünyaya bağlı değil")}</option>
+          {(worlds ?? []).map((world) => <option key={world._id} value={world._id}>{world.title}</option>)}
+        </select>
+      </label>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label className="text-sm text-muted">
           {t("Hangi yazıda")}
@@ -225,7 +238,7 @@ function EventForm({
   );
 }
 
-const EMPTY: Draft = { title: "", year: "", dateLabel: "", description: "", bookId: "", chapterId: "", entities: [] };
+const EMPTY: Draft = { title: "", year: "", dateLabel: "", description: "", worldId: "", bookId: "", chapterId: "", entities: [] };
 
 function toDraft(event: TimelineEvent): Draft {
   return {
@@ -233,6 +246,7 @@ function toDraft(event: TimelineEvent): Draft {
     year: event.year === null ? "" : String(event.year),
     dateLabel: event.dateLabel ?? "",
     description: event.description ?? "",
+    worldId: event.worldId ?? "",
     bookId: event.bookId ?? "",
     chapterId: event.chapterId ?? "",
     entities: event.entities.map((e) => ({ _id: e._id, kind: e.kind, name: e.name })),
@@ -243,9 +257,18 @@ function TimelinePage() {
   const params = useSearchParams();
   const { t, num } = useI18n();
   const showToast = useToast();
+  const [worldFilter, setWorldFilter] = useState(params.get("world") ?? "");
   const [bookFilter, setBookFilter] = useState(params.get("book") ?? "");
-  const events = useQuery(api.events.list, bookFilter ? { bookId: bookFilter as Id<"books"> } : {});
+  const events = useQuery(
+    api.events.list,
+    worldFilter
+      ? { worldId: worldFilter as Id<"worlds">, ...(bookFilter ? { bookId: bookFilter as Id<"books"> } : {}) }
+      : bookFilter
+        ? { bookId: bookFilter as Id<"books"> }
+        : {},
+  );
   const books = useQuery(api.books.listMine, {});
+  const worlds = useQuery(api.worlds.listMine, {});
   const create = useMutation(api.events.create);
   const update = useMutation(api.events.update);
   const remove = useMutation(api.events.remove);
@@ -277,6 +300,7 @@ function TimelinePage() {
         await update({
           eventId,
           ...payload,
+          worldId: draft.worldId ? (draft.worldId as Id<"worlds">) : null,
           bookId: draft.bookId ? (draft.bookId as Id<"books">) : null,
           chapterId: draft.chapterId ? (draft.chapterId as Id<"chapters">) : null,
         });
@@ -284,6 +308,7 @@ function TimelinePage() {
       } else {
         await create({
           ...payload,
+          ...(draft.worldId ? { worldId: draft.worldId as Id<"worlds"> } : {}),
           ...(draft.bookId ? { bookId: draft.bookId as Id<"books"> } : {}),
           ...(draft.chapterId ? { chapterId: draft.chapterId as Id<"chapters"> } : {}),
         });
@@ -307,7 +332,19 @@ function TimelinePage() {
             {t("Ne zaman ne oldu, kimler oradaydı, hangi bölümde anlatılıyor. Doğum yılı girdiğin karakterlerin o günkü yaşı kendiliğinden yazılır.")}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <select
+            value={worldFilter}
+            onChange={(event) => {
+              setWorldFilter(event.target.value);
+              setBookFilter("");
+            }}
+            aria-label={t("Dünyaya göre süz")}
+            className="h-10 rounded-full border border-border bg-surface px-3 text-sm"
+          >
+            <option value="">{t("Bütün dünyalar")}</option>
+            {(worlds ?? []).map((world) => <option key={world._id} value={world._id}>{world.title}</option>)}
+          </select>
           <select
             value={bookFilter}
             onChange={(event) => setBookFilter(event.target.value)}
@@ -315,21 +352,15 @@ function TimelinePage() {
             className="h-10 rounded-full border border-border bg-surface px-3 text-sm"
           >
             <option value="">{t("Bütün yazılar")}</option>
-            {(books ?? []).map((book) => (
-              <option key={book._id} value={book._id}>
-                {book.title}
-              </option>
-            ))}
+            {(books ?? []).map((book) => <option key={book._id} value={book._id}>{book.title}</option>)}
           </select>
-          <button type="button" onClick={() => setAdding(true)} className={buttonPrimary}>
-            {t("+ Olay ekle")}
-          </button>
+          <button type="button" onClick={() => setAdding(true)} className={buttonPrimary}>{t("+ Olay ekle")}</button>
         </div>
       </div>
 
       {adding && (
         <div className="mt-8">
-          <EventForm initial={{ ...EMPTY, bookId: bookFilter }} onSave={(draft) => save(draft)} onCancel={() => setAdding(false)} />
+          <EventForm initial={{ ...EMPTY, worldId: worldFilter, bookId: worldFilter ? "" : bookFilter }} onSave={(draft) => save(draft)} onCancel={() => setAdding(false)} />
         </div>
       )}
 
@@ -413,16 +444,18 @@ function TimelinePage() {
                               })}
                             </div>
                           )}
-                          {(event.bookTitle || event.chapterTitle) && (
+                          {(event.worldTitle || event.bookTitle || event.chapterTitle) && (
                             <p className="mt-3 text-xs text-muted">
                               {event.chapterId && event.bookId ? (
                                 <Link href={`/book/${event.bookId}/chapter/${event.chapterId}`} className="hover:text-accent">
-                                  {event.bookTitle} · {event.chapterTitle}
+                                  {event.worldTitle && `${event.worldTitle} · `}{event.bookTitle} · {event.chapterTitle}
                                 </Link>
                               ) : event.bookId ? (
                                 <Link href={`/book/${event.bookId}`} className="hover:text-accent">
-                                  {event.bookTitle}
+                                  {event.worldTitle && `${event.worldTitle} · `}{event.bookTitle}
                                 </Link>
+                              ) : event.worldTitle ? (
+                                <Link href={`/worlds/${event.worldId}`} className="hover:text-accent">{event.worldTitle}</Link>
                               ) : null}
                             </p>
                           )}

@@ -375,6 +375,7 @@ function EditorBody({
   const t = useT();
   const mine = useQuery(api.entities.listMine, {});
   const myBooks = useQuery(api.books.listMine, compact ? "skip" : {});
+  const myWorlds = useQuery(api.worlds.listMine, compact ? "skip" : {});
   const setLinks = useMutation(api.entities.setLinks);
   const createEntity = useMutation(api.entities.create);
   const addImage = useMutation(api.entities.addImage);
@@ -382,6 +383,8 @@ function EditorBody({
   const makeCover = useMutation(api.entities.makeCover);
   const attachToBook = useMutation(api.entities.attachToBook);
   const detachFromBook = useMutation(api.entities.detachFromBook);
+  const attachToWorld = useMutation(api.entities.attachToWorld);
+  const detachFromWorld = useMutation(api.entities.detachFromWorld);
   const upload = useImageUpload();
   const showToast = useToast();
   const { queue, flush, state, error } = useAutosave(entity._id);
@@ -537,6 +540,7 @@ function EditorBody({
     : [];
 
   const otherBooks = (myBooks ?? []).filter((b) => !entity.books.some((eb) => eb._id === b._id));
+  const otherWorlds = (myWorlds ?? []).filter((world) => !entity.worlds.some((ew) => ew._id === world._id));
 
   return (
     <div className={compact ? "flex flex-col gap-8" : "grid gap-10 lg:grid-cols-[17rem_1fr] lg:gap-14"}>
@@ -748,6 +752,26 @@ function EditorBody({
                         {book.title}
                       </option>
                     ))}
+                  </select>
+                )}
+              </div>
+            </section>
+          )}
+          {!compact && (
+            <section>
+              <h2 className="border-b border-border pb-2 font-display text-2xl">{t("Dünyalarında")}</h2>
+              <p className="mt-2 text-sm text-muted">{t("Bu kayıt kitaplardan bağımsız olarak bir veya daha fazla büyük dünyaya ait olabilir.")}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {entity.worlds.map((world) => (
+                  <span key={world._id} className="inline-flex items-center gap-1 rounded-full border border-border py-0.5 pl-3 pr-1 text-sm">
+                    <a href={`/worlds/${world._id}`} className="hover:text-accent">{world.title}</a>
+                    <button type="button" aria-label={t("{title} dünyasından çıkar", { title: world.title })} onClick={() => void run(() => detachFromWorld({ worldId: world._id, entityId: entity._id }))} className="inline-flex h-5 w-5 items-center justify-center rounded-full text-xs text-muted hover:bg-accent-soft hover:text-foreground">✕</button>
+                  </span>
+                ))}
+                {otherWorlds.length > 0 && (
+                  <select value="" aria-label={t("Bir dünyaya ekle")} onChange={(event) => { const id = event.target.value as Id<"worlds">; if (id) void run(() => attachToWorld({ worldId: id, entityId: entity._id })); }} className="h-8 rounded-full border border-dashed border-border-hover bg-transparent px-3 text-sm text-muted hover:text-foreground">
+                    <option value="">{t("+ Bir dünyaya ekle")}</option>
+                    {otherWorlds.map((world) => <option key={world._id} value={world._id}>{world.title}</option>)}
                   </select>
                 )}
               </div>

@@ -76,6 +76,34 @@ export default defineSchema({
     .index("by_root_chapter", ["rootChapterId"])
     .index("by_classic_author", ["classic.author"]),
 
+  // A larger setting that can contain several books. A writer can have many
+  // worlds; books may belong to more than one when they share a setting.
+  worlds: defineTable({
+    ownerId: v.id("users"),
+    title: v.string(),
+    description: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_owner_and_updated", ["ownerId", "updatedAt"]),
+
+  bookWorlds: defineTable({
+    worldId: v.id("worlds"),
+    bookId: v.id("books"),
+    createdAt: v.number(),
+  })
+    .index("by_world", ["worldId"])
+    .index("by_book", ["bookId"])
+    .index("by_world_and_book", ["worldId", "bookId"]),
+
+  worldEntities: defineTable({
+    worldId: v.id("worlds"),
+    entityId: v.id("entities"),
+    createdAt: v.number(),
+  })
+    .index("by_world", ["worldId"])
+    .index("by_entity", ["entityId"])
+    .index("by_world_and_entity", ["worldId", "entityId"]),
+
   chapters: defineTable({
     bookId: v.id("books"),
     parentChapterId: v.optional(v.id("chapters")),
@@ -113,6 +141,28 @@ export default defineSchema({
     secondsRead: v.number(),
     lastReadAt: v.optional(v.number()),
   }).index("by_user_and_day", ["userId", "day"]),
+
+  // Quick dated entries for work diaries: captures, meetings, completed work,
+  // help received and learning kept next to the longer diary prose.
+  workLogEntries: defineTable({
+    bookId: v.id("books"),
+    ownerId: v.id("users"),
+    day: v.string(),
+    kind: v.union(
+      v.literal("work"),
+      v.literal("meeting"),
+      v.literal("said"),
+      v.literal("done"),
+      v.literal("help"),
+      v.literal("learning"),
+    ),
+    title: v.string(),
+    body: v.string(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_book_and_day", ["bookId", "day"])
+    .index("by_owner_and_day", ["ownerId", "day"]),
 
   // Earlier states of a chapter, so a writer can go back. Written by
   // chapters.update before it overwrites the text.
@@ -195,6 +245,7 @@ export default defineSchema({
   events: defineTable({
     creatorId: v.id("users"),
     bookId: v.optional(v.id("books")),
+    worldId: v.optional(v.id("worlds")),
     chapterId: v.optional(v.id("chapters")),
     title: v.string(),
     description: v.optional(v.string()),
@@ -206,6 +257,8 @@ export default defineSchema({
   })
     .index("by_creator_and_year", ["creatorId", "year"])
     .index("by_book", ["bookId"])
+    .index("by_world", ["worldId"])
+    .index("by_world_and_book", ["worldId", "bookId"])
     .index("by_chapter", ["chapterId"]),
 
   // The writing's corkboard: index cards for scenes and chapters, in the

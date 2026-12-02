@@ -22,6 +22,7 @@ import BetaReaders from "@/components/BetaReaders";
 import NotFoundState from "@/components/NotFoundState";
 import ExportMenu from "@/components/ExportMenu";
 import CoAuthors from "@/components/CoAuthors";
+import WorkDiaryPanel from "@/components/WorkDiaryPanel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { buttonPrimary } from "@/lib/ui";
 import { useEntityKinds, useKindConfig } from "@/lib/localized";
@@ -247,6 +248,12 @@ export default function BookPage({
             </div>
           )}
         </section>
+      )}
+
+      {isOwner && book.kind === "diary" && (
+        <div className="mt-10">
+          <WorkDiaryPanel bookId={bookId} />
+        </div>
       )}
 
       <section className="mt-12">

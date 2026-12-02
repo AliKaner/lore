@@ -108,7 +108,6 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
     setBusy(true);
     try {
       await join({ code: joinCode.trim(), words });
-      setOpen(false);
     } catch (err) {
       showToast(toastErrorMessage(err));
     } finally {

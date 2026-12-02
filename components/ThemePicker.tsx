@@ -154,26 +154,35 @@ export function ThemeButton({ className = "" }: { className?: string }) {
         <div
           role="menu"
           aria-label={t("Renk teması")}
-          className="menu-pop fixed right-2 top-16 z-[60] max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto rounded-2xl border border-border bg-surface p-1.5 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
+          className="menu-pop fixed right-2 top-16 z-[60] max-h-[calc(100dvh-5rem)] w-72 overflow-y-auto rounded-2xl border border-border bg-surface p-3 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
           style={{ transformOrigin: "100% 0" }}
         >
-          <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Tema")}</p>
-          {THEMES.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              role="menuitemradio"
-              aria-checked={option.id === theme}
-              onClick={() => choose(option.id)}
-              className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm transition-colors ${
-                option.id === theme ? "bg-accent-soft/70 font-medium" : "hover:bg-accent-soft/40"
-              }`}
-            >
-              <Swatch theme={option} />
-              <span className="flex-1">{t(option.label)}</span>
-              {option.id === theme && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" />}
-            </button>
-          ))}
+          <p className="px-0.5 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Tema")}</p>
+          <div className="grid grid-cols-4 gap-1.5">
+            {THEMES.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={option.id === theme}
+                title={t(option.label)}
+                onClick={() => choose(option.id)}
+                className={`relative flex flex-col items-center gap-1 rounded-xl p-1.5 transition-colors ${
+                  option.id === theme ? "bg-accent-soft/70" : "hover:bg-accent-soft/40"
+                }`}
+              >
+                <Swatch theme={option} />
+                <span className="w-full truncate text-center text-[10px] leading-tight text-muted">
+                  {t(option.label)}
+                </span>
+                {option.id === theme && (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-accent text-accent-contrast">
+                    <Check aria-hidden="true" className="h-2.5 w-2.5" />
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>

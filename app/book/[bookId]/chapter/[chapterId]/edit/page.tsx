@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { useQuery } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { ArrowLeft } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -23,9 +23,11 @@ export default function EditChapterPage({
   params: Promise<{ bookId: Id<"books">; chapterId: Id<"chapters"> }>;
 }) {
   const { bookId, chapterId } = use(params);
-  const chapter = useQuery(api.chapters.get, { chapterId });
-  const book = useQuery(api.books.get, { bookId });
-  const me = useQuery(api.users.me);
+  const { isLoading: authLoading, isAuthenticated } = useConvexAuth();
+  const ready = !authLoading && isAuthenticated;
+  const chapter = useQuery(api.chapters.get, ready ? { chapterId } : "skip");
+  const book = useQuery(api.books.get, ready ? { bookId } : "skip");
+  const me = useQuery(api.users.me, ready ? {} : "skip");
   const t = useT();
   const online = useOnline();
   // The copy kept on this device, for opening without a connection.
@@ -39,6 +41,26 @@ export default function EditChapterPage({
       <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Bölüme dön")}
     </Link>
   );
+
+  if (authLoading) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-10">
+        {backLink}
+        <div className="mt-4">
+          <Loading />
+        </div>
+      </main>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-10">
+        {backLink}
+        <SignInPrompt title={t("Bu bölümü düzenlemek için giriş yap")} />
+      </main>
+    );
+  }
 
   if (chapter === undefined || me === undefined || book === undefined) {
     // No connection: write on the copy; it is saved when the connection is back.
@@ -78,6 +100,22 @@ export default function EditChapterPage({
     return (
       <main className="mx-auto max-w-2xl px-4 py-10">
         <NotFoundState title={t("Bu bölüm bulunamadı")} />
+      </main>
+    );
+  }
+
+  if (book === null) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-10">
+        <NotFoundState title={t("Bu yazı bulunamadı")} />
+      </main>
+    );
+  }
+
+  if (chapter.bookId !== book._id) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-10">
+        <NotFoundState title={t("Bu bölüm bu yazıya ait değil")} />
       </main>
     );
   }

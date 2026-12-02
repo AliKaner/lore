@@ -17,6 +17,7 @@ export const COMMON: Record<string, Entry> = {
   "Ali Kaner tarafından yapıldı": "Made by Ali Kaner",
   "Bu dal bir yere varmıyor": "This branch leads nowhere",
   "Bu yazı bulunamadı": "This writing wasn't found",
+  "Bu bölüm bu yazıya ait değil": "This chapter does not belong to this writing",
   "Yazılarıma dön": "Back to my writing",
   "Yeni bir yazı başlat": "Start a new writing",
   "Silinmiş, yazarı tarafından gizlenmiş ya da bağlantı eksik kopyalanmış olabilir. Bağlantıyı sana gönderen kişiden yeniden isteyebilirsin.": "It may have been deleted, hidden by its author, or the link was copied incompletely. You can ask whoever sent it to send it again.",

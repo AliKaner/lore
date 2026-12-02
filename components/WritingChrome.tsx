@@ -84,7 +84,7 @@ export function BookSettingsButton({ book }: { book: Doc<"books"> }) {
             className="fixed inset-0 z-40 cursor-default"
             onClick={() => setOpen(false)}
           />
-          <div className="menu-pop absolute right-0 top-11 z-50 w-[min(22rem,calc(100vw-2rem))] origin-top-right rounded-xl border border-border bg-surface p-5 shadow-[0_24px_60px_-28px_rgba(15,25,57,0.45)]">
+          <div className="menu-pop fixed right-2 top-16 z-[60] max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto origin-top-right rounded-xl border border-border bg-surface p-5 shadow-[0_24px_60px_-28px_rgba(15,25,57,0.45)]">
             <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-sapphire">
               {t("Yazı ayarları")}
             </p>

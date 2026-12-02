@@ -159,7 +159,7 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
 
         {open && (
           <div
-            className="menu-pop absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border border-border bg-surface p-4 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
+            className="menu-pop fixed right-2 top-16 z-[60] max-h-[calc(100dvh-5rem)] w-72 overflow-y-auto rounded-2xl border border-border bg-surface p-4 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
             style={{ transformOrigin: "100% 0" }}
           >
             {room ? (

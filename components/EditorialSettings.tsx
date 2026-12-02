@@ -41,7 +41,7 @@ export default function EditorialSettings() {
         </svg>
       </button>
       {open && (
-        <div role="dialog" aria-label={t("Editoryal ayarlar")} className="menu-pop absolute right-0 top-full z-50 mt-2 w-80 rounded-2xl border border-border bg-surface p-3 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]">
+        <div role="dialog" aria-label={t("Editoryal ayarlar")} className="menu-pop fixed right-2 top-16 z-[60] max-h-[calc(100dvh-5rem)] w-[min(20rem,calc(100vw-1rem))] overflow-y-auto rounded-2xl border border-border bg-surface p-3 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]">
           <div className="mb-3">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Editoryal düzen")}</p>
             <p className="mt-1 text-xs leading-snug text-muted">{t("Baskı öncesi sayfa, bölüm ve tipografi ayarları.")}</p>

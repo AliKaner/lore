@@ -17,6 +17,13 @@ export const themeValidator = v.union(
   v.literal("gameboy"),
   v.literal("terminal"),
   v.literal("hasat"),
+  v.literal("zeytin"),
+  v.literal("kiraz"),
+  v.literal("menekse"),
+  v.literal("orman"),
+  v.literal("lacivert"),
+  v.literal("incir"),
+  v.literal("resif"),
 );
 
 export type ThemeId = Infer<typeof themeValidator>;

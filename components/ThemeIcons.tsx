@@ -191,6 +191,76 @@ function Fig() {
   );
 }
 
+function Olive() {
+  return (
+    <>
+      <path d="M10 10c8 2 14 2 20-2" stroke="#5c7a4a" strokeWidth="2" strokeLinecap="round" fill="none" />
+      <ellipse cx="16" cy="18" rx="6" ry="8" transform="rotate(-25 16 18)" fill="#4c5409" />
+      <ellipse cx="30" cy="14" rx="5.5" ry="7.5" transform="rotate(15 30 14)" fill="#b7c24a" />
+      <ellipse cx="22" cy="30" rx="6.5" ry="8.5" transform="rotate(-10 22 30)" fill="#8a9a2f" />
+      <ellipse cx="14" cy="16" rx="1.6" ry="2.2" transform="rotate(-25 14 16)" fill="#fff" opacity="0.4" />
+    </>
+  );
+}
+
+function Cherry() {
+  return (
+    <>
+      <path d="M22 6c2 6 1 11-2 15M22 6c4 4 7 7 10 8" stroke="#5c7a4a" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+      <circle cx="16" cy="28" r="9" fill="#5a1220" />
+      <circle cx="30" cy="25" r="8" fill="#d1435f" />
+      <ellipse cx="13" cy="25" rx="1.8" ry="2.4" fill="#fff" opacity="0.35" />
+      <ellipse cx="27.5" cy="22" rx="1.6" ry="2.1" fill="#fff" opacity="0.4" />
+    </>
+  );
+}
+
+function Violet() {
+  return (
+    <>
+      <path d="M24 6c7 2 12 8 12 16s-5 14-12 16c-7-2-12-8-12-16S17 8 24 6z" fill="#2D1C42" />
+      <path d="M24 10c5 2 8.5 7 8.5 12s-3.5 10-8.5 12c-5-2-8.5-7-8.5-12s3.5-10 8.5-12z" fill="#7a5bb0" opacity="0.6" />
+      <circle cx="24" cy="22" r="3.2" fill="#d6c9f0" />
+    </>
+  );
+}
+
+function Forest() {
+  return (
+    <>
+      <path d="M24 6c9 6 14 14 14 20a14 14 0 0 1-28 0c0-6 5-14 14-20z" fill="#053931" />
+      <path d="M24 12v26" stroke="#8fd9c4" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M24 18c-3-2-6-2-8 0M24 24c4-2 7-2 9 0M24 30c-3-2-6-2-8 0" stroke="#2e9478" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+    </>
+  );
+}
+
+function Navy() {
+  return (
+    <>
+      <circle cx="24" cy="24" r="16" fill="#131926" />
+      <g fill="#5b74c9">
+        <circle cx="18" cy="18" r="1.6" />
+        <circle cx="27" cy="15" r="1.3" />
+        <circle cx="32" cy="22" r="1.7" />
+        <circle cx="16" cy="27" r="1.3" />
+        <circle cx="23" cy="30" r="1.8" />
+        <circle cx="31" cy="31" r="1.3" />
+      </g>
+    </>
+  );
+}
+
+function Reef() {
+  return (
+    <>
+      <path d="M8 34c2-10 6-18 14-22 8-4 16-2 20 4-6 0-11 2-14 7-3 5-1 10 2 13-8 3-18 2-22-2z" fill="#063F47" />
+      <path d="M14 30c2-7 6-12 12-15" stroke="#7fd4dd" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity="0.8" />
+      <circle cx="30" cy="16" r="2" fill="#1f8a95" />
+    </>
+  );
+}
+
 const DRAWINGS: Record<ThemeId, () => React.JSX.Element> = {
   booktion: Booktions,
   cilek: Strawberry,
@@ -205,6 +275,13 @@ const DRAWINGS: Record<ThemeId, () => React.JSX.Element> = {
   gameboy: Gameboy,
   terminal: Terminal,
   hasat: Fig,
+  zeytin: Olive,
+  kiraz: Cherry,
+  menekse: Violet,
+  orman: Forest,
+  lacivert: Navy,
+  incir: Fig,
+  resif: Reef,
 };
 
 export default function ThemeIcon({ id, className = "h-6 w-6" }: { id: ThemeId; className?: string }) {

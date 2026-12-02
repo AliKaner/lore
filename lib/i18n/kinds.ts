@@ -298,6 +298,12 @@ export const KINDS_EN: Record<string, Entry> = {
   "Game Boy": "Game Boy",
   "Terminal": "Terminal",
   "Hasat": "Harvest",
+  "Zeytin": "Olive",
+  "Kiraz": "Cherry",
+  "Menekşe": "Violet",
+  "Lacivert": "Navy",
+  "İncir": "Fig",
+  "Resif": "Reef",
   // ---------- Paper sizes ----------
   "Roman, cep kitabı": "Novel, paperback",
   "Kitap, dergi": "Book, magazine",

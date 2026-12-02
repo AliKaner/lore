@@ -230,7 +230,7 @@ function DeskRow({ book, now }: { book: DeskBook; now: number }) {
           />
         </Link>
         {/* On hover: carry on writing, or read it as readers do. */}
-        <div className="pointer-events-none absolute inset-x-2 bottom-2 flex gap-1.5 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
+        <div className="pointer-events-none absolute inset-x-2 bottom-2 flex gap-1.5 opacity-0 transition-[opacity,transform] duration-300 group-hover:-translate-y-1 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:-translate-y-1 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
           <Link href={continueHref(book)} className="flex-1 rounded-full bg-accent py-1.5 text-center text-xs font-medium text-accent-contrast shadow-lg hover:bg-accent-hover">
             {book.lastChapter ? t("Devam et") : t("Başla")}
           </Link>

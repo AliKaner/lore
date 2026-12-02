@@ -201,7 +201,7 @@ export default function BookCover({
     return (
       <div className={`@container relative overflow-hidden bg-ink ${className ?? ""}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt={title} className="absolute inset-0 h-full w-full object-cover object-top" />
+        <img src={url} alt={title} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
         <CoverEdges material={material} swatch={swatch} />
         {overlay && (
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b1230]/95 via-[#0b1230]/75 to-transparent px-[8cqw] pb-[8cqw] pt-[22cqw] text-[#f6f3e7]">
@@ -218,7 +218,7 @@ export default function BookCover({
       role="img"
       aria-label={title}
       style={{ color: swatch.ink }}
-      className={`@container group/book relative overflow-visible ${className ?? ""}`}
+      className={`@container relative overflow-visible ${className ?? ""}`}
     >
       <span
         aria-hidden="true"
@@ -228,7 +228,7 @@ export default function BookCover({
         <span className="absolute inset-y-[8%] left-[22%] w-px bg-white/15" />
       </span>
       <span
-        className="absolute inset-y-0 right-0 w-[90%] origin-left overflow-hidden rounded-r-[0.18em] border border-black/20 shadow-[0.45em_0.55em_1em_-0.55em_rgba(15,25,57,0.55)] transition-transform duration-500 group-hover/book:[transform:perspective(40rem)_rotateY(-7deg)]"
+        className="absolute inset-y-0 right-0 w-[90%] origin-left overflow-hidden rounded-r-[0.18em] border border-black/20 shadow-[0.45em_0.55em_1em_-0.55em_rgba(15,25,57,0.55)]"
         style={{ background: swatch.bg }}
       >
         <Texture material={material} />

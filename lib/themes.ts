@@ -25,6 +25,13 @@ export const THEMES: Theme[] = [
   { id: "gameboy", label: "Game Boy", scheme: "light", swatch: ["#dfe7b2", "#365c3b", "#9caf52"], font: 2 },
   { id: "terminal", label: "Terminal", scheme: "dark", swatch: ["#08110d", "#62e58b", "#d9ff70"], font: 3 },
   { id: "hasat", label: "Hasat", scheme: "dark", swatch: ["#180f16", "#d1435f", "#7a5bb0"] },
+  { id: "zeytin", label: "Zeytin", scheme: "dark", swatch: ["#11130a", "#b7c24a", "#c9935f"] },
+  { id: "kiraz", label: "Kiraz", scheme: "dark", swatch: ["#140a0d", "#d1435f", "#e8a0ad"] },
+  { id: "menekse", label: "Menekşe", scheme: "dark", swatch: ["#130d1c", "#7a5bb0", "#9d8fd6"] },
+  { id: "orman", label: "Orman", scheme: "dark", swatch: ["#081a16", "#2e9478", "#8fd9c4"] },
+  { id: "lacivert", label: "Lacivert", scheme: "dark", swatch: ["#0a0d16", "#5b74c9", "#9fb3e8"] },
+  { id: "incir", label: "İncir", scheme: "dark", swatch: ["#140b13", "#a1498f", "#d49bc7"] },
+  { id: "resif", label: "Resif", scheme: "dark", swatch: ["#061617", "#1f8a95", "#7fd4dd"] },
 ];
 
 const FONT_PAIRS: Record<number, [string, string]> = {

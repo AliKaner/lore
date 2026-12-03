@@ -14,6 +14,7 @@ import {
 } from "@/lib/themes";
 import ThemeIcon from "@/components/ThemeIcons";
 import { Check } from "lucide-react";
+import { usePopupPosition } from "@/lib/popupPosition";
 import { useT } from "@/lib/i18n";
 
 /* ---------- The current theme, shared by every picker on the page ---------- */
@@ -121,6 +122,7 @@ export function ThemeButton({ className = "" }: { className?: string }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
+  const popupPosition = usePopupPosition(boxRef, open, 240);
 
   useEffect(() => {
     if (!open) return;
@@ -154,8 +156,8 @@ export function ThemeButton({ className = "" }: { className?: string }) {
         <div
           role="menu"
           aria-label={t("Renk teması")}
-          className="menu-pop fixed right-2 top-16 z-[60] max-h-[calc(100dvh-5rem)] w-72 overflow-y-auto rounded-2xl border border-border bg-surface p-3 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
-          style={{ transformOrigin: "100% 0" }}
+          className="menu-pop fixed z-[60] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-surface p-1.5 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
+          style={{ ...popupPosition, transformOrigin: "100% 0" }}
         >
           <p className="px-0.5 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Tema")}</p>
           <div className="grid grid-cols-4 gap-1.5">

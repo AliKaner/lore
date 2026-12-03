@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PAPERS, type Paper, type PaperId } from "@/lib/paper";
+import { usePopupPosition } from "@/lib/popupPosition";
 import { useT } from "@/lib/i18n";
 
 // A little sheet in the paper's proportions.
@@ -39,6 +40,7 @@ export default function PaperPicker({
   const [open, setOpen] = useState(false);
   const t = useT();
   const boxRef = useRef<HTMLDivElement>(null);
+  const popupPosition = usePopupPosition(boxRef, open, 256);
 
   useEffect(() => {
     if (!open) return;
@@ -77,8 +79,8 @@ export default function PaperPicker({
       {open && (
         <div
           role="menu"
-          className="menu-pop fixed right-2 top-16 z-[60] max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto rounded-2xl border border-border bg-surface p-1.5 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
-          style={{ transformOrigin: "100% 0" }}
+          className="menu-pop fixed z-[60] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-surface p-1.5 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
+          style={{ ...popupPosition, transformOrigin: "100% 0" }}
         >
           <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
             {t("Sayfa görünümü")}

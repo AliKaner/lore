@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Timer } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { usePopupPosition } from "@/lib/popupPosition";
 
 // A writing sprint: a set time (and a word target, if wanted), a quiet
 // countdown in the top bar, and at the end how many words came out. The
@@ -44,6 +45,7 @@ export default function WritingSprint({ words }: { words: number }) {
   const [result, setResult] = useState<Result | null>(null);
   const wordsRef = useRef(words);
   const box = useRef<HTMLDivElement>(null);
+  const popupPosition = usePopupPosition(box, open, 288);
 
   useEffect(() => {
     wordsRef.current = words;
@@ -131,7 +133,7 @@ export default function WritingSprint({ words }: { words: number }) {
       )}
 
       {open && (
-        <div className="menu-pop fixed right-2 top-16 z-[60] max-h-[calc(100dvh-5rem)] w-72 overflow-y-auto rounded-2xl border border-border bg-surface p-4 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]" style={{ transformOrigin: "100% 0" }}>
+        <div className="menu-pop fixed z-[60] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-surface p-4 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]" style={{ ...popupPosition, transformOrigin: "100% 0" }}>
           {sprint ? (
             <>
               <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Sprint sürüyor")}</p>

@@ -5,6 +5,7 @@ import { Feather } from "lucide-react";
 import { playKey, preloadSound } from "@/lib/typingSounds";
 import { SOUNDS, type WritingModes } from "@/lib/writingModes";
 import { useT } from "@/lib/i18n";
+import { usePopupPosition } from "@/lib/popupPosition";
 
 function Toggle({
   on,
@@ -51,6 +52,7 @@ export default function WritingModeMenu({
   const [open, setOpen] = useState(false);
   const t = useT();
   const boxRef = useRef<HTMLDivElement>(null);
+  const popupPosition = usePopupPosition(boxRef, open, 352);
   const active = modes.typewriter || modes.focus || modes.arcade || modes.editorial || modes.zen || modes.sound !== "none";
   const selectPrimary = (mode: "typewriter" | "focus" | "arcade" | "editorial" | "zen", enabled: boolean) => {
     onChange({
@@ -98,8 +100,8 @@ export default function WritingModeMenu({
         <div
           role="dialog"
           aria-label={t("Yazma modu")}
-          className="menu-pop fixed right-2 top-16 z-[60] max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto rounded-2xl border border-border bg-surface p-2 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
-          style={{ transformOrigin: "100% 0" }}
+          className="menu-pop fixed z-[60] max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto rounded-2xl border border-border bg-surface p-2 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
+          style={{ ...popupPosition, transformOrigin: "100% 0" }}
         >
           <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Ana yazma modu")}</p>
           <p className="px-2.5 pb-1 text-xs leading-snug text-muted">{t("Daktilo, odak, arcade, editoryal veya zen modlarından yalnızca biri açık olabilir.")}</p>

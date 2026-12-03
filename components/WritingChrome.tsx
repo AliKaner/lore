@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
@@ -9,6 +9,7 @@ import { ChapterReader } from "@/components/Editor";
 import type { NoteEntry } from "@/lib/editorExtensions";
 import { intlLocale, useI18n, useT, type Locale } from "@/lib/i18n";
 import { ArrowLeft, ArrowRight, Settings, X } from "lucide-react";
+import { usePopupPosition } from "@/lib/popupPosition";
 
 // Small pieces of the writing screen's top bar: the writing's settings and
 // the drawer of private notes.
@@ -51,6 +52,8 @@ function LanguagePicker({ book }: { book: Doc<"books"> }) {
 export function BookSettingsButton({ book }: { book: Doc<"books"> }) {
   const [open, setOpen] = useState(false);
   const t = useT();
+  const boxRef = useRef<HTMLDivElement>(null);
+  const popupPosition = usePopupPosition(boxRef, open, 352);
 
   useEffect(() => {
     if (!open) return;
@@ -62,7 +65,7 @@ export function BookSettingsButton({ book }: { book: Doc<"books"> }) {
   // A writing still called "Başlıksız …" asks for its name right here.
   const untitled = book.title.startsWith("Başlıksız") || book.title.startsWith("Untitled");
   return (
-    <div className="relative">
+    <div ref={boxRef} className="relative">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -84,7 +87,7 @@ export function BookSettingsButton({ book }: { book: Doc<"books"> }) {
             className="fixed inset-0 z-40 cursor-default"
             onClick={() => setOpen(false)}
           />
-          <div className="menu-pop fixed right-2 top-16 z-[60] max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto origin-top-right rounded-xl border border-border bg-surface p-5 shadow-[0_24px_60px_-28px_rgba(15,25,57,0.45)]">
+          <div className="menu-pop fixed z-[60] max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto origin-top-right rounded-xl border border-border bg-surface p-5 shadow-[0_24px_60px_-28px_rgba(15,25,57,0.45)]" style={{ ...popupPosition, transformOrigin: "100% 0" }}>
             <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-sapphire">
               {t("Yazı ayarları")}
             </p>

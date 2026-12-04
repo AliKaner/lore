@@ -1,4 +1,4 @@
-import { query, type QueryCtx } from "./_generated/server";
+import { query, type QueryCtx } from "./lib/functions";
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { optionalUserId, viewableBook } from "./access";

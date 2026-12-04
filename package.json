@@ -13,11 +13,13 @@
   "dependencies": {
     "@auth/core": "^0.41.3",
     "@convex-dev/auth": "^2.1.0",
+    "@convex-dev/rate-limiter": "^0.4.3",
     "@tiptap/extensions": "^3.35.0",
     "@tiptap/pm": "^3.35.0",
     "@tiptap/react": "^3.35.0",
     "@tiptap/starter-kit": "^3.35.0",
     "convex": "^1.51.0",
+    "convex-helpers": "^0.1.136",
     "docx": "^9.16.0",
     "fflate": "^0.8.3",
     "lucide-react": "^0.544.0",

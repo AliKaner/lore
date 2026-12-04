@@ -1,4 +1,4 @@
-import { mutation, query, type QueryCtx } from "./_generated/server";
+import { mutation, query, type QueryCtx } from "./lib/functions";
 import { v } from "convex/values";
 import { notify } from "./notifications";
 import { components } from "./_generated/api";

@@ -1,4 +1,4 @@
-import { mutation, query } from "./_generated/server";
+import { mutation, query } from "./lib/functions";
 import { v } from "convex/values";
 import { requireUserId } from "./users";
 import { canViewChapter, optionalUserId } from "./access";

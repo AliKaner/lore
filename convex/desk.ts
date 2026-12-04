@@ -1,4 +1,4 @@
-import type { MutationCtx } from "./_generated/server";
+import type { MutationCtx } from "./lib/functions";
 import type { Doc, Id } from "./_generated/dataModel";
 
 // The writer's desk numbers on a writing (words, chapters, last edit), kept

@@ -1,4 +1,4 @@
-import { mutation, query } from "./_generated/server";
+import { mutation, query } from "./lib/functions";
 import { v } from "convex/values";
 import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -12,7 +12,7 @@ import { wordsIn } from "./versions";
 
 const COUNT_CAP = 1000;
 
-async function pair(ctx: { db: import("./_generated/server").QueryCtx["db"] }, followerId: Id<"users">, followeeId: Id<"users">) {
+async function pair(ctx: { db: import("./lib/functions").QueryCtx["db"] }, followerId: Id<"users">, followeeId: Id<"users">) {
   return await ctx.db
     .query("follows")
     .withIndex("by_pair", (q) => q.eq("followerId", followerId).eq("followeeId", followeeId))

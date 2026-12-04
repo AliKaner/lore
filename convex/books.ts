@@ -1,4 +1,4 @@
-import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
+import { internalMutation, mutation, query, type MutationCtx } from "./lib/functions";
 import type { Doc } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
@@ -6,6 +6,7 @@ import { internal } from "./_generated/api";
 import { requireUserId } from "./users";
 import { isMember, optionalUserId, viewableBook } from "./access";
 import { bookLanguageValidator, genreValidator, writingKindValidator } from "./writingKinds";
+import { rateLimiter } from "./rateLimit";
 
 export const create = mutation({
   args: {
@@ -17,6 +18,9 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
+    if (!(await rateLimiter.limit(ctx, "bookCreate", { key: userId })).ok) {
+      throw new Error("Çok fazla yeni kitap açtın, birazdan tekrar dene.");
+    }
     return await ctx.db.insert("books", {
       title: args.title,
       description: args.description,

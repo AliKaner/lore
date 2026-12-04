@@ -1,12 +1,13 @@
-import { mutation, query } from "./_generated/server";
+import { mutation, query } from "./lib/functions";
 import { v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
 import { requireUserId } from "./users";
 import { components } from "./_generated/api";
 import { notify } from "./notifications";
-import type { MutationCtx, QueryCtx } from "./_generated/server";
+import type { MutationCtx, QueryCtx } from "./lib/functions";
 import type { Id } from "./_generated/dataModel";
 import { canViewChapter, optionalUserId, viewableBook } from "./access";
+import { rateLimiter } from "./rateLimit";
 
 async function canViewTarget(
   ctx: QueryCtx,
@@ -45,6 +46,9 @@ export const toggleLike = mutation({
   args: { targetType: likeableTarget, targetId: v.string() },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
+    if (!(await rateLimiter.limit(ctx, "socialAction", { key: userId })).ok) {
+      throw new Error("Çok hızlı gidiyorsun, birazdan tekrar dene.");
+    }
     const existing = await ctx.db
       .query("likes")
       .withIndex("by_user_and_target", (q) =>
@@ -96,6 +100,9 @@ export const addComment = mutation({
   },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
+    if (!(await rateLimiter.limit(ctx, "socialAction", { key: userId })).ok) {
+      throw new Error("Çok hızlı gidiyorsun, birazdan tekrar dene.");
+    }
     if (args.content.trim().length === 0) {
       throw new Error("Yorum boş olamaz.");
     }
@@ -167,6 +174,9 @@ export const toggleFavorite = mutation({
   args: { targetType: favoriteTarget, targetId: v.string() },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
+    if (!(await rateLimiter.limit(ctx, "socialAction", { key: userId })).ok) {
+      throw new Error("Çok hızlı gidiyorsun, birazdan tekrar dene.");
+    }
     const existing = await ctx.db
       .query("favorites")
       .withIndex("by_user_and_target", (q) =>
@@ -210,6 +220,9 @@ export const recordShare = mutation({
   args: { targetType: likeableTarget, targetId: v.string() },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
+    if (!(await rateLimiter.limit(ctx, "socialAction", { key: userId })).ok) {
+      throw new Error("Çok hızlı gidiyorsun, birazdan tekrar dene.");
+    }
     await ctx.db.insert("shares", {
       userId,
       targetType: args.targetType,

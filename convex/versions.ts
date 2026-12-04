@@ -1,4 +1,4 @@
-import { query, type MutationCtx } from "./_generated/server";
+import { query, type MutationCtx } from "./lib/functions";
 import { v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
 import { optionalUserId } from "./access";

@@ -91,6 +91,41 @@ async function enterRoom(
   return { roomId: room._id, code: room.code };
 }
 
+// Shared by create and the random-join fallback: a fresh room, with the
+// caller seated as its first (and so far only) member.
+async function createRoom(
+  ctx: MutationCtx,
+  userId: Id<"users">,
+  words: number,
+  visibility: "private" | "public",
+  passwordHash?: string,
+) {
+  const existing = await myMembership(ctx, userId);
+  if (existing) await removeMember(ctx, existing);
+
+  let code = randomCode();
+  for (let i = 0; i < CODE_ATTEMPTS && (await roomByCode(ctx, code)); i++) code = randomCode();
+  if (await roomByCode(ctx, code)) throw new Error("Oda açılamadı, tekrar dener misin?");
+
+  const now = Date.now();
+  const roomId = await ctx.db.insert("writingRooms", {
+    code,
+    ownerId: userId,
+    createdAt: now,
+    visibility,
+    passwordHash,
+  });
+  await ctx.db.insert("roomMembers", {
+    roomId,
+    userId,
+    joinedAt: now,
+    startWords: words,
+    words,
+    lastSeenAt: now,
+  });
+  return { roomId, code };
+}
+
 export const create = mutation({
   args: {
     words: v.number(),
@@ -99,35 +134,17 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
-    const existing = await myMembership(ctx, userId);
-    if (existing) await removeMember(ctx, existing);
-
     const password = args.password?.trim();
     if (password && password.length > PASSWORD_MAX_LENGTH) {
       throw new Error("Oda şifresi çok uzun.");
     }
-
-    let code = randomCode();
-    for (let i = 0; i < CODE_ATTEMPTS && (await roomByCode(ctx, code)); i++) code = randomCode();
-    if (await roomByCode(ctx, code)) throw new Error("Oda açılamadı, tekrar dener misin?");
-
-    const now = Date.now();
-    const roomId = await ctx.db.insert("writingRooms", {
-      code,
-      ownerId: userId,
-      createdAt: now,
-      visibility: args.visibility ?? "private",
-      passwordHash: password ? await hashPassword(password) : undefined,
-    });
-    await ctx.db.insert("roomMembers", {
-      roomId,
+    return await createRoom(
+      ctx,
       userId,
-      joinedAt: now,
-      startWords: args.words,
-      words: args.words,
-      lastSeenAt: now,
-    });
-    return { roomId, code };
+      args.words,
+      args.visibility ?? "private",
+      password ? await hashPassword(password) : undefined,
+    );
   },
 });
 
@@ -154,6 +171,34 @@ export const joinPublic = mutation({
     if (!room || room.visibility !== "public") throw new Error("Böyle bir oda yok.");
     await checkPassword(room, args.password);
     return await enterRoom(ctx, room, userId, args.words);
+  },
+});
+
+// The quick way in: sit at a random open, password-less public table. If
+// every one of them is full (or none exist yet), opens a fresh public
+// room instead, so this always seats the writer somewhere.
+export const joinRandomPublic = mutation({
+  args: { words: v.number() },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const rooms = await ctx.db
+      .query("writingRooms")
+      .withIndex("by_visibility", (q) => q.eq("visibility", "public"))
+      .take(30);
+    const open: (typeof rooms)[number][] = [];
+    for (const room of rooms) {
+      if (room.passwordHash) continue;
+      const members = await ctx.db
+        .query("roomMembers")
+        .withIndex("by_room", (q) => q.eq("roomId", room._id))
+        .take(MAX_MEMBERS);
+      if (members.length < MAX_MEMBERS) open.push(room);
+    }
+    if (open.length > 0) {
+      const room = open[Math.floor(Math.random() * open.length)];
+      return await enterRoom(ctx, room, userId, args.words);
+    }
+    return await createRoom(ctx, userId, args.words, "public");
   },
 });
 

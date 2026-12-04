@@ -75,4 +75,32 @@ describe("writing rooms", () => {
     const overflow = await signInAsNewUser(t, authApi);
     await expect(overflow.t.mutation(api.rooms.joinPublic, { roomId, words: 0 })).rejects.toThrow();
   });
+
+  test("joining a random public table skips password-protected and full rooms, landing in the open one", async () => {
+    const { t, authApi } = setupTest(modules);
+    const locked = await signInAsNewUser(t, authApi);
+    await locked.t.mutation(api.rooms.create, { words: 0, visibility: "public", password: "gizli" });
+    const hostOfFull = await signInAsNewUser(t, authApi);
+    const { roomId: fullRoomId } = await hostOfFull.t.mutation(api.rooms.create, { words: 0, visibility: "public" });
+    for (let i = 0; i < 4; i++) {
+      const extra = await signInAsNewUser(t, authApi);
+      await extra.t.mutation(api.rooms.joinPublic, { roomId: fullRoomId, words: 0 });
+    }
+    const hostOfOpen = await signInAsNewUser(t, authApi);
+    const { roomId: openRoomId } = await hostOfOpen.t.mutation(api.rooms.create, { words: 0, visibility: "public" });
+
+    const seeker = await signInAsNewUser(t, authApi);
+    const { roomId } = await seeker.t.mutation(api.rooms.joinRandomPublic, { words: 0 });
+    expect(roomId).toBe(openRoomId);
+  });
+
+  test("joining a random public table opens a fresh one when nothing is available", async () => {
+    const { t, authApi } = setupTest(modules);
+    const seeker = await signInAsNewUser(t, authApi);
+    const { roomId } = await seeker.t.mutation(api.rooms.joinRandomPublic, { words: 0 });
+    const mine = await seeker.t.query(api.rooms.mine, {});
+    expect(mine?.visibility).toBe("public");
+    expect(mine?.hasPassword).toBe(false);
+    expect(roomId).toBeTruthy();
+  });
 });

@@ -13,6 +13,8 @@ const side = v.union(v.literal("left"), v.literal("right"));
 const MAX_ITEMS = 60;
 const MAX_TEXT = 5_000;
 const MAX_CHECKS = 50;
+const MAX_NAMES = 100;
+const MAX_NAME_LENGTH = 60;
 
 async function ownItem(ctx: MutationCtx, itemId: Id<"boardItems">) {
   const userId = await requireUserId(ctx);
@@ -74,6 +76,7 @@ export const list = query({
           title: item.title ?? "",
           text: item.text ?? "",
           items: item.items ?? [],
+          names: item.names ?? [],
           entity,
           imageUrl: item.storageId ? await ctx.storage.getUrl(item.storageId) : null,
         };
@@ -101,6 +104,7 @@ export const add = mutation({
       v.literal("pages"),
       // A research link: title and address.
       v.literal("link"),
+      v.literal("names"),
     ),
     entityId: v.optional(v.id("entities")),
     storageId: v.optional(v.id("_storage")),
@@ -125,6 +129,7 @@ export const add = mutation({
       entityId: args.kind === "entity" ? args.entityId : undefined,
       storageId: args.kind === "image" ? args.storageId : undefined,
       items: args.kind === "checklist" ? [] : undefined,
+      names: args.kind === "names" ? [] : undefined,
       createdAt: Date.now(),
     });
   },
@@ -136,6 +141,7 @@ export const update = mutation({
     title: v.optional(v.string()),
     text: v.optional(v.string()),
     items: v.optional(v.array(v.object({ text: v.string(), done: v.boolean() }))),
+    names: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
     const item = await ownItem(ctx, args.itemId);
@@ -148,6 +154,10 @@ export const update = mutation({
     if (args.items !== undefined) {
       if (args.items.length > MAX_CHECKS) throw new Error("Liste çok uzun.");
       patch.items = args.items.map((check) => ({ text: check.text.slice(0, 300), done: check.done }));
+    }
+    if (args.names !== undefined) {
+      if (args.names.length > MAX_NAMES) throw new Error("Favori isim listesi çok uzun.");
+      patch.names = args.names.map((name) => name.trim().slice(0, MAX_NAME_LENGTH)).filter((name) => name.length > 0);
     }
     await ctx.db.patch(item._id, patch);
     return null;

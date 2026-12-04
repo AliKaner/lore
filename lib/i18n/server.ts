@@ -12,6 +12,7 @@ export const SERVER: Record<string, Entry> = {
   "Bir görsel seç.": "Choose a picture.",
   "Not çok uzun.": "The note is too long.",
   "Liste çok uzun.": "The list is too long.",
+  "Favori isim listesi çok uzun.": "The favourite-names list is too long.",
   // Books and chapters
   "Bu kitabı düzenleyemezsin.": "You can't edit this book.",
   "Bu yazıyı silemezsin.": "You can't delete this writing.",

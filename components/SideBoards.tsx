@@ -8,6 +8,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { KindGlyph, errorText, useImageUpload } from "@/components/entity/shared";
 import { useToast } from "@/components/Toaster";
 import { BranchesCard, GoalCard, LinkCard, PagesCard, PlanCard, TimelineCard } from "@/components/BoardWidgets";
+import { NameStudio, NamesCard } from "@/components/NameFinder";
 import { useT } from "@/lib/i18n";
 import {
   ArrowDown,
@@ -25,6 +26,7 @@ import {
   Plus,
   Sparkles,
   Target,
+  Wand2,
   X,
 } from "lucide-react";
 
@@ -371,6 +373,9 @@ function AddMenu({ bookId, side, allCards }: { bookId: Id<"books">; side: Side; 
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "link" }))}>
                 <Link2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" /> {t("Kaynak bağlantısı")}
               </button>
+              <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "names" }))}>
+                <Wand2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-sapphire" /> {t("İsim bulucu")}
+              </button>
               <div className="my-1 h-px bg-border" />
               <label className={`${option} cursor-pointer`}>
                 <ImageIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" /> {t("Görsel")}
@@ -439,6 +444,8 @@ function Board({
   onHide: () => void;
 }) {
   const t = useT();
+  const [studioForId, setStudioForId] = useState<Id<"boardItems"> | null>(null);
+  const studioCard = cards.find((card) => card._id === studioForId) ?? null;
   return (
     <aside
       aria-label={side === "left" ? t("Sol pano") : t("Sağ pano")}
@@ -467,6 +474,7 @@ function Board({
             {card.kind === "branches" && <BranchesCard bookId={bookId} />}
             {card.kind === "pages" && <PagesCard bookId={bookId} />}
             {card.kind === "link" && <LinkCard itemId={card._id} title={card.title ?? ""} url={card.text ?? ""} />}
+            {card.kind === "names" && <NamesCard card={card} onOpen={() => setStudioForId(card._id)} />}
           </div>
         ))}
         {cards.length === 0 && (
@@ -478,6 +486,7 @@ function Board({
         )}
       </div>
       <AddMenu bookId={bookId} side={side} allCards={allCards} />
+      {studioCard && <NameStudio card={studioCard} onClose={() => setStudioForId(null)} />}
     </aside>
   );
 }

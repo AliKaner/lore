@@ -226,10 +226,14 @@ export default defineSchema({
       v.literal("pages"),
       // A research link: title and address.
       v.literal("link"),
+      // A name finder: favourited names only — names the writer generates
+      // but never favourites are never sent to the server at all.
+      v.literal("names"),
     ),
     title: v.optional(v.string()),
     text: v.optional(v.string()),
     items: v.optional(v.array(v.object({ text: v.string(), done: v.boolean() }))),
+    names: v.optional(v.array(v.string())),
     entityId: v.optional(v.id("entities")),
     storageId: v.optional(v.id("_storage")),
     createdAt: v.number(),

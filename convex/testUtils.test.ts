@@ -1,6 +1,7 @@
 import { convexTest } from "convex-test";
 import authCore from "@convex-dev/auth/test";
 import authUsername from "@convex-dev/auth/components/username/test";
+import rateLimiter from "@convex-dev/rate-limiter/test";
 import schema from "./schema";
 
 // Minted directly on the auth core component, bypassing a real sign-in
@@ -29,6 +30,9 @@ export function setupTest(modules: Record<string, () => Promise<unknown>>) {
   // Registered so any function touching `components.authUsername` (e.g.
   // `users.me`) works too, even in tests that don't care about usernames.
   authUsername.registerUsername(t);
+  // Registered so every public mutation's baseline rate-limit check (see
+  // convex/lib/functions.ts) works in tests too.
+  rateLimiter.register(t);
   return { t, authApi };
 }
 

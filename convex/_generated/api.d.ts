@@ -29,6 +29,7 @@ import type * as family from "../family.js";
 import type * as files from "../files.js";
 import type * as follows from "../follows.js";
 import type * as goals from "../goals.js";
+import type * as lib_functions from "../lib/functions.js";
 import type * as members from "../members.js";
 import type * as migrations from "../migrations.js";
 import type * as notificationKinds from "../notificationKinds.js";
@@ -37,6 +38,7 @@ import type * as planCards from "../planCards.js";
 import type * as postits from "../postits.js";
 import type * as proposals from "../proposals.js";
 import type * as quotes from "../quotes.js";
+import type * as rateLimit from "../rateLimit.js";
 import type * as reading from "../reading.js";
 import type * as replace from "../replace.js";
 import type * as reports from "../reports.js";
@@ -78,6 +80,7 @@ declare const fullApi: ApiFromModules<{
   files: typeof files;
   follows: typeof follows;
   goals: typeof goals;
+  "lib/functions": typeof lib_functions;
   members: typeof members;
   migrations: typeof migrations;
   notificationKinds: typeof notificationKinds;
@@ -86,6 +89,7 @@ declare const fullApi: ApiFromModules<{
   postits: typeof postits;
   proposals: typeof proposals;
   quotes: typeof quotes;
+  rateLimit: typeof rateLimit;
   reading: typeof reading;
   replace: typeof replace;
   reports: typeof reports;
@@ -130,4 +134,5 @@ export declare const components: {
   auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
   authPassword: import("@convex-dev/auth/components/password/_generated/component.js").ComponentApi<"authPassword">;
   authUsername: import("@convex-dev/auth/components/username/_generated/component.js").ComponentApi<"authUsername">;
+  rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
 };

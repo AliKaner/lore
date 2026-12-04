@@ -4,12 +4,13 @@ import {
   query,
   type MutationCtx,
   type QueryCtx,
-} from "./_generated/server";
+} from "./lib/functions";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { themeValidator } from "./themes";
+import { rateLimiter } from "./rateLimit";
 
 export const createUser = internalMutation({
   args: {
@@ -20,6 +21,9 @@ export const createUser = internalMutation({
   },
   returns: v.id("users"),
   handler: async (ctx) => {
+    if (!(await rateLimiter.limit(ctx, "signUp")).ok) {
+      throw new Error("Şu anda çok fazla hesap oluşturuluyor, birazdan tekrar dene.");
+    }
     return await ctx.db.insert("users", { xp: 0, level: 1 });
   },
 });

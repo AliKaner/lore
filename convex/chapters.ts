@@ -1,4 +1,4 @@
-import { internalMutation, mutation, query } from "./_generated/server";
+import { internalMutation, mutation, query } from "./lib/functions";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { requireUserId } from "./users";
@@ -8,8 +8,9 @@ import { snapshotBeforeChange, wordsIn } from "./versions";
 import { recordDeskChange } from "./desk";
 import { recordWriting } from "./goals";
 import { announceChapter } from "./notifications";
+import { rateLimiter } from "./rateLimit";
 import type { Doc, Id } from "./_generated/dataModel";
-import type { MutationCtx, QueryCtx } from "./_generated/server";
+import type { MutationCtx, QueryCtx } from "./lib/functions";
 
 type RichNode = { marks?: { type: string }[]; content?: RichNode[] };
 
@@ -76,6 +77,9 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
+    if (!(await rateLimiter.limit(ctx, "chapterWrite", { key: userId })).ok) {
+      throw new Error("Çok hızlı yeni bölüm açıyorsun, birazdan tekrar dene.");
+    }
     const book = await ctx.db.get(args.bookId);
     if (!book) throw new Error("Kitap bulunamadı.");
     await assertCanBranch(ctx, book, userId, args.parentChapterId);
@@ -186,6 +190,9 @@ export const update = mutation({
   },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
+    if (!(await rateLimiter.limit(ctx, "chapterAutosave", { key: userId })).ok) {
+      throw new Error("Çok hızlı gidiyorsun, birazdan tekrar dene.");
+    }
     const chapter = await ctx.db.get(args.chapterId);
     if (!chapter || chapter.authorId !== userId) {
       throw new Error("Bu bölümü düzenleyemezsin.");
@@ -323,6 +330,9 @@ export const splitAt = mutation({
   },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
+    if (!(await rateLimiter.limit(ctx, "chapterWrite", { key: userId })).ok) {
+      throw new Error("Çok hızlı yeni bölüm açıyorsun, birazdan tekrar dene.");
+    }
     const chapter = await ctx.db.get(args.chapterId);
     if (!chapter || chapter.authorId !== userId) throw new Error("Bu bölümü yalnızca yazarı bölebilir.");
     const headWords = wordsIn(args.head);

@@ -1,4 +1,4 @@
-import { mutation, query, type QueryCtx } from "./_generated/server";
+import { mutation, query, type QueryCtx } from "./lib/functions";
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { canWriteBook, optionalUserId } from "./access";
@@ -151,7 +151,7 @@ export const apply = mutation({
 });
 
 async function change(
-  ctx: import("./_generated/server").MutationCtx,
+  ctx: import("./lib/functions").MutationCtx,
   chapter: Doc<"chapters">,
   content: string,
   userId: Id<"users">,

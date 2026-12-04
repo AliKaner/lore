@@ -68,4 +68,9 @@ export const SERVER: Record<string, Entry> = {
   "Oda dolu; en fazla 5 kişi yazabilir.": "The room is full; at most 5 people can write together.",
   "Oda şifresi yanlış.": "Wrong room password.",
   "Oda şifresi çok uzun.": "That room password is too long.",
+  // Rate limits
+  "Çok hızlı gidiyorsun, birazdan tekrar dene.": "You're going too fast, try again in a bit.",
+  "Çok hızlı yeni bölüm açıyorsun, birazdan tekrar dene.": "You're opening new chapters too fast, try again in a bit.",
+  "Çok fazla yeni kitap açtın, birazdan tekrar dene.": "You've opened too many new books, try again in a bit.",
+  "Şu anda çok fazla hesap oluşturuluyor, birazdan tekrar dene.": "Too many accounts are being created right now, try again in a bit.",
 };

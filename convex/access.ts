@@ -1,6 +1,6 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import type { Doc, Id } from "./_generated/dataModel";
-import type { QueryCtx } from "./_generated/server";
+import type { QueryCtx } from "./lib/functions";
 
 // A private writing (diary, journal, unshared draft) is visible only to its
 // owner. Everything inside it — chapters, cast, comments — follows the book.

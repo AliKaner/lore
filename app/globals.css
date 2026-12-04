@@ -943,6 +943,14 @@ h1, h2, h3 {
 }
 .menu-pop {
   animation: menu-pop 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* Popups are `fixed`, so they render away from their trigger — but they
+     stay nested in its DOM, so a nowrap ancestor (the writing toolbar's
+     horizontally-scrolling icon row) would otherwise force their own text
+     onto one line instead of wrapping. */
+  white-space: normal;
+  /* A hard ceiling regardless of each popup's own requested width/height. */
+  max-width: min(28rem, calc(100vw - 1rem));
+  max-height: min(85dvh, calc(100dvh - 5rem));
 }
 .menu-item {
   animation: menu-item 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;

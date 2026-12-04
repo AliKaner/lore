@@ -9,6 +9,8 @@ import { requireUserId } from "./users";
 const MAX_TAGS = 8;
 const MAX_TAG_LENGTH = 24;
 const MAX_MATCHES = 60;
+const MAX_TAG_SCAN = 500;
+const MAX_POPULAR_TAGS = 24;
 
 function normalize(tag: string) {
   return tag.trim().toLocaleLowerCase("tr-TR").slice(0, MAX_TAG_LENGTH);
@@ -43,6 +45,35 @@ export const set = mutation({
     for (const row of existing) await ctx.db.delete(row._id);
     for (const tag of normalized) await ctx.db.insert("bookTags", { bookId: args.bookId, tag });
     return null;
+  },
+});
+
+// The most-used tags among public books, for a browsable cloud next to the
+// search box — otherwise a tag is only findable by already knowing it.
+// Tallied from a bounded, recent slice of tag rows, not every one ever
+// written, so this stays a cheap, approximate "what's trending" rather than
+// an exact lifetime count.
+export const popularTags = query({
+  args: {},
+  handler: async (ctx) => {
+    const rows = await ctx.db.query("bookTags").order("desc").take(MAX_TAG_SCAN);
+    const counts = new Map<string, number>();
+    const visibility = new Map<string, boolean>();
+    for (const row of rows) {
+      const key = row.bookId;
+      let visible = visibility.get(key);
+      if (visible === undefined) {
+        const book = await ctx.db.get(row.bookId);
+        visible = !!book && book.visibility === "public" && book.trashedAt === undefined;
+        visibility.set(key, visible);
+      }
+      if (!visible) continue;
+      counts.set(row.tag, (counts.get(row.tag) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([tag, count]) => ({ tag, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, MAX_POPULAR_TAGS);
   },
 });
 

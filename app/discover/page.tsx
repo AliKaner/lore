@@ -55,6 +55,32 @@ function TagSearch({ value, onChange }: { value: string; onChange: (next: string
   );
 }
 
+function PopularTags({ active, onPick }: { active: string; onPick: (tag: string) => void }) {
+  const t = useT();
+  const tags = useQuery(api.bookTags.popularTags, {});
+  if (!tags || tags.length === 0) return null;
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-1.5">
+      <span className="text-xs text-muted">{t("Popüler etiketler:")}</span>
+      {tags.map(({ tag, count }) => (
+        <button
+          key={tag}
+          type="button"
+          aria-pressed={active === tag}
+          onClick={() => onPick(active === tag ? "" : tag)}
+          className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
+            active === tag
+              ? "border-accent bg-accent text-accent-contrast"
+              : "border-border text-muted hover:border-border-hover hover:text-foreground"
+          }`}
+        >
+          {tag} <span className="tabular-nums opacity-70">{count}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function KindFilter({
   value,
   onChange,
@@ -164,7 +190,8 @@ export default function Home() {
       <p className="text-muted mb-6 text-sm">
         {t("Herkese açık kitaplar, öyküler, şiirler, köşe yazıları ve röportajlar. Oku, beğen, yorum yap — kurmacada istediğin yerden kendi dalını yaz.")}
       </p>
-      <TagSearch value={tag} onChange={setTag} />
+      <TagSearch key={tag} value={tag} onChange={setTag} />
+      <PopularTags active={tag} onPick={setTag} />
       <KindFilter value={kind} onChange={setKind} />
       <Unauthenticated>
         <p className="text-muted mb-6 text-sm">

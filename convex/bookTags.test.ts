@@ -39,4 +39,23 @@ describe("book tags", () => {
     await owner.t.mutation(api.bookTags.set, { bookId, tags: Array.from({ length: 20 }, (_, i) => `tag${i}`) });
     expect((await owner.t.query(api.bookTags.forBook, { bookId })).length).toBeLessThanOrEqual(8);
   });
+
+  test("popular tags only count public books, tallied by how many books carry them", async () => {
+    const { t, authApi } = setupTest(modules);
+    const owner = await signInAsNewUser(t, authApi);
+
+    const bookA = await owner.t.mutation(api.books.create, { title: "A", visibility: "public" });
+    const bookB = await owner.t.mutation(api.books.create, { title: "B", visibility: "public" });
+    const privateBook = await owner.t.mutation(api.books.create, { title: "Gizli", visibility: "private" });
+
+    await owner.t.mutation(api.bookTags.set, { bookId: bookA, tags: ["zaman yolculuğu", "aşk"] });
+    await owner.t.mutation(api.bookTags.set, { bookId: bookB, tags: ["zaman yolculuğu"] });
+    await owner.t.mutation(api.bookTags.set, { bookId: privateBook, tags: ["zaman yolculuğu", "gizli etiket"] });
+
+    const popular = await owner.t.query(api.bookTags.popularTags, {});
+    const byTag = Object.fromEntries(popular.map((p) => [p.tag, p.count]));
+    expect(byTag["zaman yolculuğu"]).toBe(2);
+    expect(byTag["aşk"]).toBe(1);
+    expect(byTag["gizli etiket"]).toBeUndefined();
+  });
 });

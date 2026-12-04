@@ -164,6 +164,7 @@ export const COMMON: Record<string, Entry> = {
   "Kitaplar yükleniyor…": "Loading books…",
   "Burada henüz bir şey yok.": "Nothing here yet.",
   "Etikete göre ara (ör. zaman yolculuğu)": "Search by tag (e.g. time travel)",
+  "Popüler etiketler:": "Popular tags:",
   "Aramayı temizle": "Clear search",
   "Ara": "Search",
   "“{tag}” etiketiyle bir kitap bulunamadı.": "No book found tagged “{tag}”.",

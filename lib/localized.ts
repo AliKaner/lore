@@ -9,6 +9,7 @@ import {
   type EntityKindConfig,
 } from "@/convex/entityKinds";
 import { KINDS, type KindConfig } from "@/lib/writingKinds";
+import { HELP_CATEGORIES, type HelpCategory } from "@/lib/helpGuide";
 import { intlLocale, useI18n, type Locale } from "@/lib/i18n";
 
 // The kind configs (writing kinds, entity kinds) in the reader's language.
@@ -54,6 +55,14 @@ function localizeField(field: EntityField, t: T): EntityField {
   }
 }
 
+function localizeHelpCategory(cfg: HelpCategory, t: T): HelpCategory {
+  return {
+    ...cfg,
+    title: t(cfg.title),
+    items: cfg.items.map((item) => ({ ...item, title: t(item.title), how: t(item.how) })),
+  };
+}
+
 function localizeEntityKind(cfg: EntityKindConfig, t: T): EntityKindConfig {
   return {
     ...cfg,
@@ -87,6 +96,12 @@ export function useEntityKinds(): Record<EntityKind, EntityKindConfig> {
   const { t, locale } = useI18n();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => mapValues(ENTITY_KINDS, (cfg) => localizeEntityKind(cfg, t)), [locale]);
+}
+
+export function useHelpGuide(): HelpCategory[] {
+  const { t, locale } = useI18n();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => HELP_CATEGORIES.map((cfg) => localizeHelpCategory(cfg, t)), [locale]);
 }
 
 // "Perşembe, 26 Kasım 2026" / "Thursday 26 November 2026", for dated pages.

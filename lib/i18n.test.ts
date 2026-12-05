@@ -10,6 +10,7 @@ import { THEMES } from "@/lib/themes";
 import { PAPERS } from "@/lib/paper";
 import { SOUNDS } from "@/lib/writingModes";
 import { AUTH_MESSAGES, AUTH_FALLBACK } from "@/lib/authErrors";
+import { HELP_CATEGORIES } from "@/lib/helpGuide";
 
 const root = path.resolve(__dirname, "..");
 
@@ -91,6 +92,7 @@ describe("English", () => {
     collect(SOUNDS);
     collect(AUTH_MESSAGES);
     labels.push(AUTH_FALLBACK);
+    collect(HELP_CATEGORIES);
     expect(missing(labels.filter((l) => /\p{L}/u.test(l) && !/^[A-Z]\d$/u.test(l)))).toEqual([]);
     expect(stringsIn([]).length).toBe(0);
   });

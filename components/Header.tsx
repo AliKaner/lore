@@ -11,6 +11,7 @@ import { useCommunityOpen } from "@/lib/community";
 import Wordmark from "@/components/Wordmark";
 import NotificationBell from "@/components/NotificationBell";
 import WritingRoom from "@/components/WritingRoom";
+import HelpGuide from "@/components/HelpGuide";
 import { ThemeButton } from "@/components/ThemePicker";
 import { LanguageSwitch, useT } from "@/lib/i18n";
 
@@ -96,6 +97,7 @@ export default function Header() {
         </Authenticated>
         <LanguageSwitch />
         <ThemeButton />
+        <HelpGuide />
         <AuthLoading>
           <span className="text-muted">…</span>
         </AuthLoading>

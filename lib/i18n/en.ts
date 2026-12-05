@@ -6,6 +6,7 @@ import { WORLD } from "@/lib/i18n/world";
 import { ACCOUNT } from "@/lib/i18n/account";
 import { SERVER } from "@/lib/i18n/server";
 import { KINDS_EN } from "@/lib/i18n/kinds";
+import { HELP_EN } from "@/lib/i18n/help";
 
 // English for every Turkish string of the interface, keyed by the Turkish.
 export const EN: Record<string, Entry> = {
@@ -16,4 +17,5 @@ export const EN: Record<string, Entry> = {
   ...ACCOUNT,
   ...SERVER,
   ...KINDS_EN,
+  ...HELP_EN,
 };

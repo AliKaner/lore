@@ -1118,6 +1118,25 @@ h1, h2, h3 {
   font-style: italic;
 }
 
+/* The writer's own look for the plain sheet (see lib/writingLook.ts): the
+   variables are set on the writing screen's root, only when neither the page
+   view nor the editorial mode is on. */
+.write-look .writing-surface {
+  font-family: var(--look-font, inherit);
+  font-size: var(--look-size);
+  line-height: var(--look-leading);
+  text-align: var(--look-align);
+  hyphens: auto;
+}
+.write-look.look-indent .writing-surface p {
+  margin-bottom: 0;
+  text-indent: 1.6em;
+}
+.write-look.look-indent .writing-surface :is(h1, h2, h3, blockquote, li) + p,
+.write-look.look-indent .writing-surface p:first-child {
+  text-indent: 0;
+}
+
 .editorial-mode .writing-surface .ProseMirror {
   font-family: var(--editorial-body-font, var(--font-literata)), Georgia, serif;
   font-size: var(--editorial-font-size, 11pt);

@@ -6,6 +6,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import type { BadgeId } from "@/convex/badges";
+import { BadgeOwl } from "@/components/BadgeOwl";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { intlLocale, useI18n } from "@/lib/i18n";
 
@@ -124,13 +125,12 @@ export function BadgeShelf({ userId }: { userId: Id<"users"> }) {
             <li
               key={b.id}
               title={`${t(info.title)} — ${t(info.text)}`}
-              className={`flex flex-col items-center rounded-xl border px-2 py-3 text-center ${b.earned ? "border-caramel/50 bg-caramel-soft/40" : "border-border bg-surface opacity-60"}`}
+              className={`flex flex-col items-center rounded-xl border px-2 py-3 text-center ${b.earned ? "border-caramel/50 bg-caramel-soft/40" : "border-border bg-surface text-muted"}`}
             >
               <span
-                aria-hidden="true"
-                className={`flex h-11 w-11 items-center justify-center rounded-full text-2xl ${b.earned ? "bg-surface shadow-sm" : "bg-background grayscale"}`}
+                className={`flex h-[4.5rem] w-[4.5rem] items-center justify-center overflow-hidden rounded-2xl ${b.earned ? "bg-surface shadow-sm" : "bg-background"}`}
               >
-                {info.icon}
+                <BadgeOwl id={b.id} locked={!b.earned} className="h-full w-full" />
               </span>
               <span className="mt-1.5 text-xs font-medium leading-tight">
                 {t(info.title)}
@@ -172,11 +172,11 @@ export function BadgeStack({ userId }: { userId: Id<"users"> }) {
               key={b.id}
               title={`${t(info.title)} — ${t(info.text)}`}
               style={{ zIndex: earned.length - i }}
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-surface bg-caramel-soft text-xl shadow-sm transition-transform hover:z-10 hover:-translate-y-1 ${
+              className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-surface bg-caramel-soft shadow-sm transition-transform hover:z-10 hover:-translate-y-1 ${
                 i > 0 ? "-ml-3" : ""
               }`}
             >
-              {info.icon}
+              <BadgeOwl id={b.id} className="h-full w-full" />
             </span>
           );
         })}

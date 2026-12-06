@@ -714,6 +714,58 @@ h1, h2, h3 {
 .owl-svg .o-book { fill: var(--owl-book); }
 .owl-svg .o-ribbon { fill: var(--owl-ribbon); }
 
+/* ---------- Badge owls (components/BadgeOwl.tsx) ----------
+   Same owl, same variables; the props (flame, quill, crown…) carry two extra
+   colours that stay warm in every theme. The badge SVGs only use these classes. */
+.owl-svg {
+  --owl-prop: #c8553d;
+  --owl-prop-2: #f2c14e;
+}
+:root[data-scheme="dark"] .owl-svg {
+  --owl-prop: #e0705a;
+  --owl-prop-2: #f5cf6b;
+}
+.badge-owl { overflow: hidden; }
+.badge-owl .c-body { fill: var(--owl-body); }
+.badge-owl .c-wing { fill: var(--owl-wing); }
+.badge-owl .c-face { fill: var(--owl-face); }
+.badge-owl .c-face-s { stroke: var(--owl-face); }
+.badge-owl .c-accent { fill: var(--owl-accent); }
+.badge-owl .c-accent-s { stroke: var(--owl-accent); }
+.badge-owl .c-eye { fill: var(--owl-eye); }
+.badge-owl .c-eye-s { stroke: var(--owl-eye); }
+.badge-owl .c-highlight { fill: var(--owl-highlight); }
+.badge-owl .c-book { fill: var(--owl-book); }
+.badge-owl .c-ribbon { fill: var(--owl-ribbon); }
+.badge-owl .c-prop { fill: var(--owl-prop); }
+.badge-owl .c-prop-s { stroke: var(--owl-prop); }
+.badge-owl .c-prop-2 { fill: var(--owl-prop-2); }
+.badge-owl .c-prop-2-s { stroke: var(--owl-prop-2); }
+.badge-owl--locked { filter: grayscale(1); opacity: 0.45; }
+/* The flame and the sparkles flicker a little; still for reduced motion. */
+@keyframes badge-flicker {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06, 0.96); }
+}
+@keyframes badge-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.badge-owl [data-part="prop-flame"] {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: badge-flicker 1.1s ease-in-out infinite;
+}
+.badge-owl [data-part="prop-sparkles"] path:nth-child(odd),
+.badge-owl [data-part="prop-stars"] path:nth-child(odd) {
+  animation: badge-twinkle 2.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-owl [data-part="prop-flame"],
+  .badge-owl [data-part="prop-sparkles"] path,
+  .badge-owl [data-part="prop-stars"] path { animation: none; }
+}
+
 /* An owl that stays put blinks now and then: the open eyes give way to the
    closed ones for a moment. */
 @keyframes owl-eyes-open {

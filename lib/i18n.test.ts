@@ -77,7 +77,7 @@ describe("English", () => {
   });
 
   test("kinds, themes, papers and sounds read in English", () => {
-    const skip = new Set(["key", "type", "slug", "glyph", "id", "kinds", "swatch", "scheme"]);
+    const skip = new Set(["key", "type", "slug", "glyph", "id", "href", "kinds", "swatch", "scheme"]);
     const labels: string[] = [];
     const collect = (value: unknown) => {
       if (value && typeof value === "object" && !Array.isArray(value)) {

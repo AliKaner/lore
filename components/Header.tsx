@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "convex/react";
 import { Authenticated, AuthLoading, Unauthenticated, useConvexAuth } from "convex/react";
@@ -9,6 +11,7 @@ import { api } from "@/convex/_generated/api";
 import { levelInfo } from "@/lib/levels";
 import { useCommunityOpen } from "@/lib/community";
 import Wordmark from "@/components/Wordmark";
+import StoredImage from "@/components/StoredImage";
 import NotificationBell from "@/components/NotificationBell";
 import WritingRoom from "@/components/WritingRoom";
 import HelpGuide from "@/components/HelpGuide";
@@ -40,35 +43,100 @@ function NavLinks() {
   );
 }
 
+// One place for everything about you: your picture and name open a menu with
+// your profile (and level), your account and signing out.
 function UserBadge() {
   const me = useQuery(api.users.me);
   const communityOpen = useCommunityOpen();
   const { signOut } = useAuthActions();
   const router = useRouter();
   const t = useT();
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: MouseEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   if (!me) return null;
   const { badge, title } = levelInfo(me.level, me.xp);
+  const name = me.username ?? t("Profilim");
+  const initial = name.replace(/^@/, "").charAt(0).toUpperCase() || "?";
+  const item =
+    "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-accent-soft/60";
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+    <div className="flex items-center gap-x-3 text-sm">
       <NotificationBell />
-      <Link
-        href={`/profile/${me._id}`}
-        className="font-medium"
-        title={communityOpen ? t(title) : undefined}
-      >
-        {communityOpen
-          ? `${badge} ${me.username ?? t("Profilim")} · ${t("Seviye {n}", { n: me.level })}`
-          : (me.username ?? t("Profilim"))}
-      </Link>
-      <Link href="/account" className="text-muted hover:text-foreground">
-        {t("Hesap")}
-      </Link>
-      <button
-        onClick={() => void signOut().then(() => router.push("/"))}
-        className="text-muted hover:text-foreground"
-      >
-        {t("Çıkış")}
-      </button>
+      <div ref={root} className="relative">
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          className="inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-2.5 font-medium transition-colors hover:bg-accent-soft/60"
+        >
+          <span className="relative inline-flex h-7 w-7 shrink-0 overflow-hidden rounded-full">
+            <StoredImage
+              storageId={me.avatarStorageId}
+              alt=""
+              className="h-full w-full"
+              fallback={
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-full w-full items-center justify-center bg-ink text-xs text-on-ink"
+                >
+                  {initial}
+                </span>
+              }
+            />
+          </span>
+          <span className="max-w-[9rem] truncate">{name}</span>
+          <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
+        </button>
+        {open && (
+          <div
+            role="menu"
+            className="menu-pop absolute right-0 top-full z-50 mt-2 w-60 rounded-xl border border-border bg-surface p-1.5 shadow-[0_24px_60px_-28px_rgba(15,25,57,0.55)]"
+          >
+            {communityOpen && (
+              <p
+                title={t(title)}
+                className="px-3 pb-1.5 pt-1 text-xs text-muted"
+              >
+                {badge} {t("Seviye {n}", { n: me.level })} · {t(title)}
+              </p>
+            )}
+            <Link role="menuitem" href={`/profile/${me._id}`} onClick={() => setOpen(false)} className={item}>
+              {t("Profilim")}
+            </Link>
+            <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className={item}>
+              {t("Hesap")}
+            </Link>
+            <div className="my-1 h-px bg-border" />
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                void signOut().then(() => router.push("/"));
+              }}
+              className={item}
+            >
+              {t("Çıkış")}
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

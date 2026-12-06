@@ -123,4 +123,8 @@ export const HELP_EN: Record<string, Entry> = {
   "Uygunsuz içerik bildir": "Report inappropriate content",
   "Bir yazının ya da yorumun yanındaki “⋯” menüsünden “Bildir”e tıkla; moderasyon ekibi inceler.":
     "Click “Report” in the “⋯” menu next to a writing or a comment; the moderation team reviews it.",
+  // ---------- Help panel ----------
+  "Merhaba! Neye bakalım?": "Hi! What shall we look at?",
+  "Hızlı geçiş": "Quick links",
+  "Şuraya git": "Take me there",
 };

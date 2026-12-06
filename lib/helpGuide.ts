@@ -6,6 +6,8 @@ export type HelpItem = {
   id: string;
   title: string;
   how: string;
+  // A page this topic is about; the help panel offers to take you there.
+  href?: string;
 };
 
 export type HelpCategory = {
@@ -21,6 +23,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     items: [
       {
         id: "new-writing",
+        href: "/new",
         title: "Yeni bir yazı başlat",
         how: "Üst menüden “Yeni yazı”ya tıkla; kitap, öykü, şiir, şarkı sözü, deneme, köşe yazısı, röportaj, jurnal veya günlük türlerinden birini ve dilini seç.",
       },
@@ -67,11 +70,13 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     items: [
       {
         id: "rooms",
+        href: "/rooms",
         title: "Yazma odası aç ya da katıl",
         how: "Üst menüdeki “Oda” ikonuna tıkla; yeni bir oda kur, ya da bir kodla katıl. Bir odada en fazla 5 kişi aynı anda, sessizce birlikte yazar.",
       },
       {
         id: "random-room",
+        href: "/rooms",
         title: "Rastgele bir masaya otur",
         how: "/rooms sayfasındaki “Rastgele bir masaya otur” butonu seni şifresiz ve dolu olmayan ilk odaya direkt oturtur.",
       },
@@ -98,21 +103,25 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     items: [
       {
         id: "entities",
+        href: "/world",
         title: "Varlık oluştur",
         how: "“Evren” sayfasından ya da kitabın evren sekmesinden karakter, mekân, ülke, ırk, grup, bina, silah veya eşya ekle.",
       },
       {
         id: "relations",
+        href: "/world",
         title: "İlişki kur",
         how: "Bir varlığın sayfasında “İlişki ekle”ye tıkla, başka bir varlığa bağlantı (örn. “Babası”, “Eşi”) tanımla.",
       },
       {
         id: "family",
+        href: "/world",
         title: "Aile ağacını gör",
         how: "Bir karakterin sayfasındaki aile ağacı, tanımladığın ilişkilerden kendiliğinden kurulur; üç kuşak yukarı ve aşağı gösterir.",
       },
       {
         id: "timeline",
+        href: "/world",
         title: "Zaman çizelgesi tut",
         how: "/world/timeline sayfasında kendi olaylarını tarih sırasıyla ekle, dünyanın akışını takip et.",
       },
@@ -139,6 +148,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       },
       {
         id: "quotes",
+        href: "/my-quotes",
         title: "Alıntı kaydet",
         how: "Beğendiğin bir cümlenin altını çiz; alıntı kendiliğinden “Alıntılarım” sayfanda saklanır.",
       },
@@ -149,6 +159,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       },
       {
         id: "badges",
+        href: "/badges",
         title: "Rozet kazan",
         how: "Düzenli yazma ve okuma alışkanlıkların “/badges” sayfasında kendiliğinden rozetlere dönüşür; bir şey istemen gerekmez.",
       },
@@ -160,11 +171,13 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     items: [
       {
         id: "discover-page",
+        href: "/discover",
         title: "Herkese açık kitapları keşfet",
         how: "/discover sayfasında herkese açık kitapları gez; türe göre filtrele, ya da bir etiket ara.",
       },
       {
         id: "popular-tags",
+        href: "/discover",
         title: "Popüler etikete göz at",
         how: "Keşfet sayfasındaki arama kutusunun altında, en çok kullanılan etiketler çip olarak listelenir; birine tıklamak o etikete göre filtreler.",
       },
@@ -175,11 +188,13 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       },
       {
         id: "follow",
+        href: "/following",
         title: "Bir yazarı takip et",
         how: "Yazarın profil sayfasında “Takip et”e tıkla; yeni bölümlerinden haberdar olursun.",
       },
       {
         id: "classics",
+        href: "/discover",
         title: "Klasik bir eser oku",
         how: "Kamu malı klasik eserler de keşfet sayfasında herkese açık kitaplarla birlikte yer alır; onlardan da dallanabilirsin.",
       },

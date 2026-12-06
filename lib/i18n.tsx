@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { Globe } from "lucide-react";
 import { LOCALE_COOKIE, type Locale } from "@/lib/locale";
 import { intlLocale, translate, type Entry, type Vars } from "@/lib/translate";
 
@@ -73,24 +74,32 @@ const LANGUAGES: { code: string; name: string; ready: boolean }[] = [
   { code: "zh", name: "中文", ready: false },
 ];
 
-// Language picker, for headers and the sign-in page.
+// Language picker, for headers and the sign-in page: a globe and the two-letter
+// code. The real select sits invisibly over it, so the list that opens shows the
+// full names.
 export function LanguageSwitch({ className = "" }: { className?: string }) {
   const { locale, setLocale, t } = useI18n();
   return (
-    <select
-      value={locale}
-      onChange={(event) => {
-        const next = event.target.value;
-        if (next === "tr" || next === "en") setLocale(next);
-      }}
-      aria-label="Language / Dil"
-      className={`h-8 cursor-pointer rounded-full border border-border bg-transparent px-2.5 text-xs font-medium text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent ${className}`}
+    <div
+      className={`relative inline-flex h-8 items-center gap-1 rounded-full border border-border px-2.5 text-[11px] font-semibold uppercase tracking-wide text-foreground transition-colors focus-within:border-accent hover:border-border-hover ${className}`}
     >
-      {LANGUAGES.map((language) => (
-        <option key={language.code} value={language.code} disabled={!language.ready}>
-          {language.ready ? language.name : `${language.name} · ${t("yakında")}`}
-        </option>
-      ))}
-    </select>
+      <Globe aria-hidden="true" className="h-3.5 w-3.5 text-muted" />
+      <span aria-hidden="true">{locale}</span>
+      <select
+        value={locale}
+        onChange={(event) => {
+          const next = event.target.value;
+          if (next === "tr" || next === "en") setLocale(next);
+        }}
+        aria-label="Language / Dil"
+        className="absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-full opacity-0"
+      >
+        {LANGUAGES.map((language) => (
+          <option key={language.code} value={language.code} disabled={!language.ready}>
+            {language.ready ? language.name : `${language.name} · ${t("yakında")}`}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }

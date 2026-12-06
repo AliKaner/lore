@@ -384,7 +384,7 @@ export default function MyWritingsPage() {
                           title={book.title}
                           kind={book.kind}
                           genre={book.genre}
-                          className="h-44"
+                          className="h-56"
                           style={{ width: spineWidth(book.wordCount ?? 0) }}
                         />
                       </Link>

@@ -6,7 +6,7 @@ import type { Genre, WritingKind } from "@/convex/writingKinds";
 
 // How wide a spine is drawn: fatter for a longer writing.
 export function spineWidth(words: number) {
-  return Math.max(14, Math.min(40, 14 + Math.sqrt(words) * 0.55));
+  return Math.max(34, Math.min(58, 34 + Math.sqrt(words) * 0.5));
 }
 
 // A book as it sits on a shelf: its spine, not its cover — the same
@@ -42,7 +42,7 @@ export default function BookSpine({
     >
       <span aria-hidden="true" className="absolute inset-x-[10%] top-[6%] h-px" style={{ background: swatch.rule, opacity: 0.65 }} />
       <span aria-hidden="true" className="absolute inset-x-[10%] bottom-[6%] h-px" style={{ background: swatch.rule, opacity: 0.65 }} />
-      <p className="max-h-[86%] overflow-hidden whitespace-nowrap px-0.5 text-center font-display text-[11px] leading-none tracking-tight [text-orientation:mixed] [writing-mode:vertical-rl]">
+      <p className="max-h-[86%] overflow-hidden text-ellipsis whitespace-nowrap px-0.5 text-center font-display text-[15px] font-medium leading-none tracking-tight [text-orientation:mixed] [writing-mode:vertical-rl]">
         {title}
       </p>
     </div>

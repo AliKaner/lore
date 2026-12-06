@@ -7,7 +7,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import BookSpine, { spineWidth } from "@/components/BookSpine";
 import { useI18n } from "@/lib/i18n";
 
-const SPINE_HEIGHT = 168;
+const SPINE_HEIGHT = 208;
 const PLANK = 12;
 
 // A writer's open writings standing on a shelf, spine out. Rows wrap, and the

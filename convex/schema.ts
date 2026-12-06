@@ -11,6 +11,9 @@ export default defineSchema({
     bio: v.optional(v.string()),
     avatarStorageId: v.optional(v.id("_storage")),
     wallpaperStorageId: v.optional(v.id("_storage")),
+    // The badges they chose to show on their profile (ids from badges.ts);
+    // unset shows every earned one.
+    featuredBadges: v.optional(v.array(v.string())),
     // The colour theme they picked; follows them to every device.
     theme: v.optional(themeValidator),
     // Daily goals (words written, minutes read) and the device's UTC offset

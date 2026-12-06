@@ -75,3 +75,25 @@ describe("badges and the month's challenge", () => {
     expect((await writer.t.query(api.badges.challenge, { month }))?.target).toBeNull();
   });
 });
+
+describe("badges on show", () => {
+  test("a writer picks which earned badges stand on the profile; unearned and unknown ones are dropped", async () => {
+    const { t, authApi } = setupTest(modules);
+    const writer = await signInAsNewUser(t, authApi);
+    const visitor = await signInAsNewUser(t, authApi);
+    const bookId = await writer.t.mutation(api.books.create, { title: "Kuzey", visibility: "public" });
+    await writer.t.mutation(api.chapters.create, { bookId, title: "Bir", content: doc("bir iki üç dört beş"), status: "published" });
+
+    // Unset: every earned one is on show.
+    expect((await visitor.t.query(api.badges.forUser, { userId: writer.userId }))?.featured).toBeNull();
+
+    await writer.t.mutation(api.badges.setFeatured, { ids: ["firstChapter", "words100k", "nope", "firstChapter"] });
+    const mine = await writer.t.query(api.badges.forUser, { userId: writer.userId });
+    expect(mine?.featured).toEqual(["firstChapter"]);
+    expect((await visitor.t.query(api.badges.forUser, { userId: writer.userId }))?.featured).toEqual(["firstChapter"]);
+
+    // Showing none is a choice too.
+    await writer.t.mutation(api.badges.setFeatured, { ids: [] });
+    expect((await visitor.t.query(api.badges.forUser, { userId: writer.userId }))?.featured).toEqual([]);
+  });
+});

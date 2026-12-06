@@ -35,6 +35,9 @@ export type BadgeId = (typeof BADGES)[number];
 
 const CAP = 1000;
 
+// How many badges a writer can put on show on their profile.
+export const MAX_FEATURED = 6;
+
 type Progress = { have: number; need: number };
 
 // The longest run of consecutive days with words written.
@@ -152,10 +155,29 @@ export const forUser = query({
     if (!user || user.deletedAt !== undefined || user.classicAuthor) return null;
     const progress = await measure(ctx, args.userId);
     const mine = viewerId === args.userId;
-    return {
-      mine,
-      badges: BADGES.map((id) => ({ id, earned: progress[id].have >= progress[id].need, ...progress[id] })).filter((b) => mine || b.earned),
-    };
+    const badges = BADGES.map((id) => ({ id, earned: progress[id].have >= progress[id].need, ...progress[id] })).filter((b) => mine || b.earned);
+    // The ones they chose to show; unset means every earned one is on show.
+    const earnedIds = new Set(badges.filter((b) => b.earned).map((b) => b.id));
+    const featured = user.featuredBadges
+      ? user.featuredBadges.filter((id): id is BadgeId => earnedIds.has(id as BadgeId))
+      : null;
+    return { mine, badges, featured, maxFeatured: MAX_FEATURED };
+  },
+});
+
+// Choose which earned badges stand on the profile, in this order.
+export const setFeatured = mutation({
+  args: { ids: v.array(v.string()) },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const progress = await measure(ctx, userId);
+    const seen = new Set<string>();
+    const ids = args.ids
+      .filter((id): id is BadgeId => (BADGES as readonly string[]).includes(id) && progress[id as BadgeId].have >= progress[id as BadgeId].need)
+      .filter((id) => !seen.has(id) && seen.add(id))
+      .slice(0, MAX_FEATURED);
+    await ctx.db.patch(userId, { featuredBadges: ids });
+    return null;
   },
 });
 

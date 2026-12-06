@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import type { BadgeId } from "@/convex/badges";
@@ -151,15 +152,147 @@ export function BadgeShelf({ userId }: { userId: Id<"users"> }) {
   );
 }
 
-// A quieter badge shelf: just the ones earned, as a stack of overlapping
-// circles (no cards, no locked ones) — for a sidebar, not the main column.
+type BadgeData = NonNullable<FunctionReturnType<typeof api.badges.forUser>>;
+
+// A badge opened up: what it is and how far along you are, and — on your own
+// profile — whether it stands on show there.
+function BadgeDialog({ data, startId, onClose }: { data: BadgeData; startId: BadgeId; onClose: () => void }) {
+  const { t, num } = useI18n();
+  const showToast = useToast();
+  const setFeatured = useMutation(api.badges.setFeatured);
+  const [selected, setSelected] = useState<BadgeId>(startId);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const earnedIds = data.badges.filter((b) => b.earned).map((b) => b.id);
+  const shown: BadgeId[] = data.featured ?? earnedIds.slice(0, data.maxFeatured);
+  const current = data.badges.find((b) => b.id === selected) ?? data.badges[0];
+  if (!current) return null;
+  const info = INFO[current.id];
+  const pinned = shown.includes(current.id);
+  const full = !pinned && shown.length >= data.maxFeatured;
+
+  async function togglePinned() {
+    setBusy(true);
+    try {
+      await setFeatured({ ids: pinned ? shown.filter((id) => id !== current.id) : [...shown, current.id] });
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-ink/45 p-0 sm:items-center sm:p-4" onMouseDown={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("Rozetler")}
+        onMouseDown={(event) => event.stopPropagation()}
+        className="menu-pop max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl border border-border bg-surface p-5 shadow-[0_30px_80px_-30px_rgba(15,25,57,0.6)] sm:max-w-xl sm:rounded-2xl"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="font-display text-2xl">{t("Rozetler")}</h2>
+          <button type="button" onClick={onClose} aria-label={t("Kapat")} className="rounded-full px-2 py-1 text-lg leading-none text-muted hover:bg-accent-soft/60 hover:text-foreground">
+            ×
+          </button>
+        </div>
+
+        <div className="mt-4 flex items-center gap-4 rounded-2xl border border-border bg-background/60 p-4">
+          <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-surface shadow-sm">
+            <BadgeOwl id={current.id} locked={!current.earned} className="h-full w-full" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-xl leading-tight">{t(info.title)}</p>
+            <p className="mt-1 text-sm text-muted">{t(info.text)}</p>
+            {current.earned ? (
+              <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-accent">{t("Kazanıldı")}</p>
+            ) : (
+              <div className="mt-2">
+                <div className="h-1.5 overflow-hidden rounded-full bg-border">
+                  <div className="h-full rounded-full bg-caramel" style={{ width: `${(current.have / current.need) * 100}%` }} />
+                </div>
+                <p className="mt-1 text-xs text-muted tabular-nums">
+                  {num(current.have)} / {num(current.need)}
+                </p>
+              </div>
+            )}
+            {data.mine && current.earned && (
+              <button
+                type="button"
+                disabled={busy || full}
+                onClick={() => void togglePinned()}
+                className={`mt-3 rounded-full px-4 py-1.5 text-sm font-medium transition-colors disabled:opacity-50 ${
+                  pinned ? "border border-border hover:border-border-hover" : "bg-accent text-accent-contrast hover:bg-accent-hover"
+                }`}
+              >
+                {pinned ? t("Profilden kaldır") : t("Profilde göster")}
+              </button>
+            )}
+            {data.mine && full && (
+              <p className="mt-1.5 text-xs text-muted">{t("Profilde en fazla {n} rozet durabilir.", { n: num(data.maxFeatured) })}</p>
+            )}
+          </div>
+        </div>
+
+        {data.mine && (
+          <p className="mt-4 text-xs text-muted">
+            {t("Profilinde duracak rozetleri seç ({n}/{m}). Bir rozete tıklayınca ayrıntısını görürsün.", {
+              n: num(shown.length),
+              m: num(data.maxFeatured),
+            })}
+          </p>
+        )}
+        <ul className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-5">
+          {data.badges.map((b) => (
+            <li key={b.id}>
+              <button
+                type="button"
+                onClick={() => setSelected(b.id)}
+                aria-pressed={selected === b.id}
+                title={t(INFO[b.id].title)}
+                className={`relative flex w-full items-center justify-center overflow-hidden rounded-xl border p-1 transition-colors ${
+                  selected === b.id ? "border-accent bg-accent-soft/50" : b.earned ? "border-caramel/50 bg-caramel-soft/40 hover:border-accent" : "border-border bg-background hover:border-border-hover"
+                }`}
+              >
+                <BadgeOwl id={b.id} locked={!b.earned} className="aspect-square w-full" />
+                {shown.includes(b.id) && (
+                  <span aria-hidden="true" className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-surface" />
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {data.mine && (
+          <p className="mt-4 text-right text-xs">
+            <Link href="/badges" className="font-medium text-accent hover:text-accent-hover">
+              {t("Rozetlerin →")}
+            </Link>
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// A quieter badge shelf: the ones on show, as a stack of overlapping circles
+// — for a sidebar, not the main column. Tap a badge to read about it; on your
+// own profile that is also where you pick which ones stand here.
 export function BadgeStack({ userId }: { userId: Id<"users"> }) {
   const data = useQuery(api.badges.forUser, { userId });
   const { t, num } = useI18n();
+  const [openId, setOpenId] = useState<BadgeId | null>(null);
   if (!data) return null;
   const earned = data.badges.filter((b) => b.earned);
   // Someone else's empty shelf is nothing to show; your own always has a way in.
   if (earned.length === 0 && !data.mine) return null;
+  const shown = data.featured ?? earned.slice(0, data.maxFeatured).map((b) => b.id);
   return (
     <div>
       <p className="mb-3 flex items-baseline justify-between gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
@@ -167,29 +300,46 @@ export function BadgeStack({ userId }: { userId: Id<"users"> }) {
           {t("Rozetler")} <span className="font-normal normal-case tracking-normal text-muted/70">· {num(earned.length)}</span>
         </span>
         {data.mine && (
-          <Link href="/badges" className="font-medium normal-case tracking-normal text-accent hover:text-accent-hover">
-            {t("Rozetlerin →")}
-          </Link>
+          <button
+            type="button"
+            onClick={() => setOpenId((shown[0] ?? data.badges[0]?.id) ?? null)}
+            className="font-medium normal-case tracking-normal text-accent hover:text-accent-hover"
+          >
+            {t("Düzenle")}
+          </button>
         )}
       </p>
-      {earned.length === 0 && <p className="text-sm text-muted">{t("Henüz rozet kazanmadın. Yazdıkça ve okudukça açılır.")}</p>}
+      {shown.length === 0 && (
+        <p className="text-sm text-muted">
+          {earned.length === 0 ? t("Henüz rozet kazanmadın. Yazdıkça ve okudukça açılır.") : t("Profilinde gösterilen rozet yok.")}
+        </p>
+      )}
       <div className="flex flex-wrap">
-        {earned.map((b, i) => {
-          const info = INFO[b.id];
+        {shown.map((id, i) => {
+          const info = INFO[id];
           return (
-            <span
-              key={b.id}
+            <button
+              type="button"
+              key={id}
+              onClick={() => setOpenId(id)}
               title={`${t(info.title)} — ${t(info.text)}`}
-              style={{ zIndex: earned.length - i }}
-              className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-surface bg-caramel-soft shadow-sm transition-transform hover:z-10 hover:-translate-y-1 ${
+              aria-label={t(info.title)}
+              style={{ zIndex: shown.length - i }}
+              className={`flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-surface bg-caramel-soft shadow-sm transition-transform hover:z-10 hover:-translate-y-1 ${
                 i > 0 ? "-ml-3" : ""
               }`}
             >
-              <BadgeOwl id={b.id} className="h-full w-full" />
-            </span>
+              <BadgeOwl id={id} className="h-full w-full" />
+            </button>
           );
         })}
       </div>
+      {data.mine && (
+        <Link href="/badges" className="mt-3 inline-block text-xs font-medium text-accent hover:text-accent-hover">
+          {t("Rozetlerin →")}
+        </Link>
+      )}
+      {openId && <BadgeDialog data={data} startId={openId} onClose={() => setOpenId(null)} />}
     </div>
   );
 }

@@ -57,21 +57,46 @@ function systemScheme() {
 
 // Puts a theme on <html>: data-theme picks the palette, data-scheme drives
 // `dark:` styles. The default theme has no data-theme and follows the system.
-export function applyTheme(id: ThemeId, { fade = false } = {}) {
+export function applyTheme(
+  id: ThemeId,
+  { fade = false, origin }: { fade?: boolean; origin?: { x: number; y: number } } = {},
+) {
   const root = document.documentElement;
   const theme = THEMES.find((t) => t.id === id) ?? THEMES[0];
+  const paint = () => {
+    if (theme.id === DEFAULT_THEME) root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", theme.id);
+    const [bodyFont, displayFont] = fontPair(theme);
+    if (bodyFont) root.style.setProperty("--theme-body-font", bodyFont);
+    else root.style.removeProperty("--theme-body-font");
+    if (displayFont) root.style.setProperty("--theme-display-font", displayFont);
+    else root.style.removeProperty("--theme-display-font");
+    root.setAttribute("data-scheme", theme.scheme === "system" ? systemScheme() : theme.scheme);
+  };
+
+  // A click's point becomes the centre of a wave that floods the new colours
+  // across the page (CSS: ::view-transition-new in globals.css).
+  const wave =
+    origin &&
+    typeof document.startViewTransition === "function" &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (wave) {
+    const radius = Math.hypot(
+      Math.max(origin.x, window.innerWidth - origin.x),
+      Math.max(origin.y, window.innerHeight - origin.y),
+    );
+    root.style.setProperty("--theme-wave-x", `${origin.x}px`);
+    root.style.setProperty("--theme-wave-y", `${origin.y}px`);
+    root.style.setProperty("--theme-wave-radius", `${Math.ceil(radius)}px`);
+    document.startViewTransition(paint);
+    return;
+  }
+
   if (fade) {
     root.classList.add("theme-fade");
     window.setTimeout(() => root.classList.remove("theme-fade"), 400);
   }
-  if (theme.id === DEFAULT_THEME) root.removeAttribute("data-theme");
-  else root.setAttribute("data-theme", theme.id);
-  const [bodyFont, displayFont] = fontPair(theme);
-  if (bodyFont) root.style.setProperty("--theme-body-font", bodyFont);
-  else root.style.removeProperty("--theme-body-font");
-  if (displayFont) root.style.setProperty("--theme-display-font", displayFont);
-  else root.style.removeProperty("--theme-display-font");
-  root.setAttribute("data-scheme", theme.scheme === "system" ? systemScheme() : theme.scheme);
+  paint();
 }
 
 export function storedTheme(): ThemeId {

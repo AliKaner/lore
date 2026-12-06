@@ -27,10 +27,10 @@ function read(): ThemeId {
   return current;
 }
 
-function set(id: ThemeId, fade: boolean) {
+function set(id: ThemeId, fade: boolean, origin?: { x: number; y: number }) {
   current = id;
   storeTheme(id);
-  applyTheme(id, { fade });
+  applyTheme(id, { fade, origin });
   for (const listener of listeners) listener();
 }
 
@@ -43,8 +43,8 @@ export function useTheme() {
   const theme = useSyncExternalStore(subscribe, read, () => DEFAULT_THEME);
   const { isAuthenticated } = useConvexAuth();
   const save = useMutation(api.users.setTheme);
-  function choose(id: ThemeId) {
-    set(id, true);
+  function choose(id: ThemeId, origin?: { x: number; y: number }) {
+    set(id, true, origin);
     if (isAuthenticated) void save({ theme: id }).catch(() => {});
   }
   return [theme, choose] as const;
@@ -168,7 +168,7 @@ export function ThemeButton({ className = "" }: { className?: string }) {
                 role="menuitemradio"
                 aria-checked={option.id === theme}
                 title={t(option.label)}
-                onClick={() => choose(option.id)}
+                onClick={(event) => choose(option.id, { x: event.clientX, y: event.clientY })}
                 className={`relative flex flex-col items-center gap-1 rounded-xl p-1.5 transition-colors ${
                   option.id === theme ? "bg-accent-soft/70" : "hover:bg-accent-soft/40"
                 }`}
@@ -203,7 +203,7 @@ export function ThemeGrid() {
           type="button"
           role="radio"
           aria-checked={option.id === theme}
-          onClick={() => choose(option.id)}
+          onClick={(event) => choose(option.id, { x: event.clientX, y: event.clientY })}
           className={`group flex flex-col gap-2 rounded-2xl border p-2 text-left transition-[border-color,box-shadow] ${
             option.id === theme
               ? "border-accent shadow-[0_0_0_1px_var(--accent)]"

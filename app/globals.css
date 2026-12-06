@@ -522,6 +522,25 @@
   color-scheme: dark;
 }
 
+/* Switching themes by click floods the new colours outward from the click
+   (applyTheme sets the centre and reach). The only view transition we use. */
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-wave 0.7s cubic-bezier(0.4, 0, 0.2, 1) both;
+  mix-blend-mode: normal;
+}
+@keyframes theme-wave {
+  from {
+    clip-path: circle(0px at var(--theme-wave-x, 50%) var(--theme-wave-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--theme-wave-radius, 150%) at var(--theme-wave-x, 50%) var(--theme-wave-y, 50%));
+  }
+}
+
 /* Switching themes fades the colours instead of snapping. */
 :root.theme-fade,
 :root.theme-fade * {

@@ -11,7 +11,7 @@ export default function Owl({
   mode = "idle",
   className = "",
 }: {
-  size?: number;
+  size?: number | string;
   mode?: "idle" | "fly-in";
   className?: string;
 }) {

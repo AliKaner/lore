@@ -10,7 +10,6 @@ import {
 import { api } from "@/convex/_generated/api";
 import BranchField from "@/components/BranchField";
 import Wordmark from "@/components/Wordmark";
-import Owl from "@/components/Owl";
 import { safeNext } from "@/lib/safeNext";
 import { useT } from "@/lib/i18n";
 import { authErrorMessage } from "@/lib/authErrors";
@@ -192,11 +191,10 @@ export default function SignInPage() {
         />
         <div className="grain pointer-events-none absolute inset-0 opacity-[0.16] mix-blend-multiply" />
 
-        <div className="relative flex items-center gap-2.5 px-10 pt-8 xl:px-14">
+        <div className="relative px-10 pt-8 xl:px-14">
           <Link href="/" className="text-2xl">
-            <Wordmark />
+            <Wordmark owlMode={success ? "fly-in" : "idle"} />
           </Link>
-          <Owl size={36} mode={success ? "fly-in" : "idle"} />
         </div>
 
         <div className="relative flex flex-1 items-center justify-center px-10 py-12 xl:px-14">
@@ -218,7 +216,7 @@ export default function SignInPage() {
       <section className="relative flex flex-col px-6 py-8 sm:px-10">
         <div className="flex items-center justify-between">
           <Link href="/" className="text-2xl lg:invisible">
-            <Wordmark />
+            <Wordmark owlMode={success ? "fly-in" : "idle"} />
           </Link>
           <Link href="/" className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
             ← {t("Booktions'ı tanı")}

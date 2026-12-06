@@ -158,12 +158,21 @@ export function BadgeStack({ userId }: { userId: Id<"users"> }) {
   const { t, num } = useI18n();
   if (!data) return null;
   const earned = data.badges.filter((b) => b.earned);
-  if (earned.length === 0) return null;
+  // Someone else's empty shelf is nothing to show; your own always has a way in.
+  if (earned.length === 0 && !data.mine) return null;
   return (
     <div>
-      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-        {t("Rozetler")} <span className="font-normal normal-case tracking-normal text-muted/70">· {num(earned.length)}</span>
+      <p className="mb-3 flex items-baseline justify-between gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+        <span>
+          {t("Rozetler")} <span className="font-normal normal-case tracking-normal text-muted/70">· {num(earned.length)}</span>
+        </span>
+        {data.mine && (
+          <Link href="/badges" className="font-medium normal-case tracking-normal text-accent hover:text-accent-hover">
+            {t("Rozetlerin →")}
+          </Link>
+        )}
       </p>
+      {earned.length === 0 && <p className="text-sm text-muted">{t("Henüz rozet kazanmadın. Yazdıkça ve okudukça açılır.")}</p>}
       <div className="flex flex-wrap">
         {earned.map((b, i) => {
           const info = INFO[b.id];

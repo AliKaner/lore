@@ -26,6 +26,7 @@ export const ACCOUNT: Record<string, Entry> = {
   "Yazar profili": "Writer profile",
   "Duvar kağıdını değiştir": "Change wallpaper",
   "Kitaplık": "Bookshelf",
+  "Henüz rozet kazanmadın. Yazdıkça ve okudukça açılır.": "No badges yet. They unlock as you write and read.",
   "{n} yazı": (v) => String(v.n) === "1" ? `${v.n} writing` : `${v.n} writings`,
   "Yönetici": "Admin",
   "Moderatör": "Moderator",

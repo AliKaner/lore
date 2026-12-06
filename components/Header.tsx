@@ -119,6 +119,9 @@ function UserBadge() {
             <Link role="menuitem" href={`/profile/${me._id}`} onClick={() => setOpen(false)} className={item}>
               {t("Profilim")}
             </Link>
+            <Link role="menuitem" href="/badges" onClick={() => setOpen(false)} className={item}>
+              {t("Rozetlerin")}
+            </Link>
             <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className={item}>
               {t("Hesap")}
             </Link>

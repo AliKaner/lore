@@ -7,6 +7,19 @@ import { SOUNDS, type WritingModes } from "@/lib/writingModes";
 import { useT } from "@/lib/i18n";
 import { usePopupPosition } from "@/lib/popupPosition";
 
+type PrimaryMode = "typewriter" | "focus" | "arcade" | "editorial" | "zen";
+
+const PRIMARY_MODES: { id: PrimaryMode; label: string; hint: string }[] = [
+  { id: "typewriter", label: "Daktilo", hint: "Yazdığın satır ekranda hep aynı yerde durur, yazı yukarı akar." },
+  { id: "focus", label: "Odak", hint: "Yalnızca üzerinde çalıştığın paragraf belirgin kalır." },
+  { id: "arcade", label: "Arcade modu", hint: "Her yeni kelimede +1 kazanırsın; yazı piksel oyun havasına bürünür." },
+  { id: "editorial", label: "Editoryal mod", hint: "Baskı düzenini, bölüm başlangıçlarını ve kitap tipografisini hazırlamaya odaklanır." },
+  { id: "zen", label: "Zen modu", hint: "Araç çubuğunu geri çeker, yazı alanını daraltır ve dikkatini metne bırakır." },
+];
+
+const selectClass =
+  "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-accent";
+
 function Toggle({
   on,
   onChange,
@@ -54,14 +67,24 @@ export default function WritingModeMenu({
   const boxRef = useRef<HTMLDivElement>(null);
   const popupPosition = usePopupPosition(boxRef, open, 352);
   const active = modes.typewriter || modes.focus || modes.arcade || modes.editorial || modes.zen || modes.sound !== "none";
-  const selectPrimary = (mode: "typewriter" | "focus" | "arcade" | "editorial" | "zen", enabled: boolean) => {
+  const primary: PrimaryMode | "none" = PRIMARY_MODES.find((mode) => modes[mode.id])?.id ?? "none";
+  const selectPrimary = (mode: PrimaryMode | "none") => {
     onChange({
-      typewriter: enabled && mode === "typewriter",
-      focus: enabled && mode === "focus",
-      arcade: enabled && mode === "arcade",
-      editorial: enabled && mode === "editorial",
-      zen: enabled && mode === "zen",
+      typewriter: mode === "typewriter",
+      focus: mode === "focus",
+      arcade: mode === "arcade",
+      editorial: mode === "editorial",
+      zen: mode === "zen",
     });
+  };
+  const currentSound = SOUNDS.find((sound) => sound.id === modes.sound) ?? SOUNDS[0];
+  const selectSound = (id: WritingModes["sound"]) => {
+    onChange({ sound: id });
+    preloadSound(id);
+    // A taste of it, so the choice is heard, not guessed.
+    if (id !== "none") {
+      [0, 110, 200, 330].forEach((ms, i) => window.setTimeout(() => playKey(id, i === 2 ? "space" : "char", modes.volume), ms));
+    }
   };
 
   useEffect(() => {
@@ -105,36 +128,24 @@ export default function WritingModeMenu({
         >
           <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Ana yazma modu")}</p>
           <p className="px-2.5 pb-1 text-xs leading-snug text-muted">{t("Daktilo, odak, arcade, editoryal veya zen modlarından yalnızca biri açık olabilir.")}</p>
-          <Toggle
-            on={modes.typewriter}
-            onChange={(enabled) => selectPrimary("typewriter", enabled)}
-            title={t("Daktilo")}
-            hint={t("Yazdığın satır ekranda hep aynı yerde durur, yazı yukarı akar.")}
-          />
-          <Toggle
-            on={modes.focus}
-            onChange={(enabled) => selectPrimary("focus", enabled)}
-            title={t("Odak")}
-            hint={t("Yalnızca üzerinde çalıştığın paragraf belirgin kalır.")}
-          />
-          <Toggle
-            on={modes.arcade}
-            onChange={(enabled) => selectPrimary("arcade", enabled)}
-            title={t("Arcade modu")}
-            hint={t("Her yeni kelimede +1 kazanırsın; yazı piksel oyun havasına bürünür.")}
-          />
-          <Toggle
-            on={modes.editorial}
-            onChange={(enabled) => selectPrimary("editorial", enabled)}
-            title={t("Editoryal mod")}
-            hint={t("Baskı düzenini, bölüm başlangıçlarını ve kitap tipografisini hazırlamaya odaklanır.")}
-          />
-          <Toggle
-            on={modes.zen}
-            onChange={(enabled) => selectPrimary("zen", enabled)}
-            title={t("Zen modu")}
-            hint={t("Araç çubuğunu geri çeker, yazı alanını daraltır ve dikkatini metne bırakır.")}
-          />
+          <div className="px-2.5 pb-2">
+            <select
+              value={primary}
+              onChange={(event) => selectPrimary(event.target.value as PrimaryMode | "none")}
+              aria-label={t("Ana yazma modu")}
+              className={selectClass}
+            >
+              <option value="none">{t("Yok")}</option>
+              {PRIMARY_MODES.map((mode) => (
+                <option key={mode.id} value={mode.id}>
+                  {t(mode.label)}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1.5 text-xs leading-snug text-muted">
+              {primary === "none" ? "" : t(PRIMARY_MODES.find((mode) => mode.id === primary)!.hint)}
+            </p>
+          </div>
           <div className="my-1.5 h-px bg-border" />
           <p className="px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Yazı yardımcıları")}</p>
           <Toggle
@@ -157,39 +168,20 @@ export default function WritingModeMenu({
           />
           <div className="my-1.5 h-px bg-border" />
           <p className="px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Yazma sesi")}</p>
-          <div role="radiogroup" aria-label={t("Yazma sesi")}>
-            {SOUNDS.map((sound) => (
-              <button
-                key={sound.id}
-                type="button"
-                role="radio"
-                aria-checked={modes.sound === sound.id}
-                title={t(sound.hint)}
-                onPointerEnter={() => preloadSound(sound.id)}
-                onFocus={() => preloadSound(sound.id)}
-                onClick={() => {
-                  onChange({ sound: sound.id });
-                  // A taste of it, so the choice is heard, not guessed.
-                  if (sound.id !== "none") {
-                    [0, 110, 200, 330].forEach((ms, i) =>
-                      window.setTimeout(() => playKey(sound.id, i === 2 ? "space" : "char", modes.volume), ms),
-                    );
-                  }
-                }}
-                className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm transition-colors ${
-                  modes.sound === sound.id ? "bg-accent-soft/70 ring-1 ring-accent/30" : "hover:bg-accent-soft/40"
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`h-3.5 w-3.5 shrink-0 rounded-full border ${
-                    modes.sound === sound.id ? "border-[5px] border-accent" : "border-border-hover"
-                  }`}
-                />
-                <span className="flex-1">{t(sound.label)}</span>
-                <span className="truncate text-[11px] text-muted">{t(sound.hint)}</span>
-              </button>
-            ))}
+          <div className="px-2.5 pb-1">
+            <select
+              value={modes.sound}
+              onChange={(event) => selectSound(event.target.value as WritingModes["sound"])}
+              aria-label={t("Yazma sesi")}
+              className={selectClass}
+            >
+              {SOUNDS.map((sound) => (
+                <option key={sound.id} value={sound.id}>
+                  {t(sound.label)}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1.5 text-xs leading-snug text-muted">{t(currentSound.hint)}</p>
           </div>
           {modes.sound !== "none" && (
             <label className="flex items-center gap-3 px-2.5 pb-2 pt-3 text-xs text-muted">

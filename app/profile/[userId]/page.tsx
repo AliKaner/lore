@@ -10,7 +10,8 @@ import ProfileShelf from "@/components/ProfileShelf";
 import StoredImage from "@/components/StoredImage";
 import ClassicShelf from "@/components/ClassicShelf";
 import FollowButton from "@/components/FollowButton";
-import { BadgeStack } from "@/components/Badges";
+import { BadgeStack, ChallengeCard } from "@/components/Badges";
+import WritingActivity from "@/components/WritingActivity";
 import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
@@ -234,6 +235,9 @@ export default function ProfilePage({
                       </section>
                     )}
 
+                    {/* Your own year of writing and the month's challenge live here, on your profile. */}
+                    {isOwnProfile && <WritingActivity />}
+
                     <section className="rounded-2xl border border-border bg-surface p-5">
                       <div className="mb-3 flex items-center justify-between gap-3">
                         <h2 className="font-display text-2xl">{t("Hakkında")}</h2>
@@ -281,6 +285,8 @@ export default function ProfilePage({
                     </section>
 
                     <ProfileShelf userId={profile._id} />
+
+                    {isOwnProfile && <ChallengeCard />}
 
                     <ProfileQuotes userId={profile._id} />
                   </div>

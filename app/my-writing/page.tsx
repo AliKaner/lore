@@ -2,7 +2,6 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import WritingActivity from "@/components/WritingActivity";
 import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
@@ -17,7 +16,7 @@ import { useI18n } from "@/lib/i18n";
 import type { KindConfig } from "@/lib/writingKinds";
 import { GoalsCard } from "@/components/Goals";
 import Drafts from "@/components/Drafts";
-import { ChallengeCard, NewBadgeToaster } from "@/components/Badges";
+import { NewBadgeToaster } from "@/components/Badges";
 import { LayoutGrid, Rows3 } from "lucide-react";
 
 // Which view "Diğer yazıların" uses, remembered on this device.
@@ -261,7 +260,7 @@ export default function MyWritingsPage() {
   const shownRest = rest.filter((book) => book.title.toLocaleLowerCase().includes(bookFilter.trim().toLocaleLowerCase()));
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           {me && (
@@ -276,18 +275,8 @@ export default function MyWritingsPage() {
             </p>
           )}
         </div>
-        {me && (
-          <div className="flex flex-col items-end gap-2">
-            <Link href="/new" className={`${buttonPrimary} rounded-full px-5`}>
-              {t("+ Yeni yazı")}
-            </Link>
-            <TrashLink />
-          </div>
-        )}
+        {me && <TrashLink />}
       </div>
-
-      {/* A year of writing first; on an empty desk the first step is a writing. */}
-      {me && books && books.length > 0 && <WritingActivity />}
 
       {me === undefined ? (
         <Loading />
@@ -312,11 +301,15 @@ export default function MyWritingsPage() {
         </EmptyState>
       ) : (
         <>
-          <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+          {/* The desk uses the width: what you are writing on the left, the day's goals in a column on the right. */}
+          <div className="mt-8 grid gap-x-8 gap-y-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
             {first && <ContinueCard book={first} now={now} />}
-            <GoalsCard stacked />
-          </div>
-          <ChallengeCard />
+            <div className="xl:col-start-2 xl:row-span-2 xl:row-start-1">
+              <div className="xl:sticky xl:top-6">
+                <GoalsCard stacked />
+              </div>
+            </div>
+            <div className="min-w-0 xl:col-start-1">
           {me && <NewBadgeToaster userId={me._id} />}
           <Drafts skip={first?.lastChapter?._id} />
           {rest.length > 0 && (
@@ -398,6 +391,8 @@ export default function MyWritingsPage() {
           <p className="mt-8 text-center text-xs text-muted">
             {t("Bir yazıyı okutmak için sayfasındaki “Paylaş” düğmesiyle bağlantısını gönder.")}
           </p>
+            </div>
+          </div>
         </>
       )}
 

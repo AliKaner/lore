@@ -9,6 +9,7 @@ import { Authenticated, AuthLoading, Unauthenticated, useConvexAuth } from "conv
 import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "@/convex/_generated/api";
 import { levelInfo } from "@/lib/levels";
+import { buttonPrimary } from "@/lib/ui";
 import { useCommunityOpen } from "@/lib/community";
 import Wordmark from "@/components/Wordmark";
 import StoredImage from "@/components/StoredImage";
@@ -26,7 +27,6 @@ function NavLinks() {
   return (
     <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
       <Link href="/my-writing">{t("Yazılarım")}</Link>
-      <Link href="/new">{t("Yeni yazı")}</Link>
       <Link href="/world">{t("Evren")}</Link>
       <Link href="/books">{t("Kitaplar")}</Link>
       <Link href="/following">{t("Takip")}</Link>
@@ -180,6 +180,9 @@ export default function Header() {
           )}
         </Unauthenticated>
         <Authenticated>
+          <Link href="/new" className={`${buttonPrimary} ml-1 rounded-full px-4 py-1.5 text-sm`}>
+            {t("+ Yeni yazı")}
+          </Link>
           <UserBadge />
         </Authenticated>
       </div>

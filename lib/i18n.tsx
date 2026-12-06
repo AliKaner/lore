@@ -61,25 +61,36 @@ export function useT() {
   return useI18n().t;
 }
 
-// Language switch: two letters, for headers and the sign-in page.
+// Languages the site is, or will be, offered in. Each is written in its own
+// language; the ones not yet translated show in the list but can't be chosen.
+const LANGUAGES: { code: string; name: string; ready: boolean }[] = [
+  { code: "tr", name: "Türkçe", ready: true },
+  { code: "en", name: "English", ready: true },
+  { code: "fr", name: "Français", ready: false },
+  { code: "it", name: "Italiano", ready: false },
+  { code: "es", name: "Español", ready: false },
+  { code: "ru", name: "Русский", ready: false },
+  { code: "zh", name: "中文", ready: false },
+];
+
+// Language picker, for headers and the sign-in page.
 export function LanguageSwitch({ className = "" }: { className?: string }) {
-  const { locale, setLocale } = useI18n();
+  const { locale, setLocale, t } = useI18n();
   return (
-    <div role="radiogroup" aria-label="Language / Dil" className={`inline-flex rounded-full border border-border p-0.5 text-[11px] font-semibold ${className}`}>
-      {(["tr", "en"] as const).map((option) => (
-        <button
-          key={option}
-          type="button"
-          role="radio"
-          aria-checked={locale === option}
-          onClick={() => setLocale(option)}
-          className={`rounded-full px-2 py-0.5 uppercase tracking-wide transition-colors ${
-            locale === option ? "bg-accent text-accent-contrast" : "text-muted hover:text-foreground"
-          }`}
-        >
-          {option}
-        </button>
+    <select
+      value={locale}
+      onChange={(event) => {
+        const next = event.target.value;
+        if (next === "tr" || next === "en") setLocale(next);
+      }}
+      aria-label="Language / Dil"
+      className={`h-8 cursor-pointer rounded-full border border-border bg-transparent px-2.5 text-xs font-medium text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent ${className}`}
+    >
+      {LANGUAGES.map((language) => (
+        <option key={language.code} value={language.code} disabled={!language.ready}>
+          {language.ready ? language.name : `${language.name} · ${t("yakında")}`}
+        </option>
       ))}
-    </div>
+    </select>
   );
 }

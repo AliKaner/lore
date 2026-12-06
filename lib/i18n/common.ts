@@ -174,6 +174,7 @@ export const COMMON: Record<string, Entry> = {
   "Klasikler": "Classics",
   "Telif süresi dolmuş kitaplar, bölüm bölüm. Ücretsiz oku; istediğin bölümden kendi dalını aç ve hikâyeyi sen devam ettir.": "Books whose copyright has run out, chapter by chapter. Read them free; open your own branch from any chapter and carry the story on.",
   "Dil": "Language",
+  "yakında": "coming soon",
   "Hepsi": "All",
   "Bu rafta henüz kitap yok.": "No books on this shelf yet.",
   "{n} bölüm": (v) => `${v.n} ${String(v.n) === "1" ? "chapter" : "chapters"}`,

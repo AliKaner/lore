@@ -13,6 +13,7 @@ import {
   type ThemeId,
 } from "@/lib/themes";
 import ThemeIcon from "@/components/ThemeIcons";
+import { OwlFrame, owlThemeStyle, type FrameName } from "@/components/Owl";
 import { Check } from "lucide-react";
 import { usePopupPosition } from "@/lib/popupPosition";
 import { useT } from "@/lib/i18n";
@@ -83,7 +84,7 @@ export function ThemeSync() {
 /* ---------- Pieces ---------- */
 
 // The theme's drawing on its own page colour.
-function Swatch({ theme, size = "sm" }: { theme: Theme; size?: "sm" | "lg" }) {
+function Swatch({ theme, size = "sm", frame = "idle" }: { theme: Theme; size?: "sm" | "lg"; frame?: FrameName }) {
   const [page, accent, highlight] = theme.swatch;
   if (size === "sm") {
     return (
@@ -107,7 +108,13 @@ function Swatch({ theme, size = "sm" }: { theme: Theme; size?: "sm" | "lg" }) {
         style={{ background: highlight }}
       />
       <span className="absolute -left-4 -top-4 h-12 w-12 rounded-full opacity-15" style={{ background: accent }} />
-      <ThemeIcon id={theme.id} className="relative h-14 w-14 drop-shadow-[0_6px_10px_rgba(0,0,0,0.12)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" />
+      {/* Each theme shows its own owl, in that theme's colours. */}
+      <OwlFrame
+        frame={frame}
+        crop
+        style={owlThemeStyle(theme.swatch, theme.scheme)}
+        className="relative h-[4.75rem] w-[3.4rem] drop-shadow-[0_6px_10px_rgba(0,0,0,0.12)]"
+      />
       <span className="absolute bottom-2 left-2 flex gap-1">
         <span className="h-2 w-2 rounded-full" style={{ background: accent }} />
         <span className="h-2 w-2 rounded-full" style={{ background: highlight }} />
@@ -195,6 +202,14 @@ export function ThemeButton({ className = "" }: { className?: string }) {
 export function ThemeGrid() {
   const [theme, choose] = useTheme();
   const t = useT();
+  // The owls react: happy under the pointer, cheering for the one just chosen.
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [cheering, setCheering] = useState<string | null>(null);
+  useEffect(() => {
+    if (!cheering) return;
+    const id = window.setTimeout(() => setCheering(null), 900);
+    return () => window.clearTimeout(id);
+  }, [cheering]);
   return (
     <div role="radiogroup" aria-label="Renk teması" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {THEMES.map((option) => (
@@ -203,14 +218,25 @@ export function ThemeGrid() {
           type="button"
           role="radio"
           aria-checked={option.id === theme}
-          onClick={(event) => choose(option.id, { x: event.clientX, y: event.clientY })}
+          onClick={(event) => {
+            choose(option.id, { x: event.clientX, y: event.clientY });
+            setCheering(option.id);
+          }}
+          onMouseEnter={() => setHovered(option.id)}
+          onMouseLeave={() => setHovered(null)}
+          onFocus={() => setHovered(option.id)}
+          onBlur={() => setHovered(null)}
           className={`group flex flex-col gap-2 rounded-2xl border p-2 text-left transition-[border-color,box-shadow] ${
             option.id === theme
               ? "border-accent shadow-[0_0_0_1px_var(--accent)]"
               : "border-border hover:border-border-hover"
           }`}
         >
-          <Swatch theme={option} size="lg" />
+          <Swatch
+            theme={option}
+            size="lg"
+            frame={cheering === option.id ? "celebrate" : hovered === option.id ? "happy" : "idle"}
+          />
           <span className="flex items-center justify-between px-1 pb-0.5 text-sm">
             <span className={option.id === theme ? "font-medium" : ""}>{t(option.label)}</span>
             <span className="text-xs text-muted">

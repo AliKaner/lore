@@ -230,6 +230,35 @@ export function OwlFrame({
   );
 }
 
+// The owl's colours for a theme other than the active one (the theme picker
+// shows each theme's own owl): derived from the theme's swatch — page,
+// accent, highlight — the same way .owl-svg derives them from the tokens.
+export function owlThemeStyle(swatch: [string, string, string], scheme: "light" | "dark" | "system"): CSSProperties {
+  const [page, accent, highlight] = swatch;
+  const dark = scheme === "dark";
+  const mix = (a: string, pct: number, b: string) => `color-mix(in srgb, ${a} ${pct}%, ${b})`;
+  const vars = dark
+    ? {
+        "--owl-body": mix(page, 74, "#fff"),
+        "--owl-wing": mix(page, 82, "#000"),
+        "--owl-face": mix(highlight, 16, "#fff"),
+        "--owl-accent": accent,
+        "--owl-eye": page,
+        "--owl-book": mix(page, 82, "#000"),
+        "--owl-ribbon": accent,
+      }
+    : {
+        "--owl-body": accent,
+        "--owl-wing": mix(accent, 78, "#000"),
+        "--owl-face": page,
+        "--owl-accent": highlight,
+        "--owl-eye": mix(accent, 45, "#000"),
+        "--owl-book": mix(accent, 78, "#000"),
+        "--owl-ribbon": highlight,
+      };
+  return vars as CSSProperties;
+}
+
 // The owl that lives in the wordmark's slot: perched, blinking now and then.
 export default function Owl({ className = "" }: { className?: string }) {
   return <OwlFrame frame="idle" crop blink className={className} />;

@@ -1,50 +1,236 @@
-"use client";
+import { useId, type CSSProperties } from "react";
 
-import { useEffect, useState } from "react";
+// The Booktions mascot, drawn inline so its colours follow the active theme:
+// every part is painted through the --owl-* variables set in globals.css
+// (.owl-svg), which are fed from the theme tokens. One parametric drawing
+// covers all of the design kit's frames (idle … side-b).
 
-// The desk's mascot: a small owl in the theme's own accent/caramel, so it
-// recolors with every palette the same way the wordmark's dot does. Idle,
-// it just perches (reusing .anim-float/.anim-blink); mode="fly-in" has it
-// land once, for the moment right after signing in.
-export default function Owl({
-  size = 36,
-  mode = "idle",
-  className = "",
-}: {
-  size?: number | string;
-  mode?: "idle" | "fly-in";
-  className?: string;
+export type FrameName =
+  | "idle"
+  | "blink"
+  | "talk"
+  | "explain"
+  | "point"
+  | "think"
+  | "read"
+  | "happy"
+  | "surprised"
+  | "wink"
+  | "wave-a"
+  | "wave-b"
+  | "celebrate"
+  | "fly-a"
+  | "fly-b"
+  | "side-a"
+  | "side-b";
+
+type Eye = "open" | "closed" | "happy" | "wide";
+// x, y, rotation (deg), scale
+type Wing = [number, number, number, number];
+type Spec = {
+  l?: Eye;
+  r?: Eye;
+  look?: [number, number];
+  hl?: [number, number];
+  mouth?: "talk" | "o";
+  wl?: Wing;
+  wr?: Wing;
+  behind?: boolean;
+  lift?: number;
+  side?: boolean;
+};
+
+const REST_L: Wing = [50, 128, 0, 1];
+const REST_R: Wing = [150, 128, 0, 1];
+const UP_L: Wing = [46, 138, -145, 0.95];
+const UP_R: Wing = [154, 138, -145, 0.95];
+const FLAP_L: Wing = [48, 136, -35, 0.95];
+const FLAP_R: Wing = [152, 136, -35, 0.95];
+
+const SPECS: Record<FrameName, Spec> = {
+  idle: {},
+  blink: { l: "closed", r: "closed" },
+  talk: { mouth: "talk" },
+  explain: { mouth: "talk", wr: UP_R },
+  point: { look: [4, 0], wr: [154, 138, -98, 0.82] },
+  think: { look: [5, -8] },
+  read: { look: [0, 8] },
+  happy: { l: "happy", r: "happy", mouth: "talk" },
+  surprised: { l: "wide", r: "wide", mouth: "o" },
+  wink: { l: "open", r: "happy", mouth: "talk" },
+  "wave-a": { wr: [154, 138, -110, 0.95] },
+  "wave-b": { wr: [154, 138, -150, 0.95] },
+  celebrate: { l: "happy", r: "happy", mouth: "talk", wl: UP_L, wr: UP_R, lift: -14 },
+  "fly-a": { behind: true, wl: UP_L, wr: UP_R },
+  "fly-b": { wl: FLAP_L, wr: FLAP_R },
+  "side-a": { behind: true, side: true, wl: UP_L, wr: [154, 138, -145, 0.62] },
+  "side-b": { side: true, wl: FLAP_L, wr: [152, 136, -35, 0.62] },
+};
+
+const BODY = "M100 32 C140 32 158 58 157 90 C166 126 162 168 140 192 Q100 212 60 192 C38 168 34 126 43 90 C42 58 60 32 100 32 Z";
+const FACE = "M100 80 C88 63 57 61 47.5 81 C40 101 58 125 100 143 C142 125 160 101 152.5 81 C143 61 112 63 100 80 Z";
+const WING = "M-11 0 C-15 20 -12 44 -1 58 C3 63 9 61 11 54 C16 36 15 16 11 2 C7 -6 -7 -6 -11 0 Z";
+const BEAK_CLOSED = "M95 121 Q100 119.4 105 121 L101.2 130.5 Q100 132.6 98.8 130.5 Z";
+const BEAK_TALK = "M95 118.6 Q100 117 105 118.6 L101.2 126.4 Q100 128.4 98.8 126.4 Z";
+const BEAK_O = "M95 118.6 Q100 117 105 118.6 L101.2 125.4 Q100 127.4 98.8 125.4 Z";
+const MOUTH = "M96.5 126 Q100 124.5 103.5 126 Q103 132.5 100 133 Q97 132.5 96.5 126 Z";
+
+const FRAME_VIEWBOX = "-6 12 212 222";
+// The same drawing with the empty margin trimmed, for the wordmark's slot.
+const CROP_VIEWBOX = "34 28 132 186";
+
+function wingTransform(w: Wing, left: boolean) {
+  const [x, y, rot, scale] = w;
+  return `translate(${x} ${y})${left ? " scale(-1 1)" : ""}${rot ? ` rotate(${rot})` : ""} scale(${scale})`;
+}
+
+function EyeShape({ kind, cx, cy, dx, dy, hl }: {
+  kind: Eye;
+  cx: number;
+  cy: number;
+  dx: number;
+  dy: number;
+  hl: [number, number];
 }) {
-  const [landed, setLanded] = useState(mode !== "fly-in");
-
-  useEffect(() => {
-    if (mode !== "fly-in") return;
-    const timer = window.setTimeout(() => setLanded(true), 900);
-    return () => window.clearTimeout(timer);
-  }, [mode]);
-
-  const flying = mode === "fly-in" && !landed;
-
+  if (kind === "closed") {
+    return (
+      <path
+        className="o-eye-s"
+        d={`M${cx - 12} ${cy + 1} Q${cx} ${cy + 8} ${cx + 12} ${cy + 1}`}
+        fill="none"
+        strokeWidth={5}
+        strokeLinecap="round"
+      />
+    );
+  }
+  if (kind === "happy") {
+    return (
+      <path
+        className="o-eye-s"
+        d={`M${cx - 12} ${cy + 5} Q${cx} ${cy - 9} ${cx + 12} ${cy + 5}`}
+        fill="none"
+        strokeWidth={5}
+        strokeLinecap="round"
+      />
+    );
+  }
+  const wide = kind === "wide";
+  const r = wide ? 7 : 11;
+  const hr = wide ? 2.29 : 3.6;
+  const off = wide ? 2.42 : 3.8;
   return (
-    <span
-      aria-hidden="true"
-      className={`inline-block shrink-0 ${flying ? "owl-fly-in" : "anim-float"} ${className}`}
-      style={{ width: size, height: size }}
-    >
-      <svg viewBox="0 0 100 100" width="100%" height="100%">
-        <ellipse className={flying ? "owl-wing" : ""} cx="21" cy="60" rx="11" ry="17" fill="var(--accent)" />
-        <ellipse className={flying ? "owl-wing" : ""} cx="79" cy="60" rx="11" ry="17" fill="var(--accent)" />
-        <ellipse cx="50" cy="56" rx="34" ry="38" fill="var(--accent)" />
-        <path d="M24 30 L34 14 L40 32 Z" fill="var(--accent)" />
-        <path d="M76 30 L66 14 L60 32 Z" fill="var(--accent)" />
-        <ellipse cx="50" cy="78" rx="16" ry="14" fill="var(--surface)" />
-        <rect x="45" y="44" width="10" height="6" rx="3" fill="var(--caramel)" />
-        <circle cx="35" cy="46" r="14" fill="var(--surface)" stroke="var(--caramel)" strokeWidth="5" />
-        <circle cx="65" cy="46" r="14" fill="var(--surface)" stroke="var(--caramel)" strokeWidth="5" />
-        <circle className="anim-blink" cx="35" cy="46" r="5" fill="var(--foreground)" />
-        <circle className="anim-blink" cx="65" cy="46" r="5" fill="var(--foreground)" />
-        <path d="M46 56 L54 56 L50 64 Z" fill="var(--caramel-strong)" />
-      </svg>
-    </span>
+    <>
+      <circle className="o-eye" cx={cx + dx} cy={cy + dy} r={r} />
+      <circle className="o-highlight" cx={cx + hl[0] + off} cy={cy + hl[1] - off} r={hr} />
+    </>
   );
+}
+
+export function OwlFrame({
+  frame = "idle",
+  book = false,
+  crop = false,
+  blink = false,
+  className = "",
+  style,
+}: {
+  frame?: FrameName;
+  // The sapphire book the intro's owl sits on (the other frames perch bare).
+  book?: boolean;
+  // Trim the margin so the owl fills its box (used inline with text).
+  crop?: boolean;
+  // Loop a slow CSS blink; for owls that stay put (the logo).
+  blink?: boolean;
+  className?: string;
+  style?: CSSProperties;
+}) {
+  const clipId = useId();
+  const spec = SPECS[frame];
+  const look = spec.look ?? (spec.side ? [-7, 1] : [0, 0]);
+  const hl = spec.hl ?? (spec.side ? [0, 0] : look);
+  const l = spec.l ?? "open";
+  const r = spec.r ?? "open";
+  const wl = spec.wl ?? REST_L;
+  const wr = spec.wr ?? REST_R;
+  const wings = (
+    <>
+      <g transform={wingTransform(wl, true)}>
+        <path className="o-wing" d={WING} />
+      </g>
+      <g transform={wingTransform(wr, false)}>
+        <path className="o-wing" d={WING} />
+      </g>
+    </>
+  );
+  const beak =
+    spec.mouth === "talk" ? (
+      <>
+        <path className="o-eye" d={MOUTH} />
+        <path className="o-accent" d={BEAK_TALK} />
+      </>
+    ) : spec.mouth === "o" ? (
+      <>
+        <ellipse className="o-eye" cx={100} cy={129} rx={4.2} ry={5.4} />
+        <path className="o-accent" d={BEAK_O} />
+      </>
+    ) : (
+      <path className="o-accent" d={BEAK_CLOSED} transform={spec.side ? "translate(-4 0)" : undefined} />
+    );
+  return (
+    <svg
+      viewBox={crop ? CROP_VIEWBOX : FRAME_VIEWBOX}
+      className={`owl-svg ${blink ? "owl-blink" : ""} ${className}`}
+      style={style}
+      aria-hidden="true"
+      focusable="false"
+    >
+      {book && (
+        <g>
+          <rect className="o-book" x={38} y={201} width={124} height={12} rx={4} />
+          <path className="o-ribbon" d="M134 209 H141 V226 L137.5 222.5 L134 226 Z" />
+        </g>
+      )}
+      <g transform={spec.lift ? `translate(0 ${spec.lift})` : undefined}>
+        <g>
+          <rect className="o-accent" x={76} y={193} width={16} height={10} rx={5} />
+          <rect className="o-accent" x={108} y={193} width={16} height={10} rx={5} />
+        </g>
+        {spec.behind && wings}
+        <path className="o-body" d={BODY} />
+        <clipPath id={clipId}>
+          <path d={BODY} />
+        </clipPath>
+        <g clipPath={`url(#${clipId})`}>
+          <ellipse className="o-face" cx={100} cy={186} rx={33} ry={32} />
+        </g>
+        {!spec.behind && wings}
+        <path className="o-face" d={FACE} />
+        <g transform="translate(49.16 76.22) scale(.82)">
+          <circle className="o-face" cx={29} cy={29} r={24.7} />
+          <circle className="o-face" cx={95} cy={29} r={24.7} />
+          <g className={blink ? "owl-eyes-open" : undefined}>
+            <EyeShape kind={l} cx={31} cy={31} dx={look[0]} dy={look[1]} hl={hl} />
+            <EyeShape kind={r} cx={93} cy={31} dx={look[0]} dy={look[1]} hl={hl} />
+          </g>
+          {blink && (
+            <g className="owl-eyes-closed">
+              <EyeShape kind="closed" cx={31} cy={31} dx={0} dy={0} hl={[0, 0]} />
+              <EyeShape kind="closed" cx={93} cy={31} dx={0} dy={0} hl={[0, 0]} />
+            </g>
+          )}
+          <g fill="none" strokeWidth={8.4}>
+            <circle className="o-accent-s" cx={29} cy={29} r={24.7} />
+            <circle className="o-accent-s" cx={95} cy={29} r={24.7} />
+            <path className="o-accent-s" d="M52.6 24 Q62 15.5 71.4 24" strokeWidth={6.4} strokeLinecap="round" />
+          </g>
+        </g>
+        {beak}
+      </g>
+    </svg>
+  );
+}
+
+// The owl that lives in the wordmark's slot: perched, blinking now and then.
+export default function Owl({ className = "" }: { className?: string }) {
+  return <OwlFrame frame="idle" crop blink className={className} />;
 }

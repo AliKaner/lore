@@ -1,22 +1,48 @@
 import Owl from "@/components/Owl";
 
+// The logo: the owl perched in its slot, then "B", the amber glasses standing
+// in for the "oo", and "ktions". `owl` says where the mascot is:
+//   shown    – perched in the slot (the default everywhere);
+//   away     – out flying: the slot is closed;
+//   opening  – the slot is open and waiting for the owl to land;
+//   landing  – the owl has just arrived and settles.
+export type OwlState = "shown" | "away" | "opening" | "landing";
+
 export default function Wordmark({
   className = "",
-  owlMode = "idle",
+  owl = "shown",
 }: {
   className?: string;
-  owlMode?: "idle" | "fly-in";
+  owl?: OwlState;
 }) {
+  const closed = owl === "away";
   return (
-    <span className={`brand inline-flex items-baseline gap-[0.3em] ${className}`}>
-      <span className="inline-flex items-baseline">
-        Booktions
-        <span
-          aria-hidden="true"
-          className="ml-[0.14em] inline-block size-[0.17em] rotate-45 bg-caramel"
-        />
+    <span role="img" aria-label="Booktions" className={`brand inline-flex items-center ${className}`}>
+      <span
+        data-owl-slot
+        aria-hidden="true"
+        className={`relative inline-block h-[1.12em] shrink-0 -translate-y-[0.04em] transition-[width,margin] duration-[350ms] ease-out ${
+          closed ? "mr-0 w-0" : "mr-[0.22em] w-[0.8em]"
+        } ${owl === "away" || owl === "opening" ? "opacity-0" : ""} ${owl === "landing" ? "owl-land" : ""}`}
+      >
+        <Owl className="absolute inset-0 size-full" />
       </span>
-      <Owl size="1.15em" mode={owlMode} className="relative top-[0.1em] self-center" />
+      <span aria-hidden="true" className="inline-flex items-baseline">
+        B
+        <svg
+          viewBox="0 0 124 58"
+          className="mx-[0.02em] inline-block h-[0.44em] w-[0.94em]"
+          style={{ verticalAlign: "-0.02em" }}
+          focusable="false"
+        >
+          <g fill="none" stroke="var(--caramel)" strokeWidth={8.4}>
+            <circle cx={29} cy={29} r={24.7} />
+            <circle cx={95} cy={29} r={24.7} />
+            <path d="M52.6 24 Q62 15.5 71.4 24" strokeWidth={6.4} strokeLinecap="round" />
+          </g>
+        </svg>
+        ktions
+      </span>
     </span>
   );
 }

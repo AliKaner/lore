@@ -679,39 +679,71 @@ h1, h2, h3 {
   }
 }
 
-/* The owl mascot's one-time landing, right after signing in. */
-@keyframes owl-fly-in {
-  0% {
-    opacity: 0;
-    transform: translate(14px, 46px) scale(0.82) rotate(-12deg);
-  }
-  55% {
-    opacity: 1;
-    transform: translate(-4px, -6px) scale(1.05) rotate(6deg);
-  }
-  80% {
-    transform: translate(2px, 2px) scale(0.98) rotate(-3deg);
-  }
-  100% {
-    transform: translate(0, 0) scale(1) rotate(0deg);
-  }
+/* ---------- The owl mascot (components/Owl.tsx) ----------
+   Painted entirely from theme tokens, so it recolors with every palette:
+   light themes get an accent body on the page colour, dark themes a lifted
+   surface body with a light face. */
+.owl-svg {
+  --owl-body: var(--accent);
+  --owl-wing: color-mix(in srgb, var(--accent) 78%, #000);
+  --owl-face: var(--background);
+  --owl-accent: var(--caramel);
+  --owl-eye: color-mix(in srgb, var(--accent) 45%, #000);
+  --owl-highlight: #fff;
+  --owl-book: color-mix(in srgb, var(--accent) 78%, #000);
+  --owl-ribbon: var(--caramel);
+  overflow: visible;
 }
-.owl-fly-in {
-  animation: owl-fly-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+:root[data-scheme="dark"] .owl-svg {
+  --owl-body: color-mix(in srgb, var(--surface) 85%, var(--foreground));
+  --owl-wing: color-mix(in srgb, var(--surface) 70%, #000);
+  --owl-face: var(--foreground);
+  --owl-accent: var(--accent);
+  --owl-eye: var(--background);
+  --owl-book: color-mix(in srgb, var(--surface) 70%, #000);
+  --owl-ribbon: var(--accent);
 }
-@keyframes owl-wing-flap {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(-32deg);
-  }
+.owl-svg .o-body { fill: var(--owl-body); }
+.owl-svg .o-wing { fill: var(--owl-wing); }
+.owl-svg .o-face { fill: var(--owl-face); }
+.owl-svg .o-accent { fill: var(--owl-accent); }
+.owl-svg .o-accent-s { stroke: var(--owl-accent); }
+.owl-svg .o-eye { fill: var(--owl-eye); }
+.owl-svg .o-eye-s { stroke: var(--owl-eye); }
+.owl-svg .o-highlight { fill: var(--owl-highlight); }
+.owl-svg .o-book { fill: var(--owl-book); }
+.owl-svg .o-ribbon { fill: var(--owl-ribbon); }
+
+/* An owl that stays put blinks now and then: the open eyes give way to the
+   closed ones for a moment. */
+@keyframes owl-eyes-open {
+  0%, 93%, 97%, 100% { opacity: 1; }
+  94%, 96% { opacity: 0; }
 }
-.owl-wing {
-  transform-origin: 50% 15%;
-  animation: owl-wing-flap 0.22s ease-in-out infinite;
+@keyframes owl-eyes-closed {
+  0%, 93%, 97%, 100% { opacity: 0; }
+  94%, 96% { opacity: 1; }
 }
+.owl-blink .owl-eyes-open { animation: owl-eyes-open 5.6s linear infinite; }
+.owl-blink .owl-eyes-closed { opacity: 0; animation: owl-eyes-closed 5.6s linear infinite; }
+
+/* Arriving on a perch: a small squash and settle. */
+@keyframes owl-land {
+  0% { transform: scale(1.08, 0.86); }
+  45% { transform: scale(0.97, 1.05); }
+  100% { transform: scale(1, 1); }
+}
+.owl-land { transform-origin: 50% 86%; animation: owl-land 0.4s ease-out both; }
+
+/* The owl's startled shake when the form is wrong. */
+@keyframes owl-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  20% { transform: translateX(-7px) rotate(-5deg); }
+  45% { transform: translateX(6px) rotate(4deg); }
+  70% { transform: translateX(-4px) rotate(-2deg); }
+  88% { transform: translateX(3px) rotate(1deg); }
+}
+.owl-shake { animation: owl-shake 0.5s ease-in-out; }
 
 .anim-rise {
   animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -1114,8 +1146,10 @@ h1, h2, h3 {
   .anim-marquee,
   .reveal,
   .reveal-late,
-  .owl-fly-in,
-  .owl-wing {
+  .owl-blink .owl-eyes-open,
+  .owl-blink .owl-eyes-closed,
+  .owl-land,
+  .owl-shake {
     animation: none !important;
   }
   .anim-draw {

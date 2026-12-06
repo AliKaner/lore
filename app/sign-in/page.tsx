@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -9,7 +9,9 @@ import {
 } from "@convex-dev/auth/methods/username-password/react";
 import { api } from "@/convex/_generated/api";
 import BranchField from "@/components/BranchField";
-import Wordmark from "@/components/Wordmark";
+import { OwlFrame, type FrameName } from "@/components/Owl";
+import Wordmark, { type OwlState } from "@/components/Wordmark";
+import { boxOf, flightFrame, flightKeyframes } from "@/lib/owlFlight";
 import { safeNext } from "@/lib/safeNext";
 import { useT } from "@/lib/i18n";
 import { authErrorMessage } from "@/lib/authErrors";
@@ -118,6 +120,14 @@ const promises = [
 
 type Mode = "signIn" | "signUp";
 
+// The owl's perch on the form: its feet rest on the top edge of the tabs.
+const PERCH_W = 96;
+const PERCH_H = Math.round((PERCH_W * 222) / 212);
+const FLIGHT_MS = 1400;
+
+const EMAIL_FOCUS: FrameName = "read";
+const PASSWORD_FOCUS: FrameName = "blink";
+
 const field =
   "mt-2 flex h-12 items-center rounded-md border bg-surface transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-[0_0_0_4px_var(--accent-soft)]";
 
@@ -131,6 +141,16 @@ export default function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  // The owl: perched on the form, out flying to the logo, or settled in it.
+  const [where, setWhere] = useState<"perch" | "flying" | "logo">("perch");
+  const [frame, setFrame] = useState<FrameName>("idle");
+  const [flyFrame, setFlyFrame] = useState<FrameName>("fly-a");
+  const [logoOwl, setLogoOwl] = useState<OwlState>("away");
+  const [shakeKey, setShakeKey] = useState(0);
+  const timers = useRef<number[]>([]);
+  const frameRef = useRef<FrameName>("idle");
+  const perchRef = useRef<HTMLDivElement>(null);
+  const flierRef = useRef<HTMLDivElement>(null);
   const usernameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
@@ -138,6 +158,115 @@ export default function SignInPage() {
   const next = searchParams.get("next");
   const t = useT();
   const signingUpNow = mode === "signUp";
+
+  const show = useCallback((next: FrameName) => {
+    frameRef.current = next;
+    setFrame(next);
+  }, []);
+  // Reaction sequences are cancelable: a new one replaces the one running.
+  const clearAll = useCallback(() => {
+    timers.current.forEach((id) => window.clearTimeout(id));
+    timers.current = [];
+  }, []);
+  const later = useCallback((ms: number, fn: () => void) => {
+    timers.current.push(window.setTimeout(fn, ms));
+  }, []);
+  // Where the owl rests between reactions: eyes follow whichever field is focused.
+  const restFrame = useCallback((): FrameName => {
+    if (document.activeElement === passwordRef.current) return PASSWORD_FOCUS;
+    if (document.activeElement === usernameRef.current) return EMAIL_FOCUS;
+    return "idle";
+  }, []);
+  const play = useCallback(
+    (steps: [FrameName, number][]) => {
+      clearAll();
+      let at = 0;
+      for (const [name, ms] of steps) {
+        const when = at;
+        later(when, () => show(name));
+        at += ms;
+      }
+      later(at, () => show(restFrame()));
+    },
+    [clearAll, later, restFrame, show],
+  );
+
+  // Now and then the idle owl blinks (not while it is "not looking" at the password).
+  useEffect(() => {
+    if (where !== "perch") return;
+    const id = window.setInterval(() => {
+      if (frameRef.current !== "idle") return;
+      show("blink");
+      window.setTimeout(() => {
+        if (frameRef.current === "blink" && document.activeElement !== passwordRef.current) show("idle");
+      }, 130);
+    }, 3800);
+    return () => window.clearInterval(id);
+  }, [where, show]);
+
+  useEffect(() => () => clearAll(), [clearAll]);
+
+  function reactToError() {
+    setShakeKey((key) => key + 1);
+    play([
+      ["surprised", 650],
+      ["think", 900],
+      ["blink", 120],
+    ]);
+  }
+
+  // The second flight: from the perch to the logo's slot, where the owl stays.
+  function flyToLogo() {
+    const perch = perchRef.current;
+    const flier = flierRef.current;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const done = () => {
+      setWhere("logo");
+      setLogoOwl("landing");
+      later(700, () => router.push(safeNext(next)));
+    };
+    if (!perch || !flier || reduced) {
+      setLogoOwl("shown");
+      setWhere("logo");
+      later(900, () => router.push(safeNext(next)));
+      return;
+    }
+    setLogoOwl("opening");
+    later(380, () => {
+      const slot = Array.from(document.querySelectorAll<HTMLElement>("[data-owl-slot]")).find(
+        (el) => el.getBoundingClientRect().width > 0,
+      );
+      if (!slot) return done();
+      const from = boxOf(perch);
+      const spot = boxOf(slot);
+      // The slot shows a trimmed owl; scale the full frame so the bird matches.
+      const k = spot.h / 186;
+      const to = {
+        x: spot.x + spot.w / 2 - 106 * k,
+        y: spot.y + spot.h / 2 - 111 * k,
+        w: 212 * k,
+        h: 222 * k,
+      };
+      flier.style.width = `${from.w}px`;
+      flier.style.height = `${from.h}px`;
+      flier.style.visibility = "visible";
+      setWhere("flying");
+      const started = performance.now();
+      setFlyFrame("fly-a");
+      const flap = window.setInterval(() => setFlyFrame(flightFrame(performance.now() - started, FLIGHT_MS)), 90);
+      const animation = flier.animate(flightKeyframes(from, to, 0.12), {
+        duration: FLIGHT_MS,
+        easing: "linear",
+        fill: "forwards",
+      });
+      animation.onfinish = () => {
+        window.clearInterval(flap);
+        flier.style.visibility = "hidden";
+        animation.cancel();
+        done();
+      };
+    });
+  }
 
   function switchMode(nextMode: Mode) {
     setMode(nextMode);
@@ -151,16 +280,19 @@ export default function SignInPage() {
     if (name.length === 0) {
       setError(t("Önce bir kullanıcı adı yaz."));
       usernameRef.current?.focus();
+      reactToError();
       return;
     }
     if (signingUpNow && name.startsWith("@")) {
       setError(t("Kullanıcı adı @ ile başlayamaz."));
       usernameRef.current?.focus();
+      reactToError();
       return;
     }
     if (password.length === 0) {
       setError(t("Şifreni yaz."));
       passwordRef.current?.focus();
+      reactToError();
       return;
     }
     const credentials = { username: name, password };
@@ -169,10 +301,18 @@ export default function SignInPage() {
       // A readable message, never a raw code like OTHER_ERROR.
       const [message, vars] = authErrorMessage(result.userError);
       setError(t(message, vars));
+      reactToError();
       return;
     }
     setSuccess(true);
-    window.setTimeout(() => router.push(safeNext(next)), 900);
+    play([
+      ["happy", 280],
+      ["celebrate", 220],
+      ["happy", 220],
+      ["celebrate", 220],
+      ["happy", 500],
+    ]);
+    later(1450, flyToLogo);
   }
 
   return (
@@ -193,7 +333,7 @@ export default function SignInPage() {
 
         <div className="relative px-10 pt-8 xl:px-14">
           <Link href="/" className="text-2xl">
-            <Wordmark owlMode={success ? "fly-in" : "idle"} />
+            <Wordmark owl={logoOwl} />
           </Link>
         </div>
 
@@ -214,9 +354,9 @@ export default function SignInPage() {
 
       {/* The form. */}
       <section className="relative flex flex-col px-6 py-8 sm:px-10">
-        <div className="flex items-center justify-between">
-          <Link href="/" className="text-2xl lg:invisible">
-            <Wordmark owlMode={success ? "fly-in" : "idle"} />
+        <div className="flex items-center justify-between lg:justify-end">
+          <Link href="/" className="text-2xl lg:hidden">
+            <Wordmark owl={logoOwl} />
           </Link>
           <Link href="/" className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
             ← {t("Booktions'ı tanı")}
@@ -243,9 +383,20 @@ export default function SignInPage() {
             <div
               role="tablist"
               aria-label={t("Giriş ya da kayıt")}
-              className="anim-rise mt-8 grid grid-cols-2 rounded-md border border-border bg-surface p-1 text-sm"
+              className="anim-rise relative mt-[5.75rem] grid grid-cols-2 rounded-md border border-border bg-surface p-1 text-sm"
               style={delay(0.15)}
             >
+              {/* The owl perches on the tabs' top edge and reacts to the form. */}
+              <div
+                ref={perchRef}
+                aria-hidden="true"
+                className={`pointer-events-none absolute right-6 ${where === "perch" ? "" : "invisible"}`}
+                style={{ width: PERCH_W, height: PERCH_H, top: -Math.round(PERCH_H * 0.846) + 1 }}
+              >
+                <div key={shakeKey} className={shakeKey > 0 ? "owl-shake size-full" : "size-full"}>
+                  <OwlFrame frame={frame} className="size-full" />
+                </div>
+              </div>
               {(["signIn", "signUp"] as const).map((option) => (
                 <button
                   key={option}
@@ -279,6 +430,12 @@ export default function SignInPage() {
                   autoCapitalize="none"
                   spellCheck={false}
                   value={username}
+                  onFocus={() => {
+                    if (success) return;
+                    clearAll();
+                    show(EMAIL_FOCUS);
+                  }}
+                  onBlur={() => !success && show("idle")}
                   onChange={(event) => {
                     setUsername(event.target.value);
                     if (error) setError(null);
@@ -301,6 +458,12 @@ export default function SignInPage() {
                   type={showPassword ? "text" : "password"}
                   autoComplete={signingUpNow ? "new-password" : "current-password"}
                   value={password}
+                  onFocus={() => {
+                    if (success) return;
+                    clearAll();
+                    show(PASSWORD_FOCUS);
+                  }}
+                  onBlur={() => !success && show("idle")}
                   onChange={(event) => {
                     setPassword(event.target.value);
                     if (error) setError(null);
@@ -370,6 +533,16 @@ export default function SignInPage() {
           ))}
         </ul>
       </section>
+
+      {/* The owl in flight, between the perch and the logo. */}
+      <div
+        ref={flierRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-50 invisible will-change-transform"
+        style={{ transformOrigin: "50% 50%" }}
+      >
+        <OwlFrame frame={flyFrame} className="size-full" />
+      </div>
     </main>
   );
 }

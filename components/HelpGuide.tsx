@@ -37,7 +37,7 @@ function HelpDialog({ onClose }: { onClose: () => void }) {
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-4">
           <span className="flex items-center gap-2">
-            <Owl size={28} />
+            <Owl className="h-8 w-[1.42rem]" />
             <h2 id="help-guide-title" className="font-display text-xl">
               {t("Yardım")}
             </h2>

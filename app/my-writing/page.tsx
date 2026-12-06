@@ -7,7 +7,7 @@ import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import BookCover from "@/components/BookCover";
-import BookSpine from "@/components/BookSpine";
+import BookSpine, { spineWidth } from "@/components/BookSpine";
 import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import EmptyState from "@/components/EmptyState";
@@ -46,11 +46,6 @@ function useShelfView() {
     for (const listener of shelfListeners) listener();
   }
   return [view, setView] as const;
-}
-
-// A spine a little thicker for a longer book.
-function spineWidth(words: number) {
-  return Math.max(14, Math.min(40, 14 + Math.sqrt(words) * 0.55));
 }
 
 // A quiet way into the trash, only when something is in it.

@@ -4,6 +4,11 @@ import type { CSSProperties } from "react";
 import { materialFor, swatchFor } from "@/components/BookCover";
 import type { Genre, WritingKind } from "@/convex/writingKinds";
 
+// How wide a spine is drawn: fatter for a longer writing.
+export function spineWidth(words: number) {
+  return Math.max(14, Math.min(40, 14 + Math.sqrt(words) * 0.55));
+}
+
 // A book as it sits on a shelf: its spine, not its cover — the same
 // material and colour a BookCover would draw, read top-to-bottom the way
 // a spine's title usually runs.

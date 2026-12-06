@@ -1,0 +1,54 @@
+"use client";
+
+import Link from "next/link";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
+import BookSpine, { spineWidth } from "@/components/BookSpine";
+import { useI18n } from "@/lib/i18n";
+
+const SPINE_HEIGHT = 168;
+const PLANK = 12;
+
+// A writer's open writings standing on a shelf, spine out. Rows wrap, and the
+// plank under each row is painted by the container so it runs edge to edge.
+export default function ProfileShelf({ userId }: { userId: Id<"users"> }) {
+  const books = useQuery(api.books.listPublicByOwner, { userId });
+  const { t, num } = useI18n();
+  if (!books || books.length === 0) return null;
+
+  const row = SPINE_HEIGHT + PLANK;
+  const plank = "color-mix(in srgb, var(--foreground) 18%, var(--surface))";
+  return (
+    <section className="rounded-2xl border border-border bg-surface p-5">
+      <div className="mb-4 flex items-baseline justify-between gap-3">
+        <h2 className="font-display text-2xl">{t("Kitaplık")}</h2>
+        <p className="text-xs text-muted">{t("{n} yazı", { n: num(books.length) })}</p>
+      </div>
+      <div
+        className="flex flex-wrap items-end gap-x-1 rounded-sm px-2"
+        style={{
+          backgroundImage: `linear-gradient(to bottom, transparent ${SPINE_HEIGHT}px, ${plank} ${SPINE_HEIGHT}px, ${plank} ${row - 3}px, rgba(0,0,0,0.12) ${row - 3}px, transparent ${row}px)`,
+          backgroundSize: `100% ${row}px`,
+        }}
+      >
+        {books.map((book) => (
+          <Link
+            key={book._id}
+            href={`/book/${book._id}`}
+            title={book.title}
+            style={{ height: row, paddingBottom: PLANK }}
+            className="flex items-end transition-transform hover:-translate-y-1"
+          >
+            <BookSpine
+              title={book.title}
+              kind={book.kind}
+              genre={book.genre}
+              style={{ width: spineWidth(book.wordCount), height: SPINE_HEIGHT }}
+            />
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}

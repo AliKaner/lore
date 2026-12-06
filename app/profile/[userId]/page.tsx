@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import ImageHoverUpload from "@/components/ImageHoverUpload";
+import { ImagePickButton } from "@/components/ImagePickButton";
+import ProfileShelf from "@/components/ProfileShelf";
 import StoredImage from "@/components/StoredImage";
 import ClassicShelf from "@/components/ClassicShelf";
 import FollowButton from "@/components/FollowButton";
@@ -14,6 +15,7 @@ import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { levelInfo } from "@/lib/levels";
+import { USER_TITLE_INFO } from "@/lib/userTitles";
 import { useCommunityOpen } from "@/lib/community";
 import { buttonPrimary, inputBase } from "@/lib/ui";
 import { useI18n, useT } from "@/lib/i18n";
@@ -44,6 +46,27 @@ function ProfileQuotes({ userId }: { userId: Id<"users"> }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+// What the team and community call them: admin, beta tester, … Given by hand
+// from the dashboard, so only those who have one see a chip.
+function UserTitles({ userId }: { userId: Id<"users"> }) {
+  const titles = useQuery(api.userTitles.forUser, { userId });
+  const t = useT();
+  if (!titles || titles.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap items-center gap-1.5">
+      {titles.map((title) => (
+        <li
+          key={title}
+          title={t(USER_TITLE_INFO[title].hint)}
+          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${USER_TITLE_INFO[title].tone}`}
+        >
+          {t(USER_TITLE_INFO[title].label)}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -122,55 +145,71 @@ export default function ProfilePage({
   const initial = displayName.slice(0, 1).toLocaleUpperCase("tr-TR");
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-background px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl">
-        <section className="overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_24px_70px_-42px_rgba(15,25,57,0.6)]">
-          <div className="relative h-48 overflow-hidden sm:h-64">
-            <StoredImage
-              storageId={profile.wallpaperStorageId}
-              alt={t("Duvar kağıdı")}
-              className="h-full w-full"
-              fallback={
-                <div className="h-full w-full bg-[radial-gradient(circle_at_20%_20%,var(--accent-soft),transparent_42%),linear-gradient(135deg,var(--ink),var(--accent))]" />
-              }
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
-            <div className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-ink/35 px-3 py-1 text-xs font-medium tracking-[0.16em] text-white/80 backdrop-blur sm:left-6">
-              {profile.classicAuthor ? t("Klasik yazar") : t("Yazar profili")}
+    <main className="min-h-[calc(100vh-4rem)] bg-background pb-12">
+      <div className="relative h-48 overflow-hidden sm:h-64">
+        <StoredImage
+          storageId={profile.wallpaperStorageId}
+          alt={t("Duvar kağıdı")}
+          className="h-full w-full"
+          fallback={
+            <div className="h-full w-full bg-[radial-gradient(circle_at_20%_20%,var(--accent-soft),transparent_42%),linear-gradient(135deg,var(--ink),var(--accent))]" />
+          }
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/40 via-transparent to-transparent" />
+        {isOwnProfile && (
+          <ImagePickButton
+            label="Duvar kağıdını değiştir"
+            onUploaded={(id) => void handleSetWallpaper(id)}
+            className="absolute right-4 top-4 rounded-full bg-ink/55 px-3.5 py-2 text-xs font-medium text-on-ink backdrop-blur transition-colors hover:bg-ink/75 sm:right-6"
+          >
+            {t("Duvar kağıdını değiştir")}
+          </ImagePickButton>
+        )}
+      </div>
+
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-start gap-x-5 gap-y-3 sm:gap-x-6">
+          <div className="relative -mt-12 h-24 w-24 shrink-0 sm:-mt-16 sm:h-32 sm:w-32">
+            <div className="h-full w-full overflow-hidden rounded-2xl border-4 border-background bg-surface">
+              <StoredImage
+                storageId={profile.avatarStorageId}
+                alt={displayName}
+                className="h-full w-full"
+                fallback={
+                  <span className="inline-flex h-full w-full items-center justify-center bg-ink font-display text-4xl text-on-ink sm:text-5xl">
+                    {initial}
+                  </span>
+                }
+              />
             </div>
-            {isOwnProfile && <ImageHoverUpload label={t("Duvar kağıdı")} onUploaded={(id) => void handleSetWallpaper(id)} />}
+            {isOwnProfile && (
+              <ImagePickButton
+                label="Profil fotoğrafı"
+                onUploaded={(id) => void handleSetAvatar(id)}
+                className="absolute -bottom-1.5 -right-1.5 h-9 w-9 justify-center rounded-full bg-accent text-accent-contrast shadow-sm ring-2 ring-background transition-colors hover:bg-accent-hover"
+              />
+            )}
           </div>
 
-          <div className="relative px-5 pb-6 sm:px-8 sm:pb-8">
-            <div className="-mt-14 flex flex-col gap-5 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex min-w-0 items-end gap-4">
-                <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-3xl sm:h-32 sm:w-32">
-                  <StoredImage
-                    storageId={profile.avatarStorageId}
-                    alt={displayName}
-                    className="h-full w-full border-4 border-surface shadow-[0_16px_32px_-18px_rgba(15,25,57,0.8)]"
-                    fallback={
-                      <span className="inline-flex h-full w-full items-center justify-center border-4 border-surface bg-ink font-display text-5xl text-on-ink shadow-[0_16px_32px_-18px_rgba(15,25,57,0.8)]">
-                        {initial}
-                      </span>
-                    }
-                  />
-                  {isOwnProfile && <ImageHoverUpload label={t("Profil fotoğrafı")} onUploaded={(id) => void handleSetAvatar(id)} />}
-                </div>
-                <div className="min-w-0 pb-1">
-                  <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-muted">{t("Yazar profili")}</p>
-                  <h1 className="truncate font-display text-3xl leading-tight sm:text-4xl">{displayName}</h1>
-                  {profile.classicAuthor && profile.username && (
-                    <p className="mt-1 text-sm text-muted">@{profile.username}</p>
-                  )}
-                </div>
-              </div>
-              {!profile.classicAuthor && (
-                <div className="shrink-0 sm:pb-1">
-                  <FollowButton userId={profile._id} />
-                </div>
-              )}
+          <div className="min-w-0 flex-1 pt-1 sm:pt-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+              {profile.classicAuthor ? t("Klasik yazar") : t("Yazar profili")}
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h1 className="min-w-0 max-w-full truncate font-display text-3xl leading-tight sm:text-4xl">{displayName}</h1>
+              {!profile.classicAuthor && <UserTitles userId={profile._id} />}
             </div>
+            {profile.classicAuthor && profile.username && (
+              <p className="mt-1 text-sm text-muted">@{profile.username}</p>
+            )}
+          </div>
+
+          {!profile.classicAuthor && (
+            <div className="shrink-0 pt-1 sm:pt-4">
+              <FollowButton userId={profile._id} />
+            </div>
+          )}
+        </div>
 
             <div className="mt-7 grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
               <div className="min-w-0">
@@ -241,13 +280,14 @@ export default function ProfilePage({
                       )}
                     </section>
 
+                    <ProfileShelf userId={profile._id} />
+
                     <ProfileQuotes userId={profile._id} />
                   </div>
                 )}
               </div>
 
               <aside className="space-y-4">
-                {!profile.classicAuthor && isOwnProfile && <FollowButton userId={profile._id} />}
                 {communityOpen && (
                   <div className="rounded-2xl border border-border bg-background/60 p-5">
                     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">{t("Yazar kimliği")}</p>
@@ -265,9 +305,7 @@ export default function ProfilePage({
 
                 {!profile.classicAuthor && <BadgeStack userId={profile._id} />}
               </aside>
-            </div>
-          </div>
-        </section>
+        </div>
       </div>
     </main>
   );

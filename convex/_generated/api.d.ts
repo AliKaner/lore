@@ -46,6 +46,8 @@ import type * as rooms from "../rooms.js";
 import type * as social from "../social.js";
 import type * as stats from "../stats.js";
 import type * as themes from "../themes.js";
+import type * as userTitleKinds from "../userTitleKinds.js";
+import type * as userTitles from "../userTitles.js";
 import type * as users from "../users.js";
 import type * as versions from "../versions.js";
 import type * as workLog from "../workLog.js";
@@ -97,6 +99,8 @@ declare const fullApi: ApiFromModules<{
   social: typeof social;
   stats: typeof stats;
   themes: typeof themes;
+  userTitleKinds: typeof userTitleKinds;
+  userTitles: typeof userTitles;
   users: typeof users;
   versions: typeof versions;
   workLog: typeof workLog;

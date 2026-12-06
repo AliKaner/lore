@@ -4,6 +4,7 @@ import { notificationKind } from "./notificationKinds";
 import { bookLanguageValidator, genreValidator, writingKindValidator } from "./writingKinds";
 import { entityKindValidator } from "./entityKinds";
 import { themeValidator } from "./themes";
+import { userTitleValidator } from "./userTitleKinds";
 
 export default defineSchema({
   users: defineTable({
@@ -441,6 +442,16 @@ export default defineSchema({
   })
     .index("by_user_and_month", ["userId", "month"])
     .index("by_month", ["month"]),
+
+  // Titles beside a writer's name (admin, beta tester, …), given by hand
+  // from the dashboard; see userTitles.ts.
+  userTitles: defineTable({
+    userId: v.id("users"),
+    title: userTitleValidator,
+    grantedAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_and_title", ["userId", "title"]),
 
   // Who follows whom.
   follows: defineTable({

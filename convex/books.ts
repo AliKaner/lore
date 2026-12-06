@@ -95,6 +95,28 @@ export const listPublic = query({
   },
 });
 
+// A writer's open writings, for the shelf on their profile.
+export const listPublicByOwner = query({
+  args: { userId: v.id("users") },
+  handler: async (ctx, args) => {
+    const books = await ctx.db
+      .query("books")
+      .withIndex("by_owner", (q) => q.eq("ownerId", args.userId))
+      .order("desc")
+      .take(200);
+    return books
+      .filter((b) => b.visibility === "public" && b.trashedAt === undefined && b.classic === undefined)
+      .map((b) => ({
+        _id: b._id,
+        title: b.title,
+        kind: b.kind,
+        genre: b.genre,
+        wordCount: b.wordCount ?? 0,
+        chapterCount: b.chapterCount ?? 0,
+      }));
+  },
+});
+
 export const listMine = query({
   args: {},
   handler: async (ctx) => {

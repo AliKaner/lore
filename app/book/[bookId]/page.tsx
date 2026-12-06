@@ -103,11 +103,11 @@ export default function BookPage({
     next: furthest >= 0 ? (line[furthest + 1] ?? null) : null,
   };
   const hasBranches = (chapters?.length ?? 0) > mainLine;
-  const ghost =
-    "inline-flex h-10 items-center gap-2 rounded-full border border-border px-4 text-sm transition-colors hover:border-accent hover:text-accent";
+  const tool =
+    "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-accent-soft/50 hover:text-accent";
 
   return (
-    <main className="book-opening mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-6">
+    <main className="book-opening mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 lg:px-10">
       {isOwner && book.trashedAt !== undefined && <TrashBanner bookId={bookId} trashedAt={book.trashedAt} />}
       {/* The book itself: cover, name, who wrote it, how long, read it. */}
       <section className="relative grid gap-8 sm:grid-cols-[13rem_1fr] sm:gap-10">
@@ -209,146 +209,157 @@ export default function BookPage({
         </div>
       </section>
 
-      {/* The writer's own tools, apart from what readers see. */}
-      {isWriter && (
-        <section className="mt-12 rounded-2xl border border-border bg-surface p-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="mr-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{t("Yazar araçları")}</p>
-            <Link href={`/book/${bookId}/board`} className={ghost}>
-              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-caramel" />
-              {t("Mantar pano")}
-            </Link>
-            {isOwner && (
-              <Link href={`/world/timeline?book=${bookId}`} className={ghost}>
-                {t("Zaman çizelgesi")}
+      {/* Below the book itself, two columns on a wide screen: the contents on the left, the writer's tools and the story's world beside them. */}
+      <div className="mt-12 grid gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        {isWriter && (
+          <section className="rounded-2xl border border-border bg-surface p-3 lg:col-start-2 lg:row-start-1">
+            <p className="px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{t("Yazar araçları")}</p>
+            <div className="flex flex-col">
+              <Link href={`/book/${bookId}/board`} className={tool}>
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-caramel" />
+                {t("Mantar pano")}
               </Link>
-            )}
-            <Link href={`/book/${bookId}/stats`} className={ghost}>
-              {t("Okur istatistikleri")}
-            </Link>
-            <FindReplace bookId={bookId} className={ghost} />
-            {isOwner && <BetaReaders bookId={bookId} className={ghost} />}
-            {isOwner && !!openProposals && (
-              <span className="rounded-full bg-caramel-soft px-3 py-2 text-sm">{t("{n} açık öneri", { n: openProposals })}</span>
-            )}
-            {isOwner && (
-              <button type="button" onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen} className={`${ghost} ml-auto`}>
-                {t("Ad, açıklama ve kapak")} {settingsOpen ? <ChevronUp aria-hidden="true" className="h-4 w-4" /> : <ChevronDown aria-hidden="true" className="h-4 w-4" />}
-              </button>
-            )}
-          </div>
+              {isOwner && (
+                <Link href={`/world/timeline?book=${bookId}`} className={tool}>
+                  {t("Zaman çizelgesi")}
+                </Link>
+              )}
+              <Link href={`/book/${bookId}/stats`} className={tool}>
+                {t("Okur istatistikleri")}
+              </Link>
+              <FindReplace bookId={bookId} className={tool} />
+              {isOwner && <BetaReaders bookId={bookId} className={tool} />}
+              {isOwner && !!openProposals && (
+                <span className="mx-2.5 my-1 rounded-full bg-caramel-soft px-3 py-1.5 text-sm">{t("{n} açık öneri", { n: openProposals })}</span>
+              )}
+              {isOwner && (
+                <button type="button" onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen} className={`${tool} justify-between border-t border-border/60`}>
+                  {t("Ad, açıklama ve kapak")} {settingsOpen ? <ChevronUp aria-hidden="true" className="h-4 w-4" /> : <ChevronDown aria-hidden="true" className="h-4 w-4" />}
+                </button>
+              )}
+            </div>
+          </section>
+        )}
+
+        <div className="min-w-0 lg:col-start-1 lg:row-span-3 lg:row-start-1">
           {isOwner && settingsOpen && (
-            <div className="mt-5 grid gap-6 border-t border-border pt-5 sm:grid-cols-[1fr_auto]">
+            <section className="mb-10 grid gap-6 rounded-2xl border border-border bg-surface p-5 sm:grid-cols-[1fr_auto]">
               <BookTitleEditor book={book} />
               <ImageUploader
                 label={t("Kitap kapağı")}
                 storageId={book.coverStorageId}
                 onUploaded={(storageId) => void handleCoverUpload(storageId)}
               />
+            </section>
+          )}
+
+          {isOwner && book.kind === "diary" && (
+            <div className="mb-10">
+              <WorkDiaryPanel bookId={bookId} />
             </div>
           )}
-        </section>
-      )}
 
-      {isOwner && book.kind === "diary" && (
-        <div className="mt-10">
-          <WorkDiaryPanel bookId={bookId} />
+          <section>
+            <h2 className="mb-3 font-display text-2xl">{hasBranches ? cfg.mapLabel : t("İçindekiler")}</h2>
+            {chapters === undefined ? <Loading /> : <ChapterTree
+                chapters={chapters}
+                bookId={bookId}
+                read={readIds}
+                original={book.classic ? { ownerId: book.ownerId, author: book.classic.author } : undefined}
+              />}
+          </section>
+
+          {book.classic && (
+            <section className="mt-14 border-t border-border pt-8">
+              <h2 className="font-display text-2xl">{t("Künye")}</h2>
+              <dl className="mt-4 grid gap-x-10 gap-y-3 text-sm sm:grid-cols-[9rem_1fr]">
+                <dt className="text-muted">{t("Eserin yazarı")}</dt>
+                <dd>
+                  <Link href={`/profile/${book.ownerId}`} className="hover:text-accent">
+                    {book.classic.author}
+                  </Link>
+                </dd>
+                {book.classic.year && (
+                  <>
+                    <dt className="text-muted">{t("İlk yayın")}</dt>
+                    <dd>{book.classic.year}</dd>
+                  </>
+                )}
+                <dt className="text-muted">{t("Metnin kaynağı")}</dt>
+                <dd>
+                  <a href={book.classic.sourceUrl} target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-accent">
+                    {book.classic.source}
+                  </a>
+                </dd>
+                <dt className="text-muted">{t("Lisans")}</dt>
+                <dd>{t(book.classic.license)}</dd>
+                {book.classic.coverCredit && (
+                  <>
+                    <dt className="text-muted">{t("Kapak")}</dt>
+                    <dd>{t(book.classic.coverCredit)}</dd>
+                  </>
+                )}
+              </dl>
+            </section>
+          )}
         </div>
-      )}
 
-      <section className="mt-12">
-        <h2 className="mb-3 font-display text-2xl">{hasBranches ? cfg.mapLabel : t("İçindekiler")}</h2>
-        {chapters === undefined ? <Loading /> : <ChapterTree
-            chapters={chapters}
-            bookId={bookId}
-            read={readIds}
-            original={book.classic ? { ownerId: book.ownerId, author: book.classic.author } : undefined}
-          />}
-      </section>
-
-      {entities && entities.length > 0 && (
-        <section className="mt-10">
-          <h2 className="mb-3 font-display text-2xl">{t("Evreni")}</h2>
-          <div className="flex flex-col gap-5">
-            {ENTITY_KIND_ORDER.filter((kind) => entities.some((e) => e.kind === kind)).map((kind) => (
-              <div key={kind}>
-                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
-                  {entityKinds[kind].plural}
-                </p>
-                <ul className="flex flex-wrap gap-2">
-                  {entities
-                    .filter((e) => e.kind === kind)
-                    .map((entity) => (
-                      <li key={entity._id}>
-                        <Link
-                          href={isOwner ? `/world/${entity._id}` : `/book/${bookId}/world/${entity._id}`}
-                          title={entity.summary ?? undefined}
-                          className="flex items-center gap-2 rounded-full border border-border py-1 pl-1 pr-3 transition-colors hover:border-border-hover hover:text-accent"
-                        >
-                          {entity.coverUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={entity.coverUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
-                          ) : (
-                            <span className="inline-flex h-8 w-8 items-center justify-center">
-                              <KindGlyph kind={entity.kind} />
-                            </span>
-                          )}
-                          <span className="text-sm">{entity.name}</span>
-                        </Link>
-                      </li>
-                    ))}
-                </ul>
+        <div className={`flex min-w-0 flex-col gap-8 lg:col-start-2 ${isWriter ? "lg:row-start-2" : "lg:row-start-1"}`}>
+          {entities && entities.length > 0 && (
+            <section>
+              <h2 className="mb-3 font-display text-2xl">{t("Evreni")}</h2>
+              <div className="flex flex-col gap-5">
+                {ENTITY_KIND_ORDER.filter((kind) => entities.some((e) => e.kind === kind)).map((kind) => (
+                  <div key={kind}>
+                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
+                      {entityKinds[kind].plural}
+                    </p>
+                    <ul className="flex flex-wrap gap-2">
+                      {entities
+                        .filter((e) => e.kind === kind)
+                        .map((entity) => (
+                          <li key={entity._id}>
+                            <Link
+                              href={isOwner ? `/world/${entity._id}` : `/book/${bookId}/world/${entity._id}`}
+                              title={entity.summary ?? undefined}
+                              className="flex items-center gap-2 rounded-full border border-border py-1 pl-1 pr-3 transition-colors hover:border-border-hover hover:text-accent"
+                            >
+                              {entity.coverUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={entity.coverUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+                              ) : (
+                                <span className="inline-flex h-8 w-8 items-center justify-center">
+                                  <KindGlyph kind={entity.kind} />
+                                </span>
+                              )}
+                              <span className="text-sm">{entity.name}</span>
+                            </Link>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+            </section>
+          )}
 
-      {book.classic && (
-        <section className="mt-14 border-t border-border pt-8">
-          <h2 className="font-display text-2xl">{t("Künye")}</h2>
-          <dl className="mt-4 grid gap-x-10 gap-y-3 text-sm sm:grid-cols-[9rem_1fr]">
-            <dt className="text-muted">{t("Eserin yazarı")}</dt>
-            <dd>
-              <Link href={`/profile/${book.ownerId}`} className="hover:text-accent">
-                {book.classic.author}
-              </Link>
-            </dd>
-            {book.classic.year && (
-              <>
-                <dt className="text-muted">{t("İlk yayın")}</dt>
-                <dd>{book.classic.year}</dd>
-              </>
-            )}
-            <dt className="text-muted">{t("Metnin kaynağı")}</dt>
-            <dd>
-              <a href={book.classic.sourceUrl} target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-accent">
-                {book.classic.source}
-              </a>
-            </dd>
-            <dt className="text-muted">{t("Lisans")}</dt>
-            <dd>{t(book.classic.license)}</dd>
-            {book.classic.coverCredit && (
-              <>
-                <dt className="text-muted">{t("Kapak")}</dt>
-                <dd>{t(book.classic.coverCredit)}</dd>
-              </>
-            )}
-          </dl>
-        </section>
-      )}
+          {isWriter && (
+            <div className="[&>section]:mt-0">
+              <CoAuthors bookId={bookId} />
+            </div>
+          )}
 
-      {isWriter && <CoAuthors bookId={bookId} />}
-
-      {isOwner && book.trashedAt === undefined && (
-        <div className="mt-12 border-t border-border pt-4">
-          <DeleteButton
-            target={{ kind: "book", id: bookId }}
-            label={t("Bu yazıyı sil")}
-            afterDelete={() => "/my-writing"}
-          />
+          {isOwner && book.trashedAt === undefined && (
+            <div className="border-t border-border pt-4">
+              <DeleteButton
+                target={{ kind: "book", id: bookId }}
+                label={t("Bu yazıyı sil")}
+                afterDelete={() => "/my-writing"}
+              />
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </main>
   );
 }

@@ -70,9 +70,12 @@ export default function ChapterTree({
   bookId,
   original,
   read,
+  newTab = false,
 }: {
   chapters: Chapter[];
   bookId: Id<"books">;
+  // Open chapters in a new tab (from the writing screen, so it stays put).
+  newTab?: boolean;
   // Chapters the reader has read, ticked off.
   read?: Set<string>;
   // A classic: chapters its importer holds are credited to the real author.
@@ -83,6 +86,7 @@ export default function ChapterTree({
   const [expanded, setExpanded] = useState(false);
   // Main-line chapters whose branches are shown.
   const [openAt, setOpenAt] = useState<Set<string>>(() => new Set());
+  const linkProps = newTab ? ({ target: "_blank", rel: "noopener noreferrer" } as const) : {};
   const rows = layoutGraph(chapters);
   if (rows.length === 0) return <p className="text-sm text-muted">{t("Henüz bölüm yok.")}</p>;
 
@@ -104,7 +108,7 @@ export default function ChapterTree({
             const minutes = Math.max(1, Math.round((r.chapter.words ?? 0) / 220));
             return (
               <li key={r.chapter._id} className="border-b border-border/60 sm:odd:border-r">
-                <Link href={`/book/${bookId}/chapter/${r.chapter._id}`} className="group flex items-baseline gap-4 px-5 py-3.5 transition-colors hover:bg-accent-soft/40">
+                <Link href={`/book/${bookId}/chapter/${r.chapter._id}`} {...linkProps} className="group flex items-baseline gap-4 px-5 py-3.5 transition-colors hover:bg-accent-soft/40">
                   <span className="w-7 shrink-0 text-right font-display text-sm tabular-nums text-muted">{num(i + 1)}</span>
                   <span className={`min-w-0 flex-1 truncate group-hover:text-accent ${done ? "text-muted" : ""}`}>
                     {r.chapter.title || t("(başlıksız bölüm)")}
@@ -232,7 +236,7 @@ export default function ChapterTree({
                 style={{ height: isBranch ? ROW - 8 : ROW, paddingLeft: width + 4 }}
                 className={`group flex items-center gap-3 border-b border-border/60 pr-4 last:border-b-0 ${isBranch ? "bg-background/40" : ""}`}
               >
-                <Link href={`/book/${bookId}/chapter/${r.chapter._id}`} className={`min-w-0 flex-1 ${isBranch ? "opacity-70 hover:opacity-100" : ""}`}>
+                <Link href={`/book/${bookId}/chapter/${r.chapter._id}`} {...linkProps} className={`min-w-0 flex-1 ${isBranch ? "opacity-70 hover:opacity-100" : ""}`}>
                   <span className="flex items-center gap-2">
                     <span className={`truncate group-hover:text-accent ${isBranch ? "text-sm italic" : "font-medium"}`}>
                       {r.chapter.title || t("(başlıksız bölüm)")}

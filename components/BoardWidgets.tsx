@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
 import { ExternalLink } from "lucide-react";
@@ -8,7 +8,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useI18n } from "@/lib/i18n";
 import { useKindConfig } from "@/lib/localized";
-import { layoutGraph, laneColor } from "@/components/ChapterTree";
+import ChapterTree, { layoutGraph, laneColor } from "@/components/ChapterTree";
 import { materialFor, swatchFor } from "@/components/BookCover";
 
 // Live cards for the side boards: they show what is already elsewhere in
@@ -25,7 +25,7 @@ export function TimelineCard({ bookId }: { bookId: Id<"books"> }) {
     <div className={shell}>
       <p className={head}>
         {t("Zaman çizelgesi")}
-        <Link href={`/world/timeline?book=${bookId}`} className="normal-case tracking-normal text-accent">
+        <Link href={`/world/timeline?book=${bookId}`} target="_blank" rel="noopener noreferrer" className="normal-case tracking-normal text-accent">
           {t("Aç →")}
         </Link>
       </p>
@@ -60,7 +60,7 @@ export function PlanCard({ bookId }: { bookId: Id<"books"> }) {
     <div className={shell}>
       <p className={head}>
         {t("Mantar pano")}
-        <Link href={`/book/${bookId}/board`} className="normal-case tracking-normal text-accent">
+        <Link href={`/book/${bookId}/board`} target="_blank" rel="noopener noreferrer" className="normal-case tracking-normal text-accent">
           {t("Aç →")}
         </Link>
       </p>
@@ -77,6 +77,49 @@ export function PlanCard({ bookId }: { bookId: Id<"books"> }) {
           ))}
         </ol>
       )}
+    </div>
+  );
+}
+
+// The whole story map, opened over the writing screen: the writer looks at it
+// and closes it, instead of being taken to the book's page.
+function StoryMapButton({ bookId }: { bookId: Id<"books"> }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="normal-case tracking-normal text-accent hover:underline">
+        {t("Aç →")}
+      </button>
+      {open && <StoryMapDialog bookId={bookId} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function StoryMapDialog({ bookId, onClose }: { bookId: Id<"books">; onClose: () => void }) {
+  const { t } = useI18n();
+  const book = useQuery(api.books.get, { bookId });
+  const cfg = useKindConfig(book);
+  const chapters = useQuery(api.chapters.getTree, { bookId });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-[70] flex items-start justify-center bg-ink/40 px-4 pt-[8vh] backdrop-blur-[2px]" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <div role="dialog" aria-modal="true" aria-label={cfg.mapLabel} className="menu-pop flex max-h-[84vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_30px_80px_-30px_rgba(15,25,57,0.6)]">
+        <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+          <h2 className="font-display text-2xl">{cfg.mapLabel}</h2>
+          <button type="button" onClick={onClose} aria-label={t("Kapat")} className="rounded-full px-2 py-1 text-lg leading-none text-muted hover:bg-accent-soft/60 hover:text-foreground">
+            ×
+          </button>
+        </div>
+        <div className="overflow-y-auto p-5">
+          {chapters === undefined ? null : <ChapterTree chapters={chapters} bookId={bookId} newTab />}
+          <p className="mt-4 text-xs text-muted">{t("Bir bölüme tıklarsan yeni sekmede açılır; yazdığın sayfa yerinde kalır.")}</p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -103,9 +146,7 @@ export function BranchesCard({ bookId }: { bookId: Id<"books"> }) {
     <div className={shell}>
       <p className={head}>
         {t("Bölüm haritası")}
-        <Link href={`/book/${bookId}`} className="normal-case tracking-normal text-accent">
-          {t("Aç →")}
-        </Link>
+        <StoryMapButton bookId={bookId} />
       </p>
       {chapters === undefined ? null : shown.length === 0 ? (
         <p className="text-xs text-muted">{t("Henüz bölüm yok.")}</p>
@@ -141,7 +182,7 @@ export function BranchesCard({ bookId }: { bookId: Id<"books"> }) {
           <ol>
             {shown.map((r) => (
               <li key={r.chapter._id} style={{ paddingLeft: width + 6, height: ROW }} className="flex items-center border-b border-border/50 pr-1 text-sm leading-none last:border-b-0">
-                <Link href={`/book/${bookId}/chapter/${r.chapter._id}`} className={`min-w-0 flex-1 truncate hover:text-accent ${r.lane > 0 ? "italic text-muted" : ""}`}>
+                <Link href={`/book/${bookId}/chapter/${r.chapter._id}`} target="_blank" rel="noopener noreferrer" className={`min-w-0 flex-1 truncate hover:text-accent ${r.lane > 0 ? "italic text-muted" : ""}`}>
                   {r.chapter.title || t("(başlıksız bölüm)")}
                 </Link>
               </li>
@@ -175,9 +216,7 @@ export function PagesCard({ bookId }: { bookId: Id<"books"> }) {
     <div className={shell}>
       <p className={head}>
         {cfg.mapLabel}
-        <Link href={`/book/${bookId}`} className="normal-case tracking-normal text-accent">
-          {t("Aç →")}
-        </Link>
+        <StoryMapButton bookId={bookId} />
       </p>
       {chapters === undefined ? null : pages.length === 0 ? (
         <p className="text-xs text-muted">{t("Henüz sayfa yok.")}</p>
@@ -186,7 +225,7 @@ export function PagesCard({ bookId }: { bookId: Id<"books"> }) {
           {pages.slice(0, 12).map((page, i) => (
             <li key={page._id} className="flex items-center gap-2">
               <span aria-hidden="true" className="h-5 w-3.5 shrink-0 rounded-[2px]" style={{ background: swatch.bg, boxShadow: `inset -2px 0 0 ${swatch.spine}` }} />
-              <Link href={`/book/${bookId}/chapter/${page._id}`} className="min-w-0 flex-1 truncate text-sm leading-snug hover:text-accent">
+              <Link href={`/book/${bookId}/chapter/${page._id}`} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate text-sm leading-snug hover:text-accent">
                 {page.title || t("({n}. sayfa)", { n: num(i + 1) })}
               </Link>
               {page.status === "draft" && <span className="shrink-0 text-[10px] text-muted">{t("taslak")}</span>}
@@ -230,7 +269,7 @@ export function GoalCard() {
             ? summary.writingStreak > 0
               ? t("{n} günlük seri", { n: summary.writingStreak })
               : t("kelime")
-            : <Link href="/my-writing" className="text-accent">{t("Günlük hedef koy →")}</Link>}
+            : <Link href="/my-writing" target="_blank" rel="noopener noreferrer" className="text-accent">{t("Günlük hedef koy →")}</Link>}
         </p>
       </div>
     </div>

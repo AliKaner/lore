@@ -1,6 +1,7 @@
 import type { Entry } from "@/lib/translate";
 
 export const WRITING: Record<string, Entry> = {
+  "Bir bölüme tıklarsan yeni sekmede açılır; yazdığın sayfa yerinde kalır.": "A chapter you click opens in a new tab; the page you are writing stays where it is.",
   "Yazı görünümü": "Writing look",
   "Yazı tipi": "Typeface",
   "Yazı boyutu": "Text size",

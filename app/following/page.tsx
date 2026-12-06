@@ -20,7 +20,7 @@ export default function FollowingPage() {
 
   if (feed === undefined) {
     return (
-      <main className="mx-auto max-w-5xl px-4 py-10">
+      <main className="mx-auto max-w-7xl px-4 py-10">
         <Loading />
       </main>
     );
@@ -28,14 +28,14 @@ export default function FollowingPage() {
   if (feed === null) return <SignInPrompt />;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">{t("Takip")}</p>
       <h1 className="mt-2 font-display text-5xl tracking-tight">{t("Takip ettiklerin")}</h1>
       <p className="mt-3 max-w-xl text-muted">
         {t("Takip ettiğin yazarların açık yazılarındaki yeni bölümler. Yeni bir bölüm çıkınca ayrıca bildirim de gelir.")}
       </p>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <section>
           {feed.items.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border px-6 py-14 text-center text-muted">
@@ -82,7 +82,7 @@ export default function FollowingPage() {
           )}
         </section>
 
-        <aside>
+        <aside className="rounded-2xl border border-border bg-surface p-5 lg:sticky lg:top-6">
           <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
             {t("Takip ettiğin yazarlar")} <span className="ml-1 tabular-nums text-muted/70">{num(people?.length ?? 0)}</span>
           </h2>

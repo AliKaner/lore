@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, CircleHelp } from "lucide-react";
 import { useHelpGuide } from "@/lib/localized";
 import { useT } from "@/lib/i18n";
+import Owl from "@/components/Owl";
 
 // The site's own help guide: headings for each area of the product, and
 // under each, what it does and how — closed until clicked, so the header
@@ -35,9 +36,12 @@ function HelpDialog({ onClose }: { onClose: () => void }) {
         className="menu-pop relative flex w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_30px_80px_-30px_rgba(15,25,57,0.6)]"
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-4">
-          <h2 id="help-guide-title" className="font-display text-xl">
-            {t("Yardım")}
-          </h2>
+          <span className="flex items-center gap-2">
+            <Owl size={28} />
+            <h2 id="help-guide-title" className="font-display text-xl">
+              {t("Yardım")}
+            </h2>
+          </span>
           <button
             type="button"
             onClick={onClose}

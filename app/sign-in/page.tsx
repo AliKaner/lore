@@ -10,6 +10,7 @@ import {
 import { api } from "@/convex/_generated/api";
 import BranchField from "@/components/BranchField";
 import Wordmark from "@/components/Wordmark";
+import Owl from "@/components/Owl";
 import { safeNext } from "@/lib/safeNext";
 import { useT } from "@/lib/i18n";
 import { authErrorMessage } from "@/lib/authErrors";
@@ -130,6 +131,7 @@ export default function SignInPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
   const usernameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
@@ -170,7 +172,8 @@ export default function SignInPage() {
       setError(t(message, vars));
       return;
     }
-    router.push(safeNext(next));
+    setSuccess(true);
+    window.setTimeout(() => router.push(safeNext(next)), 900);
   }
 
   return (
@@ -189,10 +192,11 @@ export default function SignInPage() {
         />
         <div className="grain pointer-events-none absolute inset-0 opacity-[0.16] mix-blend-multiply" />
 
-        <div className="relative px-10 pt-8 xl:px-14">
+        <div className="relative flex items-center gap-2.5 px-10 pt-8 xl:px-14">
           <Link href="/" className="text-2xl">
             <Wordmark />
           </Link>
+          <Owl size={36} mode={success ? "fly-in" : "idle"} />
         </div>
 
         <div className="relative flex flex-1 items-center justify-center px-10 py-12 xl:px-14">

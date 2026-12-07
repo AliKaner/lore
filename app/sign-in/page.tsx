@@ -10,8 +10,8 @@ import {
 import { api } from "@/convex/_generated/api";
 import BranchField from "@/components/BranchField";
 import { OwlFrame, type FrameName } from "@/components/Owl";
-import Wordmark, { type OwlState } from "@/components/Wordmark";
-import { boxOf, flightFrame, flightKeyframes } from "@/lib/owlFlight";
+import Wordmark from "@/components/Wordmark";
+import { useOwlTransition } from "@/components/OwlTransition";
 import { safeNext } from "@/lib/safeNext";
 import { useT } from "@/lib/i18n";
 import { authErrorMessage } from "@/lib/authErrors";
@@ -123,7 +123,7 @@ type Mode = "signIn" | "signUp";
 // The owl's perch on the form: its feet rest on the top edge of the tabs.
 const PERCH_W = 96;
 const PERCH_H = Math.round((PERCH_W * 222) / 212);
-const FLIGHT_MS = 1400;
+
 
 const EMAIL_FOCUS: FrameName = "read";
 const PASSWORD_FOCUS: FrameName = "blink";
@@ -144,13 +144,12 @@ export default function SignInPage() {
   // The owl: perched on the form, out flying to the logo, or settled in it.
   const [where, setWhere] = useState<"perch" | "flying" | "logo">("perch");
   const [frame, setFrame] = useState<FrameName>("idle");
-  const [flyFrame, setFlyFrame] = useState<FrameName>("fly-a");
-  const [logoOwl, setLogoOwl] = useState<OwlState>("away");
+
   const [shakeKey, setShakeKey] = useState(0);
   const timers = useRef<number[]>([]);
   const frameRef = useRef<FrameName>("idle");
   const perchRef = useRef<HTMLDivElement>(null);
-  const flierRef = useRef<HTMLDivElement>(null);
+  const startTransition = useOwlTransition();
   const usernameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
@@ -215,57 +214,18 @@ export default function SignInPage() {
     ]);
   }
 
-  // The second flight: from the perch to the logo's slot, where the owl stays.
-  function flyToLogo() {
+  // After the cheer the owl leaves the perch; from there the shared owl
+  // transition flies it to the middle, turns the screen one colour, changes
+  // the page and lands it in the next page's logo.
+  function takeOff() {
     const perch = perchRef.current;
-    const flier = flierRef.current;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const done = () => {
-      setWhere("logo");
-      setLogoOwl("landing");
-      later(700, () => router.push(safeNext(next)));
-    };
-    if (!perch || !flier || reduced) {
-      setLogoOwl("shown");
-      setWhere("logo");
-      later(900, () => router.push(safeNext(next)));
+    const destination = safeNext(next);
+    if (!perch) {
+      router.push(destination);
       return;
     }
-    setLogoOwl("opening");
-    later(380, () => {
-      const slot = Array.from(document.querySelectorAll<HTMLElement>("[data-owl-slot]")).find(
-        (el) => el.getBoundingClientRect().width > 0,
-      );
-      if (!slot) return done();
-      const from = boxOf(perch);
-      const spot = boxOf(slot);
-      // The slot shows a trimmed owl; scale the full frame so the bird matches.
-      const k = spot.h / 186;
-      const to = {
-        x: spot.x + spot.w / 2 - 106 * k,
-        y: spot.y + spot.h / 2 - 111 * k,
-        w: 212 * k,
-        h: 222 * k,
-      };
-      flier.style.width = `${from.w}px`;
-      flier.style.height = `${from.h}px`;
-      flier.style.visibility = "visible";
-      setWhere("flying");
-      const started = performance.now();
-      setFlyFrame("fly-a");
-      const flap = window.setInterval(() => setFlyFrame(flightFrame(performance.now() - started, FLIGHT_MS)), 90);
-      const animation = flier.animate(flightKeyframes(from, to, 0.12), {
-        duration: FLIGHT_MS,
-        easing: "linear",
-        fill: "forwards",
-      });
-      animation.onfinish = () => {
-        window.clearInterval(flap);
-        flier.style.visibility = "hidden";
-        animation.cancel();
-        done();
-      };
-    });
+    setWhere("flying");
+    startTransition(perch, destination);
   }
 
   function switchMode(nextMode: Mode) {
@@ -312,7 +272,7 @@ export default function SignInPage() {
       ["celebrate", 220],
       ["happy", 500],
     ]);
-    later(1450, flyToLogo);
+    later(950, takeOff);
   }
 
   return (
@@ -333,7 +293,7 @@ export default function SignInPage() {
 
         <div className="relative px-10 pt-8 xl:px-14">
           <Link href="/" className="text-2xl">
-            <Wordmark owl={logoOwl} />
+            <Wordmark owl="away" />
           </Link>
         </div>
 
@@ -356,7 +316,7 @@ export default function SignInPage() {
       <section className="relative flex flex-col px-6 py-8 sm:px-10">
         <div className="flex items-center justify-between lg:justify-end">
           <Link href="/" className="text-2xl lg:hidden">
-            <Wordmark owl={logoOwl} />
+            <Wordmark owl="away" />
           </Link>
           <Link href="/" className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
             ← {t("Booktions'ı tanı")}
@@ -534,15 +494,6 @@ export default function SignInPage() {
         </ul>
       </section>
 
-      {/* The owl in flight, between the perch and the logo. */}
-      <div
-        ref={flierRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-50 invisible will-change-transform"
-        style={{ transformOrigin: "50% 50%" }}
-      >
-        <OwlFrame frame={flyFrame} className="size-full" />
-      </div>
     </main>
   );
 }

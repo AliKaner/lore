@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { EB_Garamond, Literata } from "next/font/google";
 import { ConvexAuthNextjsServerProvider } from "@/lib/convexAuth";
 import Header from "@/components/Header";
+import { OwlTransitionProvider } from "@/components/OwlTransition";
 import Footer from "@/components/Footer";
 import { WritingRoomPanel } from "@/components/WritingRoom";
 import OfflineNotice from "@/components/OfflineNotice";
@@ -116,13 +117,15 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <ConvexAuthNextjsServerProvider>
             <I18nProvider initialLocale={locale}>
               <ToastProvider>
-                <ThemeSync />
-                <Header />
-                <div className="flex-1 overflow-x-clip">{children}</div>
-                <Footer />
-                <WritingRoomPanel />
-                <OfflineNotice />
-                <ServiceWorker />
+                <OwlTransitionProvider>
+                  <ThemeSync />
+                  <Header />
+                  <div className="flex-1 overflow-x-clip">{children}</div>
+                  <Footer />
+                  <WritingRoomPanel />
+                  <OfflineNotice />
+                  <ServiceWorker />
+                </OwlTransitionProvider>
               </ToastProvider>
             </I18nProvider>
           </ConvexAuthNextjsServerProvider>

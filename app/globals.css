@@ -1356,6 +1356,11 @@ h1, h2, h3 {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-0.12em); }
 }
+/* While the owl travels between pages, the next page's logo keeps its slot
+   empty; the travelling owl lands in it. */
+html[data-owl-transit] [data-owl-slot] > * {
+  opacity: 0 !important;
+}
 @media (prefers-reduced-motion: reduce) {
   .book-opening { animation: none; }
 }

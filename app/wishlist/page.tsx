@@ -41,24 +41,24 @@ export default function WishlistPage() {
   });
 
   return (
-    <main className={`${pageShell} max-w-4xl py-10 sm:py-14`}>
-      <section className="relative overflow-hidden rounded-2xl border border-border bg-surface px-6 py-8 sm:px-10 sm:py-10">
+    <main className={`${pageShell} max-w-4xl py-6 sm:py-8`}>
+      <section className="relative overflow-hidden rounded-2xl border border-border bg-surface px-5 py-5 sm:px-7 sm:py-6">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,transparent,var(--caramel),transparent)] opacity-70" />
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-caramel-strong">{t("İstek listesi")}</p>
-        <h1 className="mt-2 font-display text-3xl leading-tight tracking-tight sm:text-4xl">
+        <h1 className="mt-1.5 font-display text-2xl leading-tight tracking-tight sm:text-3xl">
           {t("En çok beğenilen istek, bir sonraki güncellemede yapılır.")}
         </h1>
-        <div className="mt-5">
+        <div className="mt-3">
           {nextUp === undefined ? (
             <Skeleton className="h-14 w-full max-w-md rounded-xl" />
           ) : nextUp === null ? (
-            <p className="text-muted">{t("Henüz bir istek yok. İlkini sen paylaş, sıradaki sen ol.")}</p>
+            <p className="text-sm text-muted">{t("Henüz bir istek yok. İlkini sen paylaş, sıradaki sen ol.")}</p>
           ) : (
-            <Link href={`/wishlist/${nextUp.id}`} className="group inline-flex max-w-full items-center gap-4 rounded-xl border border-border bg-background px-4 py-3 transition-colors hover:border-accent">
-              <span className="font-display text-3xl tabular-nums text-accent">{nextUp.voteCount}</span>
+            <Link href={`/wishlist/${nextUp.id}`} className="group inline-flex max-w-full items-center gap-3 rounded-lg border border-border bg-background px-3.5 py-2 transition-colors hover:border-accent">
+              <span className="font-display text-2xl tabular-nums text-accent">{nextUp.voteCount}</span>
               <span className="min-w-0">
                 <span className="block text-xs uppercase tracking-[0.12em] text-muted">{t("Şu an sırada")} · {t("{n} beğeni", { n: nextUp.voteCount })}</span>
-                <span className="block truncate font-display text-xl group-hover:text-accent">{nextUp.title}</span>
+                <span className="block truncate font-display text-lg group-hover:text-accent">{nextUp.title}</span>
               </span>
               <StatusChip status={nextUp.status} />
             </Link>

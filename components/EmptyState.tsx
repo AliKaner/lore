@@ -57,14 +57,14 @@ function Prop({ variant }: { variant: EmptyArt }) {
   );
 }
 
-function Art({ variant }: { variant: EmptyArt }) {
+function Art({ variant, compact }: { variant: EmptyArt; compact: boolean }) {
   return (
     <div className="relative">
       <OwlFrame
         frame={POSES[variant]}
         book={variant === "blank"}
         blink
-        className="anim-pop h-32 w-auto sm:h-40"
+        className={`anim-pop w-auto ${compact ? "h-24 sm:h-28" : "h-32 sm:h-40"}`}
       />
       <Prop variant={variant} />
     </div>
@@ -92,7 +92,7 @@ export default function EmptyState({
     <section
       className={`relative mx-auto flex animate-[item-in_0.45s_cubic-bezier(0.22,1,0.36,1)_backwards] flex-col items-center overflow-hidden text-center ${
         compact
-          ? "max-w-md py-10"
+          ? "max-w-md py-6"
           : "my-[clamp(1.5rem,calc((100vh-560px-10rem)/2),14rem)] min-h-[min(62vh,560px)] max-w-xl justify-center rounded-2xl border border-border bg-surface px-6 py-14 shadow-[0_1px_0_rgba(15,25,57,0.03),0_24px_60px_-32px_rgba(15,25,57,0.25)] sm:px-14"
       }`}
     >
@@ -102,15 +102,15 @@ export default function EmptyState({
           className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,transparent,var(--caramel),transparent)] opacity-70"
         />
       )}
-      <Art variant={art} />
+      <Art variant={art} compact={compact} />
       {eyebrow && (
-        <p className="anim-rise mt-8 text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">
+        <p className={`anim-rise ${compact ? "mt-5" : "mt-8"} text-xs font-semibold uppercase tracking-[0.16em] text-sapphire`}>
           {eyebrow}
         </p>
       )}
       <h2
         className={`anim-rise font-display text-3xl leading-tight text-foreground sm:text-[2.1rem] ${
-          eyebrow ? "mt-2" : "mt-8"
+          eyebrow ? "mt-2" : compact ? "mt-5" : "mt-8"
         }`}
         style={delay(0.08)}
       >
@@ -123,7 +123,7 @@ export default function EmptyState({
       )}
       {actions && (
         <div
-          className="anim-rise mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-3"
+          className={`anim-rise ${compact ? "mt-5" : "mt-7"} flex flex-wrap items-center justify-center gap-x-3 gap-y-3`}
           style={delay(0.24)}
         >
           {actions}

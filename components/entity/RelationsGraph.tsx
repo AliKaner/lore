@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useT } from "@/lib/i18n";
-import { pillInactive } from "@/lib/ui";
+import { iconButton, pillInactive } from "@/lib/ui";
 
 type Web = NonNullable<FunctionReturnType<typeof api.family.web>>;
 
@@ -129,6 +130,54 @@ export default function RelationsGraph({
   const [width, setWidth] = useState(720);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [hover, setHover] = useState<string | null>(null);
+  // The picture can be zoomed and moved: scale and offset of everything drawn.
+  const svg = useRef<SVGSVGElement>(null);
+  const [view, setView] = useState({ x: 0, y: 0, k: 1 });
+  const dragged = useRef(false);
+
+  function zoomAt(factor: number, cx: number, cy: number) {
+    setView((v) => {
+      const k = Math.min(3, Math.max(0.4, v.k * factor));
+      const r = k / v.k;
+      return { k, x: cx - (cx - v.x) * r, y: cy - (cy - v.y) * r };
+    });
+  }
+
+  // Ctrl/⌘ + wheel (and a trackpad pinch) zooms around the pointer; a plain
+  // wheel still scrolls the page.
+  useEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      const rect = el.getBoundingClientRect();
+      zoomAt(Math.exp(-event.deltaY * 0.01), event.clientX - rect.left, event.clientY - rect.top);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  });
+
+  function startPan(event: React.PointerEvent<SVGSVGElement>) {
+    if (event.button !== 0) return;
+    const start = { x: event.clientX, y: event.clientY, vx: view.x, vy: view.y };
+    dragged.current = false;
+    const move = (e: PointerEvent) => {
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      if (!dragged.current && Math.hypot(dx, dy) < 4) return;
+      dragged.current = true;
+      setView((v) => ({ ...v, x: start.vx + dx, y: start.vy + dy }));
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      // The click that ends a drag must not open whatever it ended over.
+      window.setTimeout(() => (dragged.current = false), 0);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  }
 
   useEffect(() => {
     const el = box.current;
@@ -180,8 +229,35 @@ export default function RelationsGraph({
           );
         })}
       </div>
-      <div ref={box} className="mt-4 overflow-hidden rounded-2xl border border-border bg-[radial-gradient(circle_at_50%_40%,var(--surface),var(--background))]">
-        <svg width={width} height={height} role="img" aria-label={title ?? t("İlişki ağı")}>
+      <div ref={box} className="relative mt-4 overflow-hidden rounded-2xl border border-border bg-[radial-gradient(circle_at_50%_40%,var(--surface),var(--background))]">
+        <div className="absolute right-2 top-2 z-10 flex gap-1">
+          {(
+            [
+              [t("Yakınlaştır"), ZoomIn, () => zoomAt(1.25, width / 2, height / 2)],
+              [t("Uzaklaştır"), ZoomOut, () => zoomAt(0.8, width / 2, height / 2)],
+              [t("Görünümü sıfırla"), Maximize2, () => setView({ x: 0, y: 0, k: 1 })],
+            ] as const
+          ).map(([label, Icon, run]) => (
+            <button key={label} type="button" title={label} aria-label={label} onClick={run} className={`${iconButton} !h-8 !w-8 border border-border bg-surface/90 backdrop-blur`}>
+              <Icon aria-hidden="true" className="h-4 w-4" />
+            </button>
+          ))}
+        </div>
+        <svg
+          ref={svg}
+          width={width}
+          height={height}
+          role="img"
+          aria-label={title ?? t("İlişki ağı")}
+          onPointerDown={startPan}
+          onClickCapture={(event) => {
+            if (dragged.current) {
+              event.stopPropagation();
+              event.preventDefault();
+            }
+          }}
+          className="cursor-grab touch-pan-y active:cursor-grabbing"
+        >
           <defs>
             {Object.entries(KINDS).map(([kind, spec]) => (
               <marker key={kind} id={`arrow-${kind}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -192,6 +268,7 @@ export default function RelationsGraph({
               <circle r="22" />
             </clipPath>
           </defs>
+          <g transform={`translate(${view.x},${view.y}) scale(${view.k})`}>
           {shown.map((e, i) => {
             const a = pos.get(e.from);
             const b = pos.get(e.to);
@@ -296,8 +373,10 @@ export default function RelationsGraph({
               </Link>
             );
           })}
+          </g>
         </svg>
       </div>
+      <p className="mt-2 text-xs text-muted">{t("Sürükleyerek kaydır, Ctrl + tekerlekle yakınlaştır.")}</p>
     </section>
   );
 }

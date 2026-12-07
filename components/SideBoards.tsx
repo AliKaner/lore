@@ -12,13 +12,10 @@ import { PetCard } from "@/components/Pet";
 import { NameStudio, NamesCard } from "@/components/NameFinder";
 import { useT } from "@/lib/i18n";
 import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
   Check,
   Files,
   GitBranch,
+  GripVertical,
   Image as ImageIcon,
   Link2,
   ListTodo,
@@ -109,28 +106,42 @@ function useDebounced<T>(save: (value: T) => void, delay = 600) {
 
 /* ---------- Cards ---------- */
 
-function CardTools({ card, side }: { card: Card; side: Side }) {
+// A card's two handles: a grip to drag it (up, down or across to the other
+// board) and a cross to remove it. The grip also answers the arrow keys, so
+// moving cards doesn't need a mouse.
+function CardTools({
+  card,
+  onDragStart,
+  onDragEnd,
+}: {
+  card: Card;
+  onDragStart: (event: React.DragEvent<HTMLButtonElement>) => void;
+  onDragEnd: () => void;
+}) {
   const move = useMutation(api.boards.move);
   const remove = useMutation(api.boards.remove);
   const t = useT();
   const button =
-    "inline-flex h-6 w-6 items-center justify-center rounded-full text-xs text-muted hover:bg-accent-soft hover:text-foreground";
+    "inline-flex h-6 w-6 items-center justify-center rounded-md text-xs text-muted hover:bg-accent-soft hover:text-foreground";
+  const keys = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" } as const;
   return (
-    <div className="absolute right-1.5 top-1.5 z-10 flex gap-0.5 rounded-full bg-surface/95 opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-      <button type="button" className={button} title={t("Yukarı")} aria-label={t("Yukarı taşı")} onClick={() => void move({ itemId: card._id, to: "up" })}>
-        <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />
-      </button>
-      <button type="button" className={button} title={t("Aşağı")} aria-label={t("Aşağı taşı")} onClick={() => void move({ itemId: card._id, to: "down" })}>
-        <ArrowDown aria-hidden="true" className="h-3.5 w-3.5" />
-      </button>
+    <div className="absolute right-1.5 top-1.5 z-10 flex gap-0.5 rounded-lg bg-surface/95 opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
       <button
         type="button"
-        className={button}
-        title={side === "left" ? t("Sağ panoya taşı") : t("Sol panoya taşı")}
-        aria-label={side === "left" ? t("Sağ panoya taşı") : t("Sol panoya taşı")}
-        onClick={() => void move({ itemId: card._id, to: side === "left" ? "right" : "left" })}
+        draggable
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+        onKeyDown={(event) => {
+          const to = keys[event.key as keyof typeof keys];
+          if (!to) return;
+          event.preventDefault();
+          void move({ itemId: card._id, to });
+        }}
+        className={`${button} cursor-grab active:cursor-grabbing`}
+        title={t("Sürükleyerek taşı")}
+        aria-label={t("Kartı taşı: sürükle ya da ok tuşlarını kullan")}
       >
-        {side === "left" ? <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" /> : <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />}
+        <GripVertical aria-hidden="true" className="h-3.5 w-3.5" />
       </button>
       <button type="button" className={`${button} hover:text-red-700`} title={t("Kaldır")} aria-label={t("Kartı kaldır")} onClick={() => void remove({ itemId: card._id })}>
         <X aria-hidden="true" className="h-3.5 w-3.5" />
@@ -145,7 +156,7 @@ function NoteCard({ card }: { card: Card }) {
   const t = useT();
   const save = useDebounced((value: string) => void update({ itemId: card._id, text: value }));
   return (
-    <div className="rounded-2xl border border-caramel/40 bg-caramel-soft/70 px-4 pb-3.5 pt-3.5">
+    <div className="rounded-xl border border-caramel/40 bg-caramel-soft/70 p-4">
       <textarea
         value={text}
         autoFocus={card.text === ""}
@@ -178,8 +189,8 @@ function ChecklistCard({ card }: { card: Card }) {
   const done = items.filter((i) => i.done).length;
 
   return (
-    <div className="rounded-2xl border border-border bg-surface px-4 py-3.5">
-      <div className="flex items-baseline gap-2 pr-16">
+    <div className="rounded-xl border border-border bg-surface p-4">
+      <div className="flex items-baseline gap-2 pr-14">
         <input
           value={title}
           onChange={(event) => {
@@ -192,7 +203,7 @@ function ChecklistCard({ card }: { card: Card }) {
         />
         {items.length > 0 && <span className="shrink-0 text-[11px] tabular-nums text-muted">{done}/{items.length}</span>}
       </div>
-      <ul className="mt-2 flex flex-col gap-1">
+      <ul className="mt-3 flex flex-col gap-1.5">
         {items.map((check, index) => (
           <li key={index} className="group/check flex items-start gap-2">
             <input
@@ -226,7 +237,7 @@ function ChecklistCard({ card }: { card: Card }) {
           change([...items, { text: draft.trim(), done: false }]);
           setDraft("");
         }}
-        className="mt-1.5 flex items-center gap-2"
+        className="mt-2 flex items-center gap-2"
       >
         <Plus aria-hidden="true" className="h-3.5 w-3.5 text-muted" />
         <input
@@ -245,19 +256,19 @@ function EntityCard({ card, onOpenEntity }: { card: Card; onOpenEntity: (id: Id<
   const entity = card.entity;
   const t = useT();
   if (!entity) {
-    return <div className="rounded-2xl border border-dashed border-border px-4 py-3.5 text-sm text-muted">{t("Bu kayıt silinmiş.")}</div>;
+    return <div className="rounded-xl border border-dashed border-border p-4 text-sm text-muted">{t("Bu kayıt silinmiş.")}</div>;
   }
   return (
     <button
       type="button"
       onClick={() => onOpenEntity(entity._id)}
-      className="block w-full overflow-hidden rounded-2xl border border-border bg-surface text-left transition-colors hover:border-border-hover"
+      className="block w-full overflow-hidden rounded-xl border border-border bg-surface text-left transition-colors hover:border-border-hover"
     >
       {entity.coverUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={entity.coverUrl} alt="" className="aspect-[5/3] w-full object-cover" loading="lazy" decoding="async" />
       )}
-      <div className="px-4 py-3.5">
+      <div className="p-4">
         <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
           <KindGlyph kind={entity.kind} />
           {t(entity.kindLabel)}
@@ -282,7 +293,7 @@ function EntityCard({ card, onOpenEntity }: { card: Card; onOpenEntity: (id: Id<
 function ImageCard({ card }: { card: Card }) {
   if (!card.imageUrl) return null;
   return (
-    <a href={card.imageUrl} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-2xl border border-border">
+    <a href={card.imageUrl} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-border">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={card.imageUrl} alt="" className="w-full object-cover" loading="lazy" decoding="async" />
     </a>
@@ -455,6 +466,11 @@ function Board({
   width,
   onOpenEntity,
   onHide,
+  dragging,
+  target,
+  setDragging,
+  setTarget,
+  onDrop,
 }: {
   side: Side;
   cards: Card[];
@@ -463,8 +479,14 @@ function Board({
   width: number;
   onOpenEntity: (id: Id<"entities">) => void;
   onHide: () => void;
+  dragging: Id<"boardItems"> | null;
+  target: DropTarget | null;
+  setDragging: (id: Id<"boardItems"> | null) => void;
+  setTarget: (target: DropTarget | null) => void;
+  onDrop: () => void;
 }) {
   const t = useT();
+  const line = (beforeId: Id<"boardItems"> | null) => dragging !== null && target?.side === side && target.beforeId === beforeId;
   const [studioForId, setStudioForId] = useState<Id<"boardItems"> | null>(null);
   const studioCard = cards.find((card) => card._id === studioForId) ?? null;
   return (
@@ -481,10 +503,51 @@ function Board({
           {t("Panoları gizle")}
         </button>
       </div>
-      <div data-stagger className="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 pb-1 [scrollbar-width:thin]">
-        {cards.map((card) => (
-          <div key={card._id} className="group relative">
-            <CardTools card={card} side={side} />
+      <div
+        data-stagger
+        className="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 pb-1 [scrollbar-width:thin]"
+        onDragOver={(event) => {
+          if (!dragging) return;
+          event.preventDefault();
+          setTarget({ side, beforeId: null });
+        }}
+        onDrop={(event) => {
+          if (!dragging) return;
+          event.preventDefault();
+          onDrop();
+        }}
+      >
+        {cards.map((card, index) => (
+          <div
+            key={card._id}
+            data-board-card
+            className={`group relative transition-opacity ${dragging === card._id ? "opacity-40" : ""}`}
+            onDragOver={(event) => {
+              if (!dragging) return;
+              event.preventDefault();
+              event.stopPropagation();
+              const box = event.currentTarget.getBoundingClientRect();
+              const upper = event.clientY < box.top + box.height / 2;
+              setTarget({ side, beforeId: upper ? card._id : (cards[index + 1]?._id ?? null) });
+            }}
+          >
+            {line(card._id) && dragging !== card._id && (
+              <span aria-hidden="true" className="pointer-events-none absolute -top-2 inset-x-0 h-0.5 rounded-full bg-caramel" />
+            )}
+            <CardTools
+              card={card}
+              onDragStart={(event) => {
+                const el = event.currentTarget.closest("[data-board-card]");
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", card._id);
+                if (el) event.dataTransfer.setDragImage(el, 24, 16);
+                setDragging(card._id);
+              }}
+              onDragEnd={() => {
+                setDragging(null);
+                setTarget(null);
+              }}
+            />
             {card.kind === "note" && <NoteCard card={card} />}
             {card.kind === "checklist" && <ChecklistCard card={card} />}
             {card.kind === "entity" && <EntityCard card={card} onOpenEntity={onOpenEntity} />}
@@ -502,6 +565,7 @@ function Board({
             {card.kind === "names" && <NamesCard card={card} onOpen={() => setStudioForId(card._id)} />}
           </div>
         ))}
+        {line(null) && <span aria-hidden="true" className="pointer-events-none -mt-1.5 h-0.5 shrink-0 rounded-full bg-caramel" />}
         {cards.length === 0 && (
           <p className="px-1 text-xs leading-relaxed text-muted/80">
             {side === "left"
@@ -515,6 +579,9 @@ function Board({
     </aside>
   );
 }
+
+// Where a dragged card would land: in this board, before that card (or last).
+type DropTarget = { side: Side; beforeId: Id<"boardItems"> | null };
 
 const MIN_WIDTH = 210;
 const MAX_WIDTH = 320;
@@ -533,6 +600,9 @@ export default function SideBoards({
 }) {
   const [hidden, setHidden] = useBoardsHidden();
   const t = useT();
+  const place = useMutation(api.boards.place);
+  const [dragging, setDragging] = useState<Id<"boardItems"> | null>(null);
+  const [target, setTarget] = useState<DropTarget | null>(null);
   const cards = useQuery(api.boards.list, hidden ? "skip" : { bookId });
   const room = (viewportWidth - contentWidth) / 2 - 48;
   if (room < MIN_WIDTH) return null;
@@ -561,6 +631,17 @@ export default function SideBoards({
           allCards={cards}
           onOpenEntity={onOpenEntity}
           onHide={() => setHidden(true)}
+          dragging={dragging}
+          target={target}
+          setDragging={setDragging}
+          setTarget={setTarget}
+          onDrop={() => {
+            if (dragging && target && target.beforeId !== dragging) {
+              void place({ itemId: dragging, side: target.side, beforeId: target.beforeId ?? undefined });
+            }
+            setDragging(null);
+            setTarget(null);
+          }}
         />
       ))}
     </>

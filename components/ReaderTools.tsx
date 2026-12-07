@@ -33,7 +33,9 @@ const highlights = () =>
 const Highlight = () =>
   typeof window !== "undefined" ? (window as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight : undefined;
 
-type Line = { rect: DOMRect; columnRight: number; anchor: { quote: string; before: string } };
+// `selected`: the reader chose the words themselves (any number of lines);
+// otherwise it is the one line under the ruler.
+type Line = { rect: DOMRect; columnRight: number; anchor: { quote: string; before: string }; selected: boolean };
 
 export default function ReaderTools({
   container,
@@ -72,9 +74,21 @@ export default function ReaderTools({
         setLine(null);
         return;
       }
+      const columnRight = root.getBoundingClientRect().right;
+      // Words the reader selected win over the ruler: a quote may run over
+      // several lines or paragraphs.
+      const selection = window.getSelection();
+      const chosen = selection && !selection.isCollapsed && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+      if (chosen && root.contains(chosen.commonAncestorContainer)) {
+        const picked = anchorForRange(root, chosen);
+        if (picked) {
+          setLine({ rect: chosen.getBoundingClientRect(), columnRight, anchor: picked, selected: true });
+          return;
+        }
+      }
       const range = lineRangeAtY(root, window.innerHeight * RULER_FRACTION);
       const anchor = range && anchorForRange(root, range);
-      setLine(range && anchor ? { rect: range.getBoundingClientRect(), columnRight: root.getBoundingClientRect().right, anchor } : null);
+      setLine(range && anchor ? { rect: range.getBoundingClientRect(), columnRight, anchor, selected: false } : null);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(place);
@@ -82,10 +96,12 @@ export default function ReaderTools({
     schedule();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
+    document.addEventListener("selectionchange", schedule);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
+      document.removeEventListener("selectionchange", schedule);
     };
   }, [container, isAuthenticated, composer]);
 
@@ -169,11 +185,13 @@ export default function ReaderTools({
 
   return (
     <>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed z-20 hidden rounded-sm bg-accent-soft/40 lg:block"
-        style={{ top: line.rect.top, left: line.rect.left, width: line.rect.width, height: line.rect.height }}
-      />
+      {!line.selected && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed z-20 hidden rounded-sm bg-accent-soft/40 lg:block"
+          style={{ top: line.rect.top, left: line.rect.left, width: line.rect.width, height: line.rect.height }}
+        />
+      )}
       <div
         className="fixed z-20 hidden -translate-y-1/2 flex-col gap-1.5 lg:flex"
         style={{ top: line.rect.top + line.rect.height / 2, left: toolsLeft }}
@@ -196,7 +214,7 @@ export default function ReaderTools({
               existingQuote ? removeQuote({ quoteId: existingQuote._id }) : addQuote({ chapterId, ...line.anchor }),
             )
           }
-          title={t("Bu satırın altını çiz")}
+          title={line.selected ? t("Seçtiğin yerin altını çiz") : t("Bu satırın altını çiz")}
           className={`flex h-8 w-8 items-center justify-center rounded-lg border shadow-sm transition-[border-color,color,transform] duration-150 hover:scale-110 active:scale-95 ${
             existingQuote ? "border-sapphire bg-sapphire-soft text-sapphire" : "border-border bg-surface text-muted hover:border-accent hover:text-accent"
           }`}

@@ -1,6 +1,13 @@
 import type { Entry } from "@/lib/translate";
 
 export const WRITING: Record<string, Entry> = {
+  "Yakınlaştır": "Zoom in",
+  "Uzaklaştır": "Zoom out",
+  "Görünümü sıfırla": "Reset view",
+  "Sürükleyerek kaydır, Ctrl + tekerlekle yakınlaştır.": "Drag to move around, Ctrl + wheel to zoom.",
+  "Sürükleyerek taşı": "Drag to move",
+  "Kartı taşı: sürükle ya da ok tuşlarını kullan": "Move card: drag it, or use the arrow keys",
+  "Seçtiğin yerin altını çiz": "Underline what you selected",
   "Bir bölüme tıklarsan yeni sekmede açılır; yazdığın sayfa yerinde kalır.": "A chapter you click opens in a new tab; the page you are writing stays where it is.",
   "Yazı görünümü": "Writing look",
   "Yazı tipi": "Typeface",

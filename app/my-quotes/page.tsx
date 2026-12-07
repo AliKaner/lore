@@ -24,6 +24,15 @@ const COLOR_DOT: Record<Postit["color"], string> = {
   sage: "bg-[#6f9c7d]",
 };
 
+// A post-it is paper in its own colour, tinted from the page so it reads in
+// light and dark alike.
+const COLOR_PAPER: Record<Postit["color"], string> = {
+  caramel: "border-caramel/50 bg-[color-mix(in_srgb,var(--caramel)_22%,var(--surface))]",
+  sapphire: "border-sapphire/40 bg-[color-mix(in_srgb,var(--sapphire)_16%,var(--surface))]",
+  rose: "border-[#d9667f]/45 bg-[color-mix(in_srgb,#d9667f_20%,var(--surface))]",
+  sage: "border-[#6f9c7d]/50 bg-[color-mix(in_srgb,#6f9c7d_22%,var(--surface))]",
+};
+
 function Source({ item, locale, now }: { item: { bookId: string; chapterId: string; bookTitle: string | null; chapterTitle: string | null; createdAt: number }; locale: ReturnType<typeof useI18n>["locale"]; now: number }) {
   const { t } = useI18n();
   return (
@@ -47,7 +56,7 @@ function QuoteRow({ quote, now }: { quote: Quote; now: number }) {
   const { t, locale } = useI18n();
   return (
     <li className="group lift relative rounded-2xl border border-border bg-surface px-4 py-3.5">
-      <p className="border-l-2 border-sapphire pl-3 font-display text-lg italic leading-snug">“{quote.quote}”</p>
+      <p className="whitespace-pre-line border-l-2 border-sapphire pl-3 font-display text-lg italic leading-snug">“{quote.quote}”</p>
       <Source item={quote} locale={locale} now={now} />
       <button
         type="button"
@@ -66,13 +75,13 @@ function PostitRow({ postit, now }: { postit: Postit; now: number }) {
   const showToast = useToast();
   const { t, locale } = useI18n();
   return (
-    <li className="group lift relative rounded-2xl border border-border bg-surface px-4 py-3.5">
-      <p className="flex items-center gap-2 font-display text-lg leading-snug">
-        <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${COLOR_DOT[postit.color]}`} />
+    <li className={`group lift relative rounded-xl border px-5 py-4 shadow-[0_6px_16px_-10px_rgba(15,25,57,0.35)] ${COLOR_PAPER[postit.color]}`}>
+      <p className="flex items-center gap-2.5 pr-8 font-display text-xl leading-snug">
+        <span aria-hidden="true" className={`h-3 w-3 shrink-0 rounded-full ${COLOR_DOT[postit.color]}`} />
         {postit.name}
       </p>
-      <p className="mt-1 line-clamp-2 border-l-2 border-border-hover pl-3 text-sm italic text-muted">“{postit.quote}”</p>
-      {postit.body && <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed">{postit.body}</p>}
+      {postit.body && <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed text-foreground">{postit.body}</p>}
+      <p className="mt-2.5 line-clamp-3 whitespace-pre-line border-l-2 border-foreground/25 pl-3 text-sm italic text-foreground/70">“{postit.quote}”</p>
       <Source item={postit} locale={locale} now={now} />
       <button
         type="button"

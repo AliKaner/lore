@@ -28,7 +28,7 @@ const COUNT_OPTIONS = [6, 12, 20];
 export function NamesCard({ card, onOpen }: { card: Card; onOpen: () => void }) {
   const t = useT();
   return (
-    <div className="rounded-xl border border-border bg-surface px-3.5 py-3">
+    <div className="rounded-xl border border-border bg-surface p-4">
       <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{t("İsim bulucu")}</p>
       {card.names.length === 0 ? (
         <p className="mt-1.5 text-sm text-muted">{t("Henüz favori isim yok.")}</p>

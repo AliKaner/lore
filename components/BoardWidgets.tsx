@@ -17,8 +17,8 @@ import { buttonPrimary, buttonSmall, iconButton } from "@/lib/ui";
 // Booktions (the writing's timeline, its corkboard, today's goal), so the
 // writer doesn't leave the page to look.
 
-const shell = "rounded-2xl border border-border bg-surface px-4 pb-3.5 pt-3.5";
-const head = "mb-2 flex items-baseline justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted";
+const shell = "rounded-xl border border-border bg-surface p-4";
+const head = "mb-3 flex items-baseline justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted";
 
 export function TimelineCard({ bookId }: { bookId: Id<"books"> }) {
   const { t, num } = useI18n();

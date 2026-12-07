@@ -129,7 +129,7 @@ export function PetCard() {
   const [editing, setEditing] = useState<string | null>(null);
 
   return (
-    <div className="rounded-2xl border border-border bg-surface px-4 pb-4 pt-4">
+    <div className="rounded-xl border border-border bg-surface p-4">
       <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{t("Evcil hayvanın")}</p>
       {pet === undefined ? null : pet === null || !stage || !mood ? (
         <Adopt />

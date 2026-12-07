@@ -193,6 +193,30 @@ export const move = mutation({
   },
 });
 
+// Puts a card where it was dropped: into `side`'s column, just before
+// `beforeId` (or last when there is none). Both columns are renumbered so
+// the order stays one clean sequence.
+export const place = mutation({
+  args: { itemId: v.id("boardItems"), side, beforeId: v.optional(v.id("boardItems")) },
+  handler: async (ctx, args) => {
+    const item = await ownItem(ctx, args.itemId);
+    const board = (await boardOf(ctx, item.ownerId, item.bookId)).sort((a, b) => a.order - b.order);
+    const column = (which: "left" | "right") => board.filter((other) => other.side === which && other._id !== item._id);
+    const target = column(args.side);
+    const found = args.beforeId ? target.findIndex((other) => other._id === args.beforeId) : -1;
+    target.splice(found < 0 ? target.length : found, 0, item);
+    const rest = column(args.side === "left" ? "right" : "left");
+    const ordered = args.side === "left" ? [...target, ...rest] : [...rest, ...target];
+    for (const [index, card] of ordered.entries()) {
+      const patch: Partial<Doc<"boardItems">> = {};
+      if (card.order !== index + 1) patch.order = index + 1;
+      if (card._id === item._id && card.side !== args.side) patch.side = args.side;
+      if (Object.keys(patch).length > 0) await ctx.db.patch(card._id, patch);
+    }
+    return null;
+  },
+});
+
 export const remove = mutation({
   args: { itemId: v.id("boardItems") },
   handler: async (ctx, args) => {

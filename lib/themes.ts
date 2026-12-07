@@ -1,4 +1,4 @@
-import type { ThemeId } from "@/convex/themes";
+import { isFreeTheme, type ThemeId } from "@/convex/themes";
 
 export type { ThemeId };
 
@@ -44,6 +44,7 @@ function fontPair(theme: Theme): [string | null, string | null] {
   return FONT_PAIRS[theme.font ?? 0] ?? [null, null];
 }
 
+export const isPremiumTheme = (id: ThemeId) => !isFreeTheme(id);
 export const DEFAULT_THEME: ThemeId = "booktion";
 export const THEME_STORAGE_KEY = "booktion:tema";
 

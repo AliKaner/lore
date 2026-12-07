@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useOwlLeave } from "@/components/OwlTransition";
+import PlusBadge, { PlusSeal } from "@/components/PlusBadge";
 import { useQuery } from "convex/react";
 import { Authenticated, AuthLoading, Unauthenticated, useConvexAuth } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
@@ -33,6 +34,7 @@ function NavLinks() {
       <Link href="/following">{t("Takip")}</Link>
       <Link href="/my-quotes">{t("Alıntılar")}</Link>
       <Link href="/rooms">{t("Odalar")}</Link>
+      <Link href="/wishlist">{t("İstekler")}</Link>
       {communityOpen && (
         <>
           <Link href="/discover">{t("Keşfet")}</Link>
@@ -48,6 +50,8 @@ function NavLinks() {
 // your profile (and level), your account and signing out.
 function UserBadge() {
   const me = useQuery(api.users.me);
+  const plus = useQuery(api.plus.mine, {});
+  const unread = useQuery(api.support.unreadCount, {}) ?? 0;
   const communityOpen = useCommunityOpen();
   const { signOut } = useAuthActions();
   const leave = useOwlLeave();
@@ -102,6 +106,8 @@ function UserBadge() {
             />
           </span>
           <span className="max-w-[9rem] truncate">{name}</span>
+          {plus?.isPlus && <PlusBadge compact />}
+          {unread ? <span aria-hidden="true" className="h-2 w-2 rounded-full bg-caramel" /> : null}
           <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
         {open && (
@@ -126,6 +132,21 @@ function UserBadge() {
             <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className={item}>
               {t("Hesap")}
             </Link>
+            <Link role="menuitem" href="/membership" onClick={() => setOpen(false)} className={item}>
+              <PlusSeal className="h-4 w-4" />
+              {plus?.isPlus ? t("Plus üyeliği") : t("Plus'ı keşfet")}
+            </Link>
+            <Link role="menuitem" href="/support" onClick={() => setOpen(false)} className={item}>
+              {t("Destek")}
+              {unread ? (
+                <span className="ml-auto min-w-5 rounded-full bg-caramel px-1.5 text-center text-[11px] font-semibold text-ink">{unread}</span>
+              ) : null}
+            </Link>
+            {plus?.isAdmin && (
+              <Link role="menuitem" href="/admin/support" onClick={() => setOpen(false)} className={item}>
+                {t("Gelen kutusu (yönetici)")}
+              </Link>
+            )}
             <div className="my-1 h-px bg-border" />
             <button
               type="button"

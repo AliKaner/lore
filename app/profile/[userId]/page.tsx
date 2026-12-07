@@ -1,4 +1,5 @@
 "use client";
+import PlusBadge from "@/components/PlusBadge";
 
 import { use, useState } from "react";
 import Link from "next/link";
@@ -198,6 +199,7 @@ export default function ProfilePage({
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <h1 className="min-w-0 max-w-full truncate font-display text-3xl leading-tight sm:text-4xl">{displayName}</h1>
+              {!profile.classicAuthor && profile.isPlus && <PlusBadge />}
               {!profile.classicAuthor && <UserTitles userId={profile._id} />}
             </div>
             {profile.classicAuthor && profile.username && (

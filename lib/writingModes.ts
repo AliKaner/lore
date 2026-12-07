@@ -27,17 +27,21 @@ export type WritingModes = {
   zen: boolean;
 };
 
-export const SOUNDS: { id: TypingSound; label: string; hint: string }[] = [
+// `plus`: the sounds that come with Booktions Plus. Silence, the typewriter,
+// the soft key and the pencil stay free.
+export const SOUNDS: { id: TypingSound; label: string; hint: string; plus?: true }[] = [
   { id: "none", label: "Sessiz", hint: "Ses yok" },
   { id: "daktilo", label: "Daktilo", hint: "Tok vuruş, satır sonunda zil" },
-  { id: "mekanik", label: "Mekanik klavye", hint: "Tok ve yumuşak, kahverengi switch" },
-  { id: "tiklama", label: "Tıkırtılı mekanik", hint: "Net tık, mavi switch" },
+  { id: "mekanik", label: "Mekanik klavye", hint: "Tok ve yumuşak, kahverengi switch", plus: true },
+  { id: "tiklama", label: "Tıkırtılı mekanik", hint: "Net tık, mavi switch", plus: true },
   { id: "yumusak", label: "Yumuşak tuş", hint: "Membran klavye, kısık" },
   { id: "kalem", label: "Kalem", hint: "Kâğıtta kurşun kalem hışırtısı" },
-  { id: "arcade", label: "Arcade bipleri", hint: "Piksel tuşları ve kısa zıplama sesleri" },
-  { id: "piyano", label: "Piyano", hint: "Yumuşak, tek notalı yazma sesi" },
-  { id: "glitch", label: "Glitch", hint: "Dijital, kesik ve enerjik" },
+  { id: "arcade", label: "Arcade bipleri", hint: "Piksel tuşları ve kısa zıplama sesleri", plus: true },
+  { id: "piyano", label: "Piyano", hint: "Yumuşak, tek notalı yazma sesi", plus: true },
+  { id: "glitch", label: "Glitch", hint: "Dijital, kesik ve enerjik", plus: true },
 ];
+
+export const isPlusSound = (id: TypingSound) => SOUNDS.some((sound) => sound.id === id && sound.plus);
 
 const DEFAULTS: WritingModes = { typewriter: false, focus: false, sound: "none", volume: 0.6, complete: true, spell: true, poetry: true, arcade: false, editorial: false, zen: false };
 const KEY = "booktion:yazma-modu";

@@ -26,7 +26,7 @@ import PaperPicker from "@/components/PaperPicker";
 import SideBoards from "@/components/SideBoards";
 import WritingModeMenu from "@/components/WritingModeMenu";
 import EditorialSettings from "@/components/EditorialSettings";
-import { useWritingModes } from "@/lib/writingModes";
+import { isPlusSound, useWritingModes } from "@/lib/writingModes";
 import { useWritingLook, lookStyle } from "@/lib/writingLook";
 import WritingLookMenu from "@/components/WritingLookMenu";
 import { MM, usePaperChoice } from "@/lib/paper";
@@ -189,6 +189,10 @@ export default function ChapterForm({
   // Page view: the text on sheets of a real paper size.
   const [paper, choosePaper] = usePaperChoice();
   const [modes, changeModes] = useWritingModes();
+  // A Plus sound only plays for a member; without Plus the page stays quiet
+  // (the menu keeps the writer's choice for when they have it).
+  const isPlus = useQuery(api.plus.mine, {})?.isPlus === true;
+  const playedModes = useMemo(() => (isPlusSound(modes.sound) && !isPlus ? { ...modes, sound: "none" as const } : modes), [modes, isPlus]);
   const [look, changeLook, resetLook] = useWritingLook();
   const [editorial] = useEditorialSettings();
   function handleWordCount(next: number) {
@@ -842,7 +846,7 @@ export default function ChapterForm({
                 onAddName={isOwner ? addName : undefined}
                 placeholder={t("Yazmaya başla…")}
                 pageView={pageView}
-                modes={modes}
+                modes={playedModes}
                 lang={book?.language ?? locale}
                 poetry={kind === "poetry" || kind === "lyrics"}
                 meter={poemMeter}
@@ -873,7 +877,7 @@ export default function ChapterForm({
           bookId={bookId}
           excludeChapterId={savedChapterId}
           layout={split}
-          modes={modes}
+          modes={playedModes}
           lang={poemLang}
           onClose={() => chooseSplit("off")}
         />

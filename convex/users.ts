@@ -9,7 +9,8 @@ import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { themeValidator } from "./themes";
+import { isFreeTheme, themeValidator } from "./themes";
+import { hasPlus, requirePlus } from "./plus";
 import { rateLimiter } from "./rateLimit";
 
 export const createUser = internalMutation({
@@ -52,7 +53,7 @@ export const publicProfile = query({
       components.authUsername.public.getUsername,
       { userId: args.userId },
     );
-    return { ...user, username };
+    return { ...user, username, isPlus: await hasPlus(ctx, args.userId) };
   },
 });
 
@@ -61,6 +62,7 @@ export const setTheme = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (userId === null) throw new Error("Giriş yapmalısın.");
+    if (!isFreeTheme(args.theme)) await requirePlus(ctx, userId);
     await ctx.db.patch(userId, { theme: args.theme });
     return null;
   },

@@ -6,6 +6,7 @@ import { api } from "@/convex/_generated/api";
 import {
   DEFAULT_THEME,
   THEMES,
+  isPremiumTheme,
   applyTheme,
   storeTheme,
   storedTheme,
@@ -16,6 +17,8 @@ import ThemeIcon from "@/components/ThemeIcons";
 import { OwlFrame, owlThemeStyle, type FrameName } from "@/components/Owl";
 import { Check } from "lucide-react";
 import { usePopupPosition } from "@/lib/popupPosition";
+import { useRouter } from "next/navigation";
+import { PlusSeal } from "@/components/PlusBadge";
 import { useT } from "@/lib/i18n";
 
 /* ---------- The current theme, shared by every picker on the page ---------- */
@@ -43,12 +46,20 @@ function subscribe(listener: () => void) {
 export function useTheme() {
   const theme = useSyncExternalStore(subscribe, read, () => DEFAULT_THEME);
   const { isAuthenticated } = useConvexAuth();
+  const plus = useQuery(api.plus.mine, {});
+  const isPlus = plus?.isPlus === true;
+  const router = useRouter();
   const save = useMutation(api.users.setTheme);
   function choose(id: ThemeId, origin?: { x: number; y: number }) {
+    // The other themes are for Plus members: the picker shows the way there.
+    if (isPremiumTheme(id) && !isPlus) {
+      router.push("/membership?for=theme");
+      return;
+    }
     set(id, true, origin);
     if (isAuthenticated) void save({ theme: id }).catch(() => {});
   }
-  return [theme, choose] as const;
+  return [theme, choose, isPlus] as const;
 }
 
 // Mounted once in the layout: follows the system's light/dark setting for
@@ -72,11 +83,20 @@ export function ThemeSync() {
   useEffect(() => {
     if (!me || synced.current) return;
     synced.current = true;
+    // A theme from Plus is only worn by a member (see the effect below).
     if (me.theme && me.theme !== read()) set(me.theme, true);
     // Daily goals count by the writer's own calendar day.
     const offset = -new Date().getTimezoneOffset();
     if (me.tzOffset !== offset) void setTimezone({ offset }).catch(() => {});
   }, [me, setTimezone]);
+
+  // Without Plus, a theme that needs it gives way to the default (a
+  // membership that ended, or a theme chosen before themes became Plus).
+  const plus = useQuery(api.plus.mine, {});
+  useEffect(() => {
+    if (plus === undefined || plus.isPlus) return;
+    if (isPremiumTheme(read())) set(DEFAULT_THEME, false);
+  }, [plus]);
 
   return null;
 }
@@ -125,7 +145,7 @@ function Swatch({ theme, size = "sm", frame = "idle" }: { theme: Theme; size?: "
 
 // A small button that opens the theme list; for headers and toolbars.
 export function ThemeButton({ className = "" }: { className?: string }) {
-  const [theme, choose] = useTheme();
+  const [theme, choose, isPlus] = useTheme();
   const t = useT();
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -181,6 +201,11 @@ export function ThemeButton({ className = "" }: { className?: string }) {
                 }`}
               >
                 <Swatch theme={option} />
+                {isPremiumTheme(option.id) && !isPlus && (
+                  <span aria-hidden="true" className="absolute left-0.5 top-0.5">
+                    <PlusSeal className="h-4 w-4" />
+                  </span>
+                )}
                 <span className="w-full truncate text-center text-[10px] leading-tight text-muted">
                   {t(option.label)}
                 </span>
@@ -200,7 +225,7 @@ export function ThemeButton({ className = "" }: { className?: string }) {
 
 // The full picker, for the account page.
 export function ThemeGrid() {
-  const [theme, choose] = useTheme();
+  const [theme, choose, isPlus] = useTheme();
   const t = useT();
   // The owls react: happy under the pointer, cheering for the one just chosen.
   const [hovered, setHovered] = useState<string | null>(null);
@@ -237,8 +262,11 @@ export function ThemeGrid() {
             size="lg"
             frame={cheering === option.id ? "celebrate" : hovered === option.id ? "happy" : "idle"}
           />
-          <span className="flex items-center justify-between px-1 pb-0.5 text-sm">
-            <span className={option.id === theme ? "font-medium" : ""}>{t(option.label)}</span>
+          <span className="flex items-center justify-between gap-2 px-1 pb-0.5 text-sm">
+            <span className={`flex items-center gap-1.5 ${option.id === theme ? "font-medium" : ""}`}>
+              {t(option.label)}
+              {isPremiumTheme(option.id) && !isPlus && <PlusSeal className="h-4 w-4" />}
+            </span>
             <span className="text-xs text-muted">
               {option.scheme === "system" ? t("Sisteme uyar") : option.scheme === "dark" ? t("Koyu") : t("Açık")}
             </span>

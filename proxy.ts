@@ -17,6 +17,8 @@ const PUBLIC_PAGES = [
   /^\/beta\/[^/]+$/,
   // Legal pages: readable by anyone, signed in or not.
   /^\/privacy$/,
+  // What Plus is and costs: anyone may look before signing in.
+  /^\/membership$/,
   /^\/terms$/,
 ];
 

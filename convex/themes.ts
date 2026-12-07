@@ -27,3 +27,8 @@ export const themeValidator = v.union(
 );
 
 export type ThemeId = Infer<typeof themeValidator>;
+
+// Booktions Plus unlocks the rest. The two Booktions themes, light and dark,
+// stay free for everyone.
+export const FREE_THEMES: ThemeId[] = ["booktion", "karanlik"];
+export const isFreeTheme = (id: ThemeId) => FREE_THEMES.includes(id);

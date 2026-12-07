@@ -8,6 +8,8 @@ import SignInPrompt from "@/components/SignInPrompt";
 import BackupButton from "@/components/BackupButton";
 import DeleteAccount from "@/components/DeleteAccount";
 import { ThemeGrid } from "@/components/ThemePicker";
+import PlusBadge from "@/components/PlusBadge";
+import Link from "next/link";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { authErrorMessage } from "@/lib/authErrors";
 import { useT } from "@/lib/i18n";
@@ -109,6 +111,7 @@ function ChangePassword() {
 
 export default function AccountPage() {
   const me = useQuery(api.users.me);
+  const plus = useQuery(api.plus.mine, {});
   const t = useT();
 
   if (me === undefined) {
@@ -125,10 +128,31 @@ export default function AccountPage() {
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">{t("Hesap")}</p>
       <h1 className="mt-2 font-display text-4xl leading-tight">{t("Hesap ve güvenlik")}</h1>
       {me?.username && (
-        <p className="mt-2 text-muted">
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-muted">
           {t("Kullanıcı adın:")} <span className="font-medium text-foreground">@{me.username}</span>
+          {plus?.isPlus && <PlusBadge compact />}
         </p>
       )}
+
+      {/* Membership */}
+      <section className="mt-10 rounded-2xl border border-border bg-surface p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 font-display text-2xl">
+              {t("Plus üyeliği")}
+              {plus?.isPlus && <PlusBadge />}
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              {plus?.isPlus
+                ? t("Plus üyesisin. Teşekkürler!")
+                : t("Tüm temalar ve yazma sesleri, adının yanında Plus rozeti.")}
+            </p>
+          </div>
+          <Link href="/membership" className="inline-flex h-10 items-center rounded-full border border-border px-5 text-sm font-medium hover:border-accent hover:text-accent">
+            {plus?.isPlus ? t("Üyeliğini gör") : t("Plus'ı keşfet")}
+          </Link>
+        </div>
+      </section>
 
       {/* Colour theme */}
       <section className="mt-10">

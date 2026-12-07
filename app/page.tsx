@@ -1,3 +1,4 @@
+import { PlusSeal } from "@/components/PlusBadge";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
@@ -1019,7 +1020,7 @@ export default async function Landing() {
                 {t("Okumak ücretsiz.")} <em className="text-sapphire">{t("Yazmak da.")}</em>
               </h2>
               <p className="text-lg text-muted">
-                {t("Daha büyük evrenler kuranlar için Premium yolda.")}
+                {t("Masanı kendine göre döşemek isteyenler için Plus var.")}
               </p>
             </div>
             <div className="reveal-late grid w-full max-w-4xl gap-5 md:grid-cols-2">
@@ -1057,19 +1058,17 @@ export default async function Landing() {
               <div className="flex flex-col gap-7 rounded-lg bg-ink p-9 text-on-ink">
                 <div className="flex flex-col gap-2">
                   <span className="flex items-center gap-3">
-                    <span className="font-serif text-xl font-medium">Booktions Premium</span>
-                    <span className="rounded-full bg-caramel px-2.5 py-0.5 text-[11px] font-semibold text-ink">
-                      {t("Yakında")}
-                    </span>
+                    <PlusSeal className="h-8 w-8" />
+                    <span className="font-serif text-xl font-medium">Booktions Plus</span>
                   </span>
-                  <span className="font-display text-5xl">{t("Yazar evi")}</span>
+                  <span className="font-display text-5xl">{t("Masanı döşe")}</span>
                 </div>
                 <ul className="flex flex-col gap-3 text-[15px] text-on-ink/85">
                   {[
-                    "Sınırsız karakter ve mekân kütüphanesi",
-                    "Kitapların için okur istatistikleri",
-                    "Özel kapak ve sayfa temaları",
-                    "Yeni özelliklere erken erişim",
+                    "Tüm renk temaları",
+                    "Tüm yazma sesleri",
+                    "Adının yanında Plus rozeti",
+                    "Yöneticilerle öncelikli konuşma",
                   ].map((item) => (
                     <li key={item} className="flex gap-3">
                       <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rotate-45 bg-caramel" />
@@ -1077,9 +1076,9 @@ export default async function Landing() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-auto text-sm text-on-ink/70">
-                  {t("Fiyat lansmanda açıklanacak. Bugün açtığın hesap aynen devam eder.")}
-                </p>
+                <Link href="/membership" className={`${ctaPrimary} mt-auto`}>
+                  {t("Plus'ı keşfet")}
+                </Link>
               </div>
             </div>
           </div>

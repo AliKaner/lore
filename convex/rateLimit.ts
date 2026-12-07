@@ -1,4 +1,4 @@
-import { RateLimiter, MINUTE, HOUR } from "@convex-dev/rate-limiter";
+import { RateLimiter, MINUTE, HOUR, DAY } from "@convex-dev/rate-limiter";
 import { components } from "./_generated/api";
 
 // Application-layer request limits, shared by web, mobile and desktop —
@@ -26,6 +26,14 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
 
   // Likes, follows, comments — cheap individually, but a common bot vector.
   socialAction: { kind: "token bucket", rate: 60, period: MINUTE, capacity: 20 },
+
+  // Messages to the Booktions team (convex/support.ts).
+  supportSend: { kind: "token bucket", rate: 20, period: HOUR, capacity: 8 },
+
+  // Wish list: new requests are rare (5 a day), comments a little freer
+  // (convex/wishlist.ts).
+  wishPost: { kind: "token bucket", rate: 5, period: DAY, capacity: 5 },
+  wishComment: { kind: "token bucket", rate: 30, period: HOUR, capacity: 10 },
 
   // Global (not per-user — there's no user yet) brake on account creation,
   // to slow down bot sign-up farms. Checked inside users.createUser.

@@ -32,6 +32,9 @@ export default defineSchema({
     // Set when the account was deleted: the row stays, empty, so chapters
     // others continued from keep an author.
     deletedAt: v.optional(v.number()),
+    // Can answer messages and set the status of wishes. Given from the
+    // dashboard or CLI (convex/admin.ts), never from the app.
+    isAdmin: v.optional(v.boolean()),
   }).index("by_classic_author", ["classicAuthor"]),
 
   books: defineTable({
@@ -569,4 +572,90 @@ export default defineSchema({
   })
     .index("by_status", ["status"])
     .index("by_target", ["targetType", "targetId"]),
+
+  // Booktions Plus. One row per member: where it came from (Stripe or a
+  // grant from an admin), and the state Stripe last told us. Whether a
+  // member has Plus is decided by `status` alone (see convex/plus.ts); the
+  // webhook and a scheduled expiry keep it current.
+  memberships: defineTable({
+    userId: v.id("users"),
+    status: v.union(
+      v.literal("active"),
+      v.literal("trialing"),
+      v.literal("past_due"),
+      v.literal("canceled"),
+      v.literal("granted"),
+    ),
+    provider: v.union(v.literal("stripe"), v.literal("admin")),
+    interval: v.optional(v.union(v.literal("month"), v.literal("year"))),
+    stripeCustomerId: v.optional(v.string()),
+    stripeSubscriptionId: v.optional(v.string()),
+    currentPeriodEnd: v.optional(v.number()),
+    cancelAtPeriodEnd: v.optional(v.boolean()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_stripe_customer", ["stripeCustomerId"])
+    .index("by_stripe_subscription", ["stripeSubscriptionId"]),
+
+  // Direct messages between a writer and the admins: one thread per writer
+  // (convex/support.ts).
+  supportThreads: defineTable({
+    userId: v.id("users"),
+    status: v.union(v.literal("open"), v.literal("closed")),
+    lastMessageAt: v.number(),
+    lastMessagePreview: v.string(),
+    // Messages the other side hasn't read.
+    unreadForAdmin: v.number(),
+    unreadForUser: v.number(),
+    createdAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_status_and_last", ["status", "lastMessageAt"]),
+
+  supportMessages: defineTable({
+    threadId: v.id("supportThreads"),
+    authorId: v.id("users"),
+    fromAdmin: v.boolean(),
+    body: v.string(),
+    createdAt: v.number(),
+  }).index("by_thread", ["threadId"]),
+
+  // The wish list: requests from writers, voted on like a forum
+  // (convex/wishlist.ts). The most voted open request is the next to build.
+  wishPosts: defineTable({
+    authorId: v.id("users"),
+    title: v.string(),
+    body: v.string(),
+    category: v.union(v.literal("feature"), v.literal("improvement"), v.literal("writing"), v.literal("other")),
+    status: v.union(
+      v.literal("open"),
+      v.literal("planned"),
+      v.literal("building"),
+      v.literal("done"),
+      v.literal("declined"),
+    ),
+    voteCount: v.number(),
+    commentCount: v.number(),
+    createdAt: v.number(),
+  })
+    .index("by_votes", ["voteCount"])
+    .index("by_status_and_votes", ["status", "voteCount"])
+    .index("by_author", ["authorId"]),
+
+  wishVotes: defineTable({
+    postId: v.id("wishPosts"),
+    userId: v.id("users"),
+    createdAt: v.number(),
+  })
+    .index("by_post_and_user", ["postId", "userId"])
+    .index("by_user", ["userId"]),
+
+  wishComments: defineTable({
+    postId: v.id("wishPosts"),
+    authorId: v.id("users"),
+    body: v.string(),
+    createdAt: v.number(),
+  }).index("by_post", ["postId"]),
 });

@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Feather } from "lucide-react";
 import { playKey, preloadSound } from "@/lib/typingSounds";
-import { SOUNDS, type WritingModes } from "@/lib/writingModes";
+import { SOUNDS, isPlusSound, type WritingModes } from "@/lib/writingModes";
+import { useRouter } from "next/navigation";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 import { useT } from "@/lib/i18n";
 import { usePopupPosition } from "@/lib/popupPosition";
 
@@ -78,7 +81,14 @@ export default function WritingModeMenu({
     });
   };
   const currentSound = SOUNDS.find((sound) => sound.id === modes.sound) ?? SOUNDS[0];
+  const router = useRouter();
+  const isPlus = useQuery(api.plus.mine, {})?.isPlus === true;
   const selectSound = (id: WritingModes["sound"]) => {
+    // The richer sounds come with Plus: the choice leads to the membership page.
+    if (isPlusSound(id) && !isPlus) {
+      router.push("/membership?for=sound");
+      return;
+    }
     onChange({ sound: id });
     preloadSound(id);
     // A taste of it, so the choice is heard, not guessed.
@@ -178,6 +188,7 @@ export default function WritingModeMenu({
               {SOUNDS.map((sound) => (
                 <option key={sound.id} value={sound.id}>
                   {t(sound.label)}
+                  {sound.plus && !isPlus ? ` · ${t("Plus")}` : ""}
                 </option>
               ))}
             </select>

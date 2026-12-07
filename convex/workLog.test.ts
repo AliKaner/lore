@@ -63,3 +63,31 @@ describe("work diary entries", () => {
     ).rejects.toThrow("Bu yazı bir iş günlüğü değil.");
   });
 });
+
+describe("work diary tasks and people", () => {
+  test("tasks can be ticked off; meetings and training keep people and outcome", async () => {
+    const { t, authApi } = setupTest(modules);
+    const { t: asOwner } = await signInAsNewUser(t, authApi);
+    const bookId = await asOwner.mutation(api.books.create, { title: "İş", kind: "diary", visibility: "private" });
+    const taskId = await asOwner.mutation(api.workLog.create, {
+      bookId, day: "2026-12-07", kind: "task", title: "Raporu gönder", body: "",
+    });
+    await asOwner.mutation(api.workLog.create, {
+      bookId, day: "2026-12-07", kind: "training", title: "Git eğitimi", body: "Dallanma",
+      people: "Ayşe, Mehmet", outcome: "İkisi de PR açabildi",
+    });
+
+    let rows = await asOwner.query(api.workLog.list, { bookId });
+    expect(rows.find((row) => row._id === taskId)?.done).toBe(false);
+    const training = rows.find((row) => row.kind === "training");
+    expect(training?.people).toBe("Ayşe, Mehmet");
+    expect(training?.outcome).toBe("İkisi de PR açabildi");
+
+    await asOwner.mutation(api.workLog.setDone, { entryId: taskId, done: true });
+    rows = await asOwner.query(api.workLog.list, { bookId });
+    expect(rows.find((row) => row._id === taskId)?.done).toBe(true);
+    await expect(
+      asOwner.mutation(api.workLog.setDone, { entryId: training!._id, done: true }),
+    ).rejects.toThrow("Bu görevi güncelleyemezsin.");
+  });
+});

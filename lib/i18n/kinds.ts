@@ -91,6 +91,7 @@ export const KINDS_EN: Record<string, Entry> = {
   "Günlüğüm": "My diary",
   "Tarihli sayfalar, kimsenin görmediği bir defter — sen açmadıkça.": "Dated pages, a notebook nobody sees — unless you open it.",
   "Gizli başlar, istersen paylaşırsın": "Starts private; share it if you want",
+  "Görev, toplantı ve eğitim kayıtları": "Task, meeting and training logs",
   "Bugünü yaz": "Write today",
 
   // ---------- World: shared ----------

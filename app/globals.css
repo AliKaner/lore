@@ -931,6 +931,7 @@ h1, h2, h3 {
   border-radius: 999px;
   font-weight: 600;
 }
+.writing-surface .poem-meta.poem-off { color: var(--caramel); font-weight: 600; }
 .writing-surface .poem-stanza {
   display: block;
   margin-top: 0.3em;

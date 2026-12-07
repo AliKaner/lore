@@ -42,6 +42,8 @@ import type { NoteEntry } from "@/lib/editorExtensions";
 import type { EntityKind } from "@/convex/entityKinds";
 import EntityDrawer from "@/components/entity/EntityDrawer";
 import WorkDiaryPanel from "@/components/WorkDiaryPanel";
+import PoemFormMenu from "@/components/PoemFormMenu";
+import { FREE_FORM, stanzaHtml, type PoemForm } from "@/lib/poemForms";
 import { ThemeButton } from "@/components/ThemePicker";
 import { WritingGoalBadge } from "@/components/Goals";
 import WritingInsights from "@/components/WritingInsights";
@@ -255,6 +257,9 @@ export default function ChapterForm({
   const [splitting, setSplitting] = useState(false);
   const splitChapter = useMutation(api.chapters.splitAt);
   const editorRef = useRef<ChapterEditorHandle>(null);
+  const [poemForm, setPoemForm] = useState<PoemForm>(FREE_FORM);
+  const poemLang = (book?.language ?? locale) === "en" ? "en" : "tr";
+  const poemMeter = useMemo(() => (kind === "poetry" ? poemForm.meter(poemLang) : null), [kind, poemForm, poemLang]);
 
   // While the writer types, the top bar steps back; moving the mouse brings
   // it back.
@@ -562,6 +567,14 @@ export default function ChapterForm({
           <PaperPicker paper={paper} pages={pageLayout.pages} onChoose={choosePaper} />
           <WritingLookMenu look={look} onChange={changeLook} onReset={resetLook} applies={lookApplies} />
           <WritingModeMenu modes={modes} onChange={changeModes} />
+          {kind === "poetry" && (
+            <PoemFormMenu
+              form={poemForm}
+              lang={(book?.language ?? locale) === "en" ? "en" : "tr"}
+              onChoose={setPoemForm}
+              onAddStanza={() => editorRef.current?.insertHtml(stanzaHtml(poemForm))}
+            />
+          )}
           {isOwner && book && (
             <button
               type="button"
@@ -577,7 +590,7 @@ export default function ChapterForm({
             </button>
           )}
           {modes.editorial && <EditorialSettings />}
-          {isOwner && book?.kind === "diary" && (
+          {isOwner && (book?.kind === "diary" || book?.kind === "journal") && (
             <button
               type="button"
               onClick={() => setWorkDiaryOpen(true)}
@@ -810,6 +823,7 @@ export default function ChapterForm({
                 modes={modes}
                 lang={book?.language ?? locale}
                 poetry={kind === "poetry" || kind === "lyrics"}
+                meter={poemMeter}
                 lyrics={kind === "lyrics"}
               />
             </div>
@@ -893,7 +907,7 @@ export default function ChapterForm({
           setHistoryOpen(false);
         }}
       />
-      {isOwner && book?.kind === "diary" && workDiaryOpen && (
+      {isOwner && (book?.kind === "diary" || book?.kind === "journal") && workDiaryOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-ink/20 p-3 backdrop-blur-sm sm:p-8">
           <div className="mx-auto max-w-3xl">
             <div className="mb-3 flex justify-end">

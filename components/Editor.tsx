@@ -315,6 +315,8 @@ type AddableKind = EntityKind;
 export type ChapterEditorHandle = {
   focusStart: () => void;
   goTo: (pos: number) => void;
+  // Adds HTML (a poem form's skeleton, a template) at the end of the text.
+  insertHtml: (html: string) => void;
   // The text before and after the cursor, for splitting a chapter there.
   splitAtCursor: () => { head: string; tail: string } | null;
 };
@@ -332,6 +334,7 @@ export function ChapterEditor({
   modes,
   lang,
   poetry,
+  meter,
   lyrics = false,
   ref,
 }: {
@@ -348,6 +351,8 @@ export function ChapterEditor({
   lang?: Lang;
   // A poem: show syllables, rhymes and stanza schemes.
   poetry?: boolean;
+  // The syllables per line a poem form asks for (see PoetrySettings.meter).
+  meter?: number[] | null;
   // Song lyrics: chords and section labels marked.
   lyrics?: boolean;
   ref?: Ref<ChapterEditorHandle>;
@@ -398,8 +403,8 @@ export function ChapterEditor({
   useSpellCheck(editor, lang, modes?.spell ?? false, names);
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
-    editor.commands.setPoetryAid({ enabled: !!poetry && (modes?.poetry ?? true), lang: lang ?? "tr" });
-  }, [editor, poetry, modes?.poetry, lang]);
+    editor.commands.setPoetryAid({ enabled: !!poetry && (modes?.poetry ?? true), lang: lang ?? "tr", meter: meter ?? null });
+  }, [editor, poetry, modes?.poetry, lang, meter]);
 
   useEffect(() => {
     return () => editor?.destroy();
@@ -424,6 +429,9 @@ export function ChapterEditor({
     focusStart: () => editor?.chain().focus("start").run(),
     goTo: (pos: number) =>
       editor?.chain().focus().setTextSelection(pos).scrollIntoView().run(),
+    insertHtml: (html: string) => {
+      editor?.chain().focus("end").insertContent(html).run();
+    },
     splitAtCursor: () => {
       if (!editor) return null;
       const { doc, selection } = editor.state;

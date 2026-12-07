@@ -253,7 +253,7 @@ export default function BookPage({
             </section>
           )}
 
-          {isOwner && book.kind === "diary" && (
+          {isOwner && (book.kind === "diary" || book.kind === "journal") && (
             <div className="mb-10">
               <WorkDiaryPanel bookId={bookId} />
             </div>

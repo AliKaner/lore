@@ -11,7 +11,9 @@ import { chordRanges, isSectionLine } from "@/lib/lyrics";
 // A paragraph with line breaks is a stanza; so is a run of one-line
 // paragraphs between empty ones.
 
-export type PoetrySettings = { enabled: boolean; lang: Lang };
+// `meter`: the syllables each line should have, repeated down every stanza
+// (a form's pattern: haiku 5-7-5, a sonnet's 11 …). Lines off it are flagged.
+export type PoetrySettings = { enabled: boolean; lang: Lang; meter?: number[] | null };
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -133,7 +135,11 @@ function build(doc: PMNode, settings: PoetrySettings): DecorationSet {
             span.className = "poem-meta";
             span.contentEditable = "false";
             span.title = tip;
-            span.textContent = String(meta.syllables);
+            const target = settings.meter?.length ? settings.meter[i % settings.meter.length] : null;
+            const off = target !== null && meta.syllables > 0 && meta.syllables !== target;
+            if (off) span.classList.add("poem-off");
+            if (off) span.title = `${tip ? `${tip} · ` : ""}${settings.lang === "en" ? "target" : "hedef"}: ${target}`;
+            span.textContent = off ? `${meta.syllables}/${target}` : String(meta.syllables);
             if (meta.letter) {
               const chip = document.createElement("b");
               chip.className = letterClass(meta.letter);
@@ -142,7 +148,7 @@ function build(doc: PMNode, settings: PoetrySettings): DecorationSet {
             }
             return span;
           },
-          { side: 1, key: `m${line.end}:${meta.syllables}:${meta.letter}:${tip}`, ignoreSelection: true },
+          { side: 1, key: `m${line.end}:${meta.syllables}:${meta.letter}:${tip}:${settings.meter?.join(",") ?? ""}`, ignoreSelection: true },
         ),
       );
     });

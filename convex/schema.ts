@@ -1,3 +1,4 @@
+import { workLogKindValidator } from "./workLogKinds";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { notificationKind } from "./notificationKinds";
@@ -152,16 +153,15 @@ export default defineSchema({
     bookId: v.id("books"),
     ownerId: v.id("users"),
     day: v.string(),
-    kind: v.union(
-      v.literal("work"),
-      v.literal("meeting"),
-      v.literal("said"),
-      v.literal("done"),
-      v.literal("help"),
-      v.literal("learning"),
-    ),
+    kind: workLogKindValidator,
     title: v.string(),
     body: v.string(),
+    // Tasks: finished or not.
+    done: v.optional(v.boolean()),
+    // Meetings: who was there. Training: who it was given to. Feedback: who said it.
+    people: v.optional(v.string()),
+    // Meetings: decisions. Training: how it went. Feedback: what to do about it.
+    outcome: v.optional(v.string()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

@@ -396,6 +396,7 @@ export default function ChapterPage({
               </li>
             ))}
           </ul>
+          {communityOpen && <CommentSection targetType="chapter" targetId={chapterId} question />}
         </div>
       )}
 

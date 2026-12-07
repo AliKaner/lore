@@ -12,13 +12,17 @@ import type { Id } from "@/convex/_generated/dataModel";
 export default function CommentSection({
   targetType,
   targetId,
+  question = false,
 }: {
   targetType: "book" | "chapter";
   targetId: string;
+  // A question box for where the story splits, not the comments under it.
+  question?: boolean;
 }) {
+  const kind = question ? ("question" as const) : undefined;
   const { results, status, loadMore } = usePaginatedQuery(
     api.social.listComments,
-    { targetType, targetId },
+    { targetType, targetId, kind },
     { initialNumItems: 10 },
   );
   const addComment = useMutation(api.social.addComment);
@@ -45,7 +49,7 @@ export default function CommentSection({
     if (text.trim().length === 0) return;
     setSubmitting(true);
     try {
-      await addComment({ targetType, targetId, content: text.trim() });
+      await addComment({ targetType, targetId, content: text.trim(), kind });
       setText("");
     } catch (err) {
       showToast(toastErrorMessage(err));
@@ -55,23 +59,23 @@ export default function CommentSection({
   }
 
   return (
-    <div className="mt-8">
-      <h3 className="mb-4 font-display text-xl">{t("Yorumlar")}</h3>
+    <div className={question ? "mt-6" : "mt-8"}>
+      <h3 className="mb-4 font-display text-xl">{question ? t("Bu ayrım hakkında sorular") : t("Yorumlar")}</h3>
       <form onSubmit={handleSubmit} className="mb-6 flex items-center gap-2.5">
         <input
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder={t("Bir şey yaz…")}
+          placeholder={question ? t("Bu ayrım hakkında bir şey sor…") : t("Bir şey yaz…")}
           className={`${inputBase} min-w-0 flex-1`}
         />
         <button disabled={submitting} className={buttonPrimary}>
-          {submitting ? t("Gönderiliyor…") : t("Gönder")}
+          {submitting ? t("Gönderiliyor…") : question ? t("Sor") : t("Gönder")}
         </button>
       </form>
       {status === "LoadingFirstPage" ? (
         <Loading />
       ) : results.length === 0 ? (
-        <p className="text-sm text-muted">{t("Henüz yorum yok. İlk yorumu sen yaz.")}</p>
+        <p className="text-sm text-muted">{question ? t("Henüz soru yok. İlk soruyu sen sor.") : t("Henüz yorum yok. İlk yorumu sen yaz.")}</p>
       ) : (
         <ul data-stagger className="flex flex-col gap-4">
           {results.map((comment) => (

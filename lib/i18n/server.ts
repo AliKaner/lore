@@ -62,6 +62,7 @@ export const SERVER: Record<string, Entry> = {
   "Bu bildirimi çözemezsin.": "You can't resolve this report.",
   "Hedef bulunamadı.": "Not found.",
   "Yorum boş olamaz.": "A comment can't be empty.",
+  "Soru bir bölüme sorulur.": "A question is asked at a chapter.",
   // Writing rooms
   "Oda açılamadı, tekrar dener misin?": "Couldn't open a room, try again?",
   "Böyle bir oda yok.": "No room with that code.",

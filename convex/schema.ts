@@ -502,6 +502,9 @@ export default defineSchema({
     targetType: v.union(v.literal("book"), v.literal("chapter")),
     targetId: v.string(),
     content: v.string(),
+    // A question asked at a chapter where the story splits; kept apart from
+    // the ordinary comments under it.
+    kind: v.optional(v.literal("question")),
     createdAt: v.number(),
   })
     .index("by_target", ["targetType", "targetId"])

@@ -1,6 +1,10 @@
 import type { Entry } from "@/lib/translate";
 
 export const WRITING: Record<string, Entry> = {
+  "Bu ayrım hakkında sorular": "Questions about this split",
+  "Bu ayrım hakkında bir şey sor…": "Ask something about this split…",
+  "Sor": "Ask",
+  "Henüz soru yok. İlk soruyu sen sor.": "No questions yet. Be the first to ask.",
   "Fan-fic": "Fan fiction",
   "Fan-fic sayfası →": "Fan-fic page →",
   "Ana hattın dışında yazılan bölümler: okurların ve yazarın açtığı dallar.": "Chapters written off the main line: the branches readers and the author opened.",

@@ -97,11 +97,15 @@ export const addComment = mutation({
     targetType: likeableTarget,
     targetId: v.string(),
     content: v.string(),
+    kind: v.optional(v.literal("question")),
   },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
     if (!(await rateLimiter.limit(ctx, "socialAction", { key: userId })).ok) {
       throw new Error("Çok hızlı gidiyorsun, birazdan tekrar dene.");
+    }
+    if (args.kind === "question" && args.targetType !== "chapter") {
+      throw new Error("Soru bir bölüme sorulur.");
     }
     if (args.content.trim().length === 0) {
       throw new Error("Yorum boş olamaz.");
@@ -111,6 +115,7 @@ export const addComment = mutation({
       targetType: args.targetType,
       targetId: args.targetId,
       content: args.content.trim(),
+      kind: args.kind,
       createdAt: Date.now(),
     });
     if (args.targetType === "book") {
@@ -136,6 +141,8 @@ export const listComments = query({
   args: {
     targetType: likeableTarget,
     targetId: v.string(),
+    // Questions asked at a split, or (left out) the ordinary comments.
+    kind: v.optional(v.literal("question")),
     paginationOpts: paginationOptsValidator,
   },
   handler: async (ctx, args) => {
@@ -148,6 +155,7 @@ export const listComments = query({
       .withIndex("by_target", (q) =>
         q.eq("targetType", args.targetType).eq("targetId", args.targetId),
       )
+      .filter((q) => q.eq(q.field("kind"), args.kind))
       .order("desc")
       .paginate(args.paginationOpts);
     const ownerId = await targetOwner(ctx, args.targetType, args.targetId);

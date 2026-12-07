@@ -84,6 +84,29 @@ describe("comments", () => {
     expect(page.page[0]?.content).toBe("Harika bir bölüm!");
   });
 
+  test("questions asked at a split stay apart from the comments", async () => {
+    const { t, authApi } = setupTest(modules);
+    const { chapterId } = await createPublicBookWithChapter(t, authApi);
+    const { t: asReader } = await signInAsNewUser(t, authApi);
+
+    await asReader.mutation(api.social.addComment, { targetType: "chapter", targetId: chapterId, content: "Güzeldi" });
+    await asReader.mutation(api.social.addComment, { targetType: "chapter", targetId: chapterId, content: "Neden burada ayrıldı?", kind: "question" });
+
+    const ask = (kind?: "question") =>
+      t.query(api.social.listComments, { targetType: "chapter", targetId: chapterId, kind, paginationOpts: { numItems: 10, cursor: null } });
+    expect((await ask()).page.map((c) => c.content)).toEqual(["Güzeldi"]);
+    expect((await ask("question")).page.map((c) => c.content)).toEqual(["Neden burada ayrıldı?"]);
+  });
+
+  test("a question can only be asked at a chapter", async () => {
+    const { t, authApi } = setupTest(modules);
+    const { bookId } = await createPublicBookWithChapter(t, authApi);
+    const { t: asReader } = await signInAsNewUser(t, authApi);
+    await expect(
+      asReader.mutation(api.social.addComment, { targetType: "book", targetId: bookId, content: "?", kind: "question" }),
+    ).rejects.toThrow();
+  });
+
   test("an empty comment is rejected", async () => {
     const { t, authApi } = setupTest(modules);
     const { chapterId } = await createPublicBookWithChapter(t, authApi);

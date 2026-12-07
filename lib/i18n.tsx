@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Globe } from "lucide-react";
+import { Check, Globe } from "lucide-react";
 import { LOCALE_COOKIE, type Locale } from "@/lib/locale";
 import { intlLocale, translate, type Entry, type Vars } from "@/lib/translate";
 
@@ -75,31 +75,93 @@ const LANGUAGES: { code: string; name: string; ready: boolean }[] = [
 ];
 
 // Language picker, for headers and the sign-in page: a globe and the two-letter
-// code. The real select sits invisibly over it, so the list that opens shows the
-// full names.
+// code that opens a small list of full names. Languages still being translated
+// are listed, dimmed, and can't be chosen.
 export function LanguageSwitch({ className = "" }: { className?: string }) {
   const { locale, setLocale, t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [placement, setPlacement] = useState({ up: false, end: true });
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: MouseEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  function toggle() {
+    if (!open && root.current) {
+      const rect = root.current.getBoundingClientRect();
+      setPlacement({ up: window.innerHeight - rect.bottom < 300 && rect.top > 300, end: rect.left > window.innerWidth / 2 });
+    }
+    setOpen((value) => !value);
+  }
+
   return (
-    <div
-      className={`relative inline-flex h-8 items-center gap-1 rounded-full border border-border px-2.5 text-[11px] font-semibold uppercase tracking-wide text-foreground transition-colors focus-within:border-accent hover:border-border-hover ${className}`}
-    >
-      <Globe aria-hidden="true" className="h-3.5 w-3.5 text-muted" />
-      <span aria-hidden="true">{locale}</span>
-      <select
-        value={locale}
-        onChange={(event) => {
-          const next = event.target.value;
-          if (next === "tr" || next === "en") setLocale(next);
-        }}
+    <div ref={root} className={`relative inline-block ${className}`}>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-haspopup="listbox"
+        aria-expanded={open}
         aria-label="Language / Dil"
-        className="absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-full opacity-0"
+        className="inline-flex h-8 items-center gap-1 rounded-full border border-border px-2.5 text-[11px] font-semibold uppercase tracking-wide text-foreground transition-colors hover:border-border-hover focus-visible:border-accent"
       >
-        {LANGUAGES.map((language) => (
-          <option key={language.code} value={language.code} disabled={!language.ready}>
-            {language.ready ? language.name : `${language.name} · ${t("yakında")}`}
-          </option>
-        ))}
-      </select>
+        <Globe aria-hidden="true" className="h-3.5 w-3.5 text-muted" />
+        <span>{locale}</span>
+      </button>
+      {open && (
+        <ul
+          role="listbox"
+          aria-label="Language / Dil"
+          className={`menu-pop absolute z-50 w-52 rounded-2xl border border-border bg-surface p-1.5 shadow-[0_24px_60px_-28px_rgba(15,25,57,0.55)] ${
+            placement.up ? "bottom-full mb-2" : "top-full mt-2"
+          } ${placement.end ? "right-0" : "left-0"}`}
+        >
+          {LANGUAGES.map((language) => {
+            const selected = language.code === locale;
+            return (
+              <li key={language.code} role="presentation">
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  disabled={!language.ready}
+                  onClick={() => {
+                    if (language.code === "tr" || language.code === "en") setLocale(language.code);
+                    setOpen(false);
+                  }}
+                  className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+                    language.ready
+                      ? selected
+                        ? "bg-accent-soft/70 font-semibold text-foreground"
+                        : "text-foreground hover:bg-accent-soft/60"
+                      : "cursor-not-allowed text-muted/70"
+                  }`}
+                >
+                  <span className="min-w-0 flex-1 truncate">{language.name}</span>
+                  {selected && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" />}
+                  {!language.ready && (
+                    <span className="shrink-0 rounded-full bg-accent-soft/60 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted">
+                      {t("yakında")}
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

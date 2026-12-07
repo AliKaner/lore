@@ -1493,10 +1493,19 @@ button[aria-pressed="true"] > svg,
   animation: shimmer 1.6s linear infinite !important;
 }
 
-/* A visible, friendly focus ring for the keyboard. */
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* A friendly focus ring for the keyboard on buttons, links and the like.
+   It sits in the base layer so utilities (outline-none) can override it,
+   and it skips text fields, which show focus with their own border and
+   glow instead of a second ring. */
+@layer base {
+  :is(button, a, summary, [role="button"], [role="radio"], [role="checkbox"], [role="switch"], [role="tab"], [role="menuitem"], select, input[type="checkbox"], input[type="radio"], input[type="range"]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, [contenteditable="true"]):focus-visible {
+    outline: none;
+    border-color: var(--accent);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

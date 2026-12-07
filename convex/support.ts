@@ -5,6 +5,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { isAdmin, requireAdmin } from "./admin";
 import { optionalUserId } from "./access";
 import { hasPlus } from "./plus";
+import { notify } from "./notifications";
 import { rateLimiter } from "./rateLimit";
 import { requireUserId } from "./users";
 
@@ -203,6 +204,7 @@ export const adminReply = mutation({
       unreadForUser: thread.unreadForUser + 1,
       unreadForAdmin: 0,
     });
+    await notify(ctx, { userId: thread.userId, kind: "support", actorId: adminId });
     return null;
   },
 });

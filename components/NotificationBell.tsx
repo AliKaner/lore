@@ -15,6 +15,7 @@ type Item = FunctionReturnType<typeof api.notifications.list>[number];
 
 // Where a notification leads.
 function hrefOf(n: Item) {
+  if (n.kind === "support") return "/support";
   if (n.kind === "follow") return `/profile/${n.actorId}`;
   if (n.chapterId && n.bookId) return `/book/${n.bookId}/chapter/${n.chapterId}`;
   if (n.bookId) return `/book/${n.bookId}`;
@@ -33,6 +34,7 @@ const TONE: Record<Item["kind"], string> = {
   follow: "bg-[#4f8f6a]",
   note: "bg-caramel",
   betaJoined: "bg-sapphire",
+  support: "bg-caramel",
 };
 
 function useMessage() {
@@ -61,6 +63,8 @@ function useMessage() {
         return t("“{chapter}” bölümüne bir not bıraktı", { chapter });
       case "betaJoined":
         return t("“{book}” yazına beta okur olarak katıldı", { book });
+      case "support":
+        return t("mesajını yanıtladı");
     }
   };
 }

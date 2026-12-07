@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { describe, expect, test } from "vitest";
-import { api } from "./_generated/api";
+import { api, internal } from "./_generated/api";
 import { setupTest, signInAsNewUser } from "./testUtils.test";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -101,5 +101,23 @@ describe("the universe on a book's page", () => {
     await asOwner.mutation(api.entities.create, { kind: "character", name: "Sır", bookId });
     const { t: stranger } = await signInAsNewUser(t, authApi);
     expect(await stranger.query(api.worlds.universeOfBook, { bookId })).toEqual({ worlds: [], entities: [], events: [] });
+  });
+});
+
+describe("backfill", () => {
+  test("a writing made before worlds existed gets the world named like it, once", async () => {
+    const { t, asOwner } = await writer();
+    const bookId = await asOwner.mutation(api.books.create, { title: "Eski kitap", visibility: "private" });
+    // Make it look like it predates worlds.
+    await t.run(async (ctx) => {
+      for (const link of await ctx.db.query("bookWorlds").collect()) {
+        await ctx.db.delete(link._id);
+        await ctx.db.delete(link.worldId);
+      }
+    });
+    expect(await asOwner.query(api.worlds.listForBook, { bookId })).toEqual([]);
+    await t.mutation(internal.migrations.backfillBookWorlds, {});
+    await t.mutation(internal.migrations.backfillBookWorlds, {});
+    expect((await asOwner.query(api.worlds.listForBook, { bookId })).map((world) => world.title)).toEqual(["Eski kitap"]);
   });
 });

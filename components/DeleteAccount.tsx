@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useOwlLeave } from "@/components/OwlTransition";
 import { useMutation } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "@/convex/_generated/api";
@@ -16,7 +16,7 @@ const input = `${inputBase} mt-1.5 !border-border focus:!border-red-600`;
 export default function DeleteAccount({ username }: { username: string }) {
   const remove = useMutation(api.users.deleteAccount);
   const { signOut } = useAuthActions();
-  const router = useRouter();
+  const leave = useOwlLeave();
   const showToast = useToast();
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -36,9 +36,8 @@ export default function DeleteAccount({ username }: { username: string }) {
         setBusy(false);
         return;
       }
-      await signOut().catch(() => undefined);
       showToast(t("Hesabın silindi."), "success");
-      router.replace("/");
+      await leave(() => signOut(), "/");
     } catch (err) {
       showToast(toastErrorMessage(err));
       setBusy(false);

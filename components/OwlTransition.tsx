@@ -40,6 +40,7 @@ const TAKEOFF_MS = 750;
 const LAND_MS = 850;
 const MIN_LOADING_MS = 450;
 const GIVE_UP_MS = 8000;
+const LEAVE_WAIT_MS = 3000;
 const CENTER_W = 132;
 const CENTER_H = Math.round((CENTER_W * 222) / 212);
 const FLAP_MS = 140;
@@ -57,6 +58,7 @@ export function OwlTransitionProvider({ children }: { children: ReactNode }) {
   const timers = useRef<number[]>([]);
   const flap = useRef(0);
   const loadingSince = useRef(0);
+  const maxWait = useRef(GIVE_UP_MS);
   const phaseRef = useRef<Phase>("idle");
 
   const go = useCallback((next: Phase) => {
@@ -129,6 +131,7 @@ export function OwlTransitionProvider({ children }: { children: ReactNode }) {
           flier.style.transform = `translate(${middle.x}px, ${middle.y}px)`;
           flight.cancel();
           loadingSince.current = performance.now();
+          maxWait.current = GIVE_UP_MS;
           go("loading");
           hover();
           router.push(href);
@@ -177,6 +180,8 @@ export function OwlTransitionProvider({ children }: { children: ReactNode }) {
       // Already there (same path): the colour still lifts after a short wait.
       origin.current = target === pathname ? "__same__" : pathname;
       loadingSince.current = performance.now();
+      // The page left for is a plain one (the front page): don't wait long.
+      maxWait.current = LEAVE_WAIT_MS;
       go("loading");
       router.replace(href);
     },
@@ -233,7 +238,7 @@ export function OwlTransitionProvider({ children }: { children: ReactNode }) {
       const waited = performance.now() - loadingSince.current;
       const busy = document.querySelector("main .animate-pulse") !== null;
       calm = busy ? 0 : calm + 1;
-      if ((calm > 8 && waited > MIN_LOADING_MS) || waited > GIVE_UP_MS) {
+      if ((calm > 8 && waited > MIN_LOADING_MS) || waited > maxWait.current) {
         land(slotOf());
         return;
       }

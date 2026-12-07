@@ -11,5 +11,7 @@ export const notificationKind = v.union(
   v.literal("newChapter"),
   v.literal("note"),
   v.literal("betaJoined"),
+  // The team answered a message in the support thread.
+  v.literal("support"),
 );
 export type NotificationKind = typeof notificationKind.type;

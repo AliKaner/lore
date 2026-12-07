@@ -203,7 +203,7 @@ export default function SpeedReader({
             </div>
           </div>
           <p className="hidden text-center text-xs text-muted sm:block">
-            Boşluk: başlat/durdur · ← →: 10 kelime · ↑ ↓: hız · Esc: kapat
+            {t("Boşluk: başlat/durdur · ← →: 10 kelime · ↑ ↓: hız · Esc: kapat")}
           </p>
         </div>
       </div>

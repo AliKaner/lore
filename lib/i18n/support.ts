@@ -13,6 +13,8 @@ export const SUPPORT: Record<string, Entry> = {
   // Shared thread
   "Mesajlar": "Messages",
   "Booktions ekibi": "Booktions team",
+  "mesajını yanıtladı": "answered your message",
+  "Boşluk: başlat/durdur · ← →: 10 kelime · ↑ ↓: hız · Esc: kapat": "Space: start/stop · ← →: 10 words · ↑ ↓: speed · Esc: close",
   "Enter ile gönder, Shift+Enter ile yeni satır": "Enter to send, Shift+Enter for a new line",
 
   // Writer page

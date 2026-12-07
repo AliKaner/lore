@@ -2,6 +2,7 @@ import { internalMutation } from "./lib/functions";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { wordsIn } from "./versions";
+import { ensureBookWorld } from "./worldLinks";
 
 // One-off: fill in the desk numbers (words, chapter count, last edit) for
 // writings and chapters created before they were tracked. Run with
@@ -47,6 +48,25 @@ export const backfillDeskStats = internalMutation({
     return page.page.length;
   },
 });
+
+// One-off: every writing gets the world named like it (new writings get it
+// on creation). Run with `npx convex run migrations:backfillBookWorlds`; it
+// pages through every writing and reschedules itself. Safe to run twice.
+export const backfillBookWorlds = internalMutation({
+  args: { cursor: v.optional(v.union(v.string(), v.null())) },
+  handler: async (ctx, args) => {
+    const page = await ctx.db.query("books").paginate({ cursor: args.cursor ?? null, numItems: 20 });
+    for (const book of page.page) {
+      if (book.classic !== undefined) continue;
+      await ensureBookWorld(ctx, book);
+    }
+    if (!page.isDone) {
+      await ctx.scheduler.runAfter(0, internal.migrations.backfillBookWorlds, { cursor: page.continueCursor });
+    }
+    return page.page.length;
+  },
+});
+
 
 const BATCH_SIZE = 100;
 

@@ -250,7 +250,7 @@ export default function Header() {
           }`}
         >
           <Authenticated>
-            <div className="hidden sm:block">
+            <div>
               <WritingRoom />
             </div>
           </Authenticated>

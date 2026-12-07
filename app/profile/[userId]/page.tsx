@@ -15,6 +15,7 @@ import { BadgeStack, ChallengeCard } from "@/components/Badges";
 import WritingActivity from "@/components/WritingActivity";
 import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
+import OwlAvatar from "@/components/OwlAvatar";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { levelInfo } from "@/lib/levels";
 import { USER_TITLE_INFO } from "@/lib/userTitles";
@@ -144,7 +145,6 @@ export default function ProfilePage({
   const { badge, title, progressPercent } = levelInfo(profile.level, profile.xp);
 
   const displayName = profile.classicAuthor ?? profile.username ?? t("Yazar");
-  const initial = displayName.slice(0, 1).toLocaleUpperCase("tr-TR");
 
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-background pb-16">
@@ -177,11 +177,7 @@ export default function ProfilePage({
                 storageId={profile.avatarStorageId}
                 alt={displayName}
                 className="h-full w-full"
-                fallback={
-                  <span className="inline-flex h-full w-full items-center justify-center bg-ink font-display text-4xl text-on-ink sm:text-5xl">
-                    {initial}
-                  </span>
-                }
+                fallback={<OwlAvatar seed={profile._id} />}
               />
             </div>
             {isOwnProfile && (

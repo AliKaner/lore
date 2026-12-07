@@ -12,6 +12,8 @@ export const WISHLIST: Record<string, Entry> = {
   "Yeni": "New",
   "+ Yeni istek": "+ New request",
   "Kategori": "Category",
+  "Tüm kategoriler": "All categories",
+  "Tüm durumlar": "All statuses",
   "Henüz bir istek yok": "No requests yet",
   "Bu süzgece uyan istek yok": "No request matches this filter",
   "Booktions’ta görmek istediğin bir şey mi var? Yaz, herkes oylasın.": "Is there something you'd like to see in Booktions? Write it down and let everyone vote.",

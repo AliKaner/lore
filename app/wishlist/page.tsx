@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { buttonPrimary, cardHover, groupGap, pageShell, pillActive, pillInactive, rowScroll } from "@/lib/ui";
+import { buttonPrimary, cardHover, groupGap, pageShell } from "@/lib/ui";
 import EmptyState from "@/components/EmptyState";
 import { Busy, Skeleton } from "@/components/Skeleton";
 import WishPostForm from "@/components/WishPostForm";
@@ -23,7 +23,7 @@ import { intlLocale, useI18n } from "@/lib/i18n";
 
 type Sort = "top" | "new";
 
-const filterChip = (active: boolean) => (active ? pillActive : pillInactive);
+const filterSelect = "h-8 rounded-full border border-border bg-background px-3 text-sm text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent";
 
 export default function WishlistPage() {
   const { t, locale } = useI18n();
@@ -65,7 +65,7 @@ export default function WishlistPage() {
         </div>
       </section>
 
-      <div className={`${groupGap} flex items-center justify-between gap-3`}>
+      <div className={`${groupGap} flex flex-wrap items-center gap-3`}>
         <div className="inline-flex shrink-0 rounded-full border border-border p-0.5" role="tablist" aria-label={t("Sırala")}>
           {([["top", "En çok beğenilenler"], ["new", "Yeni"]] as const).map(([id, label]) => (
             <button
@@ -80,8 +80,26 @@ export default function WishlistPage() {
             </button>
           ))}
         </div>
+        <select
+          value={category}
+          onChange={(event) => setCategory(event.target.value as WishCategory | "all")}
+          aria-label={t("Kategori")}
+          className={filterSelect}
+        >
+          <option value="all">{t("Tüm kategoriler")}</option>
+          {WISH_CATEGORIES.map((entry) => <option key={entry.id} value={entry.id}>{t(entry.label)}</option>)}
+        </select>
+        <select
+          value={status}
+          onChange={(event) => setStatus(event.target.value as WishStatus | "all")}
+          aria-label={t("Durum")}
+          className={filterSelect}
+        >
+          <option value="all">{t("Tüm durumlar")}</option>
+          {WISH_STATUSES.map((entry) => <option key={entry.id} value={entry.id}>{t(entry.label)}</option>)}
+        </select>
         {!adding && (
-          <button type="button" onClick={() => setAdding(true)} className={buttonPrimary}>
+          <button type="button" onClick={() => setAdding(true)} className={`${buttonPrimary} ml-auto`}>
             {t("+ Yeni istek")}
           </button>
         )}
@@ -92,26 +110,6 @@ export default function WishlistPage() {
           <WishPostForm onCancel={() => setAdding(false)} onCreated={(postId) => router.push(`/wishlist/${postId}`)} />
         </div>
       )}
-
-      <div className="mt-6 flex flex-col gap-3">
-        <div className={rowScroll} role="group" aria-label={t("Kategori")}>
-          <button type="button" aria-pressed={category === "all"} onClick={() => setCategory("all")} className={filterChip(category === "all")}>{t("Tümü")}</button>
-          {WISH_CATEGORIES.map((entry) => (
-            <button key={entry.id} type="button" aria-pressed={category === entry.id} onClick={() => setCategory(entry.id)} className={filterChip(category === entry.id)}>
-              {t(entry.label)}
-            </button>
-          ))}
-        </div>
-        <div className={rowScroll} role="group" aria-label={t("Durum")}>
-          <button type="button" aria-pressed={status === "all"} onClick={() => setStatus("all")} className={filterChip(status === "all")}>{t("Tümü")}</button>
-          {WISH_STATUSES.map((entry) => (
-            <button key={entry.id} type="button" aria-pressed={status === entry.id} onClick={() => setStatus(entry.id)} className={filterChip(status === entry.id)}>
-              {t(entry.label)}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {posts === undefined ? (
         <Busy label={t("Yükleniyor…")} className={`${groupGap} flex flex-col gap-3`}>
           {Array.from({ length: 5 }, (_, i) => (

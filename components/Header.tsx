@@ -18,6 +18,7 @@ import StoredImage from "@/components/StoredImage";
 import NotificationBell from "@/components/NotificationBell";
 import WritingRoom from "@/components/WritingRoom";
 import HelpGuide from "@/components/HelpGuide";
+import OwlAvatar from "@/components/OwlAvatar";
 import { ThemeButton } from "@/components/ThemePicker";
 import { LanguageSwitch, useT } from "@/lib/i18n";
 
@@ -120,7 +121,6 @@ function UserBadge() {
   if (!me) return null;
   const { badge, title } = levelInfo(me.level, me.xp);
   const name = me.username ?? t("Profilim");
-  const initial = name.replace(/^@/, "").charAt(0).toUpperCase() || "?";
   const item =
     "flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-foreground transition-colors hover:bg-accent-soft/60";
   return (
@@ -141,14 +141,7 @@ function UserBadge() {
               storageId={me.avatarStorageId}
               alt=""
               className="h-full w-full"
-              fallback={
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-full w-full items-center justify-center bg-ink text-xs text-on-ink"
-                >
-                  {initial}
-                </span>
-              }
+              fallback={<OwlAvatar seed={me._id} />}
             />
           </span>
           <span className="hidden max-w-[9rem] truncate 2xl:inline">{name}</span>

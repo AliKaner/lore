@@ -1,5 +1,6 @@
 "use client";
 
+import SegmentTrack from "@/components/SegmentTrack";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -66,7 +67,7 @@ export default function WishlistPage() {
       </section>
 
       <div className={`${groupGap} flex flex-wrap items-center gap-3`}>
-        <div className="inline-flex shrink-0 rounded-full border border-border p-0.5" role="tablist" aria-label={t("Sırala")}>
+        <SegmentTrack indicator="bg-accent" className="inline-flex shrink-0 rounded-full border border-border p-0.5" role="tablist" aria-label={t("Sırala")}>
           {([["top", "En çok beğenilenler"], ["new", "Yeni"]] as const).map(([id, label]) => (
             <button
               key={id}
@@ -74,12 +75,12 @@ export default function WishlistPage() {
               role="tab"
               aria-selected={sort === id}
               onClick={() => setSort(id)}
-              className={`h-8 whitespace-nowrap rounded-full px-4 text-sm transition-colors ${sort === id ? "bg-accent text-accent-contrast" : "text-muted hover:text-foreground"}`}
+              className={`h-8 whitespace-nowrap rounded-full px-4 text-sm transition-colors ${sort === id ? "text-accent-contrast" : "text-muted hover:text-foreground"}`}
             >
               {t(label)}
             </button>
           ))}
-        </div>
+        </SegmentTrack>
         <select
           value={category}
           onChange={(event) => setCategory(event.target.value as WishCategory | "all")}

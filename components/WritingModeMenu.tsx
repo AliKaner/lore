@@ -47,7 +47,7 @@ function Toggle({
         aria-hidden="true"
         className={`mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${on ? "bg-accent" : "bg-border-hover"}`}
       >
-        <span className={`h-4 w-4 rounded-full bg-surface shadow transition-transform duration-200 ${on ? "translate-x-4" : ""}`} />
+        <span className={`h-4 w-4 rounded-full bg-surface shadow transition-transform duration-300 ease-[cubic-bezier(0.34,1.3,0.64,1)] ${on ? "translate-x-4" : ""}`} />
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-medium">{title}</span>

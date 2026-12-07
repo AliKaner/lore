@@ -1,4 +1,5 @@
 "use client";
+import SegmentTrack from "@/components/SegmentTrack";
 import { Busy, ShelfSkeleton } from "@/components/Skeleton";
 
 import { useState, useSyncExternalStore } from "react";
@@ -331,7 +332,7 @@ export default function MyWritingsPage() {
                     aria-label={t("Yazı ara")}
                     className={`${inputBase} !h-9 !w-40 !py-0`}
                   />
-                  <div role="radiogroup" aria-label={t("Görünüm")} className="inline-flex rounded-full bg-accent-soft/60 p-0.5">
+                  <SegmentTrack indicator="bg-surface shadow-sm" role="radiogroup" aria-label={t("Görünüm")} className="inline-flex rounded-full bg-accent-soft/60 p-0.5">
                     <button
                       type="button"
                       role="radio"
@@ -339,7 +340,7 @@ export default function MyWritingsPage() {
                       title={t("Kapaklar")}
                       onClick={() => setShelfView("covers")}
                       className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-[background-color,color,box-shadow] duration-150 ${
-                        shelfView === "covers" ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
+                        shelfView === "covers" ? "text-foreground" : "text-muted hover:text-foreground"
                       }`}
                     >
                       <LayoutGrid aria-hidden="true" className="h-3.5 w-3.5" />
@@ -351,12 +352,12 @@ export default function MyWritingsPage() {
                       title={t("Raf (sırtlar)")}
                       onClick={() => setShelfView("spines")}
                       className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-[background-color,color,box-shadow] duration-150 ${
-                        shelfView === "spines" ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
+                        shelfView === "spines" ? "text-foreground" : "text-muted hover:text-foreground"
                       }`}
                     >
                       <Rows3 aria-hidden="true" className="h-3.5 w-3.5 rotate-90" />
                     </button>
-                  </div>
+                  </SegmentTrack>
                 </div>
               </div>
               {shownRest.length === 0 ? (

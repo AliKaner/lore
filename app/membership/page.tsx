@@ -1,5 +1,6 @@
 "use client";
 
+import SegmentTrack from "@/components/SegmentTrack";
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -148,7 +149,7 @@ function Membership() {
           </div>
         ) : (
           <div>
-            <div role="radiogroup" aria-label={t("Ödeme dönemi")} className="mx-auto flex w-fit rounded-full border border-border bg-surface p-1 text-sm">
+            <SegmentTrack indicator="bg-accent" role="radiogroup" aria-label={t("Ödeme dönemi")} className="mx-auto flex w-fit rounded-full border border-border bg-surface p-1 text-sm">
               {(["month", "year"] as const).map((option) => (
                 <button
                   key={option}
@@ -156,13 +157,13 @@ function Membership() {
                   role="radio"
                   aria-checked={interval === option}
                   onClick={() => setInterval(option)}
-                  className={`h-8 whitespace-nowrap rounded-full px-5 transition-[background-color,color,transform] duration-150 active:scale-[0.97] ${interval === option ? "bg-accent text-accent-contrast" : "text-muted hover:text-foreground"}`}
+                  className={`h-8 whitespace-nowrap rounded-full px-5 transition-[background-color,color,transform] duration-150 active:scale-[0.97] ${interval === option ? "text-accent-contrast" : "text-muted hover:text-foreground"}`}
                 >
                   {option === "month" ? t("Aylık") : t("Yıllık")}
                   {option === "year" && yearSaving && yearSaving > 0 ? <span className="ml-1.5 text-[11px] opacity-90">−%{yearSaving}</span> : null}
                 </button>
               ))}
-            </div>
+            </SegmentTrack>
             <div className="mt-6 rounded-2xl border border-border bg-surface p-7 text-center sm:p-9">
               <p className="font-display text-6xl tabular-nums">
                 {(() => {

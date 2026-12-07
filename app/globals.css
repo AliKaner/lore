@@ -1525,3 +1525,16 @@ button[aria-pressed="true"] > svg,
     transform: none;
   }
 }
+/* Every select gets the same chevron, drawn by us and set in from the edge,
+   instead of the browser's cramped arrow. The neutral stroke reads on light
+   and dark pages alike. */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%237b8199' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.2l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 0.9rem 0.9rem;
+  padding-inline-end: 2.4rem;
+  cursor: pointer;
+}

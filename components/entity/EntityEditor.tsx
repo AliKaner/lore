@@ -1,5 +1,6 @@
 "use client";
 
+import SegmentTrack from "@/components/SegmentTrack";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
@@ -117,7 +118,7 @@ function Lifespan({
   const value = mode === "age" ? age : birthYear;
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
-      <div role="radiogroup" aria-label={t("Yaşı ya da doğum yılı")} className="inline-flex rounded-full bg-accent-soft/60 p-0.5 text-xs">
+      <SegmentTrack indicator="bg-surface shadow-sm" role="radiogroup" aria-label={t("Yaşı ya da doğum yılı")} className="inline-flex rounded-full bg-accent-soft/60 p-0.5 text-xs">
         {(["age", "birthYear"] as const).map((option) => (
           <button
             key={option}
@@ -131,13 +132,13 @@ function Lifespan({
               setMode(option);
             }}
             className={`rounded-full px-3 py-1 transition-colors ${
-              mode === option ? "bg-surface font-medium text-foreground shadow-sm" : "text-muted hover:text-foreground"
+              mode === option ? "font-medium text-foreground" : "text-muted hover:text-foreground"
             }`}
           >
             {option === "age" ? t("Yaş") : t("Doğum yılı")}
           </button>
         ))}
-      </div>
+      </SegmentTrack>
       <input
         value={value}
         aria-label={mode === "age" ? t("Yaşı") : t("Doğum yılı")}

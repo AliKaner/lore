@@ -1,5 +1,6 @@
 "use client";
 
+import SegmentTrack from "@/components/SegmentTrack";
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
@@ -106,7 +107,7 @@ export default function MyQuotesPage() {
         <SignInPrompt title={t("Alıntılarını görmek için giriş yap")} />
       ) : (
         <>
-          <div role="tablist" className={`${groupGap} inline-flex rounded-full bg-accent-soft/60 p-0.5 text-sm`}>
+          <SegmentTrack indicator="bg-surface shadow-sm" role="tablist" className={`${groupGap} inline-flex rounded-full bg-accent-soft/60 p-0.5 text-sm`}>
             {(
               [
                 ["quotes", t("Alıntılar"), quotes?.length],
@@ -120,14 +121,14 @@ export default function MyQuotesPage() {
                 aria-selected={tab === value}
                 onClick={() => setTab(value)}
                 className={`whitespace-nowrap rounded-full px-4 py-1.5 transition-[background-color,color,box-shadow] duration-150 ${
-                  tab === value ? "bg-surface font-medium text-foreground shadow-sm" : "text-muted hover:text-foreground"
+                  tab === value ? "font-medium text-foreground" : "text-muted hover:text-foreground"
                 }`}
               >
                 {label}
                 {count !== undefined && count > 0 ? ` (${num(count)})` : ""}
               </button>
             ))}
-          </div>
+          </SegmentTrack>
 
           {tab === "quotes" ? (
             quotes === undefined ? (

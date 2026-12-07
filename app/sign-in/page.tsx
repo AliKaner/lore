@@ -1,5 +1,6 @@
 "use client";
 
+import SegmentTrack from "@/components/SegmentTrack";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -340,7 +341,8 @@ export default function SignInPage() {
                 : t("Kullanıcı adın ve şifrenle gir.")}
             </p>
 
-            <div
+            <SegmentTrack
+              indicator="bg-accent"
               role="tablist"
               aria-label={t("Giriş ya da kayıt")}
               className="anim-rise relative mt-[5.75rem] grid grid-cols-2 rounded-full border border-border bg-surface p-1 text-sm"
@@ -365,13 +367,13 @@ export default function SignInPage() {
                   aria-selected={mode === option}
                   onClick={() => switchMode(option)}
                   className={`h-9 rounded-full font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] ${
-                    mode === option ? "bg-accent text-accent-contrast" : "text-muted hover:text-foreground"
+                    mode === option ? "text-accent-contrast" : "text-muted hover:text-foreground"
                   }`}
                 >
                   {option === "signIn" ? t("Giriş yap") : t("Hesap aç")}
                 </button>
               ))}
-            </div>
+            </SegmentTrack>
 
             <form onSubmit={handleSubmit} noValidate className="anim-rise mt-6" style={delay(0.18)}>
               <label htmlFor="username" className="text-sm font-medium text-foreground">

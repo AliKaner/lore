@@ -1,5 +1,6 @@
 "use client";
 
+import SegmentTrack from "@/components/SegmentTrack";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -24,7 +25,7 @@ function LanguagePicker({ book }: { book: Doc<"books"> }) {
     <div className="mt-5 rounded-2xl border border-accent/25 bg-accent-soft/35 p-4">
       <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">{t("Kelime ve yazım dili")}</p>
       <p className="mb-2.5 text-sm font-medium text-foreground">{t("Yazının dili")}</p>
-      <div role="radiogroup" aria-label={t("Yazının dili")} className="grid grid-cols-2 gap-1 rounded-full bg-surface/80 p-1 text-sm shadow-sm">
+      <SegmentTrack indicator="bg-accent shadow-sm" role="radiogroup" aria-label={t("Yazının dili")} className="grid grid-cols-2 gap-1 rounded-full bg-surface/80 p-1 text-sm shadow-sm">
         {(
           [
             ["tr", "Türkçe"],
@@ -38,13 +39,13 @@ function LanguagePicker({ book }: { book: Doc<"books"> }) {
             aria-checked={current === value}
             onClick={() => void update({ bookId: book._id, language: value })}
             className={`h-10 whitespace-nowrap rounded-full px-3 font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] ${
-              current === value ? "bg-accent text-accent-contrast shadow-sm" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
+              current === value ? "text-accent-contrast" : "text-muted hover:text-foreground"
             }`}
           >
             {label}
           </button>
         ))}
-      </div>
+      </SegmentTrack>
       <p className="mt-2 text-xs leading-relaxed text-muted">{t("Kelime tamamlama ve yazım denetimi bu sözlüğü kullanır.")}</p>
     </div>
   );

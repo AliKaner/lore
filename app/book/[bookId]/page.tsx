@@ -50,7 +50,6 @@ export default function BookPage({
   const { t, num } = useI18n();
   const cfg = useKindConfig(book);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const coverUrl = useQuery(api.files.getUrl, book?.coverStorageId ? { storageId: book.coverStorageId } : "skip");
   const reads = useQuery(api.reading.readInBook, { bookId });
   const entityKinds = useEntityKinds();
 
@@ -111,15 +110,6 @@ export default function BookPage({
       {isOwner && book.trashedAt !== undefined && <TrashBanner bookId={bookId} trashedAt={book.trashedAt} />}
       {/* The book itself: cover, name, who wrote it, how long, read it. */}
       <section className="relative grid gap-8 sm:grid-cols-[13rem_1fr] sm:gap-10">
-        {/* The cover, blurred, as the light behind the top of the page. */}
-        <div aria-hidden="true" className="pointer-events-none absolute -inset-x-40 -top-10 bottom-0 -z-10 overflow-hidden [mask-image:radial-gradient(ellipse_55%_75%_at_35%_30%,black_35%,transparent_100%)]">
-          {coverUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={coverUrl} alt="" className="h-full w-full scale-125 object-cover opacity-25 blur-3xl saturate-150" />
-          ) : (
-            <div className="h-full w-full bg-[radial-gradient(ellipse_at_15%_0%,var(--caramel-soft),transparent_60%)] opacity-70" />
-          )}
-        </div>
         <BookCover
           storageId={book.coverStorageId}
           title={book.title}
@@ -127,7 +117,7 @@ export default function BookPage({
           genre={book.genre}
           author={book.classic?.author}
           overlay={!!book.classic}
-          className="mx-auto aspect-[2/3] w-44 rounded-md shadow-[0_28px_60px_-28px_rgba(15,25,57,0.7)] sm:w-52"
+          className="mx-auto aspect-[2/3] w-44 rounded-md sm:w-52"
         />
         <div className="min-w-0 sm:pt-2">
           <p className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-sapphire">

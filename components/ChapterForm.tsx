@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, History as HistoryIcon, Scissors, Sparkles, StickyNote } from "lucide-react";
+import { ArrowLeft, BookOpen, Columns2, History as HistoryIcon, Rows2, Scissors, Sparkles, StickyNote } from "lucide-react";
 import WritingSprint from "@/components/WritingSprint";
 import { RoomHeartbeat } from "@/components/WritingRoom";
 import { errorText } from "@/components/entity/shared";
@@ -44,6 +44,9 @@ import EntityDrawer from "@/components/entity/EntityDrawer";
 import WorkDiaryPanel from "@/components/WorkDiaryPanel";
 import PoemFormMenu from "@/components/PoemFormMenu";
 import { FREE_FORM, stanzaHtml, type PoemForm } from "@/lib/poemForms";
+import SplitPane from "@/components/SplitPane";
+import { readSplit, writeSplit, type SplitLayout } from "@/lib/splitView";
+import { PetChip } from "@/components/Pet";
 import { ThemeButton } from "@/components/ThemePicker";
 import { WritingGoalBadge } from "@/components/Goals";
 import WritingInsights from "@/components/WritingInsights";
@@ -258,6 +261,11 @@ export default function ChapterForm({
   const splitChapter = useMutation(api.chapters.splitAt);
   const editorRef = useRef<ChapterEditorHandle>(null);
   const [poemForm, setPoemForm] = useState<PoemForm>(FREE_FORM);
+  const [split, setSplit] = useState<SplitLayout>(readSplit);
+  function chooseSplit(next: SplitLayout) {
+    setSplit(next);
+    writeSplit(next);
+  }
   const poemLang = (book?.language ?? locale) === "en" ? "en" : "tr";
   const poemMeter = useMemo(() => (kind === "poetry" ? poemForm.meter(poemLang) : null), [kind, poemForm, poemLang]);
 
@@ -562,11 +570,24 @@ export default function ChapterForm({
           </div>
           <RoomHeartbeat words={words} />
           <div className="flex min-w-0 items-center gap-2 overflow-x-auto py-1 sm:gap-3 [scrollbar-width:thin] [&>*]:shrink-0 [&>*]:whitespace-nowrap">
+          <PetChip />
           <WritingGoalBadge />
           <WritingSprint words={words} />
           <PaperPicker paper={paper} pages={pageLayout.pages} onChoose={choosePaper} />
           <WritingLookMenu look={look} onChange={changeLook} onReset={resetLook} applies={lookApplies} />
           <WritingModeMenu modes={modes} onChange={changeModes} />
+          <button
+            type="button"
+            onClick={() => chooseSplit(split === "off" ? "side" : split === "side" ? "stack" : "off")}
+            title={split === "off" ? t("İkinci sayfa aç (yan yana)") : split === "side" ? t("Alt alta yap") : t("İkinci sayfayı kapat")}
+            aria-label={t("İkinci sayfa")}
+            aria-pressed={split !== "off"}
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+              split !== "off" ? "bg-accent-soft/70 text-foreground" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
+            }`}
+          >
+            {split === "stack" ? <Rows2 aria-hidden="true" className="h-4 w-4" /> : <Columns2 aria-hidden="true" className="h-4 w-4" />}
+          </button>
           {kind === "poetry" && (
             <PoemFormMenu
               form={poemForm}
@@ -723,11 +744,12 @@ export default function ChapterForm({
       )}
 
       {/* The sheet */}
+      <div className={split === "side" ? "flex items-start" : undefined}>
       <main
         data-writing-canvas
-        className={`${paper ? "overflow-x-clip px-4 pt-8 sm:pt-12" : `mx-auto ${modes.zen ? "max-w-[36rem]" : lookApplies ? "max-w-[var(--look-width)]" : "max-w-[42rem]"} px-6 pt-12 sm:pt-20`} ${
+        className={`${split === "side" ? "min-w-0 flex-1 " : ""}${paper ? "overflow-x-clip px-4 pt-8 sm:pt-12" : `mx-auto ${modes.zen ? "max-w-[36rem]" : lookApplies ? "max-w-[var(--look-width)]" : "max-w-[42rem]"} px-6 pt-12 sm:pt-20`} ${
           // Room below the last line, so the typewriter can keep it mid-screen.
-          modes.typewriter ? "pb-[62vh]" : "pb-40"
+          split === "stack" ? "pb-12" : modes.typewriter ? "pb-[62vh]" : "pb-40"
         }`}
       >
         {/* The same tree in both views, so switching keeps the editor (and its
@@ -846,6 +868,17 @@ export default function ChapterForm({
           {footer && <div className="mt-10 border-t border-border/70 pt-5">{footer}</div>}
         </div>
       </main>
+      {split !== "off" && (
+        <SplitPane
+          bookId={bookId}
+          excludeChapterId={savedChapterId}
+          layout={split}
+          modes={modes}
+          lang={poemLang}
+          onClose={() => chooseSplit("off")}
+        />
+      )}
+      </div>
 
       <NotesDrawer
         notes={notes}
@@ -883,7 +916,7 @@ export default function ChapterForm({
           onClose={() => setOverviewOpen(false)}
         />
       )}
-      {me && (
+      {me && split !== "side" && (
         <SideBoards
           bookId={bookId}
           contentWidth={paper ? sheetWidth * scale : 672}

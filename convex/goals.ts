@@ -4,6 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { requireUserId } from "./users";
 import { canViewChapter } from "./access";
+import { feedPet } from "./pets";
 
 // Daily writing (words) and reading (minutes) goals. What a writer does each
 // day is summed in `dailyActivity`, keyed by their own calendar day.
@@ -65,6 +66,7 @@ export async function recordWriting(ctx: MutationCtx, authorId: Id<"users">, wor
     patch.hours = hours;
   }
   await ctx.db.patch(row._id, patch);
+  await feedPet(ctx, authorId, words);
 }
 
 /* ---------- Reading ---------- */

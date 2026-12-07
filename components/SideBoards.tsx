@@ -7,7 +7,8 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { KindGlyph, errorText, useImageUpload } from "@/components/entity/shared";
 import { useToast } from "@/components/Toaster";
-import { BranchesCard, GoalCard, LinkCard, PagesCard, PlanCard, TimelineCard } from "@/components/BoardWidgets";
+import { BranchesCard, CastCard, GoalCard, LinkCard, PagesCard, PlanCard, RelationsCard, TimelineCard, WorldTimelineCard } from "@/components/BoardWidgets";
+import { PetCard } from "@/components/Pet";
 import { NameStudio, NamesCard } from "@/components/NameFinder";
 import { useT } from "@/lib/i18n";
 import {
@@ -22,10 +23,14 @@ import {
   Link2,
   ListTodo,
   Milestone,
+  PawPrint,
   Pin,
   Plus,
+  Share2,
   Sparkles,
   Target,
+  Users,
+  Globe2,
   Wand2,
   X,
 } from "lucide-react";
@@ -35,7 +40,7 @@ type Side = "left" | "right";
 // Live views that mirror something elsewhere in the writing; adding a
 // second one would just show the same thing twice, so the menu marks
 // whichever of these are already on either board.
-const SINGLETON_KINDS = ["timeline", "plan", "goal", "branches", "pages"] as const;
+const SINGLETON_KINDS = ["timeline", "plan", "goal", "branches", "pages", "relations", "cast", "worldTimeline", "pet"] as const;
 
 const lower = (text: string) => text.toLocaleLowerCase("tr-TR");
 
@@ -370,6 +375,22 @@ function AddMenu({ bookId, side, allCards }: { bookId: Id<"books">; side: Side; 
                 <Files aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" /> {t("Sayfalar")}
                 <Added kind="pages" present={present} />
               </button>
+              <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "relations" }))}>
+                <Share2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-sapphire" /> {t("İlişki haritası")}
+                <Added kind="relations" present={present} />
+              </button>
+              <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "cast" }))}>
+                <Users aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-sapphire" /> {t("Kim kim?")}
+                <Added kind="cast" present={present} />
+              </button>
+              <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "worldTimeline" }))}>
+                <Globe2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-caramel" /> {t("Evren zaman çizelgesi")}
+                <Added kind="worldTimeline" present={present} />
+              </button>
+              <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "pet" }))}>
+                <PawPrint aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-caramel" /> {t("Evcil hayvan")}
+                <Added kind="pet" present={present} />
+              </button>
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "link" }))}>
                 <Link2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" /> {t("Kaynak bağlantısı")}
               </button>
@@ -473,6 +494,10 @@ function Board({
             {card.kind === "goal" && <GoalCard />}
             {card.kind === "branches" && <BranchesCard bookId={bookId} />}
             {card.kind === "pages" && <PagesCard bookId={bookId} />}
+            {card.kind === "relations" && <RelationsCard bookId={bookId} onOpen={onOpenEntity} />}
+            {card.kind === "cast" && <CastCard bookId={bookId} onOpen={onOpenEntity} />}
+            {card.kind === "worldTimeline" && <WorldTimelineCard bookId={bookId} />}
+            {card.kind === "pet" && <PetCard />}
             {card.kind === "link" && <LinkCard itemId={card._id} title={card.title ?? ""} url={card.text ?? ""} />}
             {card.kind === "names" && <NamesCard card={card} onOpen={() => setStudioForId(card._id)} />}
           </div>

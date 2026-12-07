@@ -222,13 +222,13 @@ export default function BookCover({
     >
       <span
         aria-hidden="true"
-        className="absolute inset-y-[3%] left-0 w-[13%] -skew-y-[3deg] rounded-l-[0.18em] border-y border-l border-black/20 bg-black/20 shadow-[-0.35em_0.45em_0.8em_-0.5em_rgba(15,25,57,0.55)]"
+        className="absolute inset-y-[3%] left-0 w-[13%] -skew-y-[3deg] rounded-l-[0.18em] border-y border-l border-black/20 bg-black/20"
         style={{ backgroundColor: swatch.spine }}
       >
         <span className="absolute inset-y-[8%] left-[22%] w-px bg-white/15" />
       </span>
       <span
-        className="absolute inset-y-0 right-0 w-[90%] origin-left overflow-hidden rounded-r-[0.18em] border border-black/20 shadow-[0.45em_0.55em_1em_-0.55em_rgba(15,25,57,0.55)]"
+        className="absolute inset-y-0 right-0 w-[90%] origin-left overflow-hidden rounded-r-[0.18em] border border-black/20"
         style={{ background: swatch.bg }}
       >
         <Texture material={material} />

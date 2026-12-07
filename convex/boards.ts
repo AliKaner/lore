@@ -105,6 +105,10 @@ export const add = mutation({
       // A research link: title and address.
       v.literal("link"),
       v.literal("names"),
+      v.literal("relations"),
+      v.literal("cast"),
+      v.literal("worldTimeline"),
+      v.literal("pet"),
     ),
     entityId: v.optional(v.id("entities")),
     storageId: v.optional(v.id("_storage")),

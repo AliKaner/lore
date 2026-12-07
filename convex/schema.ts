@@ -1,3 +1,4 @@
+import { petSpeciesValidator } from "./petStages";
 import { workLogKindValidator } from "./workLogKinds";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
@@ -209,6 +210,16 @@ export default defineSchema({
     .index("by_book", ["bookId"])
     .index("by_tag", ["tag"]),
 
+  // A writer's pet: it eats the words they write and grows (convex/pets.ts).
+  pets: defineTable({
+    ownerId: v.id("users"),
+    species: petSpeciesValidator,
+    name: v.string(),
+    food: v.number(),
+    fedAt: v.optional(v.number()),
+    createdAt: v.number(),
+  }).index("by_owner", ["ownerId"]),
+
   // The writer's side boards on the writing screen, one pair per writer and
   // writing: notes, checklists, pinned entities and pictures.
   boardItems: defineTable({
@@ -233,6 +244,12 @@ export default defineSchema({
       // A name finder: favourited names only — names the writer generates
       // but never favourites are never sent to the server at all.
       v.literal("names"),
+      // More live views: the character web, who is in this writing, the
+      // world's timeline, and the writer's pet.
+      v.literal("relations"),
+      v.literal("cast"),
+      v.literal("worldTimeline"),
+      v.literal("pet"),
     ),
     title: v.optional(v.string()),
     text: v.optional(v.string()),

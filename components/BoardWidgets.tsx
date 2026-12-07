@@ -10,6 +10,7 @@ import { useI18n } from "@/lib/i18n";
 import { useKindConfig } from "@/lib/localized";
 import ChapterTree, { layoutGraph, laneColor } from "@/components/ChapterTree";
 import { materialFor, swatchFor } from "@/components/BookCover";
+import RelationsGraph from "@/components/entity/RelationsGraph";
 
 // Live cards for the side boards: they show what is already elsewhere in
 // Booktions (the writing's timeline, its corkboard, today's goal), so the
@@ -329,6 +330,119 @@ export function LinkCard({ itemId, title, url }: { itemId: Id<"boardItems">; tit
       <button type="button" onClick={() => setEditing(true)} className="mt-1.5 text-[11px] text-muted hover:text-foreground">
         {t("Düzenle")}
       </button>
+    </div>
+  );
+}
+
+/* ---------- Who is in the writing, the character web, the world's timeline ---------- */
+
+// The characters, places and more named in this writing: tap one to open it.
+export function CastCard({ bookId, onOpen }: { bookId: Id<"books">; onOpen: (id: Id<"entities">) => void }) {
+  const { t } = useI18n();
+  const entities = useQuery(api.entities.listForBook, { bookId });
+  return (
+    <div className={shell}>
+      <p className={head}>
+        {t("Kim kim?")}
+        {entities && entities.length > 0 && <span className="normal-case tracking-normal">{entities.length}</span>}
+      </p>
+      {entities === undefined ? null : entities.length === 0 ? (
+        <p className="text-xs text-muted">{t("Bu yazıda henüz adı geçen kayıt yok. Metinde bir ismi seçip kaydet.")}</p>
+      ) : (
+        <ul className="flex flex-wrap gap-1.5">
+          {entities.slice(0, 24).map((entity) => (
+            <li key={entity._id}>
+              <button
+                type="button"
+                onClick={() => onOpen(entity._id)}
+                title={entity.summary ?? entity.name}
+                className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-background py-0.5 pl-0.5 pr-2.5 text-xs hover:border-accent"
+              >
+                {entity.coverUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={entity.coverUrl} alt="" className="h-5 w-5 rounded-full object-cover" />
+                ) : (
+                  <span aria-hidden="true" className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft text-[10px] font-semibold">
+                    {entity.name.slice(0, 1).toLocaleUpperCase("tr-TR")}
+                  </span>
+                )}
+                <span className="truncate">{entity.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// The web of relations between this writing's characters, small enough for
+// the board; the full one opens from the link.
+export function RelationsCard({ bookId, onOpen }: { bookId: Id<"books">; onOpen: (id: Id<"entities">) => void }) {
+  const { t } = useI18n();
+  return (
+    <div className={shell}>
+      <p className={head}>
+        {t("İlişki haritası")}
+        <Link href="/world/relations" target="_blank" rel="noopener noreferrer" className="normal-case tracking-normal text-accent">
+          {t("Aç →")}
+        </Link>
+      </p>
+      <RelationsGraph
+        bookId={bookId}
+        onOpen={onOpen}
+        height={220}
+        empty={<p className="text-xs text-muted">{t("Karakterler arasında henüz ilişki yok. Bir karakterin sayfasından ekle.")}</p>}
+      />
+    </div>
+  );
+}
+
+function WorldEvents({ worldId, title }: { worldId: Id<"worlds">; title: string }) {
+  const { t, num } = useI18n();
+  const events = useQuery(api.events.list, { worldId });
+  return (
+    <div>
+      <p className="mb-1.5 text-xs font-medium">{title}</p>
+      {events === undefined ? null : events.length === 0 ? (
+        <p className="text-xs text-muted">{t("Bu dünyada henüz olay yok.")}</p>
+      ) : (
+        <ol className="relative flex flex-col gap-2 border-l border-border pl-3">
+          {events.slice(0, 8).map((event) => (
+            <li key={event._id} className="relative text-sm leading-snug">
+              <span aria-hidden="true" className="absolute -left-[1.06rem] top-1.5 h-2 w-2 rounded-full bg-sapphire" />
+              <span className="mr-1.5 font-display tabular-nums text-muted">{event.year === null ? "—" : num(event.year)}</span>
+              {event.title}
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+// The timelines of the worlds this writing is linked to, so a writer sees
+// what already happened in the universe while writing a scene.
+export function WorldTimelineCard({ bookId }: { bookId: Id<"books"> }) {
+  const { t } = useI18n();
+  const worlds = useQuery(api.worlds.listForBook, { bookId });
+  return (
+    <div className={shell}>
+      <p className={head}>
+        {t("Evren zaman çizelgesi")}
+        <Link href="/world/timeline" target="_blank" rel="noopener noreferrer" className="normal-case tracking-normal text-accent">
+          {t("Aç →")}
+        </Link>
+      </p>
+      {worlds === undefined ? null : worlds.length === 0 ? (
+        <p className="text-xs text-muted">{t("Bu yazı bir dünyaya bağlı değil. Yazı ayarlarından bir dünya bağla.")}</p>
+      ) : (
+        <div className="flex flex-col gap-3">
+          {worlds.slice(0, 3).map((world) => (
+            <WorldEvents key={world._id} worldId={world._id} title={world.title} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

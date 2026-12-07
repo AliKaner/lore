@@ -34,6 +34,8 @@ import type * as members from "../members.js";
 import type * as migrations from "../migrations.js";
 import type * as notificationKinds from "../notificationKinds.js";
 import type * as notifications from "../notifications.js";
+import type * as petStages from "../petStages.js";
+import type * as pets from "../pets.js";
 import type * as planCards from "../planCards.js";
 import type * as postits from "../postits.js";
 import type * as proposals from "../proposals.js";
@@ -88,6 +90,8 @@ declare const fullApi: ApiFromModules<{
   migrations: typeof migrations;
   notificationKinds: typeof notificationKinds;
   notifications: typeof notifications;
+  petStages: typeof petStages;
+  pets: typeof pets;
   planCards: typeof planCards;
   postits: typeof postits;
   proposals: typeof proposals;

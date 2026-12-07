@@ -1,4 +1,5 @@
 "use client";
+import PageLoading from "@/components/PageLoading";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -160,13 +161,7 @@ export default function Home() {
   const tagResults = useQuery(api.bookTags.searchPublic, community?.open && tag ? { tag } : "skip");
   const t = useT();
 
-  if (community === undefined) {
-    return (
-      <main className="mx-auto max-w-3xl px-4 py-10">
-        <Loading />
-      </main>
-    );
-  }
+  if (community === undefined) return <PageLoading variant="shelf" />;
   if (!community.open) {
     return (
       <main className="mx-auto max-w-xl px-4 py-16">

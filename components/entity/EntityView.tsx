@@ -114,7 +114,7 @@ export default function EntityView({
         return (
           <a key={field.key} href={image.url} target="_blank" rel="noreferrer" className="block py-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={image.url} alt={`${entity!.name} — ${field.label}`} className="w-full rounded-xl border border-border" />
+            <img src={image.url} alt={`${entity!.name} — ${field.label}`} className="w-full rounded-xl border border-border" loading="lazy" decoding="async" />
           </a>
         );
       }
@@ -138,7 +138,7 @@ export default function EntityView({
         {portrait?.url ? (
           <a href={portrait.url} target="_blank" rel="noreferrer">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={portrait.url} alt={entity.name} className="aspect-[4/5] w-full rounded-2xl border border-border object-cover" />
+            <img src={portrait.url} alt={entity.name} className="aspect-[4/5] w-full rounded-2xl border border-border object-cover" loading="lazy" decoding="async" />
           </a>
         ) : (
           <div className="flex aspect-[4/5] w-full items-center justify-center rounded-2xl border border-border bg-surface">
@@ -152,7 +152,7 @@ export default function EntityView({
                 <li key={image.storageId}>
                   <a href={image.url} target="_blank" rel="noreferrer">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={image.url} alt="" className="aspect-square w-full rounded-lg border border-border object-cover" />
+                    <img src={image.url} alt="" className="aspect-square w-full rounded-lg border border-border object-cover" loading="lazy" decoding="async" />
                   </a>
                 </li>
               ) : null,

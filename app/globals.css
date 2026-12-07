@@ -1361,6 +1361,18 @@ h1, h2, h3 {
 html[data-owl-transit] [data-owl-slot] > * {
   opacity: 0 !important;
 }
+/* Lazy pictures fade in once they have loaded (see ImageFade). */
+html[data-img-fade] img[loading="lazy"] {
+  transition: opacity 350ms ease-out;
+}
+html[data-img-fade] img[loading="lazy"]:not([data-img-done]) {
+  opacity: 0;
+}
+@media print {
+  html[data-img-fade] img[loading="lazy"] {
+    opacity: 1 !important;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .book-opening { animation: none; }
 }

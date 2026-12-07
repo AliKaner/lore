@@ -151,7 +151,7 @@ export default function FamilyTree({
                   <>
                     {person.coverUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={person.coverUrl} alt="" className="h-12 w-12 rounded-full object-cover" />
+                      <img src={person.coverUrl} alt="" className="h-12 w-12 rounded-full object-cover" loading="lazy" decoding="async" />
                     ) : (
                       <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-caramel-soft font-display text-xl text-caramel-strong">
                         {person.name.slice(0, 1)}

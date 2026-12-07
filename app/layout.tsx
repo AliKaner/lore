@@ -3,6 +3,7 @@ import { SITE_NAME, SITE_TEXT, SITE_URL } from "@/lib/site";
 import { Suspense, type ReactNode } from "react";
 import { EB_Garamond, Literata } from "next/font/google";
 import { ConvexAuthNextjsServerProvider } from "@/lib/convexAuth";
+import ImageFade from "@/components/ImageFade";
 import Header from "@/components/Header";
 import { OwlTransitionProvider } from "@/components/OwlTransition";
 import Footer from "@/components/Footer";
@@ -119,6 +120,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <ToastProvider>
                 <OwlTransitionProvider>
                   <ThemeSync />
+                  <ImageFade />
                   <Header />
                   <div className="flex-1 overflow-x-clip">{children}</div>
                   <Footer />

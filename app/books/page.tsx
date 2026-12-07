@@ -1,11 +1,11 @@
 "use client";
+import { Busy, ShelfSkeleton } from "@/components/Skeleton";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import BookCover from "@/components/BookCover";
-import Loading from "@/components/Loading";
 import { useI18n } from "@/lib/i18n";
 import { AVERAGE_WPM, FLOW_WPM, readingTime } from "@/lib/readingTime";
 
@@ -73,7 +73,9 @@ export default function BooksPage() {
 
       {books === undefined ? (
         <div className="mt-10">
-          <Loading />
+          <Busy label={t("Yükleniyor…")}>
+            <ShelfSkeleton />
+          </Busy>
         </div>
       ) : shown.length === 0 ? (
         <p className="mt-10 text-muted">{t("Bu rafta henüz kitap yok.")}</p>

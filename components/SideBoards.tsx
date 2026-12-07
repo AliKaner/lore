@@ -255,7 +255,7 @@ function EntityCard({ card, onOpenEntity }: { card: Card; onOpenEntity: (id: Id<
     >
       {entity.coverUrl && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={entity.coverUrl} alt="" className="aspect-[5/3] w-full object-cover" />
+        <img src={entity.coverUrl} alt="" className="aspect-[5/3] w-full object-cover" loading="lazy" decoding="async" />
       )}
       <div className="px-3.5 py-3">
         <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
@@ -284,7 +284,7 @@ function ImageCard({ card }: { card: Card }) {
   return (
     <a href={card.imageUrl} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-border">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={card.imageUrl} alt="" className="w-full object-cover" />
+      <img src={card.imageUrl} alt="" className="w-full object-cover" loading="lazy" decoding="async" />
     </a>
   );
 }

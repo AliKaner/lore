@@ -81,7 +81,7 @@ export default function BookUniverse({ bookId, isOwner }: { bookId: Id<"books">;
                             >
                               {entity.coverUrl ? (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img src={entity.coverUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+                                <img src={entity.coverUrl} alt="" className="h-8 w-8 rounded-full object-cover" loading="lazy" decoding="async" />
                               ) : (
                                 <span className="inline-flex h-8 w-8 items-center justify-center">
                                   <KindGlyph kind={entity.kind} />

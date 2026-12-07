@@ -1,4 +1,5 @@
 "use client";
+import { Busy, ShelfSkeleton } from "@/components/Skeleton";
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -7,7 +8,6 @@ import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import BookCover from "@/components/BookCover";
 import BookSpine, { spineWidth } from "@/components/BookSpine";
-import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import EmptyState from "@/components/EmptyState";
 import { buttonPrimary } from "@/lib/ui";
@@ -279,11 +279,15 @@ export default function MyWritingsPage() {
       </div>
 
       {me === undefined ? (
-        <Loading />
+        <Busy label={t("Yükleniyor…")}>
+          <ShelfSkeleton count={6} />
+        </Busy>
       ) : me === null ? (
         <SignInPrompt title={t("Yazılarını görmek için giriş yap")} />
       ) : books === undefined ? (
-        <Loading label={t("Yazıların yükleniyor…")} />
+        <Busy label={t("Yazıların yükleniyor…")}>
+          <ShelfSkeleton count={6} />
+        </Busy>
       ) : books.length === 0 ? (
         <EmptyState
           art="blank"

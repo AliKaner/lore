@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useOwlLeave } from "@/components/OwlTransition";
 import { useQuery } from "convex/react";
 import { Authenticated, AuthLoading, Unauthenticated, useConvexAuth } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
@@ -49,7 +50,7 @@ function UserBadge() {
   const me = useQuery(api.users.me);
   const communityOpen = useCommunityOpen();
   const { signOut } = useAuthActions();
-  const router = useRouter();
+  const leave = useOwlLeave();
   const t = useT();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -131,7 +132,7 @@ function UserBadge() {
               role="menuitem"
               onClick={() => {
                 setOpen(false);
-                void signOut().then(() => router.push("/"));
+                void leave(() => signOut(), "/");
               }}
               className={item}
             >

@@ -360,7 +360,7 @@ export function CastCard({ bookId, onOpen }: { bookId: Id<"books">; onOpen: (id:
               >
                 {entity.coverUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={entity.coverUrl} alt="" className="h-5 w-5 rounded-full object-cover" />
+                  <img src={entity.coverUrl} alt="" className="h-5 w-5 rounded-full object-cover" loading="lazy" decoding="async" />
                 ) : (
                   <span aria-hidden="true" className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft text-[10px] font-semibold">
                     {entity.name.slice(0, 1).toLocaleUpperCase("tr-TR")}

@@ -89,7 +89,7 @@ export default function MarginCards({ container, bookId }: { container: RefObjec
           >
             {entity.coverUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={entity.coverUrl} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
+              <img src={entity.coverUrl} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" loading="lazy" decoding="async" />
             ) : (
               <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-background">
                 <KindGlyph kind={entity.kind} size="lg" />

@@ -1,4 +1,5 @@
 "use client";
+import PageLoading from "@/components/PageLoading";
 
 import { use, useState } from "react";
 import Link from "next/link";
@@ -49,13 +50,7 @@ export default function BookPage({
   const cfg = useKindConfig(book);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const reads = useQuery(api.reading.readInBook, { bookId });
-  if (book === undefined) {
-    return (
-      <main className="mx-auto max-w-3xl px-4 py-10">
-        <Loading />
-      </main>
-    );
-  }
+  if (book === undefined) return <PageLoading variant="book" />;
   if (book === null) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-10">

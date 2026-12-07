@@ -20,5 +20,5 @@ export default function StoredImage({
   const url = useQuery(api.files.getUrl, storageId ? { storageId } : "skip");
   if (!url) return <>{fallback}</>;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={url} alt={alt} className={`object-cover ${className ?? ""}`} />;
+  return <img src={url} alt={alt} className={`object-cover ${className ?? ""}`} loading="lazy" decoding="async" />;
 }

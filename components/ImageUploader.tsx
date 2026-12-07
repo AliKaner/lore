@@ -54,7 +54,7 @@ export default function ImageUploader({
     <div className="flex items-center gap-3">
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={label} className="h-14 w-14 rounded-lg border border-border object-cover" />
+        <img src={url} alt={label} className="h-14 w-14 rounded-lg border border-border object-cover" loading="lazy" decoding="async" />
       ) : (
         <span
           aria-hidden="true"

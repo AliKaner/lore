@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { OwlFrame, type FrameName } from "@/components/Owl";
 import { boxOf, flightFrame, flightKeyframes, type Box } from "@/lib/owlFlight";
@@ -13,13 +13,24 @@ import { boxOf, flightFrame, flightKeyframes, type Box } from "@/lib/owlFlight";
 // put while the page underneath changes.
 
 type Start = (from: Element, href: string) => void;
-const Context = createContext<Start | null>(null);
+type Leave = (action: () => Promise<unknown>, href: string) => Promise<void>;
+type Api = { start: Start; leave: Leave };
+const Context = createContext<Api | null>(null);
+
+function useApi(): Api {
+  const api = useContext(Context);
+  if (!api) throw new Error("The owl transition needs OwlTransitionProvider");
+  return api;
+}
 
 // Takes off from `from` (the owl's perch) and ends up in the logo of `href`.
 export function useOwlTransition(): Start {
-  const start = useContext(Context);
-  if (!start) throw new Error("useOwlTransition needs OwlTransitionProvider");
-  return start;
+  return useApi().start;
+}
+
+// Covers the screen, runs the action (signing out), then goes to `href`.
+export function useOwlLeave(): Leave {
+  return useApi().leave;
 }
 
 type Phase = "idle" | "cover" | "loading" | "land";
@@ -130,6 +141,48 @@ export function OwlTransitionProvider({ children }: { children: ReactNode }) {
     [router, pathname, go, later, hover, finish],
   );
 
+  // Leaving the signed-in pages (signing out): the screen turns one colour
+  // with the owl waiting in the middle, the action runs, the page changes,
+  // and the owl lands in the new page's logo.
+  const leave = useCallback<Leave>(
+    async (action, href) => {
+      if (phaseRef.current !== "idle") return;
+      if (reduced()) {
+        await action().catch(() => undefined);
+        router.replace(href);
+        return;
+      }
+      document.documentElement.setAttribute("data-owl-transit", "");
+      go("cover");
+      later(30, () => {
+        const flier = flierRef.current;
+        if (!flier) return;
+        setCovered(true);
+        const x = window.innerWidth / 2 - CENTER_W / 2;
+        const y = window.innerHeight / 2 - CENTER_H / 2;
+        flier.style.width = `${CENTER_W}px`;
+        flier.style.height = `${CENTER_H}px`;
+        flier.style.transform = `translate(${x}px, ${y}px)`;
+        flier.style.visibility = "visible";
+        hover();
+      });
+      later(GIVE_UP_MS + TAKEOFF_MS, () => {
+        if (phaseRef.current !== "idle") finish();
+      });
+      const covered = Promise.withResolvers<void>();
+      window.setTimeout(covered.resolve, 30 + COVER_MS);
+      await covered.promise;
+      await action().catch(() => undefined);
+      const target = new URL(href, window.location.origin).pathname;
+      // Already there (same path): the colour still lifts after a short wait.
+      origin.current = target === pathname ? "__same__" : pathname;
+      loadingSince.current = performance.now();
+      go("loading");
+      router.replace(href);
+    },
+    [router, pathname, go, later, hover, finish],
+  );
+
   // Loading → landing: the new page is in place, with its logo, and nothing
   // on it is still loading.
   useEffect(() => {
@@ -189,9 +242,10 @@ export function OwlTransitionProvider({ children }: { children: ReactNode }) {
     frameId = window.setTimeout(ready, 16);
     return () => window.clearTimeout(frameId);
   }, [phase, pathname, go, later, stopFlap, finish]);
+  const api = useMemo<Api>(() => ({ start, leave }), [start, leave]);
 
   return (
-    <Context.Provider value={start}>
+    <Context.Provider value={api}>
       {children}
       {phase !== "idle" && (
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[100]">

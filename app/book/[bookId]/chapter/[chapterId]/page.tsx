@@ -1,4 +1,5 @@
 "use client";
+import PageLoading from "@/components/PageLoading";
 
 import { use, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import ReadAloud from "@/components/ReadAloud";
@@ -23,7 +24,6 @@ import ShareButton from "@/components/ShareButton";
 import CommentSection from "@/components/CommentSection";
 import QuoteCard from "@/components/QuoteCard";
 import ReportButton from "@/components/ReportButton";
-import Loading from "@/components/Loading";
 import DeleteButton from "@/components/DeleteButton";
 import { PublishDraftButton, useWhen } from "@/components/Drafts";
 import NotFoundState from "@/components/NotFoundState";
@@ -123,13 +123,7 @@ export default function ChapterPage({
     }
   }, [chapter?.status, me, chapterId, markRead]);
 
-  if (chapter === undefined) {
-    return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
-        <Loading />
-      </main>
-    );
-  }
+  if (chapter === undefined) return <PageLoading variant="reading" />;
   if (chapter === null) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-10">

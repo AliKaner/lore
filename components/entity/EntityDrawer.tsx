@@ -187,7 +187,7 @@ export default function EntityDrawer({
                           >
                             {entity.coverUrl ? (
                               // eslint-disable-next-line @next/next/no-img-element
-                              <img src={entity.coverUrl} alt="" className="h-10 w-10 rounded-full object-cover" />
+                              <img src={entity.coverUrl} alt="" className="h-10 w-10 rounded-full object-cover" loading="lazy" decoding="async" />
                             ) : (
                               <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface">
                                 <KindGlyph kind={entity.kind} />

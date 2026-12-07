@@ -178,7 +178,7 @@ function ImageSlot({
     return (
       <figure className="group relative overflow-hidden rounded-xl border border-border bg-background">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image.url} alt={field.label} className="max-h-[28rem] w-full object-contain" />
+        <img src={image.url} alt={field.label} className="max-h-[28rem] w-full object-contain" loading="lazy" decoding="async" />
         <figcaption className="absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
           <a href={image.url} target="_blank" rel="noreferrer" className="rounded-full bg-ink/80 px-3 py-1 text-xs text-on-ink backdrop-blur hover:bg-ink">
             {t("Büyüt")}
@@ -270,7 +270,7 @@ function Gallery({
       {portrait?.url ? (
         <figure className="group relative overflow-hidden rounded-2xl border border-border bg-background">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={portrait.url} alt={entity.name} className="aspect-[4/5] w-full object-cover" />
+          <img src={portrait.url} alt={entity.name} className="aspect-[4/5] w-full object-cover" loading="lazy" decoding="async" />
           <div className="absolute inset-x-0 bottom-0 flex justify-end gap-1 bg-gradient-to-t from-ink/60 to-transparent p-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
             <a href={portrait.url} target="_blank" rel="noreferrer" className="rounded-full bg-ink/70 px-3 py-1 text-xs text-on-ink backdrop-blur hover:bg-ink">
               {t("Büyüt")}
@@ -297,7 +297,7 @@ function Gallery({
             <li key={image.storageId} className="group relative overflow-hidden rounded-lg border border-border">
               {image.url && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={image.url} alt="" className="aspect-square w-full object-cover" />
+                <img src={image.url} alt="" className="aspect-square w-full object-cover" loading="lazy" decoding="async" />
               )}
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-ink/60 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                 <button type="button" onClick={() => onMakeCover(image.storageId)} className="text-[11px] font-medium text-on-ink hover:text-caramel">

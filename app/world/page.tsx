@@ -270,7 +270,7 @@ function Universe() {
                 <div className="relative overflow-hidden rounded-2xl border border-border bg-surface transition-[border-color,box-shadow,translate] duration-300 group-hover:-translate-y-0.5 group-hover:border-border-hover group-hover:shadow-[0_22px_40px_-30px_rgba(15,25,57,0.6)]">
                   {entity.coverUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={entity.coverUrl} alt="" className="aspect-[4/5] w-full object-cover" />
+                    <img src={entity.coverUrl} alt="" className="aspect-[4/5] w-full object-cover" loading="lazy" decoding="async" />
                   ) : (
                     <div className="flex aspect-[4/5] w-full items-center justify-center bg-[radial-gradient(circle_at_50%_40%,var(--accent-soft),transparent_70%)]">
                       <KindGlyph kind={entity.kind} size="lg" />

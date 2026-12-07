@@ -64,6 +64,7 @@ export default function LikeButton({
   return (
     <button
       onClick={() => void handleClick()}
+      aria-pressed={!!liked}
       className={
         liked ? `${pillBase} border-rose-600 bg-rose-600 text-white` : pillInactive
       }

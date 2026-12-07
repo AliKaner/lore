@@ -13,13 +13,13 @@ export default function EntityEvents({ entityId }: { entityId: Id<"entities"> })
   if (!events || events.length === 0) return null;
   return (
     <section>
-      <div className="flex items-baseline justify-between border-b border-border pb-2">
+      <div className="flex items-baseline justify-between gap-4 border-b border-border pb-2">
         <h2 className="font-display text-2xl">{t("Zaman çizelgesinde")}</h2>
-        <Link href="/world/timeline" className="text-sm text-muted hover:text-accent">
+        <Link href="/world/timeline" className="link-draw shrink-0 whitespace-nowrap text-sm text-muted hover:text-accent">
           {t("Zaman çizelgesine git →")}
         </Link>
       </div>
-      <ol className="mt-2">
+      <ol data-stagger className="mt-2">
         {events.map((event) => (
           <li key={event._id} className="grid grid-cols-[4.5rem_1fr] gap-x-4 border-b border-border/70 py-2 last:border-b-0">
             <span className="text-right font-display tabular-nums text-muted">{event.year === null ? "—" : num(event.year)}</span>

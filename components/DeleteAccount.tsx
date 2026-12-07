@@ -7,9 +7,9 @@ import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "@/convex/_generated/api";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useT } from "@/lib/i18n";
+import { buttonDanger, buttonQuiet, inputBase } from "@/lib/ui";
 
-const input =
-  "mt-1.5 h-11 w-full rounded-md border border-border bg-surface px-3.5 text-[15px] outline-none transition-colors hover:border-border-hover focus:border-red-600";
+const input = `${inputBase} mt-1.5 !border-border focus:!border-red-600`;
 
 // Deleting the account: closed until asked for, then the username and the
 // password typed again. It says plainly what goes and what stays.
@@ -50,7 +50,7 @@ export default function DeleteAccount({ username }: { username: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-4 rounded-full border border-red-300 px-4 py-2 text-sm text-red-700 transition-colors hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40"
+        className={`${buttonDanger} mt-4`}
       >
         {t("Hesabımı sil")}
       </button>
@@ -58,7 +58,7 @@ export default function DeleteAccount({ username }: { username: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 rounded-xl border border-red-300 bg-red-50/60 p-5 dark:border-red-900 dark:bg-red-950/30">
+    <form onSubmit={submit} className="mt-4 rounded-2xl border border-red-300 bg-red-50/60 p-5 dark:border-red-900 dark:bg-red-950/30">
       <ul className="list-disc space-y-1 pl-5 text-sm text-red-900 dark:text-red-200">
         <li>{t("Bütün yazıların, bölümlerin ve taslakların silinir; onlara yazılan devamlar da.")}</li>
         <li>{t("Evrenin (karakterler, yerler, zaman çizelgesi), panoların, yorumların ve beğenilerin silinir.")}</li>
@@ -73,15 +73,15 @@ export default function DeleteAccount({ username }: { username: string }) {
         {t("Şifren")}
         <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" className={input} />
       </label>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
+      <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
         <button
           type="submit"
           disabled={!matches || !password || busy}
-          className="rounded-full bg-red-700 px-5 py-2 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-45"
+          className="inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-red-700 px-5 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-red-800 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45"
         >
           {busy ? t("Siliniyor…") : t("Hesabımı kalıcı olarak sil")}
         </button>
-        <button type="button" onClick={() => setOpen(false)} disabled={busy} className="text-sm underline">
+        <button type="button" onClick={() => setOpen(false)} disabled={busy} className={buttonQuiet}>
           {t("Vazgeç")}
         </button>
       </div>

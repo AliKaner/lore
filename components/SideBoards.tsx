@@ -145,7 +145,7 @@ function NoteCard({ card }: { card: Card }) {
   const t = useT();
   const save = useDebounced((value: string) => void update({ itemId: card._id, text: value }));
   return (
-    <div className="rounded-xl border border-caramel/40 bg-caramel-soft/70 px-3.5 pb-3 pt-3">
+    <div className="rounded-2xl border border-caramel/40 bg-caramel-soft/70 px-4 pb-3.5 pt-3.5">
       <textarea
         value={text}
         autoFocus={card.text === ""}
@@ -178,7 +178,7 @@ function ChecklistCard({ card }: { card: Card }) {
   const done = items.filter((i) => i.done).length;
 
   return (
-    <div className="rounded-xl border border-border bg-surface px-3.5 py-3">
+    <div className="rounded-2xl border border-border bg-surface px-4 py-3.5">
       <div className="flex items-baseline gap-2 pr-16">
         <input
           value={title}
@@ -245,19 +245,19 @@ function EntityCard({ card, onOpenEntity }: { card: Card; onOpenEntity: (id: Id<
   const entity = card.entity;
   const t = useT();
   if (!entity) {
-    return <div className="rounded-xl border border-dashed border-border px-3.5 py-3 text-sm text-muted">{t("Bu kayıt silinmiş.")}</div>;
+    return <div className="rounded-2xl border border-dashed border-border px-4 py-3.5 text-sm text-muted">{t("Bu kayıt silinmiş.")}</div>;
   }
   return (
     <button
       type="button"
       onClick={() => onOpenEntity(entity._id)}
-      className="block w-full overflow-hidden rounded-xl border border-border bg-surface text-left transition-colors hover:border-border-hover"
+      className="block w-full overflow-hidden rounded-2xl border border-border bg-surface text-left transition-colors hover:border-border-hover"
     >
       {entity.coverUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={entity.coverUrl} alt="" className="aspect-[5/3] w-full object-cover" loading="lazy" decoding="async" />
       )}
-      <div className="px-3.5 py-3">
+      <div className="px-4 py-3.5">
         <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
           <KindGlyph kind={entity.kind} />
           {t(entity.kindLabel)}
@@ -282,7 +282,7 @@ function EntityCard({ card, onOpenEntity }: { card: Card; onOpenEntity: (id: Id<
 function ImageCard({ card }: { card: Card }) {
   if (!card.imageUrl) return null;
   return (
-    <a href={card.imageUrl} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-border">
+    <a href={card.imageUrl} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-2xl border border-border">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={card.imageUrl} alt="" className="w-full object-cover" loading="lazy" decoding="async" />
     </a>
@@ -328,7 +328,7 @@ function AddMenu({ bookId, side, allCards }: { bookId: Id<"books">; side: Side; 
   }
 
   const option =
-    "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-accent-soft/50";
+    "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-accent-soft/50";
   const matches = (mine ?? []).filter((e) => !query || lower(e.name).includes(lower(query))).slice(0, 8);
 
   return (
@@ -337,12 +337,12 @@ function AddMenu({ bookId, side, allCards }: { bookId: Id<"books">; side: Side; 
         type="button"
         disabled={busy}
         onClick={() => setMode(mode === "closed" ? "menu" : "closed")}
-        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-hover py-2 text-sm text-muted transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
+        className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-hover text-sm text-muted transition-[border-color,color,background-color,transform] duration-150 hover:border-accent hover:bg-accent-soft/30 hover:text-accent active:scale-[0.98] disabled:opacity-50"
       >
         {busy ? t("Ekleniyor…") : t("+ Panoya ekle")}
       </button>
       {mode !== "closed" && (
-        <div className="menu-pop absolute inset-x-0 bottom-full z-20 mb-2 rounded-xl border border-border bg-surface p-1.5 shadow-[0_20px_40px_-20px_rgba(15,25,57,0.45)]" style={{ transformOrigin: "50% 100%" }}>
+        <div className="menu-pop absolute inset-x-0 bottom-full z-20 mb-2 max-h-[60vh] overflow-y-auto rounded-2xl border border-border bg-surface p-1.5 shadow-[0_20px_40px_-20px_rgba(15,25,57,0.45)]" style={{ transformOrigin: "50% 100%" }}>
           {mode === "menu" ? (
             <>
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "note" }))}>
@@ -354,7 +354,7 @@ function AddMenu({ bookId, side, allCards }: { bookId: Id<"books">; side: Side; 
               <button type="button" className={option} onClick={() => setMode("entity")}>
                 <Sparkles aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-sapphire" /> {t("Evrenden bir kayıt")}
               </button>
-              <div className="my-1 h-px bg-border" />
+              <div className="my-1.5 h-px bg-border" />
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "timeline" }))}>
                 <Milestone aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-caramel" /> {t("Zaman çizelgesi")}
                 <Added kind="timeline" present={present} />
@@ -397,7 +397,7 @@ function AddMenu({ bookId, side, allCards }: { bookId: Id<"books">; side: Side; 
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "names" }))}>
                 <Wand2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-sapphire" /> {t("İsim bulucu")}
               </button>
-              <div className="my-1 h-px bg-border" />
+              <div className="my-1.5 h-px bg-border" />
               <label className={`${option} cursor-pointer`}>
                 <ImageIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" /> {t("Görsel")}
                 <input
@@ -420,7 +420,7 @@ function AddMenu({ bookId, side, allCards }: { bookId: Id<"books">; side: Side; 
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t("Karakter, yer, ülke ara…")}
                 aria-label={t("Evreninde ara")}
-                className="mb-1 h-8 w-full rounded-lg border border-border bg-background px-2.5 text-sm outline-none focus:border-accent"
+                className="mb-1.5 h-9 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none transition-colors hover:border-border-hover focus:border-accent"
               />
               {mine === undefined ? null : matches.length === 0 ? (
                 <p className="px-2.5 py-1.5 text-xs text-muted">{t("Evreninde böyle bir kayıt yok.")}</p>
@@ -477,11 +477,11 @@ function Board({
         <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
           {side === "left" ? t("Sol pano") : t("Sağ pano")}
         </p>
-        <button type="button" onClick={onHide} className="text-[11px] text-muted hover:text-foreground">
+        <button type="button" onClick={onHide} className="link-draw text-[11px] text-muted transition-colors hover:text-foreground">
           {t("Panoları gizle")}
         </button>
       </div>
-      <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 pb-1 [scrollbar-width:thin]">
+      <div data-stagger className="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 pb-1 [scrollbar-width:thin]">
         {cards.map((card) => (
           <div key={card._id} className="group relative">
             <CardTools card={card} side={side} />

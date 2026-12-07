@@ -6,6 +6,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import BookSpine, { spineWidth } from "@/components/BookSpine";
 import { useI18n } from "@/lib/i18n";
+import { card } from "@/lib/ui";
 
 const SPINE_HEIGHT = 208;
 const PLANK = 12;
@@ -20,12 +21,13 @@ export default function ProfileShelf({ userId }: { userId: Id<"users"> }) {
   const row = SPINE_HEIGHT + PLANK;
   const plank = "color-mix(in srgb, var(--foreground) 18%, var(--surface))";
   return (
-    <section className="rounded-2xl border border-border bg-surface p-5">
+    <section className={card}>
       <div className="mb-4 flex items-baseline justify-between gap-3">
         <h2 className="font-display text-2xl">{t("Kitaplık")}</h2>
         <p className="text-xs text-muted">{t("{n} yazı", { n: num(books.length) })}</p>
       </div>
       <div
+        data-stagger
         className="flex flex-wrap items-end gap-x-1 rounded-sm px-2"
         style={{
           backgroundImage: `linear-gradient(to bottom, transparent ${SPINE_HEIGHT}px, ${plank} ${SPINE_HEIGHT}px, ${plank} ${row - 3}px, rgba(0,0,0,0.12) ${row - 3}px, transparent ${row}px)`,

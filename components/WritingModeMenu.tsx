@@ -9,6 +9,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useT } from "@/lib/i18n";
 import { usePopupPosition } from "@/lib/popupPosition";
+import { iconButton } from "@/lib/ui";
 
 type PrimaryMode = "typewriter" | "focus" | "arcade" | "editorial" | "zen";
 
@@ -21,7 +22,7 @@ const PRIMARY_MODES: { id: PrimaryMode; label: string; hint: string }[] = [
 ];
 
 const selectClass =
-  "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-accent";
+  "w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent";
 
 function Toggle({
   on,
@@ -40,7 +41,7 @@ function Toggle({
       role="switch"
       aria-checked={on}
       onClick={() => onChange(!on)}
-      className={`group flex w-full items-start gap-3 rounded-xl px-2.5 py-2 text-left transition-colors ${on ? "bg-accent-soft/50 ring-1 ring-accent/30" : "hover:bg-accent-soft/40"}`}
+      className={`group mb-1 flex w-full items-start gap-3 rounded-lg px-2.5 py-2.5 text-left transition-colors ${on ? "bg-accent-soft/50 ring-1 ring-accent/30" : "hover:bg-accent-soft/40"}`}
     >
       <span
         aria-hidden="true"
@@ -122,9 +123,7 @@ export default function WritingModeMenu({
           setOpen((o) => !o);
           preloadSound(modes.sound);
         }}
-        className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
-          open || active ? "bg-accent-soft/70 text-foreground" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
-        }`}
+        className={`${iconButton} relative ${open || active ? "!bg-accent-soft/70 !text-foreground" : ""}`}
       >
         <Feather aria-hidden="true" className="h-4 w-4" />
         <span className="sr-only">{t("Yazma modu")}</span>
@@ -138,7 +137,7 @@ export default function WritingModeMenu({
         >
           <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Ana yazma modu")}</p>
           <p className="px-2.5 pb-1 text-xs leading-snug text-muted">{t("Daktilo, odak, arcade, editoryal veya zen modlarından yalnızca biri açık olabilir.")}</p>
-          <div className="px-2.5 pb-2">
+          <div className="px-2.5 pb-3">
             <select
               value={primary}
               onChange={(event) => selectPrimary(event.target.value as PrimaryMode | "none")}
@@ -178,7 +177,7 @@ export default function WritingModeMenu({
           />
           <div className="my-1.5 h-px bg-border" />
           <p className="px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Yazma sesi")}</p>
-          <div className="px-2.5 pb-1">
+          <div className="px-2.5 pb-2">
             <select
               value={modes.sound}
               onChange={(event) => selectSound(event.target.value as WritingModes["sound"])}

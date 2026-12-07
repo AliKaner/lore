@@ -9,6 +9,7 @@ import { Bell } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { useI18n } from "@/lib/i18n";
 import { timeAgo, useNow } from "@/lib/useNow";
+import { iconButton } from "@/lib/ui";
 
 type Item = FunctionReturnType<typeof api.notifications.list>[number];
 
@@ -94,11 +95,11 @@ export default function NotificationBell() {
         aria-expanded={open}
         aria-label={unread > 0 ? t("Bildirimler ({n} yeni)", { n: unread }) : t("Bildirimler")}
         onClick={() => setOpen((o) => !o)}
-        className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+        className={`${iconButton} group relative ${open ? "!bg-accent-soft/70 !text-foreground" : ""}`}
       >
-        <Bell aria-hidden="true" className="h-[18px] w-[18px]" />
+        <Bell aria-hidden="true" className="h-[18px] w-[18px] origin-[50%_15%] transition-transform duration-300 ease-out group-hover:rotate-[16deg]" />
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#c2410c] px-1 text-[10px] font-semibold leading-[18px] text-white">
+          <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#c2410c] px-1 text-[10px] font-semibold leading-[18px] text-white shadow-[0_0_0_2px_var(--surface)]">
             {unread >= 100 ? "99+" : unread}
           </span>
         )}
@@ -122,17 +123,17 @@ function Panel({ onClose }: { onClose: () => void }) {
     <div
       role="dialog"
       aria-label={t("Bildirimler")}
-      className="menu-pop absolute right-0 top-11 z-50 flex max-h-[70vh] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_24px_60px_-28px_rgba(15,25,57,0.55)]"
+      className="menu-pop fixed inset-x-3 top-16 z-50 flex max-h-[70vh] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_24px_60px_-28px_rgba(15,25,57,0.55)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-[24rem]"
     >
-      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <p className="font-medium">{t("Bildirimler")}</p>
         {hasUnread && (
-          <button type="button" onClick={() => void markAll()} className="text-xs text-accent hover:underline">
+          <button type="button" onClick={() => void markAll()} className="link-draw whitespace-nowrap text-xs text-accent">
             {t("Tümünü okundu say")}
           </button>
         )}
       </div>
-      <ul className="flex-1 overflow-y-auto">
+      <ul data-stagger className="flex-1 overflow-y-auto">
         {items === undefined ? (
           <li className="px-4 py-6 text-sm text-muted">{t("Yükleniyor…")}</li>
         ) : items.length === 0 ? (
@@ -149,7 +150,7 @@ function Panel({ onClose }: { onClose: () => void }) {
                   onClose();
                   router.push(hrefOf(n));
                 }}
-                className={`flex w-full items-start gap-3 border-b border-border/60 px-4 py-3 text-left text-sm transition-colors last:border-b-0 hover:bg-accent-soft/40 ${n.read ? "" : "bg-accent-soft/25"}`}
+                className={`flex w-full items-start gap-3 border-b border-border/60 px-4 py-3.5 text-left text-sm transition-colors last:border-b-0 hover:bg-accent-soft/40 ${n.read ? "" : "bg-accent-soft/25"}`}
               >
                 <span className="relative mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-background font-display text-base text-caramel-strong">
                   {(n.actorName ?? "?").slice(0, 1).toLocaleUpperCase(locale === "en" ? "en" : "tr-TR")}
@@ -167,7 +168,7 @@ function Panel({ onClose }: { onClose: () => void }) {
           ))
         )}
       </ul>
-      <Link href="/following" onClick={onClose} className="border-t border-border px-4 py-2.5 text-center text-sm text-muted hover:text-foreground">
+      <Link href="/following" onClick={onClose} className="border-t border-border px-4 py-3 text-center text-sm text-muted transition-colors hover:bg-accent-soft/40 hover:text-foreground">
         {t("Takip ettiklerinin yeni bölümleri →")}
       </Link>
     </div>

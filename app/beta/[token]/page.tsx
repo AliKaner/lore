@@ -10,6 +10,7 @@ import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
+import { buttonPrimary } from "@/lib/ui";
 
 // The beta reader invitation: whose writing, and a button to come in.
 export default function BetaInvitationPage({ params }: { params: Promise<{ token: string }> }) {
@@ -59,15 +60,15 @@ export default function BetaInvitationPage({ params }: { params: Promise<{ token
       </p>
       <div className="mt-8">
         {!invite.signedIn ? (
-          <Link href={`/sign-in?next=${encodeURIComponent(`/beta/${token}`)}`} className="rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover">
+          <Link href={`/sign-in?next=${encodeURIComponent(`/beta/${token}`)}`} className={buttonPrimary}>
             {t("Katılmak için giriş yap")}
           </Link>
         ) : invite.already ? (
-          <Link href={`/book/${invite.bookId}`} className="rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover">
+          <Link href={`/book/${invite.bookId}`} className={buttonPrimary}>
             {t("Yazıya git")}
           </Link>
         ) : (
-          <button type="button" disabled={busy} onClick={() => void accept()} className="rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => void accept()} className={buttonPrimary}>
             {busy ? t("Katılıyor…") : t("Beta okur olarak katıl")}
           </button>
         )}

@@ -6,6 +6,7 @@ import { Download } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { download, slugify, toMarkdown } from "@/lib/exportFormats";
 import { useT } from "@/lib/i18n";
+import { buttonSecondary } from "@/lib/ui";
 
 // Downloads every writing as Markdown (all branches, drafts and notes as
 // footnotes) in one ZIP.
@@ -44,12 +45,12 @@ export default function BackupButton() {
 
   const busy = state.kind === "busy";
   return (
-    <div className="flex flex-wrap items-center gap-4">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
       <button
         type="button"
         onClick={() => void run()}
         disabled={busy}
-        className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-surface px-5 text-sm font-medium text-foreground transition-colors hover:border-border-hover disabled:cursor-wait disabled:opacity-60"
+        className={`${buttonSecondary} disabled:cursor-wait`}
       >
         <Download aria-hidden="true" className="h-4 w-4" />
         {busy ? `${t("Hazırlanıyor…")} ${state.done}/${state.total}` : t("Tüm yazılarımı indir (.zip)")}

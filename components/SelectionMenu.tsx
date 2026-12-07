@@ -153,7 +153,7 @@ function FormShell({
 }
 
 const fieldClass =
-  "w-full rounded-lg border border-white/12 bg-white/[0.06] px-3 py-2 text-sm text-on-ink outline-none transition-colors placeholder:text-on-ink/35 focus:border-caramel/80 focus:bg-white/[0.09]";
+  "w-full rounded-xl border border-white/12 bg-white/[0.06] px-3.5 py-2 text-sm text-on-ink outline-none transition-colors placeholder:text-on-ink/35 focus:border-caramel/80 focus:bg-white/[0.09]";
 
 /* ---------- Menu ---------- */
 
@@ -487,7 +487,7 @@ export default function SelectionMenu({
         key={menu.mode === "actions" ? `a-${menu.range.from}-${menu.range.to}` : menu.mode}
         role={menu.mode === "actions" ? "toolbar" : "dialog"}
         aria-label={t("Seçim araçları")}
-        className="menu-pop relative rounded-xl bg-ink text-on-ink shadow-[0_22px_50px_-14px_rgba(15,25,57,0.6),0_0_0_1px_rgba(255,255,255,0.07)]"
+        className="menu-pop relative rounded-2xl bg-ink text-on-ink shadow-[0_22px_50px_-14px_rgba(15,25,57,0.6),0_0_0_1px_rgba(255,255,255,0.07)]"
         style={{ transformOrigin: above ? "50% 100%" : "0 0" }}
       >
         {menu.mode === "actions" && (
@@ -574,14 +574,14 @@ export default function SelectionMenu({
               <div className="mt-2.5 flex items-center gap-2">
                 <span className="mr-auto text-[11px] text-on-ink/45">{t("↵ kaydet · Esc geri")}</span>
                 {inNote && (
-                  <button type="button" onClick={removeNote} className="rounded-lg px-2.5 py-1.5 text-[13px] text-on-ink/70 hover:bg-white/10 hover:text-on-ink">
+                  <button type="button" onClick={removeNote} className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-xl px-3 text-[13px] text-on-ink/70 transition-[background-color,color,transform] hover:bg-white/10 hover:text-on-ink active:scale-[0.97]">
                     {t("Kaldır")}
                   </button>
                 )}
                 <button
                   type="submit"
                   disabled={!noteText.trim()}
-                  className="rounded-lg bg-caramel px-3.5 py-1.5 text-[13px] font-semibold text-on-caramel transition-opacity hover:opacity-90 disabled:opacity-40"
+                  className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-caramel px-4 text-[13px] font-semibold text-on-caramel transition-[opacity,transform] hover:opacity-90 active:scale-[0.97] disabled:opacity-40"
                 >
                   {t("Kaydet")}
                 </button>
@@ -643,7 +643,7 @@ export default function SelectionMenu({
                 <button
                   type="submit"
                   disabled={busy || nameText.trim().length < 2}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-caramel px-3.5 py-1.5 text-[13px] font-semibold text-on-caramel transition-opacity hover:opacity-90 disabled:opacity-40"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-caramel px-4 text-[13px] font-semibold text-on-caramel transition-[opacity,transform] hover:opacity-90 active:scale-[0.97] disabled:opacity-40"
                 >
                   {busy && <span className="h-3 w-3 animate-spin rounded-full border-2 border-on-caramel/30 border-t-on-caramel" />}
                   {t("Kaydet")}

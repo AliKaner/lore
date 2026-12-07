@@ -7,6 +7,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useT } from "@/lib/i18n";
+import { buttonDangerSolid, buttonQuiet, buttonSmall } from "@/lib/ui";
 
 type Target =
   | { kind: "book"; id: Id<"books"> }
@@ -68,7 +69,7 @@ export default function DeleteButton({
     return (
       <button
         onClick={() => setAsking(true)}
-        className="text-sm text-muted underline decoration-dotted underline-offset-4 hover:text-red-700"
+        className="link-draw text-sm text-muted hover:text-red-700"
       >
         {label}
       </button>
@@ -79,7 +80,7 @@ export default function DeleteButton({
     <div
       role="alertdialog"
       aria-label={label}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
+      className="menu-pop flex flex-wrap items-center gap-x-3 gap-y-3 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
     >
       <span className="flex-1 min-w-[12rem]">
         {following
@@ -90,11 +91,11 @@ export default function DeleteButton({
         onClick={() => void handleDelete()}
         disabled={busy || (target.kind === "chapter" && following === undefined)}
         autoFocus
-        className="rounded-sm bg-red-700 px-3 py-1 font-medium text-white hover:bg-red-800 disabled:opacity-50"
+        className={`${buttonDangerSolid} ${buttonSmall}`}
       >
         {busy ? t("Siliniyor…") : following ? t("Evet, hepsini sil") : target.kind === "book" ? t("Çöp kutusuna taşı") : t("Evet, sil")}
       </button>
-      <button onClick={() => setAsking(false)} disabled={busy} className="underline">
+      <button onClick={() => setAsking(false)} disabled={busy} className={`${buttonQuiet} ${buttonSmall}`}>
         {t("Vazgeç")}
       </button>
     </div>

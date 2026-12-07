@@ -10,6 +10,7 @@ import type { NoteEntry } from "@/lib/editorExtensions";
 import { intlLocale, useI18n, useT, type Locale } from "@/lib/i18n";
 import { ArrowLeft, ArrowRight, Settings, X } from "lucide-react";
 import { usePopupPosition } from "@/lib/popupPosition";
+import { buttonPrimary, buttonQuiet, buttonSmall, iconButton } from "@/lib/ui";
 
 // Small pieces of the writing screen's top bar: the writing's settings and
 // the drawer of private notes.
@@ -20,10 +21,10 @@ function LanguagePicker({ book }: { book: Doc<"books"> }) {
   const { t, locale } = useI18n();
   const current = book.language ?? locale;
   return (
-    <div className="mt-4 rounded-xl border border-accent/25 bg-accent-soft/35 p-3.5">
+    <div className="mt-5 rounded-2xl border border-accent/25 bg-accent-soft/35 p-4">
       <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">{t("Kelime ve yazım dili")}</p>
       <p className="mb-2.5 text-sm font-medium text-foreground">{t("Yazının dili")}</p>
-      <div role="radiogroup" aria-label={t("Yazının dili")} className="grid grid-cols-2 gap-1 rounded-xl bg-surface/80 p-1 text-sm shadow-sm">
+      <div role="radiogroup" aria-label={t("Yazının dili")} className="grid grid-cols-2 gap-1 rounded-full bg-surface/80 p-1 text-sm shadow-sm">
         {(
           [
             ["tr", "Türkçe"],
@@ -36,7 +37,7 @@ function LanguagePicker({ book }: { book: Doc<"books"> }) {
             role="radio"
             aria-checked={current === value}
             onClick={() => void update({ bookId: book._id, language: value })}
-            className={`rounded-lg px-3 py-2.5 font-medium transition-colors ${
+            className={`h-10 whitespace-nowrap rounded-full px-3 font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] ${
               current === value ? "bg-accent text-accent-contrast shadow-sm" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
             }`}
           >
@@ -72,9 +73,7 @@ export function BookSettingsButton({ book }: { book: Doc<"books"> }) {
         aria-expanded={open}
         aria-label={untitled ? t("Yazına ad ver") : t("Yazı ayarları")}
         title={untitled ? t("Yazına ad ver") : t("Yazı ayarları")}
-        className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
-          open ? "bg-accent-soft text-accent" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
-        }`}
+        className={`${iconButton} ${open ? "!bg-accent-soft !text-accent" : ""}`}
       >
         <Settings aria-hidden="true" className="h-4 w-4" />
         {untitled && <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-caramel" />}
@@ -87,7 +86,7 @@ export function BookSettingsButton({ book }: { book: Doc<"books"> }) {
             className="fixed inset-0 z-40 cursor-default"
             onClick={() => setOpen(false)}
           />
-          <div className="menu-pop fixed z-[60] max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto origin-top-right rounded-xl border border-border bg-surface p-5 shadow-[0_24px_60px_-28px_rgba(15,25,57,0.45)]" style={{ ...popupPosition, transformOrigin: "100% 0" }}>
+          <div className="menu-pop fixed z-[60] max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto origin-top-right rounded-2xl border border-border bg-surface p-5 shadow-[0_24px_60px_-28px_rgba(15,25,57,0.45)]" style={{ ...popupPosition, transformOrigin: "100% 0" }}>
             <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-sapphire">
               {t("Yazı ayarları")}
             </p>
@@ -147,7 +146,7 @@ export function PublishPrivateDialog({
           {t("Yayınladığın bölümü şimdilik yalnızca sen görürsün. Bağlantısını gönderdiğin kişi de okuyabilsin mi?")}
         </p>
 
-        <div className="mt-6 flex flex-col gap-2.5">
+        <div className="mt-7 flex flex-col gap-3">
           <button
             type="button"
             autoFocus
@@ -172,7 +171,7 @@ export function PublishPrivateDialog({
           </button>
         </div>
 
-        <div className="mt-5 flex items-center justify-between gap-3">
+        <div className="mt-6 flex items-center justify-between gap-3">
           <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted">
             <input
               type="checkbox"
@@ -182,7 +181,7 @@ export function PublishPrivateDialog({
             />
             {t("Bu yazı için bir daha sorma")}
           </label>
-          <button type="button" onClick={onCancel} className="text-sm text-muted underline underline-offset-4">
+          <button type="button" onClick={onCancel} className={`${buttonQuiet} ${buttonSmall} shrink-0`}>
             {t("Vazgeç")}
           </button>
         </div>
@@ -263,7 +262,7 @@ export function HistoryDrawer({
           type="button"
           onClick={() => (selectedId ? setSelectedId(null) : onClose())}
           aria-label={selectedId ? t("Listeye dön") : t("Geçmişi kapat")}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-accent-soft/60 hover:text-foreground"
+          className={iconButton}
         >
           {selectedId ? <ArrowLeft aria-hidden="true" className="h-4 w-4" /> : <X aria-hidden="true" className="h-4 w-4" />}
         </button>
@@ -296,7 +295,7 @@ export function HistoryDrawer({
                   onRestore({ title: selected.title, content: selected.content });
                   setSelectedId(null);
                 }}
-                className="inline-flex h-9 shrink-0 items-center rounded-full bg-accent px-4 text-sm font-medium text-accent-contrast hover:bg-accent-hover"
+                className={`${buttonPrimary} ${buttonSmall}`}
               >
                 {t("Bu sürüme dön")}
               </button>
@@ -320,7 +319,7 @@ export function HistoryDrawer({
               <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
                 {group.day}
               </p>
-              <ul>
+              <ul data-stagger>
                 {group.items.map((version) => (
                   <li key={version._id}>
                     <button
@@ -395,7 +394,7 @@ export function NotesDrawer({
           type="button"
           onClick={onClose}
           aria-label={t("Notları kapat")}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-accent-soft/60 hover:text-foreground"
+          className={iconButton}
         >
           <X aria-hidden="true" className="h-4 w-4" />
         </button>
@@ -405,7 +404,7 @@ export function NotesDrawer({
           {t("Henüz not yok. Metinde bir yeri seç ya da sağ tıkla, “Not”u seç.")}
         </p>
       ) : (
-        <ul className="flex-1 overflow-y-auto px-3 py-3">
+        <ul data-stagger className="flex-1 overflow-y-auto px-3 py-3">
           {notes.map((entry) => (
             <li key={entry.from}>
               <button

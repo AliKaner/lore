@@ -130,18 +130,18 @@ export default function TermsPage() {
   const { locale } = useI18n();
   const text = TEXT[locale];
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
-      <Link href="/" className="text-sm text-muted hover:text-foreground">
+    <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
+      <Link href="/" className="link-draw inline-block text-sm text-muted transition-colors hover:text-foreground">
         ← Booktions
       </Link>
-      <h1 className="mt-4 font-display text-4xl tracking-tight">{text.title}</h1>
-      <p className="mt-1 text-xs text-muted">{locale === "tr" ? `Son güncelleme: ${UPDATED.tr}` : `Last updated: ${UPDATED.en}`}</p>
-      <p className="mt-5 text-[15px] leading-relaxed text-muted">{text.intro}</p>
-      <div className="mt-8 flex flex-col gap-7">
+      <h1 className="mt-6 font-display text-4xl tracking-tight">{text.title}</h1>
+      <p className="mt-2 text-xs text-muted">{locale === "tr" ? `Son güncelleme: ${UPDATED.tr}` : `Last updated: ${UPDATED.en}`}</p>
+      <p className="mt-6 text-[15px] leading-relaxed text-muted">{text.intro}</p>
+      <div className="mt-10 flex flex-col gap-10">
         {text.sections.map((section) => (
           <section key={section.h}>
             <h2 className="font-display text-xl">{section.h}</h2>
-            <div className="mt-2 flex flex-col gap-2.5">
+            <div className="mt-3 flex flex-col gap-3">
               {section.p.map((paragraph, i) => (
                 <p key={i} className="text-[15px] leading-relaxed">
                   {paragraph}

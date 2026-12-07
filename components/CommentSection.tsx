@@ -55,14 +55,14 @@ export default function CommentSection({
   }
 
   return (
-    <div className="mt-6">
-      <h3 className="font-medium mb-3">{t("Yorumlar")}</h3>
-      <form onSubmit={handleSubmit} className="flex flex-wrap gap-2 mb-4">
+    <div className="mt-8">
+      <h3 className="mb-4 font-display text-xl">{t("Yorumlar")}</h3>
+      <form onSubmit={handleSubmit} className="mb-6 flex items-center gap-2.5">
         <input
           value={text}
           onChange={(event) => setText(event.target.value)}
           placeholder={t("Bir şey yaz…")}
-          className={`${inputBase} flex-1 text-sm`}
+          className={`${inputBase} min-w-0 flex-1`}
         />
         <button disabled={submitting} className={buttonPrimary}>
           {submitting ? t("Gönderiliyor…") : t("Gönder")}
@@ -73,10 +73,10 @@ export default function CommentSection({
       ) : results.length === 0 ? (
         <p className="text-sm text-muted">{t("Henüz yorum yok. İlk yorumu sen yaz.")}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul data-stagger className="flex flex-col gap-4">
           {results.map((comment) => (
-            <li key={comment._id} className="group border-b border-border pb-2 text-sm">
-              <div className="mb-0.5 flex items-center gap-2 text-xs text-muted">
+            <li key={comment._id} className="group border-b border-border pb-3 text-sm">
+              <div className="mb-1 flex items-center gap-2 text-xs text-muted">
                 <span className="font-medium text-foreground/80">{comment.username ? `@${comment.username}` : t("Silinmiş hesap")}</span>
                 <span>{new Date(comment.createdAt).toLocaleDateString(intlLocale(locale), { day: "numeric", month: "short" })}</span>
                 {comment.canDelete &&

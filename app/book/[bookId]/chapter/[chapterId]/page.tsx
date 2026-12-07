@@ -9,7 +9,7 @@ import { NoteLayer, NotesList } from "@/components/PassageNotes";
 import ChapterBookmark from "@/components/Bookmark";
 import ReaderTools from "@/components/ReaderTools";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, PencilLine, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Highlighter, PencilLine, Play } from "lucide-react";
 import SpeedReader from "@/components/SpeedReader";
 import { useBookNames } from "@/lib/bookNames";
 import { flowWords, type NameEntry } from "@/lib/editorExtensions";
@@ -28,7 +28,7 @@ import DeleteButton from "@/components/DeleteButton";
 import { PublishDraftButton, useWhen } from "@/components/Drafts";
 import NotFoundState from "@/components/NotFoundState";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
-import { buttonLink, pillInactive } from "@/lib/ui";
+import { buttonLink, buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, iconButton, pillInactive, rowWrap } from "@/lib/ui";
 import { isOpenToBranches } from "@/convex/writingKinds";
 import { useKindConfig } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
@@ -154,23 +154,23 @@ export default function ChapterPage({
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <Link href={`/book/${bookId}`} className="inline-flex items-center gap-1.5 text-sm text-muted">
+    <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+      <Link href={`/book/${bookId}`} className="link-draw inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {cfg.mapLabel}
       </Link>
-      <div className="flex flex-wrap items-center justify-between gap-2 mt-2 mb-4">
-        <h1 className="text-2xl font-semibold">{chapter.title}</h1>
+      <div className="mb-5 mt-4 flex items-start justify-between gap-3">
+        <h1 className="min-w-0 text-2xl font-semibold">{chapter.title}</h1>
         {isAuthor && (
           <Link
             href={`/book/${bookId}/chapter/${chapterId}/edit`}
-            className={buttonLink}
+            className={`${buttonQuiet} ${buttonSmall} -mr-2 shrink-0`}
           >
-            {t("Düzenle")}
+            <PencilLine aria-hidden="true" className="h-3.5 w-3.5" /> {t("Düzenle")}
           </Link>
         )}
       </div>
       {isAuthor && (chapter.status === "draft" || book?.visibility === "private") && (
-        <p className="-mt-2 mb-4 inline-flex items-center gap-2 rounded-full bg-caramel-soft px-3 py-1 text-xs text-foreground/80">
+        <p className="mb-5 inline-flex flex-wrap items-center gap-2 rounded-full bg-caramel-soft px-3 py-1 text-xs text-foreground/80">
           <span className="h-1.5 w-1.5 rounded-full bg-caramel" aria-hidden="true" />
           {chapter.status === "draft"
             ? chapter.publishAt
@@ -182,73 +182,77 @@ export default function ChapterPage({
               chapterId={chapter._id}
               bookPrivate={book?.visibility === "private"}
               ownsBook={ownsBook}
-              className="-my-0.5 -mr-2 ml-1 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+              className={`${buttonPrimary} !h-6 !rounded-lg !px-2.5 !text-xs !shadow-none -my-0.5 -mr-2 ml-1`}
             />
           )}
         </p>
       )}
       {isBookOwner && chapterPlan?.synopsis && (
-        <section className="mb-6 rounded-2xl border border-border bg-surface px-4 py-3">
+        <section className="mb-6 rounded-2xl border border-border bg-surface px-5 py-4">
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{t("Bölüm özeti")}</p>
           <p className="mt-1 text-sm leading-relaxed text-foreground/80">{chapterPlan.synopsis}</p>
         </section>
       )}
 
-      <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        <div
-          role="group"
-          aria-label={t("Okuma modu")}
-          className="inline-flex rounded-full border border-border p-0.5"
-        >
-          {[
-            { value: false, label: t("Normal") },
-            { value: true, label: t("Biyonik") },
-          ].map((option) => (
+      <div className="mb-8 flex flex-col gap-3 text-sm">
+        <div className={rowWrap}>
+          <div
+            role="group"
+            aria-label={t("Okuma modu")}
+            className="inline-flex shrink-0 rounded-full border border-border p-0.5"
+          >
+            {[
+              { value: false, label: t("Normal") },
+              { value: true, label: t("Biyonik") },
+            ].map((option) => (
+              <button
+                key={option.label}
+                aria-pressed={bionic === option.value}
+                onClick={() => chooseBionic(option.value)}
+                title={
+                  option.value
+                    ? t("Kelimelerin başı kalın: göz kelimeyi daha hızlı tanır")
+                    : undefined
+                }
+                className={`whitespace-nowrap rounded-full px-3.5 py-1 transition-[background-color,color,transform] duration-150 ${
+                  bionic === option.value
+                    ? "bg-accent text-accent-contrast"
+                    : "text-muted hover:text-foreground"
+                }`}
+              >
+                {option.value ? <><b>{t("Biy")}</b>{t("onik")}</> : option.label}
+              </button>
+            ))}
+          </div>
+          <button
+            onClick={() => setFlowOpen(true)}
+            disabled={words.length === 0}
+            title={t("Kelimeler tek tek, seçtiğin hızda akar")}
+            className={`${pillInactive} disabled:opacity-40`}
+          >
+            <Play aria-hidden="true" className="h-3.5 w-3.5" /> {t("Akış ile oku")}
+          </button>
+          {words.length > 0 && <ReadAloud container={readerRef} lang={book?.language ?? locale} />}
+          {bookNames.length > 0 && (
             <button
-              key={option.label}
-              aria-pressed={bionic === option.value}
-              onClick={() => chooseBionic(option.value)}
-              title={
-                option.value
-                  ? t("Kelimelerin başı kalın: göz kelimeyi daha hızlı tanır")
-                  : undefined
-              }
-              className={`rounded-full px-3 py-1 transition-colors ${
-                bionic === option.value
-                  ? "bg-accent text-accent-contrast"
-                  : "text-muted hover:text-foreground"
-              }`}
+              type="button"
+              aria-pressed={showNames}
+              onClick={() => chooseNames(!showNames)}
+              title={t("Evrendeki adları vurgula")}
+              aria-label={t("Evrendeki adları vurgula")}
+              className={`${iconButton} border ${showNames ? "border-accent bg-accent-soft/60 !text-foreground" : "border-border"} !h-8 !w-8`}
             >
-              {option.value ? <><b>{t("Biy")}</b>{t("onik")}</> : option.label}
+              <Highlighter aria-hidden="true" className="h-3.5 w-3.5" />
             </button>
-          ))}
+          )}
         </div>
-        <button
-          onClick={() => setFlowOpen(true)}
-          disabled={words.length === 0}
-          title={t("Kelimeler tek tek, seçtiğin hızda akar")}
-          className={`${pillInactive} disabled:opacity-40`}
-        >
-          <Play aria-hidden="true" className="h-3.5 w-3.5" /> {t("Akış ile oku")}
-        </button>
-        {words.length > 0 && <ReadAloud container={readerRef} lang={book?.language ?? locale} />}
-        {bookNames.length > 0 && (
-          <label className="inline-flex cursor-pointer items-center gap-1.5 text-muted">
-            <input
-              type="checkbox"
-              checked={showNames}
-              onChange={(event) => chooseNames(event.target.checked)}
-              className="accent-[var(--caramel)]"
-            />
-            {t("Evrendeki adları vurgula")}
-          </label>
-        )}
-        <span className="ml-auto" />
-        <ChapterBookmark container={readerRef} chapterId={chapterId} />
-        <ReadingTracker chapterId={chapterId} />
-        <span className="text-xs text-muted tabular-nums">
-          {t("{n} kelime", { n: num(words.length) })} · {t("~{n} dk", { n: Math.max(1, Math.round(words.length / 220)) })}
-        </span>
+        <div className={rowWrap}>
+          <ChapterBookmark container={readerRef} chapterId={chapterId} />
+          <ReadingTracker chapterId={chapterId} />
+          <span className="ml-auto whitespace-nowrap text-xs tabular-nums text-muted">
+            {t("{n} kelime", { n: num(words.length) })} · {t("~{n} dk", { n: Math.max(1, Math.round(words.length / 220)) })}
+          </span>
+        </div>
       </div>
 
       <div
@@ -267,10 +271,10 @@ export default function ChapterPage({
         <ReaderTools container={readerRef} chapterId={chapterId} />
       </div>
       <NotesList container={readerRef} chapterId={chapterId} />
-      <section className="mt-10 rounded-2xl border border-accent/25 bg-accent-soft/35 p-5 text-center">
-        <div className="mx-auto mb-4 flex max-w-xs items-center gap-3 text-xs text-muted">
+      <section className="mt-12 rounded-2xl border border-accent/25 bg-accent-soft/35 p-6 text-center sm:mt-16">
+        <div className="mx-auto mb-5 flex max-w-xs items-center gap-3 text-xs text-muted">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
-            <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${scrollProgress}%` }} />
+            <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${scrollProgress}%` }} />
           </div>
           <span className="tabular-nums">{scrollProgress}%</span>
         </div>
@@ -283,7 +287,7 @@ export default function ChapterPage({
         <SpeedReader words={words} title={chapter.title} onClose={() => setFlowOpen(false)} />
       )}
 
-      <div className="flex flex-wrap items-center gap-2 mt-6">
+      <div className={`${rowWrap} mt-8`}>
         {communityOpen && (
           <LikeButton
             targetType="chapter"
@@ -300,7 +304,7 @@ export default function ChapterPage({
         {canBranch && writeNextLabel && (
           <Link
             href={`/book/${bookId}/chapter/${chapterId}/write`}
-            className={pillInactive}
+            className={`${buttonSecondary} ${buttonSmall}`}
           >
             <PencilLine aria-hidden="true" className="h-3.5 w-3.5" /> {writeNextLabel}
           </Link>
@@ -311,10 +315,10 @@ export default function ChapterPage({
       </div>
 
       {book?.classic && (
-        <p className="mt-8 text-xs text-muted">
+        <p className="mt-10 text-xs text-muted">
           {book.classic.author}
           {book.classic.year ? `, ${book.classic.year}` : ""} ·{" "}
-          <a href={book.classic.sourceUrl} target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-accent">
+          <a href={book.classic.sourceUrl} target="_blank" rel="noreferrer" className="link-draw hover:text-accent">
             {book.classic.source}
           </a>{" "}
           · {t(book.classic.license)}
@@ -324,11 +328,11 @@ export default function ChapterPage({
       {chapter.status === "published" && <Proposals bookId={bookId} chapterId={chapterId} />}
 
       {/* Turning the page */}
-      <nav aria-label="Bölümler arasında" className="mt-12 grid gap-3 sm:grid-cols-2">
+      <nav aria-label="Bölümler arasında" className="mt-12 grid gap-3 sm:mt-16 sm:grid-cols-2">
         {prevHref && parent ? (
           <Link
             href={prevHref}
-            className="group rounded-xl border border-border bg-surface px-5 py-4 transition-colors hover:border-border-hover"
+            className="group lift rounded-2xl border border-border bg-surface px-5 py-4 hover:border-border-hover"
           >
             <span className="inline-flex items-center gap-1 text-xs text-muted">
               <ArrowLeft aria-hidden="true" className="h-3 w-3" /> {t("Önceki")}
@@ -343,7 +347,7 @@ export default function ChapterPage({
         {children === undefined ? null : next && nextHref ? (
           <Link
             href={nextHref}
-            className="group rounded-xl border border-accent/30 bg-accent-soft/50 px-5 py-4 text-right transition-colors hover:border-accent"
+            className="group lift rounded-2xl border border-accent/30 bg-accent-soft/50 px-5 py-4 text-right hover:border-accent"
           >
             <span className="inline-flex items-center justify-end gap-1 text-xs text-accent">
               {t("Sonraki")} <ArrowRight aria-hidden="true" className="h-3 w-3" />
@@ -353,7 +357,7 @@ export default function ChapterPage({
             </span>
           </Link>
         ) : (
-          <div className="rounded-xl border border-dashed border-border px-5 py-4 text-right">
+          <div className="rounded-2xl border border-dashed border-border px-5 py-4 text-right">
             <span className="text-xs text-muted">{t("Burada bitiyor")}</span>
             <span className="mt-1 block text-sm text-muted">
               {isBookOwner ? t("Devamını yazmak sana kalmış.") : t("Henüz bir devamı yok.")}
@@ -362,29 +366,29 @@ export default function ChapterPage({
         )}
       </nav>
       {(prevHref || nextHref) && (
-        <p className="mt-2 hidden text-center text-[11px] text-muted sm:block">
+        <p className="mt-3 hidden text-center text-[11px] text-muted sm:block">
           {t("← → tuşlarıyla da sayfa çevirebilirsin")}
         </p>
       )}
 
       {branches.length > 0 && (
-        <div className="mt-10">
+        <div className="mt-12 sm:mt-16">
           <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
             {t("Buradan ayrılan başka dallar")}
           </h2>
-          <ul className="mt-3 flex flex-col gap-2">
+          <ul data-stagger className="mt-4 flex flex-col gap-3">
             {branches.map((child) => (
-              <li key={child._id} className="flex flex-wrap items-center gap-3">
+              <li key={child._id} className="flex items-center justify-between gap-3">
                 <Link
                   href={`/book/${bookId}/chapter/${child._id}`}
-                  className="font-display text-lg text-foreground underline decoration-border-hover underline-offset-4 hover:text-accent"
+                  className="link-draw min-w-0 truncate font-display text-lg text-foreground hover:text-accent"
                 >
                   {child.title}
                 </Link>
                 {ownsBook && (
                   <button
                     onClick={() => void handleMarkCanonical(child._id)}
-                    className={buttonLink}
+                    className={`${buttonLink} shrink-0 whitespace-nowrap`}
                   >
                     {t("ana hat yap")}
                   </button>
@@ -398,7 +402,7 @@ export default function ChapterPage({
       {communityOpen && <CommentSection targetType="chapter" targetId={chapterId} />}
 
       {((isAuthor && children?.length === 0) || ownsBook) && (
-        <div className="mt-12 border-t border-border pt-4">
+        <div className="mt-16 border-t border-border pt-5">
           <DeleteButton
             target={{ kind: "chapter", id: chapterId }}
             label={t("Bu bölümü sil")}

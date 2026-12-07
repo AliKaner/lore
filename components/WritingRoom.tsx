@@ -8,6 +8,7 @@ import { api } from "@/convex/_generated/api";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
 import { usePopupPosition } from "@/lib/popupPosition";
+import { buttonPrimary, buttonSecondary, buttonSmall, iconButton, inputBase } from "@/lib/ui";
 
 // A shared, silent writing session: up to 5 people join one room with a
 // code, each writing their own thing. Nobody reads anybody else's words —
@@ -156,9 +157,7 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           title={t("Birlikte yaz")}
-          className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm transition-colors ${
-            open ? "bg-accent-soft/70 text-foreground" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
-          }`}
+          className={`${iconButton} !w-auto gap-1.5 px-2.5 ${open ? "!bg-accent-soft/70 !text-foreground" : ""}`}
         >
           <Users aria-hidden="true" className="h-4 w-4" />
           <span className="hidden 2xl:inline">{t("Oda")}</span>
@@ -190,14 +189,14 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
                 <p className="mt-1 text-xs leading-relaxed text-muted">
                   {t("Kimse ne yazdığını görmez; yalnızca ne kadar yazdığın görünür.")}
                 </p>
-                <div className="mt-3 flex items-center gap-2">
+                <div className="mt-4 flex items-center gap-2.5">
                   <span className="flex-1 rounded-lg border border-dashed border-border-hover bg-background px-2.5 py-1.5 text-center font-display text-lg tracking-[0.2em]">
                     {room.code}
                   </span>
                   <button
                     type="button"
                     onClick={() => void copyLink()}
-                    className="rounded-full bg-accent-soft/60 px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent-soft"
+                    className={`${buttonSecondary} ${buttonSmall}`}
                   >
                     {t("Kopyala")}
                   </button>
@@ -206,7 +205,7 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
                   type="button"
                   disabled={busy}
                   onClick={() => void handleLeave()}
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm text-muted underline decoration-dotted underline-offset-4 hover:text-foreground disabled:opacity-50"
+                  className="mt-4 inline-flex items-center gap-1.5 text-sm text-muted underline decoration-dotted underline-offset-4 hover:text-foreground disabled:opacity-50"
                 >
                   <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
                   {t("Odadan çık")}
@@ -218,7 +217,7 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
                 <p className="mt-1 text-xs leading-relaxed text-muted">
                   {t("En fazla 5 kişi aynı anda yazar; kimse kimsenin yazdığını görmez, yalnızca ilerlemesini.")}
                 </p>
-                <label className="mt-3 flex items-center gap-2 text-xs text-muted">
+                <label className="mt-4 flex items-center gap-2 text-xs text-muted">
                   <input
                     type="checkbox"
                     checked={isPublic}
@@ -233,30 +232,30 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
                   placeholder={t("Şifre (opsiyonel)")}
                   aria-label={t("Şifre (opsiyonel)")}
                   maxLength={40}
-                  className="mt-2 h-9 w-full rounded-full border border-border bg-background px-3 text-sm outline-none focus:border-accent"
+                  className={`${inputBase} mt-3 !bg-background`}
                 />
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void handleCreate()}
-                  className="mt-2 w-full rounded-full bg-accent py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+                  className={`${buttonPrimary} mt-3 w-full`}
                 >
                   {t("Oda aç")}
                 </button>
-                <div className="mt-3 flex items-center gap-2">
+                <div className="mt-4 flex items-center gap-2.5">
                   <input
                     value={joinCode}
                     onChange={(event) => setJoinCode(event.target.value)}
                     placeholder={t("Oda kodu")}
                     aria-label={t("Oda kodu")}
                     maxLength={6}
-                    className="h-9 min-w-0 flex-1 rounded-full border border-border bg-background px-3 text-sm uppercase tracking-[0.15em] outline-none focus:border-accent"
+                    className={`${inputBase} min-w-0 flex-1 !bg-background uppercase tracking-[0.15em]`}
                   />
                   <button
                     type="button"
                     disabled={busy || !joinCode.trim()}
                     onClick={() => void handleJoin()}
-                    className="h-9 shrink-0 rounded-full border border-border px-3 text-sm hover:border-border-hover disabled:opacity-50"
+                    className={buttonSecondary}
                   >
                     {t("Katıl")}
                   </button>
@@ -267,12 +266,12 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
                   placeholder={t("Şifre (gerekirse)")}
                   aria-label={t("Şifre (gerekirse)")}
                   maxLength={40}
-                  className="mt-2 h-9 w-full rounded-full border border-border bg-background px-3 text-sm outline-none focus:border-accent"
+                  className={`${inputBase} mt-3 !bg-background`}
                 />
                 <Link
                   href="/rooms"
                   onClick={() => setOpen(false)}
-                  className="mt-3 block text-center text-xs text-muted underline decoration-dotted underline-offset-4 hover:text-foreground"
+                  className="mt-4 block text-center text-xs text-muted underline decoration-dotted underline-offset-4 hover:text-foreground"
                 >
                   {t("Herkese açık odalara göz at →")}
                 </Link>
@@ -299,7 +298,7 @@ export function WritingRoomPanel() {
   const maxDelta = Math.max(1, ...room.members.map((m) => Math.max(0, m.words - m.startWords)));
 
   return (
-    <div className="fixed bottom-4 right-4 z-30 w-52 rounded-xl border border-border bg-surface/95 p-3 shadow-[0_20px_40px_-20px_rgba(15,25,57,0.45)] backdrop-blur">
+    <div className="menu-pop fixed bottom-4 right-4 z-30 w-52 rounded-2xl border border-border bg-surface/95 p-3.5 shadow-[0_20px_40px_-20px_rgba(15,25,57,0.45)] backdrop-blur">
       <p className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
         <Users aria-hidden="true" className="h-3 w-3" />
         {t("Birlikte yazanlar")}

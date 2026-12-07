@@ -17,7 +17,7 @@ export default function Wordmark({
 }) {
   const closed = owl === "away";
   return (
-    <span role="img" aria-label="Booktions" className={`brand inline-flex items-center ${className}`}>
+    <span role="img" aria-label="Booktions" className={`brand inline-flex shrink-0 items-center whitespace-nowrap ${className}`}>
       <span
         data-owl-slot
         aria-hidden="true"

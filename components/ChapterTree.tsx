@@ -102,13 +102,13 @@ export default function ChapterTree({
     const list = expanded || rows.length <= 14 ? rows : rows.slice(0, 12);
     return (
       <div className="overflow-hidden rounded-2xl border border-border bg-surface">
-        <ol className="grid sm:grid-cols-2">
+        <ol data-stagger className="grid sm:grid-cols-2">
           {list.map((r, i) => {
             const done = read?.has(r.chapter._id);
             const minutes = Math.max(1, Math.round((r.chapter.words ?? 0) / 220));
             return (
               <li key={r.chapter._id} className="border-b border-border/60 sm:odd:border-r">
-                <Link href={`/book/${bookId}/chapter/${r.chapter._id}`} {...linkProps} className="group flex items-baseline gap-4 px-5 py-3.5 transition-colors hover:bg-accent-soft/40">
+                <Link href={`/book/${bookId}/chapter/${r.chapter._id}`} {...linkProps} className="group flex items-baseline gap-4 px-5 py-4 transition-colors hover:bg-accent-soft/40">
                   <span className="w-7 shrink-0 text-right font-display text-sm tabular-nums text-muted">{num(i + 1)}</span>
                   <span className={`min-w-0 flex-1 truncate group-hover:text-accent ${done ? "text-muted" : ""}`}>
                     {r.chapter.title || t("(başlıksız bölüm)")}
@@ -181,7 +181,7 @@ export default function ChapterTree({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-surface">
-      <div className="flex items-center justify-between border-b border-border px-4 py-2.5 text-xs text-muted">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 text-xs text-muted">
         <span>
           {t("{n} bölüm", { n: num(mainCount) })}
           {branchCount > 0 && ` · ${branchWord(branchCount)}`}
@@ -194,7 +194,7 @@ export default function ChapterTree({
                 prev.size > 0 ? new Set() : new Set([...branchesAt.keys()].map((i) => rows[i].chapter._id as string)),
               )
             }
-            className="text-muted hover:text-foreground"
+            className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-muted transition-colors hover:bg-accent-soft/50 hover:text-foreground"
           >
             {openAt.size > 0 ? t("Dalları gizle") : t("Bütün dalları göster")}
           </button>
@@ -255,7 +255,7 @@ export default function ChapterTree({
                     aria-expanded={isOpen}
                     onClick={() => toggle(r.chapter._id)}
                     title={isOpen ? t("Dalları gizle") : t("Bu bölümden açılan dalları göster")}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs text-muted/80 transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs text-muted/80 transition-colors hover:bg-accent-soft/60 hover:text-foreground"
                   >
                     <CornerDownRight aria-hidden="true" className="h-3 w-3" />
                     {branchWord(count)}

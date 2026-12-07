@@ -5,12 +5,13 @@ import NewBookButton from "@/components/NewBookButton";
 import { KIND_ORDER } from "@/lib/writingKinds";
 import { useWritingKinds } from "@/lib/localized";
 import { useT } from "@/lib/i18n";
+import { cardHover, groupGap, pageShell } from "@/lib/ui";
 
 export default function ChooseKindPage() {
   const t = useT();
   const kinds = useWritingKinds();
   return (
-    <main className="mx-auto max-w-5xl px-5 py-14 sm:px-8">
+    <main className={`${pageShell} py-10 sm:py-14`}>
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">
         {t("Yeni yazı")}
       </p>
@@ -22,22 +23,22 @@ export default function ChooseKindPage() {
       </p>
       <NewBookButton
         kind="book"
-        className="mt-10 flex w-full flex-col gap-2 rounded-lg border border-border bg-surface p-7 text-left transition-colors hover:border-accent disabled:opacity-60 sm:flex-row sm:items-center sm:gap-6"
+        className={`${cardHover} ${groupGap} flex w-full flex-col gap-2 p-7 text-left hover:!border-accent disabled:opacity-60 sm:flex-row sm:items-center sm:gap-6`}
       >
         <span className="min-w-0 flex-1">
           <span className="font-display text-3xl">{kinds.book.label}</span>
           <span className="mt-1.5 block text-sm leading-relaxed text-muted">{kinds.book.pitch}</span>
         </span>
-        <span className="shrink-0 text-sm font-medium text-accent">{kinds.book.firstUnitCta} →</span>
+        <span className="shrink-0 whitespace-nowrap text-sm font-medium text-accent">{kinds.book.firstUnitCta} →</span>
       </NewBookButton>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul data-stagger className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {KIND_ORDER.filter((kind) => kind !== "book").map((kind) => {
           const cfg = kinds[kind];
           return (
             <li key={kind}>
               <NewBookButton
                 kind={kind}
-                className="flex h-full w-full flex-col gap-3 rounded-lg border border-border bg-surface p-6 text-left transition-colors hover:border-accent disabled:opacity-60"
+                className={`${cardHover} flex h-full w-full flex-col gap-3 !p-6 text-left hover:!border-accent disabled:opacity-60`}
               >
                 <span className="font-display text-2xl">{cfg.label}</span>
                 <span className="text-sm leading-relaxed text-muted">{cfg.pitch}</span>
@@ -51,13 +52,13 @@ export default function ChooseKindPage() {
       </ul>
       <Link
         href="/import"
-        className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-border px-6 py-5 transition-colors hover:border-accent"
+        className={`${groupGap} lift flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl border border-dashed border-border px-6 py-5 transition-colors hover:border-accent`}
       >
         <span>
           <span className="block font-display text-xl">{t("Elinde yazılmış bir metin mi var?")}</span>
           <span className="text-sm text-muted">{t("Word, Google Docs, Markdown ya da düz metin dosyasını getir; bölümlerine kendiliğinden ayrılır.")}</span>
         </span>
-        <span className="text-sm font-medium text-accent">{t("İçe aktar")} →</span>
+        <span className="whitespace-nowrap text-sm font-medium text-accent">{t("İçe aktar")} →</span>
       </Link>
     </main>
   );

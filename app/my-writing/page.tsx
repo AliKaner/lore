@@ -10,7 +10,7 @@ import BookCover from "@/components/BookCover";
 import BookSpine, { spineWidth } from "@/components/BookSpine";
 import SignInPrompt from "@/components/SignInPrompt";
 import EmptyState from "@/components/EmptyState";
-import { buttonPrimary } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, buttonSmall, inputBase, sectionGap, groupGap } from "@/lib/ui";
 import { useWritingKinds } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
 import type { KindConfig } from "@/lib/writingKinds";
@@ -178,10 +178,10 @@ function ContinueCard({ book, now }: { book: DeskBook; now: number }) {
             )}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2 self-start sm:flex-col sm:items-stretch sm:self-center">
+        <div className="flex shrink-0 items-center gap-3 self-start sm:flex-col sm:items-stretch sm:self-center">
           <Link
             href={continueHref(book)}
-            className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-7 text-[15px] font-medium text-accent-contrast shadow-[0_12px_28px_-14px_rgba(38,66,139,0.9)] transition-colors hover:bg-accent-hover"
+            className={`${buttonPrimary} group !h-12 !px-7 text-[15px]`}
           >
             {book.lastChapter ? t("Devam et") : t("Yazmaya başla")}
             <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
@@ -192,7 +192,7 @@ function ContinueCard({ book, now }: { book: DeskBook; now: number }) {
             <Link
               href={readHref(book)!}
               title={t("Okurların gördüğü gibi, baştan oku")}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border px-5 text-sm text-foreground transition-colors hover:border-accent hover:text-accent"
+              className={buttonSecondary}
             >
               <BookIcon />
               {t("Oku")}
@@ -223,11 +223,11 @@ function DeskRow({ book, now }: { book: DeskBook; now: number }) {
         </Link>
         {/* On hover: carry on writing, or read it as readers do. */}
         <div className="pointer-events-none absolute inset-x-2 bottom-2 flex gap-1.5 opacity-0 transition-[opacity,transform] duration-300 group-hover:-translate-y-1 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:-translate-y-1 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
-          <Link href={continueHref(book)} className="flex-1 rounded-full bg-accent py-1.5 text-center text-xs font-medium text-accent-contrast shadow-lg hover:bg-accent-hover">
+          <Link href={continueHref(book)} className="flex-1 whitespace-nowrap rounded-xl bg-accent py-1.5 text-center text-xs font-medium text-accent-contrast shadow-lg transition-colors hover:bg-accent-hover">
             {book.lastChapter ? t("Devam et") : t("Başla")}
           </Link>
           {read && (
-            <Link href={read} className="rounded-full bg-surface/95 px-3 py-1.5 text-xs shadow-lg hover:text-accent">
+            <Link href={read} className="shrink-0 whitespace-nowrap rounded-xl bg-surface/95 px-3 py-1.5 text-xs shadow-lg transition-colors hover:text-accent">
               {t("Oku")}
             </Link>
           )}
@@ -261,7 +261,7 @@ export default function MyWritingsPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div>
           {me && (
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">
@@ -306,7 +306,7 @@ export default function MyWritingsPage() {
       ) : (
         <>
           {/* The desk uses the width: what you are writing on the left, the day's goals in a column on the right. */}
-          <div className="mt-8 grid gap-x-8 gap-y-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
+          <div className={`${groupGap} grid gap-x-8 gap-y-6 xl:grid-cols-[minmax(0,1fr)_21rem]`}>
             {first && <ContinueCard book={first} now={now} />}
             <div className="xl:col-start-2 xl:row-span-2 xl:row-start-1">
               <div className="xl:sticky xl:top-6">
@@ -318,18 +318,18 @@ export default function MyWritingsPage() {
           <Drafts skip={first?.lastChapter?._id} />
           {rest.length > 0 && (
             <>
-              <div className="mb-3 mt-12 flex flex-wrap items-center justify-between gap-3">
+              <div className={`${sectionGap} mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3`}>
                 <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
                   {t("Diğer yazıların")}
                 </h2>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   <input
                     type="search"
                     value={bookFilter}
                     onChange={(event) => setBookFilter(event.target.value)}
                     placeholder={t("Yazı ara")}
                     aria-label={t("Yazı ara")}
-                    className="h-8 w-36 rounded-full border border-border bg-surface px-3 text-xs outline-none focus:border-accent"
+                    className={`${inputBase} !h-9 !w-40 !py-0`}
                   />
                   <div role="radiogroup" aria-label={t("Görünüm")} className="inline-flex rounded-full bg-accent-soft/60 p-0.5">
                     <button
@@ -338,7 +338,7 @@ export default function MyWritingsPage() {
                       aria-checked={shelfView === "covers"}
                       title={t("Kapaklar")}
                       onClick={() => setShelfView("covers")}
-                      className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+                      className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-[background-color,color,box-shadow] duration-150 ${
                         shelfView === "covers" ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
                       }`}
                     >
@@ -350,7 +350,7 @@ export default function MyWritingsPage() {
                       aria-checked={shelfView === "spines"}
                       title={t("Raf (sırtlar)")}
                       onClick={() => setShelfView("spines")}
-                      className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+                      className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-[background-color,color,box-shadow] duration-150 ${
                         shelfView === "spines" ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
                       }`}
                     >
@@ -362,13 +362,13 @@ export default function MyWritingsPage() {
               {shownRest.length === 0 ? (
                 <p className="text-sm text-muted">{t("Bu adla bir yazı yok.")}</p>
               ) : shelfView === "covers" ? (
-                <ul className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
+                <ul data-stagger className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
                   {shownRest.map((book) => (
                     <DeskRow key={book._id} book={book} now={now} />
                   ))}
                 </ul>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-border bg-surface px-4 pb-3 pt-6">
+                <div className="overflow-x-auto rounded-2xl border border-border bg-surface px-4 pb-3 pt-6">
                   <div className="flex items-end gap-1">
                     {shownRest.map((book) => (
                       <Link
@@ -392,7 +392,7 @@ export default function MyWritingsPage() {
               )}
             </>
           )}
-          <p className="mt-8 text-center text-xs text-muted">
+          <p className={`${groupGap} text-center text-xs text-muted`}>
             {t("Bir yazıyı okutmak için sayfasındaki “Paylaş” düğmesiyle bağlantısını gönder.")}
           </p>
             </div>
@@ -401,19 +401,19 @@ export default function MyWritingsPage() {
       )}
 
       {shared && shared.length > 0 && (
-        <section className="mt-12">
+        <section className={sectionGap}>
           <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">{t("Birlikte yazdıkların")}</h2>
-          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+          <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
             {shared.map((book) => (
-              <li key={book._id} className="flex items-center gap-4 px-4 py-3.5 sm:px-5">
+              <li key={book._id} className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
                 <Link href={`/book/${book._id}`} className="min-w-0 flex-1">
                   <p className="truncate font-display text-xl leading-snug hover:text-accent">{book.title}</p>
                   <p className="text-xs text-muted">{t("@{name} ile birlikte", { name: book.ownerName ?? "—" })}</p>
                 </Link>
-                <Link href={`/book/${book._id}/board`} className="hidden rounded-full px-3 py-1.5 text-sm text-muted hover:bg-accent-soft/60 hover:text-foreground sm:inline-flex">
+                <Link href={`/book/${book._id}/board`} className="hidden shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground sm:inline-flex">
                   {t("Mantar pano")}
                 </Link>
-                <Link href={book.rootChapterId ? `/book/${book._id}/chapter/${book.rootChapterId}` : `/book/${book._id}/write`} className="rounded-full border border-border px-4 py-1.5 text-sm hover:border-accent hover:text-accent">
+                <Link href={book.rootChapterId ? `/book/${book._id}/chapter/${book.rootChapterId}` : `/book/${book._id}/write`} className={`${buttonSecondary} ${buttonSmall}`}>
                   {book.rootChapterId ? t("Oku") : t("Başla")}
                 </Link>
               </li>

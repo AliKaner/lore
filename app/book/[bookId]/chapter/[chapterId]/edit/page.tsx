@@ -37,16 +37,16 @@ export default function EditChapterPage({
   }, [chapter, book, me]);
 
   const backLink = (
-    <Link href={`/book/${bookId}/chapter/${chapterId}`} className={`${buttonLink} inline-flex items-center gap-1.5`}>
+    <Link href={`/book/${bookId}/chapter/${chapterId}`} className={`${buttonLink} link-draw inline-flex items-center gap-1.5`}>
       <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Bölüme dön")}
     </Link>
   );
 
   if (authLoading) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         {backLink}
-        <div className="mt-4">
+        <div className="mt-6">
           <Loading />
         </div>
       </main>
@@ -55,7 +55,7 @@ export default function EditChapterPage({
 
   if (!isAuthenticated) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         {backLink}
         <SignInPrompt title={t("Bu bölümü düzenlemek için giriş yap")} />
       </main>
@@ -78,9 +78,9 @@ export default function EditChapterPage({
       );
     }
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         {backLink}
-        <div className="mt-4">
+        <div className="mt-6">
           <Loading />
         </div>
       </main>
@@ -89,7 +89,7 @@ export default function EditChapterPage({
 
   if (me === null) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         {backLink}
         <SignInPrompt title={t("Bu bölümü düzenlemek için giriş yap")} />
       </main>
@@ -98,7 +98,7 @@ export default function EditChapterPage({
 
   if (chapter === null) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         <NotFoundState title={t("Bu bölüm bulunamadı")} />
       </main>
     );
@@ -106,7 +106,7 @@ export default function EditChapterPage({
 
   if (book === null) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         <NotFoundState title={t("Bu yazı bulunamadı")} />
       </main>
     );
@@ -114,7 +114,7 @@ export default function EditChapterPage({
 
   if (chapter.bookId !== book._id) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         <NotFoundState title={t("Bu bölüm bu yazıya ait değil")} />
       </main>
     );
@@ -122,7 +122,7 @@ export default function EditChapterPage({
 
   if (chapter.authorId !== me._id) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         {backLink}
         <EmptyState
           art="locked"

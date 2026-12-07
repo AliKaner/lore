@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useMutation } from "convex/react";
 import { Flag } from "lucide-react";
 import { api } from "@/convex/_generated/api";
-import { buttonPrimary, pillInactive } from "@/lib/ui";
+import { buttonPrimary, buttonSmall, inputBase, pillInactive } from "@/lib/ui";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useT } from "@/lib/i18n";
 
@@ -51,15 +51,15 @@ export default function ReportButton({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex items-center gap-2">
+    <form onSubmit={handleSubmit} className="flex min-w-0 max-w-full items-center gap-2.5">
       <input
         autoFocus
         value={reason}
         onChange={(event) => setReason(event.target.value)}
         placeholder={t("Neden bildiriyorsun?")}
-        className="flex-1 border border-border rounded px-2 py-1 text-sm"
+        className={`${inputBase} !w-56 min-w-0 flex-1 !py-1.5`}
       />
-      <button disabled={submitting} className={buttonPrimary}>
+      <button disabled={submitting} className={`${buttonPrimary} ${buttonSmall}`}>
         {submitting ? t("Gönderiliyor…") : t("Gönder")}
       </button>
     </form>

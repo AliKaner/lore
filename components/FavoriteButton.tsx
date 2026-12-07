@@ -65,6 +65,7 @@ export default function FavoriteButton({
   return (
     <button
       onClick={() => void handleClick()}
+      aria-pressed={isFavorited}
       className={
         isFavorited ? `${pillBase} border-amber-500 bg-amber-500 text-white` : pillInactive
       }

@@ -19,7 +19,7 @@ import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { levelInfo } from "@/lib/levels";
 import { USER_TITLE_INFO } from "@/lib/userTitles";
 import { useCommunityOpen } from "@/lib/community";
-import { buttonPrimary, inputBase } from "@/lib/ui";
+import { buttonPrimary, buttonQuiet, buttonSmall, card, groupGap, inputBase } from "@/lib/ui";
 import { useI18n, useT } from "@/lib/i18n";
 
 // Another reader's underlines — read-only here; a visitor manages their own
@@ -29,16 +29,16 @@ function ProfileQuotes({ userId }: { userId: Id<"users"> }) {
   const { t } = useI18n();
   if (!quotes || quotes.length === 0) return null;
   return (
-    <section className="rounded-2xl border border-border bg-surface p-5">
+    <section className={card}>
       <h2 className="font-display text-2xl">{t("Alıntılar")}</h2>
-      <ul className="mt-3 flex flex-col gap-3">
+      <ul className="mt-4 flex flex-col gap-3" data-stagger>
         {quotes.slice(0, 20).map((quote) => (
-          <li key={quote._id} className="rounded-xl border border-border bg-background/60 px-4 py-3">
+          <li key={quote._id} className="rounded-lg border border-border bg-background/60 px-4 py-3">
             <p className="border-l-2 border-sapphire pl-3 font-display italic leading-snug">“{quote.quote}”</p>
             {quote.bookTitle && (
               <Link
                 href={`/book/${quote.bookId}/chapter/${quote.chapterId}`}
-                className="mt-2 block text-xs text-muted hover:text-accent"
+                className="link-draw mt-2 block text-xs text-muted hover:text-accent"
               >
                 {quote.bookTitle}
                 {quote.chapterTitle ? ` · ${quote.chapterTitle}` : ""}
@@ -147,7 +147,7 @@ export default function ProfilePage({
   const initial = displayName.slice(0, 1).toLocaleUpperCase("tr-TR");
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-background pb-12">
+    <main className="min-h-[calc(100vh-4rem)] bg-background pb-16">
       <div className="relative h-48 overflow-hidden sm:h-64">
         <StoredImage
           storageId={profile.wallpaperStorageId}
@@ -214,7 +214,7 @@ export default function ProfilePage({
           )}
         </div>
 
-            <div className="mt-7 grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+            <div className={`${groupGap} grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]`}>
               <div className="min-w-0">
                 {profile.classicAuthor ? (
                   <ClassicShelf author={profile.classicAuthor} />
@@ -240,8 +240,8 @@ export default function ProfilePage({
                     {/* Your own year of writing and the month's challenge live here, on your profile. */}
                     {isOwnProfile && <WritingActivity />}
 
-                    <section className="rounded-2xl border border-border bg-surface p-5">
-                      <div className="mb-3 flex items-center justify-between gap-3">
+                    <section className={card}>
+                      <div className="mb-4 flex items-center justify-between gap-3">
                         <h2 className="font-display text-2xl">{t("Hakkında")}</h2>
                         {isOwnProfile && !editingBio && (
                           <button
@@ -264,7 +264,7 @@ export default function ProfilePage({
                             placeholder={t("Kendinden bahset…")}
                           />
                           <div className="flex items-center gap-3">
-                            <button disabled={savingBio} className={`${buttonPrimary} self-start rounded-full px-5`}>
+                            <button disabled={savingBio} className={`${buttonPrimary} ${buttonSmall}`}>
                               {savingBio ? t("Kaydediliyor…") : t("Profili kaydet")}
                             </button>
                             <button
@@ -273,7 +273,7 @@ export default function ProfilePage({
                                 setEditingBio(false);
                                 setBio(profile.bio ?? "");
                               }}
-                              className="text-sm text-muted hover:text-foreground"
+                              className={`${buttonQuiet} !h-9`}
                             >
                               {t("Vazgeç")}
                             </button>

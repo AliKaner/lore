@@ -25,6 +25,7 @@ import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { useToast } from "@/components/Toaster";
 import { useT } from "@/lib/i18n";
+import { buttonQuiet, buttonSmall } from "@/lib/ui";
 import { useEntityKinds } from "@/lib/localized";
 
 type Entity = NonNullable<FunctionReturnType<typeof api.entities.get>>;
@@ -115,7 +116,7 @@ function Lifespan({
   const t = useT();
   const value = mode === "age" ? age : birthYear;
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
       <div role="radiogroup" aria-label={t("Yaşı ya da doğum yılı")} className="inline-flex rounded-full bg-accent-soft/60 p-0.5 text-xs">
         {(["age", "birthYear"] as const).map((option) => (
           <button
@@ -176,7 +177,7 @@ function ImageSlot({
   }
   if (image?.url) {
     return (
-      <figure className="group relative overflow-hidden rounded-xl border border-border bg-background">
+      <figure className="group relative overflow-hidden rounded-2xl border border-border bg-background">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={image.url} alt={field.label} className="max-h-[28rem] w-full object-contain" loading="lazy" decoding="async" />
         <figcaption className="absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
@@ -206,7 +207,7 @@ function ImageSlot({
         setDragging(false);
         void take(event.dataTransfer.files[0]);
       }}
-      className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-6 py-10 text-center transition-colors ${
+      className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed px-6 py-10 text-center transition-colors ${
         dragging ? "border-accent bg-accent-soft/60" : "border-border-hover hover:border-accent hover:bg-accent-soft/30"
       }`}
     >
@@ -593,7 +594,7 @@ function EditorBody({
           className="mt-3 w-full bg-transparent font-display text-xl italic text-muted outline-none placeholder:text-muted/45"
         />
 
-        <div className="mt-10 flex flex-col gap-10">
+        <div className="mt-12 flex flex-col gap-12">
           {config.sections.map((section) => {
             const filled = filledCount(section, entity, draft);
             const isOpen = !section.folded || unfolded[section.title] || false;
@@ -628,12 +629,12 @@ function EditorBody({
                   <div className={isOpen ? "min-h-0" : "min-h-0 overflow-hidden"} inert={!isOpen}>
                     <div className="pt-1">{section.fields.map(renderField)}</div>
                     {isFamily && familyRows.length > 0 && (
-                      <div className="mt-3 rounded-xl bg-accent-soft/40 px-4 py-3">
+                      <div className="mt-4 rounded-2xl bg-accent-soft/40 px-4 py-3.5">
                         <p className={`${eyebrow} text-muted`}>{t("Ailenin geri kalanı")}</p>
                         {familyRows.map(([label, chips]) => (
                           <div key={label} className="mt-2 grid gap-x-6 sm:grid-cols-[9.5rem_1fr] sm:items-center">
                             <span className="text-sm text-muted">{label}</span>
-                            <div className="flex flex-wrap gap-1.5">
+                            <div className="flex flex-wrap gap-2">
                               {chips.map((chip) => (
                                 <EntityChip key={chip._id} chip={chip} onOpen={() => onOpenEntity(chip._id)} />
                               ))}
@@ -686,7 +687,7 @@ function EditorBody({
                 <button
                   type="button"
                   onClick={() => setDraft((d) => ({ ...d, custom: [...d.custom, { label: "", value: "" }] }))}
-                  className="mt-2 inline-flex h-8 items-center gap-1 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/70 hover:text-foreground"
+                  className={`${buttonQuiet} ${buttonSmall} mt-2 !px-3`}
                 >
                   {t("+ Alan ekle")}
                 </button>
@@ -704,7 +705,7 @@ function EditorBody({
               <h2 className="border-b border-border pb-2 font-display text-2xl">{t("Bağlantıları")}</h2>
               {entity.incoming.map((group) => (
                 <Row key={group.label} label={t(group.label)}>
-                  <div className="flex flex-wrap gap-1.5 py-1">
+                  <div className="flex flex-wrap gap-2 py-1">
                     {group.items.map((chip) => (
                       <EntityChip key={chip._id} chip={chip} onOpen={() => onOpenEntity(chip._id)} />
                     ))}
@@ -720,7 +721,7 @@ function EditorBody({
               <p className="mt-2 text-sm text-muted">
                 {t("Dahil olduğu yazılarda adı metinde vurgulanır, okurlar da bu sayfayı görebilir.")}
               </p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2.5">
                 {entity.books.map((book) => (
                   <span key={book._id} className="inline-flex items-center gap-1 rounded-full border border-border py-0.5 pl-3 pr-1 text-sm">
                     <a href={`/book/${book._id}`} className="hover:text-accent">
@@ -761,7 +762,7 @@ function EditorBody({
             <section>
               <h2 className="border-b border-border pb-2 font-display text-2xl">{t("Dünyalarında")}</h2>
               <p className="mt-2 text-sm text-muted">{t("Bu kayıt kitaplardan bağımsız olarak bir veya daha fazla büyük dünyaya ait olabilir.")}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2.5">
                 {entity.worlds.map((world) => (
                   <span key={world._id} className="inline-flex items-center gap-1 rounded-full border border-border py-0.5 pl-3 pr-1 text-sm">
                     <a href={`/worlds/${world._id}`} className="hover:text-accent">{world.title}</a>
@@ -778,7 +779,7 @@ function EditorBody({
             </section>
           )}
 
-          <div className="border-t border-border pt-4">
+          <div className="border-t border-border pt-6">
             <DeleteButton
               target={{ kind: "entity", id: entity._id }}
               label={t("Bu kaydı sil")}

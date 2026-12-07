@@ -10,6 +10,7 @@ import { toastErrorMessage, useToast } from "@/components/Toaster";
 import type { WritingModes } from "@/lib/writingModes";
 import { useBookNames } from "@/lib/bookNames";
 import { useI18n } from "@/lib/i18n";
+import { buttonQuiet, buttonSmall, inputBase } from "@/lib/ui";
 
 // A second page beside (or under) the one being written, so a writer can
 // look at one chapter while writing in another. It edits drafts of their own
@@ -93,7 +94,7 @@ function Chosen({ chapterId, bookId, modes, lang }: { chapterId: Id<"chapters">;
         <h2 className="font-display text-3xl">{chapter.title}</h2>
         <p className="mt-2 text-xs text-muted">
           {t("Yayındaki bölüm yalnızca okunur.")}{" "}
-          <Link href={`/book/${bookId}/chapter/${chapter._id}/edit`} className="text-accent underline underline-offset-4">
+          <Link href={`/book/${bookId}/chapter/${chapter._id}/edit`} className="link-draw text-accent">
             {t("Düzenlemek için aç")}
           </Link>
         </p>
@@ -157,13 +158,13 @@ export default function SplitPane({
           : "mx-auto w-full max-w-[42rem] border-t border-border px-6 pb-40 pt-8"
       }
     >
-      <div className="mb-6 flex items-center gap-2">
+      <div className="mb-8 flex items-center gap-2.5">
         <select
           value={chosen ?? ""}
           disabled={busy}
           onChange={(event) => void choose(event.target.value)}
           aria-label={t("İkinci sayfada hangi bölüm?")}
-          className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-background px-2.5 text-sm outline-none focus:border-accent"
+          className={`${inputBase} !h-9 min-w-0 flex-1 !py-0`}
         >
           <option value="">{t("Bir bölüm seç…")}</option>
           {mine.map((chapter) => (
@@ -174,7 +175,7 @@ export default function SplitPane({
           ))}
           <option value={NEW}>{t("+ Yeni bölüm")}</option>
         </select>
-        <button type="button" onClick={onClose} className="h-9 rounded-lg px-3 text-sm text-muted hover:bg-accent-soft/60 hover:text-foreground">
+        <button type="button" onClick={onClose} className={`${buttonQuiet} ${buttonSmall}`}>
           {t("Kapat")}
         </button>
       </div>

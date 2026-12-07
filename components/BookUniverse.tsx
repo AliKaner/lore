@@ -11,6 +11,7 @@ import RelationsGraph from "@/components/entity/RelationsGraph";
 import { KindGlyph } from "@/components/entity/shared";
 import { useEntityKinds } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
+import { buttonPrimary, buttonSmall } from "@/lib/ui";
 
 // The universe a book happens in, on its page: the worlds it belongs to
 // (nested ones shown as a path), its characters and places, the events of
@@ -45,9 +46,9 @@ export default function BookUniverse({ bookId, isOwner }: { bookId: Id<"books">;
 
   return (
     <section aria-label={t("Evreni")}>
-      <h2 className="mb-3 font-display text-2xl">{t("Evreni")}</h2>
+      <h2 className="mb-4 font-display text-2xl">{t("Evreni")}</h2>
       {worlds.length > 0 && (
-        <ul className="mb-4 flex flex-wrap gap-2">
+        <ul className="mb-5 flex flex-wrap gap-2">
           {worlds.map((world) => (
             <li key={world._id} className="rounded-full bg-accent-soft/60 px-3 py-1 text-xs text-foreground">
               {[...world.path, world.title].join(" › ")}
@@ -62,14 +63,14 @@ export default function BookUniverse({ bookId, isOwner }: { bookId: Id<"books">;
           <div
             aria-hidden={hidden}
             inert={hidden}
-            className={`flex flex-col gap-6 transition-[filter] duration-300 ${hidden ? "select-none blur-md" : ""}`}
+            className={`flex flex-col gap-8 transition-[filter] duration-300 ${hidden ? "select-none blur-md" : ""}`}
           >
             {entities.length > 0 && (
               <div className="flex flex-col gap-5">
                 {ENTITY_KIND_ORDER.filter((kind) => entities.some((entity) => entity.kind === kind)).map((kind) => (
                   <div key={kind}>
                     <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{kinds[kind].plural}</p>
-                    <ul className="flex flex-wrap gap-2">
+                    <ul data-stagger className="flex flex-wrap gap-2">
                       {entities
                         .filter((entity) => entity.kind === kind)
                         .map((entity) => (
@@ -77,7 +78,7 @@ export default function BookUniverse({ bookId, isOwner }: { bookId: Id<"books">;
                             <Link
                               href={isOwner ? `/world/${entity._id}` : `/book/${bookId}/world/${entity._id}`}
                               title={entity.summary ?? undefined}
-                              className="flex items-center gap-2 rounded-full border border-border py-1 pl-1 pr-3 transition-colors hover:border-border-hover hover:text-accent"
+                              className="flex items-center gap-2 rounded-full border border-border py-1 pl-1 pr-3 transition-[color,border-color,transform] duration-150 hover:border-border-hover hover:text-accent active:scale-[0.97]"
                             >
                               {entity.coverUrl ? (
                                 // eslint-disable-next-line @next/next/no-img-element
@@ -130,7 +131,7 @@ export default function BookUniverse({ bookId, isOwner }: { bookId: Id<"books">;
                 <button
                   type="button"
                   onClick={() => setRevealed(true)}
-                  className="mt-3 rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover"
+                  className={`${buttonPrimary} ${buttonSmall} mt-4`}
                 >
                   {t("Yine de göster")}
                 </button>

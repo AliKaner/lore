@@ -11,7 +11,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { KindGlyph, errorText, eyebrow, type Chip } from "@/components/entity/shared";
 import Loading from "@/components/Loading";
 import { useToast } from "@/components/Toaster";
-import { buttonPrimary } from "@/lib/ui";
+import { buttonLink, buttonPrimary, buttonQuiet, iconButton, inputBase } from "@/lib/ui";
 import { useI18n } from "@/lib/i18n";
 import { useEntityKinds } from "@/lib/localized";
 
@@ -55,7 +55,7 @@ function Participants({
     .slice(0, 6);
   return (
     <div>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-2">
         {value.map((chip) => (
           <span key={chip._id} className="inline-flex items-center gap-1 rounded-full border border-border bg-surface py-0.5 pl-0.5 pr-1 text-sm">
             <KindGlyph kind={chip.kind} />
@@ -75,7 +75,7 @@ function Participants({
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder={t("Karakter, yer ya da eşya ara…")}
-        className="mt-2 h-9 w-full rounded-full border border-border bg-surface px-3 text-sm outline-none focus:border-accent"
+        className={`${inputBase} mt-3 !h-9 !py-0`}
       />
       {query.trim() !== "" && (
         <ul className="mt-1 overflow-hidden rounded-xl border border-border bg-surface">
@@ -119,7 +119,7 @@ function EventForm({
   const books = useQuery(api.books.listMine, {});
   const worlds = useQuery(api.worlds.listMine, {});
   const chapters = useQuery(api.chapters.getTree, draft.bookId ? { bookId: draft.bookId as Id<"books"> } : "skip");
-  const field = "h-10 w-full rounded-lg border border-border bg-surface px-3 text-[15px] outline-none focus:border-accent";
+  const field = `${inputBase} !h-10 !py-0`;
 
   return (
     <form
@@ -168,7 +168,7 @@ function EventForm({
           value={draft.description}
           onChange={(event) => setDraft({ ...draft, description: event.target.value })}
           rows={3}
-          className="mt-1 w-full resize-y rounded-lg border border-border bg-surface px-3 py-2 text-[15px] leading-relaxed outline-none focus:border-accent"
+          className={`${inputBase} mt-1 resize-y !text-[15px] leading-relaxed`}
         />
       </label>
       <div className="mt-3 text-sm text-muted">
@@ -221,15 +221,15 @@ function EventForm({
           </select>
         </label>
       </div>
-      <div className="mt-5 flex items-center gap-2">
-        <button type="submit" disabled={busy || !draft.title.trim()} className={`${buttonPrimary} disabled:opacity-50`}>
+      <div className="mt-6 flex items-center gap-2.5">
+        <button type="submit" disabled={busy || !draft.title.trim()} className={buttonPrimary}>
           {busy ? t("Kaydediliyor…") : t("Kaydet")}
         </button>
-        <button type="button" onClick={onCancel} className="rounded-full px-4 py-2 text-sm text-muted hover:text-foreground">
+        <button type="button" onClick={onCancel} className={buttonQuiet}>
           {t("Vazgeç")}
         </button>
         {onDelete && (
-          <button type="button" onClick={onDelete} className="ml-auto text-sm text-muted underline decoration-dotted underline-offset-4 hover:text-red-700">
+          <button type="button" onClick={onDelete} className={`${buttonLink} ml-auto whitespace-nowrap hover:!text-red-700`}>
             {t("Olayı sil")}
           </button>
         )}
@@ -320,11 +320,11 @@ function TimelinePage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10">
+    <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
       <Link href="/world" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Evren")}
       </Link>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+      <div className="mt-4 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className={`${eyebrow} text-caramel`}>{t("Evrenin")}</p>
           <h1 className="mt-1 font-display text-5xl leading-tight">{t("Zaman çizelgesi")}</h1>
@@ -332,7 +332,7 @@ function TimelinePage() {
             {t("Ne zaman ne oldu, kimler oradaydı, hangi bölümde anlatılıyor. Doğum yılı girdiğin karakterlerin o günkü yaşı kendiliğinden yazılır.")}
           </p>
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2.5 lg:shrink-0 lg:flex-nowrap lg:justify-end">
           <select
             value={worldFilter}
             onChange={(event) => {
@@ -340,7 +340,7 @@ function TimelinePage() {
               setBookFilter("");
             }}
             aria-label={t("Dünyaya göre süz")}
-            className="h-10 rounded-full border border-border bg-surface px-3 text-sm"
+            className={`${inputBase} !h-10 !w-auto max-w-[14rem] !py-0`}
           >
             <option value="">{t("Bütün dünyalar")}</option>
             {(worlds ?? []).map((world) => <option key={world._id} value={world._id}>{world.title}</option>)}
@@ -349,7 +349,7 @@ function TimelinePage() {
             value={bookFilter}
             onChange={(event) => setBookFilter(event.target.value)}
             aria-label={t("Yazıya göre süz")}
-            className="h-10 rounded-full border border-border bg-surface px-3 text-sm"
+            className={`${inputBase} !h-10 !w-auto max-w-[14rem] !py-0`}
           >
             <option value="">{t("Bütün yazılar")}</option>
             {(books ?? []).map((book) => <option key={book._id} value={book._id}>{book.title}</option>)}
@@ -359,17 +359,17 @@ function TimelinePage() {
       </div>
 
       {adding && (
-        <div className="mt-8">
+        <div className="mt-8 sm:mt-10">
           <EventForm initial={{ ...EMPTY, worldId: worldFilter, bookId: worldFilter ? "" : bookFilter }} onSave={(draft) => save(draft)} onCancel={() => setAdding(false)} />
         </div>
       )}
 
       {events === undefined ? (
-        <div className="mt-10">
+        <div className="mt-12">
           <Loading />
         </div>
       ) : events.length === 0 && !adding ? (
-        <div className="mt-14 rounded-2xl border border-dashed border-border-hover px-6 py-14 text-center">
+        <div className="menu-pop mt-14 rounded-2xl border border-dashed border-border-hover px-6 py-14 text-center">
           <p className="font-display text-2xl">{t("Zaman çizelgen boş")}</p>
           <p className="mx-auto mt-2 max-w-md text-muted">
             {t("İlk olayı ekle: bir doğum, bir savaş, bir buluşma. Yıl verirsen sıraya kendiliğinden girer.")}
@@ -379,7 +379,7 @@ function TimelinePage() {
           </button>
         </div>
       ) : (
-        <ol className="relative mt-12">
+        <ol data-stagger className="relative mt-12">
           <span aria-hidden="true" className="absolute bottom-2 left-[6.25rem] top-2 w-px bg-border sm:left-[8.25rem]" />
           {groups.map((group) => (
             <li key={group.key} className="relative mb-8">
@@ -406,20 +406,20 @@ function TimelinePage() {
                           }}
                         />
                       ) : (
-                        <article className="group rounded-2xl border border-border bg-surface px-5 py-4 transition-colors hover:border-border-hover">
+                        <article className="group lift rounded-2xl border border-border bg-surface px-5 py-4 hover:border-border-hover">
                           <div className="flex items-start gap-3">
                             <button type="button" onClick={() => setEditing(event._id)} className="min-w-0 flex-1 text-left">
                               {event.dateLabel && <p className="text-xs text-caramel-strong">{event.dateLabel}</p>}
                               <h2 className="font-display text-xl leading-snug group-hover:text-accent">{event.title}</h2>
                             </button>
-                            <div className="flex shrink-0 gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                            <div className="flex shrink-0 gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100">
                               {index > 0 && (
-                                <button type="button" aria-label={t("Yukarı taşı")} onClick={() => void move({ eventId: event._id, direction: "up" })} className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-accent-soft">
+                                <button type="button" aria-label={t("Yukarı taşı")} onClick={() => void move({ eventId: event._id, direction: "up" })} className={`${iconButton} !h-8 !w-8`}>
                                   <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />
                                 </button>
                               )}
                               {index < group.items.length - 1 && (
-                                <button type="button" aria-label={t("Aşağı taşı")} onClick={() => void move({ eventId: event._id, direction: "down" })} className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-accent-soft">
+                                <button type="button" aria-label={t("Aşağı taşı")} onClick={() => void move({ eventId: event._id, direction: "down" })} className={`${iconButton} !h-8 !w-8`}>
                                   <ArrowDown aria-hidden="true" className="h-3.5 w-3.5" />
                                 </button>
                               )}
@@ -427,7 +427,7 @@ function TimelinePage() {
                           </div>
                           {event.description && <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-foreground/85">{event.description}</p>}
                           {event.entities.length > 0 && (
-                            <div className="mt-3 flex flex-wrap gap-1.5">
+                            <div className="mt-3 flex flex-wrap gap-2">
                               {event.entities.map((entity) => {
                                 const age = entity.kind === "character" ? ageAt(entity.birthYear, event.year) : null;
                                 return (

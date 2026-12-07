@@ -15,6 +15,7 @@ import type { BookLanguage } from "@/convex/writingKinds";
 import { KIND_ORDER } from "@/lib/writingKinds";
 import { useWritingKinds } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
+import { buttonPrimary, buttonSecondary, buttonSmall, groupGap, inputBase } from "@/lib/ui";
 
 const MAX_CONTENT = 900_000;
 
@@ -99,14 +100,14 @@ export default function ImportPage() {
 
   if (me === undefined) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-10">
+      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <Loading />
       </main>
     );
   }
   if (me === null) return <SignInPrompt title={t("İçe aktarmak için giriş yap")} />;
 
-  const field = "mt-1 h-11 w-full rounded-md border border-border bg-surface px-3 text-[15px] outline-none focus:border-accent";
+  const field = `${inputBase} mt-1.5`;
   const modes: { value: SplitMode; label: string }[] = [
     { value: "h1", label: t("Ana başlıklardan (Başlık 1)") },
     { value: "h2", label: t("Alt başlıklardan da (Başlık 2)") },
@@ -115,8 +116,8 @@ export default function ImportPage() {
   ];
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
-      <Link href="/new" className="text-sm text-muted hover:text-foreground">
+    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+      <Link href="/new" className="link-draw text-sm text-muted hover:text-foreground">
         ← {t("Yeni yazı")}
       </Link>
       <h1 className="mt-4 font-display text-5xl tracking-tight">{t("Elindeki metni getir")}</h1>
@@ -135,7 +136,7 @@ export default function ImportPage() {
           setDragging(false);
           void pick(e.dataTransfer.files[0]);
         }}
-        className={`mt-8 flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
+        className={`${groupGap} flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
           dragging ? "border-accent bg-accent-soft/40" : "border-border bg-surface"
         }`}
       >
@@ -146,7 +147,7 @@ export default function ImportPage() {
         <p className="text-sm">
           {reading ? t("Okunuyor…") : fileName ? fileName : t("Dosyanı buraya bırak")}
         </p>
-        <button type="button" onClick={() => input.current?.click()} className="rounded-full border border-border px-4 py-1.5 text-sm hover:border-accent hover:text-accent">
+        <button type="button" onClick={() => input.current?.click()} className={`${buttonSecondary} ${buttonSmall}`}>
           {fileName ? t("Başka dosya seç") : t("Dosya seç")}
         </button>
         <input
@@ -160,7 +161,7 @@ export default function ImportPage() {
 
       {parsed && (
         <>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          <div className={`${groupGap} grid gap-x-4 gap-y-5 sm:grid-cols-2`}>
             <label className="text-sm sm:col-span-2">
               {t("Yazının adı")}
               <input value={title} onChange={(e) => setTitle(e.target.value)} className={field} />
@@ -194,7 +195,7 @@ export default function ImportPage() {
             </label>
           </div>
 
-          <section className="mt-8">
+          <section className={groupGap}>
             <h2 className="flex items-baseline justify-between border-b border-border pb-2 font-display text-2xl">
               {t("{n} bölüm", { n: num(chapters.length) })}
               <span className="font-sans text-sm text-muted">{t("{n} kelime", { n: num(total) })}</span>
@@ -217,7 +218,7 @@ export default function ImportPage() {
             )}
           </section>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface px-5 py-4">
+          <div className={`${groupGap} flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-2xl border border-border bg-surface px-5 py-4`}>
             <p className="max-w-sm text-sm text-muted">
               {t("Yazı gizli olarak oluşturulur: bölümler hazır ama yalnızca sen görürsün. Okurlara açmak istediğinde yazının ayarlarından açarsın.")}
             </p>
@@ -225,7 +226,7 @@ export default function ImportPage() {
               type="button"
               disabled={progress !== null || chapters.length === 0 || tooLong}
               onClick={() => void run()}
-              className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-45"
+              className={buttonPrimary}
             >
               {progress
                 ? t("Aktarılıyor… {done}/{total}", { done: num(progress.done), total: num(progress.total) })

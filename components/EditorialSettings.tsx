@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { EDITORIAL_FONTS, useEditorialSettings, type ChapterBreak, type EditorialFont } from "@/lib/editorial";
 import { usePopupPosition } from "@/lib/popupPosition";
 import { useT } from "@/lib/i18n";
+import { iconButton } from "@/lib/ui";
 
 export default function EditorialSettings() {
   const [open, setOpen] = useState(false);
@@ -35,7 +36,7 @@ export default function EditorialSettings() {
         title={t("Editoryal ayarlar")}
         aria-label={t("Editoryal ayarlar")}
         onClick={() => setOpen((value) => !value)}
-        className={`inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground ${open ? "bg-accent-soft/70 text-foreground" : ""}`}
+        className={`${iconButton} ${open ? "!bg-accent-soft/70 !text-foreground" : ""}`}
       >
         <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 5.5h12M4 10h12M4 14.5h7" />
@@ -44,20 +45,20 @@ export default function EditorialSettings() {
       </button>
       {open && (
         <div role="dialog" aria-label={t("Editoryal ayarlar")} className="menu-pop fixed z-[60] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-surface p-3 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]" style={{ ...popupPosition, transformOrigin: "100% 0" }}>
-          <div className="mb-3">
+          <div className="mb-4">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Editoryal düzen")}</p>
             <p className="mt-1 text-xs leading-snug text-muted">{t("Baskı öncesi sayfa, bölüm ve tipografi ayarları.")}</p>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4">
             <label className="text-xs text-muted">
               {t("Metin fontu")}
-              <select value={settings.bodyFont} onChange={(event) => change({ bodyFont: event.target.value as EditorialFont })} className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-foreground">
+              <select value={settings.bodyFont} onChange={(event) => change({ bodyFont: event.target.value as EditorialFont })} className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent">
                 {EDITORIAL_FONTS.map((font) => <option key={font.id} value={font.id}>{t(font.label)}</option>)}
               </select>
             </label>
             <label className="text-xs text-muted">
               {t("Bölüm başlığı fontu")}
-              <select value={settings.titleFont} onChange={(event) => change({ titleFont: event.target.value as EditorialFont })} className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-foreground">
+              <select value={settings.titleFont} onChange={(event) => change({ titleFont: event.target.value as EditorialFont })} className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent">
                 {EDITORIAL_FONTS.map((font) => <option key={font.id} value={font.id}>{t(font.label)}</option>)}
               </select>
             </label>
@@ -75,15 +76,15 @@ export default function EditorialSettings() {
             </label>
             <label className="text-xs text-muted">
               {t("Bölüm geçişi")}
-              <select value={settings.chapterBreak} onChange={(event) => change({ chapterBreak: event.target.value as ChapterBreak })} className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-foreground">
+              <select value={settings.chapterBreak} onChange={(event) => change({ chapterBreak: event.target.value as ChapterBreak })} className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent">
                 <option value="page">{t("Yeni sayfadan başla")}</option>
                 <option value="flow">{t("Akışta devam et")}</option>
               </select>
             </label>
           </div>
-          <div className="mt-3 space-y-2 border-t border-border pt-3 text-xs">
-            <label className="flex items-center gap-2"><input type="checkbox" checked={settings.openingOrnament} onChange={(event) => change({ openingOrnament: event.target.checked })} />{t("Bölüm başında süs SVG'si")}</label>
-            <label className="flex items-center gap-2"><input type="checkbox" checked={settings.closingOrnament} onChange={(event) => change({ closingOrnament: event.target.checked })} />{t("Bölüm sonunda süs SVG'si")}</label>
+          <div className="mt-4 space-y-2.5 border-t border-border pt-4 text-xs">
+            <label className="flex items-center gap-2"><input type="checkbox" checked={settings.openingOrnament} onChange={(event) => change({ openingOrnament: event.target.checked })} className="accent-[var(--accent)]" />{t("Bölüm başında süs SVG'si")}</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={settings.closingOrnament} onChange={(event) => change({ closingOrnament: event.target.checked })} className="accent-[var(--accent)]" />{t("Bölüm sonunda süs SVG'si")}</label>
           </div>
         </div>
       )}

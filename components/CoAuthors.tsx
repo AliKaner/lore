@@ -8,6 +8,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { errorText } from "@/components/entity/shared";
 import { useT } from "@/lib/i18n";
+import { buttonPrimary, buttonSmall, inputBase } from "@/lib/ui";
 
 // Who writes this writing: its owner and the co-authors they added.
 export default function CoAuthors({ bookId }: { bookId: Id<"books"> }) {
@@ -23,12 +24,12 @@ export default function CoAuthors({ bookId }: { bookId: Id<"books"> }) {
   if (!data) return null;
 
   return (
-    <section className="mt-10">
-      <h2 className="font-medium">{t("Yazarlar")}</h2>
+    <section className="mt-10 sm:mt-12">
+      <h2 className="font-display text-xl">{t("Yazarlar")}</h2>
       <p className="mt-1 text-sm text-muted">
         {t("Ortak yazarlar bu yazıyı gizli olsa da görür, bölüm yazar, panoda plan yapar ve bölümlere değişiklik önerir. Ana hattı ve birleştirmeyi sen yönetirsin.")}
       </p>
-      <ul className="mt-3 flex flex-wrap gap-2">
+      <ul data-stagger className="mt-4 flex flex-wrap gap-2.5">
         {data.people.map((person) => (
           <li key={person.userId} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface py-1 pl-3 pr-1.5 text-sm">
             <span>@{person.username ?? "—"}</span>
@@ -62,7 +63,7 @@ export default function CoAuthors({ bookId }: { bookId: Id<"books"> }) {
       </ul>
       {data.viewerIsOwner && (
         <form
-          className="mt-3 flex max-w-sm gap-2"
+          className="mt-4 flex max-w-sm items-center gap-2.5"
           onSubmit={async (event) => {
             event.preventDefault();
             if (!name.trim()) return;
@@ -78,17 +79,17 @@ export default function CoAuthors({ bookId }: { bookId: Id<"books"> }) {
             }
           }}
         >
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1">
             <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted">@</span>
             <input
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder={t("kullanıcı adı")}
               aria-label={t("Ortak yazar ekle")}
-              className="h-9 w-full rounded-full border border-border bg-surface pl-7 pr-3 text-sm outline-none focus:border-accent"
+              className={`${inputBase} h-9 !py-0 !pl-7`}
             />
           </div>
-          <button type="submit" disabled={busy} className="h-9 rounded-full bg-accent px-4 text-sm font-medium text-accent-contrast disabled:opacity-50">
+          <button type="submit" disabled={busy} className={`${buttonPrimary} ${buttonSmall}`}>
             {t("Ekle")}
           </button>
         </form>

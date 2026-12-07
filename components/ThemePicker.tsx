@@ -20,6 +20,7 @@ import { usePopupPosition } from "@/lib/popupPosition";
 import { useRouter } from "next/navigation";
 import { PlusSeal } from "@/components/PlusBadge";
 import { useT } from "@/lib/i18n";
+import { iconButton } from "@/lib/ui";
 
 /* ---------- The current theme, shared by every picker on the page ---------- */
 
@@ -173,7 +174,7 @@ export function ThemeButton({ className = "" }: { className?: string }) {
         aria-expanded={open}
         title={t("Renk teması")}
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground ${className}`}
+        className={`${iconButton} ${className}`}
       >
         {/* The button wears the current theme's drawing. */}
         <ThemeIcon id={theme} className="h-5 w-5" />
@@ -187,7 +188,7 @@ export function ThemeButton({ className = "" }: { className?: string }) {
           style={{ ...popupPosition, transformOrigin: "100% 0" }}
         >
           <p className="px-0.5 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Tema")}</p>
-          <div className="grid grid-cols-4 gap-1.5">
+          <div data-stagger className="grid grid-cols-4 gap-1.5">
             {THEMES.map((option) => (
               <button
                 key={option.id}
@@ -236,7 +237,7 @@ export function ThemeGrid() {
     return () => window.clearTimeout(id);
   }, [cheering]);
   return (
-    <div role="radiogroup" aria-label="Renk teması" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <div role="radiogroup" aria-label="Renk teması" data-stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {THEMES.map((option) => (
         <button
           key={option.id}
@@ -251,7 +252,7 @@ export function ThemeGrid() {
           onMouseLeave={() => setHovered(null)}
           onFocus={() => setHovered(option.id)}
           onBlur={() => setHovered(null)}
-          className={`group flex flex-col gap-2 rounded-2xl border p-2 text-left transition-[border-color,box-shadow] ${
+          className={`group flex flex-col gap-2 rounded-2xl border p-2 text-left transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 ${
             option.id === theme
               ? "border-accent shadow-[0_0_0_1px_var(--accent)]"
               : "border-border hover:border-border-hover"

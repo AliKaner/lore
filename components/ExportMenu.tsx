@@ -8,6 +8,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { download, slugify, toDocx, toMarkdown, type Scope } from "@/lib/exportFormats";
 import { useI18n, useT } from "@/lib/i18n";
+import { pillActive, pillInactive } from "@/lib/ui";
 
 function Row({
   title,
@@ -27,7 +28,7 @@ function Row({
   const t = useT();
   const inner = (
     <>
-      <span className="inline-flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-background text-[10px] font-semibold uppercase tracking-wider text-sapphire">
+      <span className="inline-flex h-9 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-[10px] font-semibold uppercase tracking-wider text-sapphire">
         {badge}
       </span>
       <span className="min-w-0 text-left">
@@ -96,16 +97,14 @@ export default function ExportMenu({ bookId }: { bookId: Id<"books"> }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors ${
-          open ? "border-accent text-accent" : "border-border text-foreground hover:border-border-hover"
-        }`}
+        className={open ? pillActive : pillInactive}
       >
-        <Download aria-hidden="true" className="h-4 w-4" /> {t("Dışa aktar")}
+        <Download aria-hidden="true" className="h-3.5 w-3.5" /> {t("Dışa aktar")}
       </button>
       {open && (
         <>
           <button type="button" aria-label="Kapat" className="fixed inset-0 z-40 cursor-default" onClick={() => setOpen(false)} />
-          <div className="menu-pop absolute left-0 top-10 z-50 w-[min(20rem,calc(100vw-2rem))] origin-top-left rounded-xl border border-border bg-surface p-2 shadow-[0_24px_60px_-28px_rgba(15,25,57,0.45)]">
+          <div className="menu-pop absolute left-0 top-10 z-50 w-[min(20rem,calc(100vw-2rem))] origin-top-left rounded-2xl border border-border bg-surface p-2 shadow-[0_24px_60px_-28px_rgba(15,25,57,0.45)]">
             <Row badge="docx" title={t("Word belgesi")} detail={t("Editöre, yayınevine göndermek için")} busy={busy === "docx"} onClick={() => void run("docx")} />
             <Row
               badge="pdf"

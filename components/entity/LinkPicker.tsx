@@ -6,6 +6,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import type { EntityKind, LinkField } from "@/convex/entityKinds";
 import { EntityChip, KindGlyph, type Chip } from "@/components/entity/shared";
 import { useT } from "@/lib/i18n";
+import { inputBase } from "@/lib/ui";
 import { useEntityKinds } from "@/lib/localized";
 
 const lower = (text: string) => text.toLocaleLowerCase("tr-TR");
@@ -86,7 +87,7 @@ export default function LinkPicker({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 py-1">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-2 py-1">
       {value.map((chip) => (
         <EntityChip
           key={chip._id}
@@ -99,7 +100,7 @@ export default function LinkPicker({
         <button
           type="button"
           onClick={open}
-          className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-sm text-muted transition-colors hover:bg-accent-soft/70 hover:text-foreground"
+          className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full px-3 text-sm text-muted transition-[background-color,color,transform] duration-150 hover:bg-accent-soft/70 hover:text-foreground active:scale-[0.97]"
         >
           <Plus aria-hidden="true" className="h-3.5 w-3.5" />
           {value.length === 0 ? t("Seç ya da oluştur") : t("Ekle")}
@@ -138,13 +139,13 @@ export default function LinkPicker({
               }
             }}
             placeholder={t("{kinds} ara…", { kinds: field.kinds.map((k) => kinds[k].label).join(", ") })}
-            className="h-8 w-full rounded-full border border-border-hover bg-surface px-3 text-sm outline-none focus:border-accent"
+            className={`${inputBase} !h-8 !border-border-hover !px-3 !py-0`}
           />
           {options.length > 0 && (
             <ul
               id={listId}
               role="listbox"
-              className="menu-pop absolute left-0 top-full z-30 mt-1.5 w-full min-w-[16rem] overflow-hidden rounded-xl border border-border bg-surface py-1 shadow-[0_18px_40px_-18px_rgba(15,25,57,0.45)]"
+              className="menu-pop absolute left-0 top-full z-30 mt-1.5 w-full min-w-[16rem] overflow-hidden rounded-2xl border border-border bg-surface py-1.5 shadow-[0_18px_40px_-18px_rgba(15,25,57,0.45)]"
             >
               {options.map((option, index) => (
                 <li key={option.type === "pick" ? option.chip._id : `new-${option.kind}`} role="option" aria-selected={index === highlight}>

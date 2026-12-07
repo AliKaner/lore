@@ -5,6 +5,7 @@ import { Feather } from "lucide-react";
 import { usePopupPosition } from "@/lib/popupPosition";
 import { useT } from "@/lib/i18n";
 import { POEM_FORMS, type PoemForm } from "@/lib/poemForms";
+import { iconButton } from "@/lib/ui";
 
 // Picks the poem's form: the syllables each line should have are checked
 // as you write (lines off the form show "7/8"), and a form's stanza can be
@@ -47,9 +48,7 @@ export default function PoemFormMenu({
         aria-expanded={open}
         title={t("Şiir biçimi")}
         onClick={() => setOpen((value) => !value)}
-        className={`inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm transition-colors ${
-          open || form.id !== "free" ? "bg-accent-soft/70 text-foreground" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
-        }`}
+        className={`${iconButton} !w-auto gap-1.5 px-2.5 text-sm ${open || form.id !== "free" ? "!bg-accent-soft/70 !text-foreground" : ""}`}
       >
         <Feather aria-hidden="true" className="h-4 w-4" />
         {form.id !== "free" && <span className="hidden text-xs xl:inline">{t(form.label)}</span>}
@@ -75,7 +74,7 @@ export default function PoemFormMenu({
                 onChoose(option);
                 setOpen(false);
               }}
-              className={`flex w-full flex-col rounded-xl px-2.5 py-2 text-left transition-colors ${
+              className={`flex w-full flex-col rounded-lg px-2.5 py-2.5 text-left transition-colors ${
                 option.id === form.id ? "bg-accent-soft/70" : "hover:bg-accent-soft/40"
               }`}
             >
@@ -88,14 +87,14 @@ export default function PoemFormMenu({
           ))}
           {form.id !== "free" && (
             <>
-              <div className="my-1 h-px bg-border" />
+              <div className="my-1.5 h-px bg-border" />
               <button
                 type="button"
                 onClick={() => {
                   onAddStanza();
                   setOpen(false);
                 }}
-                className="w-full rounded-xl px-2.5 py-2 text-left text-sm hover:bg-accent-soft/40"
+                className="w-full rounded-lg px-2.5 py-2.5 text-left text-sm transition-colors hover:bg-accent-soft/40"
               >
                 {t("+ Bir {n} dizelik kıta ekle", { n: form.lines })}
               </button>

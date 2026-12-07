@@ -10,6 +10,7 @@ import type { BadgeId } from "@/convex/badges";
 import { BadgeOwl } from "@/components/BadgeOwl";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { intlLocale, useI18n } from "@/lib/i18n";
+import { buttonPrimary, buttonSecondary, buttonSmall, groupGap, iconButton, pillActive, pillInactive, rowWrap } from "@/lib/ui";
 
 // What each badge looks like and says.
 const INFO: Record<BadgeId, { icon: string; title: string; text: string }> = {
@@ -107,7 +108,7 @@ export function BadgeShelf({ userId }: { userId: Id<"users"> }) {
   if (!data || data.badges.length === 0) return null;
   const earned = data.badges.filter((b) => b.earned).length;
   return (
-    <section className="mb-8">
+    <section className="mb-8 sm:mb-10">
       <h2 className="mb-3 flex items-baseline justify-between text-xs font-semibold uppercase tracking-[0.16em] text-muted">
         {t("Rozetler")}
         {data.mine && (
@@ -119,14 +120,14 @@ export function BadgeShelf({ userId }: { userId: Id<"users"> }) {
           </span>
         )}
       </h2>
-      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+      <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-5" data-stagger>
         {data.badges.map((b) => {
           const info = INFO[b.id];
           return (
             <li
               key={b.id}
               title={`${t(info.title)} — ${t(info.text)}`}
-              className={`flex flex-col items-center rounded-xl border px-2 py-3 text-center ${b.earned ? "border-caramel/50 bg-caramel-soft/40" : "border-border bg-surface text-muted"}`}
+              className={`flex flex-col items-center rounded-2xl border px-2 py-3 text-center ${b.earned ? "border-caramel/50 bg-caramel-soft/40" : "border-border bg-surface text-muted"}`}
             >
               <span
                 className={`flex h-[4.5rem] w-[4.5rem] items-center justify-center overflow-hidden rounded-2xl ${b.earned ? "bg-surface shadow-sm" : "bg-background"}`}
@@ -199,7 +200,7 @@ function BadgeDialog({ data, startId, onClose }: { data: BadgeData; startId: Bad
       >
         <div className="flex items-start justify-between gap-3">
           <h2 className="font-display text-2xl">{t("Rozetler")}</h2>
-          <button type="button" onClick={onClose} aria-label={t("Kapat")} className="rounded-full px-2 py-1 text-lg leading-none text-muted hover:bg-accent-soft/60 hover:text-foreground">
+          <button type="button" onClick={onClose} aria-label={t("Kapat")} className={`${iconButton} -mr-2 -mt-1 text-lg leading-none`}>
             ×
           </button>
         </div>
@@ -228,9 +229,7 @@ function BadgeDialog({ data, startId, onClose }: { data: BadgeData; startId: Bad
                 type="button"
                 disabled={busy || full}
                 onClick={() => void togglePinned()}
-                className={`mt-3 rounded-full px-4 py-1.5 text-sm font-medium transition-colors disabled:opacity-50 ${
-                  pinned ? "border border-border hover:border-border-hover" : "bg-accent text-accent-contrast hover:bg-accent-hover"
-                }`}
+                className={`${pinned ? buttonSecondary : buttonPrimary} ${buttonSmall} mt-3`}
               >
                 {pinned ? t("Profilden kaldır") : t("Profilde göster")}
               </button>
@@ -303,7 +302,7 @@ export function BadgeStack({ userId }: { userId: Id<"users"> }) {
           <button
             type="button"
             onClick={() => setOpenId((shown[0] ?? data.badges[0]?.id) ?? null)}
-            className="font-medium normal-case tracking-normal text-accent hover:text-accent-hover"
+            className="font-medium normal-case tracking-normal text-accent transition-colors hover:text-accent-hover"
           >
             {t("Düzenle")}
           </button>
@@ -335,7 +334,7 @@ export function BadgeStack({ userId }: { userId: Id<"users"> }) {
         })}
       </div>
       {data.mine && (
-        <Link href="/badges" className="mt-3 inline-block text-xs font-medium text-accent hover:text-accent-hover">
+        <Link href="/badges" className="link-draw mt-3 inline-block text-xs font-medium text-accent hover:text-accent-hover">
           {t("Rozetlerin →")}
         </Link>
       )}
@@ -412,13 +411,13 @@ export function ChallengeCard({ showLink = true }: { showLink?: boolean }) {
   }
 
   const targets = (
-    <div className="mt-3 flex flex-wrap gap-2">
+    <div className={`${rowWrap} mt-3`}>
       {data.targets.map((target) => (
         <button
           key={target}
           type="button"
           onClick={() => void pick(target)}
-          className={`rounded-full border px-3.5 py-1.5 text-sm tabular-nums transition-colors hover:border-accent hover:text-accent ${data.target === target ? "border-accent bg-accent-soft/50" : "border-border"}`}
+          className={`${data.target === target ? pillActive : pillInactive} tabular-nums hover:!border-accent`}
         >
           {t("{n} kelime", { n: num(target) })}
         </button>
@@ -428,7 +427,7 @@ export function ChallengeCard({ showLink = true }: { showLink?: boolean }) {
 
   if (data.target === null || choosing) {
     return (
-      <section className="mt-8 rounded-2xl border border-border bg-surface px-5 py-4">
+      <section className={`${groupGap} rounded-2xl border border-border bg-surface px-5 py-4`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="font-display text-xl">
             🏆 {t("{month} meydan okuması", { month: monthName })}
@@ -454,7 +453,7 @@ export function ChallengeCard({ showLink = true }: { showLink?: boolean }) {
   const pace = Math.ceil(left / daysLeft);
   return (
     <section
-      className={`mt-8 rounded-2xl border px-5 py-4 ${done ? "border-caramel/60 bg-caramel-soft/40" : "border-border bg-surface"}`}
+      className={`${groupGap} rounded-2xl border px-5 py-4 ${done ? "border-caramel/60 bg-caramel-soft/40" : "border-border bg-surface"}`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-display text-xl">

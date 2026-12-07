@@ -11,7 +11,7 @@ import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { useToast } from "@/components/Toaster";
 import { errorText } from "@/components/entity/shared";
-import { buttonPrimary } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, inputBase, pillBase, pillInactive, rowWrap } from "@/lib/ui";
 import { useI18n } from "@/lib/i18n";
 
 type Card = NonNullable<FunctionReturnType<typeof api.planCards.list>>[number];
@@ -72,22 +72,22 @@ function CardEditor({
           rows={5}
           className="mt-3 w-full resize-y bg-transparent text-[15px] leading-relaxed outline-none placeholder:text-muted/60"
         />
-        <p className="mt-4 text-sm text-muted">{t("Durum")}</p>
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
+        <p className="mt-5 text-sm text-muted">{t("Durum")}</p>
+        <div className={`${rowWrap} mt-2`}>
           {STATUSES.map((s) => (
             <button
               key={s.id}
               type="button"
               aria-pressed={card.status === s.id}
               onClick={() => save({ cardId: card._id, status: s.id })}
-              className={`rounded-full px-3 py-1 text-sm ${card.status === s.id ? s.tone + " font-medium" : "text-muted hover:text-foreground"}`}
+              className={card.status === s.id ? `${pillBase} border-transparent font-medium ${s.tone}` : pillInactive}
             >
               {t(s.label)}
             </button>
           ))}
         </div>
-        <p className="mt-4 text-sm text-muted">{t("Renk")}</p>
-        <div className="mt-1.5 flex gap-2">
+        <p className="mt-5 text-sm text-muted">{t("Renk")}</p>
+        <div className="mt-2 flex gap-2.5">
           {COLORS.map((c) => (
             <button
               key={c.id}
@@ -95,18 +95,18 @@ function CardEditor({
               aria-label={c.id}
               aria-pressed={card.color === c.id}
               onClick={() => save({ cardId: card._id, color: c.id })}
-              className={`h-7 w-7 rounded-full border ${c.paper} ${card.color === c.id ? "ring-2 ring-accent ring-offset-2 ring-offset-surface" : "border-border"}`}
+              className={`h-7 w-7 shrink-0 rounded-full border transition-transform duration-150 hover:scale-110 ${c.paper} ${card.color === c.id ? "ring-2 ring-accent ring-offset-2 ring-offset-surface" : "border-border"}`}
             >
               <span className={`mx-auto block h-2.5 w-2.5 rounded-full ${c.pin}`} />
             </button>
           ))}
         </div>
-        <label className="mt-4 block text-sm text-muted">
+        <label className="mt-5 block text-sm text-muted">
           {t("Bağlı bölüm")}
           <select
             value={card.chapterId ?? ""}
             onChange={(event) => save({ cardId: card._id, chapterId: event.target.value ? (event.target.value as Id<"chapters">) : null })}
-            className="mt-1 h-10 w-full rounded-lg border border-border bg-surface px-3 text-[15px]"
+            className={`${inputBase} mt-1.5 h-10 !py-0`}
           >
             <option value="">—</option>
             {(chapters ?? []).map((chapter) => (
@@ -116,12 +116,12 @@ function CardEditor({
             ))}
           </select>
         </label>
-        <div className="mt-6 flex items-center gap-3">
+        <div className="mt-7 flex items-center gap-3">
           <button type="button" onClick={onClose} className={buttonPrimary}>
             {t("Tamam")}
           </button>
           {card.chapter && (
-            <Link href={`/book/${bookId}/chapter/${card.chapter._id}/edit`} className="text-sm text-accent hover:underline">
+            <Link href={`/book/${bookId}/chapter/${card.chapter._id}/edit`} className="link-draw whitespace-nowrap text-sm text-accent">
               {t("Bölümü aç →")}
             </Link>
           )}
@@ -131,7 +131,7 @@ function CardEditor({
               if (!window.confirm(t("Bu kart silinsin mi?"))) return;
               void remove({ cardId: card._id }).then(onClose, (err) => showToast(errorText(err)));
             }}
-            className="ml-auto text-sm text-muted underline decoration-dotted underline-offset-4 hover:text-red-700"
+            className="ml-auto whitespace-nowrap text-sm text-muted underline decoration-dotted underline-offset-4 transition-colors hover:text-red-700"
           >
             {t("Kartı sil")}
           </button>
@@ -181,21 +181,21 @@ export default function BoardPage({ params }: { params: Promise<{ bookId: Id<"bo
   };
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(#c9a77a22_1px,transparent_1px)] [background-size:14px_14px] px-4 py-10 sm:px-8">
+    <main className="min-h-screen bg-[radial-gradient(#c9a77a22_1px,transparent_1px)] [background-size:14px_14px] px-4 pb-20 pt-8 sm:px-8">
       <div className="mx-auto max-w-6xl">
-        <Link href={`/book/${bookId}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
+        <Link href={`/book/${bookId}`} className="link-draw inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
           <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {book.title}
         </Link>
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div>
             <h1 className="font-display text-5xl leading-tight">{t("Mantar pano")}</h1>
             <p className="mt-2 max-w-xl text-muted">
               {t("Her kart bir sahne ya da bölüm. Sürükleyip sırala, durumunu işaretle, bölüme bağla.")}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
+          <div className={`${rowWrap} text-sm text-muted`}>
             {STATUSES.map((s) => (
-              <span key={s.id} className={`rounded-full px-2.5 py-0.5 ${s.tone}`}>
+              <span key={s.id} className={`whitespace-nowrap rounded-full px-3 py-1 ${s.tone}`}>
                 {t(s.label)} · {num(cards.filter((c) => c.status === s.id).length)}
               </span>
             ))}
@@ -203,7 +203,7 @@ export default function BoardPage({ params }: { params: Promise<{ bookId: Id<"bo
         </div>
 
         <form
-          className="mt-6 flex max-w-xl gap-2"
+          className="mt-8 flex max-w-xl items-center gap-2.5"
           onSubmit={async (event) => {
             event.preventDefault();
             const title = newTitle;
@@ -222,15 +222,15 @@ export default function BoardPage({ params }: { params: Promise<{ bookId: Id<"bo
             value={newTitle}
             onChange={(event) => setNewTitle(event.target.value)}
             placeholder={t("Yeni kart: “Selin limana iner”")}
-            className="h-11 flex-1 rounded-xl border border-border bg-surface px-4 text-[15px] outline-none focus:border-accent"
+            className={`${inputBase} h-11 min-w-0 flex-1 !py-0 !px-4`}
           />
-          <button type="submit" className={`${buttonPrimary} h-11 rounded-xl`}>
+          <button type="submit" className={`${buttonPrimary} !h-11`}>
             {t("+ Kart")}
           </button>
         </form>
 
         {cards.length === 0 ? (
-          <div className="mt-12 rounded-2xl border border-dashed border-border-hover bg-surface/70 px-6 py-14 text-center">
+          <div className="mt-12 animate-[item-in_0.45s_ease-out_backwards] rounded-2xl border border-dashed border-border-hover bg-surface/70 px-6 py-14 text-center">
             <p className="font-display text-2xl">{t("Pano boş")}</p>
             <p className="mx-auto mt-2 max-w-md text-muted">
               {t("Sahnelerini kart kart yaz ya da var olan bölümlerden kart oluştur.")}
@@ -238,13 +238,13 @@ export default function BoardPage({ params }: { params: Promise<{ bookId: Id<"bo
             <button
               type="button"
               onClick={() => void fromChapters({ bookId }).catch((err) => showToast(errorText(err)))}
-              className="mt-5 rounded-full border border-border px-5 py-2 text-sm hover:border-accent hover:text-accent"
+              className={`${buttonSecondary} mt-6`}
             >
               {t("Bölümlerden kart oluştur")}
             </button>
           </div>
         ) : (
-          <ol className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <ol data-stagger className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {cards.map((card, index) => {
               const color = colorOf(card.color);
               const status = statusOf(card.status);
@@ -280,7 +280,7 @@ export default function BoardPage({ params }: { params: Promise<{ bookId: Id<"bo
                   <button
                     type="button"
                     onClick={() => setOpen(card._id)}
-                    className={`group relative block min-h-44 w-full cursor-grab rounded-md border border-border/80 px-5 pb-4 pt-6 text-left shadow-[0_14px_30px_-18px_rgba(15,25,57,0.5)] transition-shadow hover:shadow-[0_20px_40px_-18px_rgba(15,25,57,0.55)] active:cursor-grabbing ${color.paper}`}
+                    className={`group relative block min-h-44 w-full cursor-grab rounded-2xl border border-border/80 px-5 pb-4 pt-6 text-left shadow-[0_14px_30px_-18px_rgba(15,25,57,0.5)] transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-18px_rgba(15,25,57,0.55)] active:cursor-grabbing ${color.paper}`}
                   >
                     <span aria-hidden="true" className={`absolute left-1/2 top-2 h-3 w-3 -translate-x-1/2 rounded-full shadow-[0_2px_3px_rgba(0,0,0,0.35)] ${color.pin}`} />
                     <span className="block text-[11px] tabular-nums text-muted">{num(index + 1)}</span>
@@ -290,7 +290,7 @@ export default function BoardPage({ params }: { params: Promise<{ bookId: Id<"bo
                         {card.synopsis}
                       </span>
                     )}
-                    <span className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
                       <span className={`rounded-full px-2 py-0.5 ${status.tone}`}>{t(status.label)}</span>
                       {card.chapter && (
                         <span className="truncate text-muted">
@@ -311,7 +311,7 @@ export default function BoardPage({ params }: { params: Promise<{ bookId: Id<"bo
                 event.preventDefault();
                 drop();
               }}
-              className={`flex min-h-44 items-center justify-center rounded-md border-2 border-dashed text-sm text-muted ${
+              className={`flex min-h-44 items-center justify-center rounded-2xl border-2 border-dashed text-sm text-muted ${
                 over === "end" ? "border-accent text-accent" : "border-border/70"
               }`}
             >

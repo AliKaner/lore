@@ -169,7 +169,7 @@ export default function EntityView({
             {book && (
               <>
                 <span className="text-muted">·</span>
-                <Link href={`/book/${bookId}`} className="normal-case tracking-normal text-muted hover:text-foreground">
+                <Link href={`/book/${bookId}`} className="link-draw normal-case tracking-normal text-muted hover:text-foreground">
                   {book.title}
                 </Link>
               </>
@@ -180,7 +180,7 @@ export default function EntityView({
         <h1 className="mt-3 font-display text-5xl leading-[1.05] tracking-tight sm:text-6xl">{entity.name}</h1>
         {entity.summary && <p className="mt-3 font-display text-xl italic text-muted">{entity.summary}</p>}
 
-        <div className="mt-10 flex flex-col gap-10">
+        <div className="mt-12 flex flex-col gap-12">
           {config.sections.map((section) => {
             const rows = section.fields.map(rowFor).filter(Boolean);
             const isFamily = section.fields.some((f) => f.key === "father");

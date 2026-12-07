@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useOwlLeave } from "@/components/OwlTransition";
 import PlusBadge, { PlusSeal } from "@/components/PlusBadge";
@@ -11,7 +11,7 @@ import { Authenticated, AuthLoading, Unauthenticated, useConvexAuth } from "conv
 import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "@/convex/_generated/api";
 import { levelInfo } from "@/lib/levels";
-import { buttonPrimary } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, buttonSmall } from "@/lib/ui";
 import { useCommunityOpen } from "@/lib/community";
 import Wordmark from "@/components/Wordmark";
 import StoredImage from "@/components/StoredImage";
@@ -23,25 +23,69 @@ import { LanguageSwitch, useT } from "@/lib/i18n";
 
 export const WRITING_SCREEN = /^\/book\/[^/]+((\/chapter\/[^/]+)?\/(write|edit)|\/print)$/;
 
+const navLink =
+  "inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-sm text-muted transition-[background-color,color,transform] duration-150 hover:bg-accent-soft/50 hover:text-foreground active:scale-[0.97]";
+const navLinkActive = "bg-accent-soft/60 !text-foreground";
+
 function NavLinks() {
+  const nav = useRef<HTMLElement>(null);
+  const [edges, setEdges] = useState({ start: false, end: false });
   const communityOpen = useCommunityOpen();
+  const pathname = usePathname();
   const t = useT();
+  const links = [
+    { href: "/my-writing", label: t("Yazılarım") },
+    { href: "/world", label: t("Evren") },
+    { href: "/books", label: t("Kitaplar") },
+    { href: "/following", label: t("Takip") },
+    { href: "/my-quotes", label: t("Alıntılar") },
+    { href: "/rooms", label: t("Odalar") },
+    { href: "/wishlist", label: t("İstekler") },
+    ...(communityOpen
+      ? [
+          { href: "/discover", label: t("Keşfet") },
+          { href: "/library", label: t("Kütüphanem") },
+          { href: "/moderation", label: t("Moderasyon") },
+        ]
+      : []),
+  ];
+  const count = links.length;
+  useEffect(() => {
+    const el = nav.current;
+    if (!el) return;
+    const measure = () =>
+      setEdges({ start: el.scrollLeft > 4, end: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      observer.disconnect();
+    };
+  }, [count]);
+  // The nav never breaks onto a second line: when there are more tabs than
+  // room, it scrolls sideways, and a soft fade on the cut edge says so.
+  const fade = `linear-gradient(to right, transparent 0, #000 ${edges.start ? "1.5rem" : "0px"}, #000 calc(100% - ${edges.end ? "1.5rem" : "0px"}), transparent 100%)`;
   return (
-    <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-      <Link href="/my-writing">{t("Yazılarım")}</Link>
-      <Link href="/world">{t("Evren")}</Link>
-      <Link href="/books">{t("Kitaplar")}</Link>
-      <Link href="/following">{t("Takip")}</Link>
-      <Link href="/my-quotes">{t("Alıntılar")}</Link>
-      <Link href="/rooms">{t("Odalar")}</Link>
-      <Link href="/wishlist">{t("İstekler")}</Link>
-      {communityOpen && (
-        <>
-          <Link href="/discover">{t("Keşfet")}</Link>
-          <Link href="/library">{t("Kütüphanem")}</Link>
-          <Link href="/moderation">{t("Moderasyon")}</Link>
-        </>
-      )}
+    <nav
+      ref={nav}
+      className="flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]"
+      style={{ maskImage: fade, WebkitMaskImage: fade }}
+    >
+      {links.map((link) => {
+        const current = pathname === link.href || pathname.startsWith(`${link.href}/`);
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={current ? "page" : undefined}
+            className={`${navLink} ${current ? navLinkActive : ""}`}
+          >
+            {link.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
@@ -78,9 +122,9 @@ function UserBadge() {
   const name = me.username ?? t("Profilim");
   const initial = name.replace(/^@/, "").charAt(0).toUpperCase() || "?";
   const item =
-    "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-accent-soft/60";
+    "flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-foreground transition-colors hover:bg-accent-soft/60";
   return (
-    <div className="flex items-center gap-x-3 text-sm">
+    <div className="flex items-center gap-1 text-sm">
       <NotificationBell />
       <div ref={root} className="relative">
         <button
@@ -88,7 +132,9 @@ function UserBadge() {
           onClick={() => setOpen((value) => !value)}
           aria-haspopup="menu"
           aria-expanded={open}
-          className="inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-2.5 font-medium transition-colors hover:bg-accent-soft/60"
+          aria-label={name}
+          title={name}
+          className="inline-flex h-9 items-center gap-2 rounded-full py-1 pl-1 pr-2.5 font-medium transition-[background-color,transform] hover:bg-accent-soft/60 active:scale-[0.97]"
         >
           <span className="relative inline-flex h-7 w-7 shrink-0 overflow-hidden rounded-full">
             <StoredImage
@@ -105,7 +151,7 @@ function UserBadge() {
               }
             />
           </span>
-          <span className="max-w-[9rem] truncate">{name}</span>
+          <span className="hidden max-w-[9rem] truncate 2xl:inline">{name}</span>
           {plus?.isPlus && <PlusBadge compact />}
           {unread ? <span aria-hidden="true" className="h-2 w-2 rounded-full bg-caramel" /> : null}
           <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
@@ -113,12 +159,13 @@ function UserBadge() {
         {open && (
           <div
             role="menu"
-            className="menu-pop absolute right-0 top-full z-50 mt-2 w-60 rounded-xl border border-border bg-surface p-1.5 shadow-[0_24px_60px_-28px_rgba(15,25,57,0.55)]"
+            data-stagger
+            className="menu-pop absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-border bg-surface p-1.5 shadow-[0_24px_60px_-28px_rgba(15,25,57,0.55)]"
           >
             {communityOpen && (
               <p
                 title={t(title)}
-                className="px-3 pb-1.5 pt-1 text-xs text-muted"
+                className="px-3 pb-2 pt-1.5 text-xs text-muted"
               >
                 {badge} {t("Seviye {n}", { n: me.level })} · {t(title)}
               </p>
@@ -147,7 +194,7 @@ function UserBadge() {
                 {t("Gelen kutusu (yönetici)")}
               </Link>
             )}
-            <div className="my-1 h-px bg-border" />
+            <div className="my-1.5 h-px bg-border" />
             <button
               type="button"
               role="menuitem"
@@ -173,39 +220,67 @@ export default function Header() {
   // The landing and sign-in pages carry their own wordmark, and the writing
   // screen has its own slim bar so nothing else competes with the text.
   if (pathname === "/" || pathname === "/sign-in" || WRITING_SCREEN.test(pathname)) return null;
+  // One row on a wide screen: wordmark, tabs (which scroll if crowded), tools,
+  // then you. On a phone it settles into two even rows instead: wordmark and
+  // you on top, tabs and tools below.
   return (
-    <header className="flex flex-col gap-2 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-        <Link href={isAuthenticated ? "/my-writing" : "/"} className="text-2xl">
+    <header className="border-b border-border px-4 py-3 sm:px-6">
+      <div
+        className={`grid items-center gap-x-4 gap-y-2.5 ${
+          isAuthenticated
+            ? "grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(0,1fr)_auto_auto] md:gap-x-5"
+            : "grid-cols-[minmax(0,1fr)_auto]"
+        }`}
+      >
+        <Link
+          href={isAuthenticated ? "/my-writing" : "/"}
+          className="col-start-1 row-start-1 justify-self-start text-2xl"
+        >
           <Wordmark />
         </Link>
         {/* The desk's pages are for signed-in writers only. */}
         <Authenticated>
-          <NavLinks />
+          <div className="col-start-1 row-start-2 min-w-0 md:col-start-2 md:row-start-1">
+            <NavLinks />
+          </div>
         </Authenticated>
-      </div>
-      <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-sm">
+        <div
+          className={`flex items-center justify-end gap-1 ${
+            isAuthenticated ? "col-start-2 row-start-2 md:col-start-3 md:row-start-1" : "col-start-2 row-start-1"
+          }`}
+        >
+          <Authenticated>
+            <div className="hidden sm:block">
+              <WritingRoom />
+            </div>
+          </Authenticated>
+          <LanguageSwitch />
+          <ThemeButton />
+          <HelpGuide />
+          <AuthLoading>
+            <span className="px-2 text-muted">…</span>
+          </AuthLoading>
+          <Unauthenticated>
+            {pathname !== "/sign-in" && (
+              <Link href="/sign-in" className={`${buttonSecondary} ${buttonSmall} ml-1.5`}>
+                {t("Giriş yap")}
+              </Link>
+            )}
+          </Unauthenticated>
+        </div>
         <Authenticated>
-          <WritingRoom />
-        </Authenticated>
-        <LanguageSwitch />
-        <ThemeButton />
-        <HelpGuide />
-        <AuthLoading>
-          <span className="text-muted">…</span>
-        </AuthLoading>
-        <Unauthenticated>
-          {pathname !== "/sign-in" && (
-            <Link href="/sign-in" className="font-medium">
-              {t("Giriş yap")}
+          <div className="col-start-2 row-start-1 flex items-center justify-end gap-1.5 md:col-start-4">
+            <Link
+              href="/new"
+              aria-label={t("+ Yeni yazı")}
+              title={t("+ Yeni yazı")}
+              className={`${buttonPrimary} !h-9 !px-0 w-9 xl:w-auto xl:!px-4`}
+            >
+              <Plus aria-hidden="true" className="h-4 w-4 xl:hidden" />
+              <span className="hidden xl:inline">{t("+ Yeni yazı")}</span>
             </Link>
-          )}
-        </Unauthenticated>
-        <Authenticated>
-          <Link href="/new" className={`${buttonPrimary} ml-1 rounded-full px-4 py-1.5 text-sm`}>
-            {t("+ Yeni yazı")}
-          </Link>
-          <UserBadge />
+            <UserBadge />
+          </div>
         </Authenticated>
       </div>
     </header>

@@ -83,7 +83,7 @@ export function EntityChip({
           type="button"
           onClick={onRemove}
           aria-label={t("{name} bağlantısını kaldır", { name: chip.name })}
-          className="-ml-1 mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full text-muted hover:bg-accent-soft hover:text-foreground"
+          className="-ml-1 mr-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft hover:text-foreground active:scale-90"
         >
           <X aria-hidden="true" className="h-3 w-3" />
         </button>

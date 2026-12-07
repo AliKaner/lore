@@ -103,8 +103,8 @@ export default function SupportThread({
           className="w-full resize-y bg-transparent text-sm leading-relaxed outline-none placeholder:text-muted/60"
         />
         <div className="mt-2 flex items-center justify-between gap-3">
-          <p className="text-xs text-muted">{t("Enter ile gönder, Shift+Enter ile yeni satır")}</p>
-          <button type="submit" disabled={sending || !body.trim()} className={`${buttonPrimary} rounded-xl`}>
+          <p className="min-w-0 flex-1 truncate text-xs text-muted">{t("Enter ile gönder, Shift+Enter ile yeni satır")}</p>
+          <button type="submit" disabled={sending || !body.trim()} className={buttonPrimary}>
             {t("Gönder")}
           </button>
         </div>

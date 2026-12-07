@@ -78,6 +78,9 @@ const MOUTH = "M96.5 126 Q100 124.5 103.5 126 Q103 132.5 100 133 Q97 132.5 96.5 
 const FRAME_VIEWBOX = "-6 12 212 222";
 // The same drawing with the empty margin trimmed, for the wordmark's slot.
 const CROP_VIEWBOX = "34 28 132 186";
+// With room above the head for the crown.
+const CROWN_VIEWBOX = "-6 -6 212 240";
+const CROWN_CROP_VIEWBOX = "34 -4 132 218";
 
 function wingTransform(w: Wing, left: boolean) {
   const [x, y, rot, scale] = w;
@@ -131,6 +134,7 @@ export function OwlFrame({
   book = false,
   crop = false,
   blink = false,
+  crown = false,
   className = "",
   style,
 }: {
@@ -141,6 +145,8 @@ export function OwlFrame({
   crop?: boolean;
   // Loop a slow CSS blink; for owls that stay put (the logo).
   blink?: boolean;
+  // A golden crown on the head: the Plus owl.
+  crown?: boolean;
   className?: string;
   style?: CSSProperties;
 }) {
@@ -178,7 +184,7 @@ export function OwlFrame({
     );
   return (
     <svg
-      viewBox={crop ? CROP_VIEWBOX : FRAME_VIEWBOX}
+      viewBox={crown ? (crop ? CROWN_CROP_VIEWBOX : CROWN_VIEWBOX) : crop ? CROP_VIEWBOX : FRAME_VIEWBOX}
       className={`owl-svg ${blink ? "owl-blink" : ""} ${className}`}
       style={style}
       aria-hidden="true"
@@ -225,6 +231,16 @@ export function OwlFrame({
           </g>
         </g>
         {beak}
+        {crown && (
+          <g>
+            <path d="M72 38 L66 10 L84 24 L100 4 L116 24 L134 10 L128 38 Z" fill="#e3af64" stroke="#8f6220" strokeWidth={3} strokeLinejoin="round" />
+            <path d="M72 38 L128 38" stroke="#8f6220" strokeWidth={3} strokeLinecap="round" />
+            <rect x={72} y={31} width={56} height={8} rx={2.5} fill="#f6d58f" stroke="#8f6220" strokeWidth={2.4} />
+            <circle cx={66} cy={10} r={4.2} fill="#d6453d" stroke="#8f6220" strokeWidth={2} />
+            <circle cx={100} cy={4} r={4.8} fill="#3f6fd9" stroke="#8f6220" strokeWidth={2} />
+            <circle cx={134} cy={10} r={4.2} fill="#d6453d" stroke="#8f6220" strokeWidth={2} />
+          </g>
+        )}
       </g>
     </svg>
   );
@@ -240,7 +256,7 @@ export function owlThemeStyle(swatch: [string, string, string], scheme: "light" 
   const vars = dark
     ? {
         "--owl-body": mix(page, 74, "#fff"),
-        "--owl-wing": mix(page, 82, "#000"),
+        "--owl-wing": mix(page, 58, "#fff"),
         "--owl-face": mix(highlight, 16, "#fff"),
         "--owl-accent": accent,
         "--owl-eye": page,

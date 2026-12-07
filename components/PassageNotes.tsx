@@ -8,6 +8,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
+import { buttonPrimary, buttonQuiet, buttonSmall, inputBase } from "@/lib/ui";
 import { timeAgo, useNow } from "@/lib/useNow";
 import { locate, surface, textMap } from "@/lib/textAnchor";
 
@@ -147,12 +148,12 @@ export function NoteLayer({ container, chapterId }: { container: RefObject<HTMLE
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => setWriting(true)}
-          className="inline-flex -translate-x-1/2 -translate-y-[calc(100%+8px)] items-center gap-1 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-xs font-medium text-on-ink shadow-lg"
+          className="inline-flex animate-[pop_0.18s_ease-out] -translate-x-1/2 -translate-y-[calc(100%+8px)] items-center gap-1.5 whitespace-nowrap rounded-xl bg-ink px-3.5 py-2 text-xs font-medium text-on-ink shadow-lg"
         >
           <PencilLine aria-hidden="true" className="h-3 w-3" /> {t("Not ekle")}
         </button>
       ) : (
-        <div className="menu-pop w-[min(20rem,80vw)] -translate-x-1/2 -translate-y-[calc(100%+8px)] rounded-xl border border-border bg-surface p-3 shadow-[0_20px_50px_-24px_rgba(15,25,57,0.6)]">
+        <div className="menu-pop w-[min(20rem,80vw)] -translate-x-1/2 -translate-y-[calc(100%+8px)] rounded-2xl border border-border bg-surface p-4 shadow-[0_20px_50px_-24px_rgba(15,25,57,0.6)]">
           <p className="line-clamp-2 border-l-2 border-caramel pl-2 text-xs italic text-muted">{pick.quote}</p>
           <textarea
             autoFocus
@@ -164,17 +165,17 @@ export function NoteLayer({ container, chapterId }: { container: RefObject<HTMLE
             }}
             rows={3}
             placeholder={t("Bu kısım hakkında ne düşünüyorsun?")}
-            className="mt-2 w-full resize-none rounded-md border border-border bg-background px-2.5 py-2 text-sm outline-none focus:border-accent"
+            className={`${inputBase} mt-3 resize-none`}
           />
-          <div className="mt-2 flex justify-end gap-2">
-            <button type="button" onClick={() => (setWriting(false), setPick(null))} className="px-2 text-sm text-muted hover:text-foreground">
+          <div className="mt-3 flex items-center justify-end gap-2">
+            <button type="button" onClick={() => (setWriting(false), setPick(null))} className={`${buttonQuiet} ${buttonSmall}`}>
               {t("Vazgeç")}
             </button>
             <button
               type="button"
               disabled={saving || !body.trim()}
               onClick={() => void save()}
-              className="rounded-full bg-accent px-3 py-1 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-45"
+              className={`${buttonPrimary} ${buttonSmall}`}
             >
               {t("Notu bırak")}
             </button>
@@ -235,7 +236,7 @@ export function NotesList({ container, chapterId }: { container: RefObject<HTMLE
 
   if (!data || data.notes.length === 0) {
     return data ? (
-      <p className="mt-10 rounded-xl border border-dashed border-border px-4 py-3 text-sm text-muted">
+      <p className="mt-10 rounded-2xl border border-dashed border-border px-4 py-3 text-sm text-muted">
         {t("Metinden birkaç kelime seç, “Not ekle” ile o kısım hakkında not bırak.")}
       </p>
     ) : null;
@@ -246,30 +247,30 @@ export function NotesList({ container, chapterId }: { container: RefObject<HTMLE
   const shown = [...open, ...(showResolved ? done : [])].sort((a, b) => a.createdAt - b.createdAt);
 
   return (
-    <section className="mt-12">
+    <section className="mt-12 sm:mt-16">
       <h2 className="flex items-baseline justify-between border-b border-border pb-2 font-display text-2xl">
         {data.writer ? t("Okur notları") : t("Notların")}
         <span className="font-sans text-sm text-muted">
           {t("{n} açık", { n: num(open.length) })}
           {done.length > 0 && (
-            <button type="button" onClick={() => setShowResolved((s) => !s)} className="ml-3 underline decoration-dotted underline-offset-4 hover:text-foreground">
+            <button type="button" onClick={() => setShowResolved((s) => !s)} className="ml-3 underline decoration-dotted underline-offset-4 transition-colors hover:text-foreground">
               {showResolved ? t("Çözülenleri gizle") : t("{n} çözüldü", { n: num(done.length) })}
             </button>
           )}
         </span>
       </h2>
-      <ul className="mt-3 flex flex-col gap-3">
+      <ul data-stagger className="mt-4 flex flex-col gap-3">
         {shown.map((note) => (
           <li
             key={note._id}
             id={`note-${note._id}`}
-            className={`rounded-xl border px-4 py-3 transition-colors ${active === note._id ? "border-accent bg-accent-soft/30" : "border-border bg-surface"} ${note.resolved ? "opacity-60" : ""}`}
+            className={`rounded-2xl border px-4 py-3.5 transition-colors ${active === note._id ? "border-accent bg-accent-soft/30" : "border-border bg-surface"} ${note.resolved ? "opacity-60" : ""}`}
           >
             <button type="button" onClick={() => reveal(note)} className="block w-full text-left">
               <span className="line-clamp-2 border-l-2 border-caramel pl-2 text-sm italic text-muted hover:text-foreground">{note.quote}</span>
             </button>
             <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed">{note.body}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
               <span className="font-medium text-foreground/80">{note.name ? `@${note.name}` : t("Silinmiş hesap")}</span>
               {now > 0 && <span>{timeAgo(note.createdAt, now, locale)}</span>}
               <span className="ml-auto flex gap-3">

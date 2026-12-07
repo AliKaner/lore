@@ -36,7 +36,7 @@ export default function ShareButton({
   }
 
   return (
-    <button onClick={() => void handleShare()} className={`inline-flex items-center gap-1.5 ${pillInactive}`}>
+    <button onClick={() => void handleShare()} className={pillInactive}>
       <Share2 aria-hidden="true" className="h-3.5 w-3.5" />
       {t("Paylaş")}{shareCount > 0 ? ` (${shareCount})` : ""}
     </button>

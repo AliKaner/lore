@@ -13,9 +13,9 @@ import Link from "next/link";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { authErrorMessage } from "@/lib/authErrors";
 import { useT } from "@/lib/i18n";
+import { buttonPrimary, buttonSecondary, card, inputBase, sectionGap } from "@/lib/ui";
 
-const input =
-  "mt-1.5 h-11 w-full rounded-md border border-border bg-surface px-3.5 text-[15px] outline-none transition-colors hover:border-border-hover focus:border-accent";
+const input = `${inputBase} mt-1.5`;
 
 function ChangePassword() {
   const changePassword = useMutation(api.auth.changePassword);
@@ -59,7 +59,7 @@ function ChangePassword() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-5 rounded-xl border border-border bg-surface px-5 py-5">
+    <form onSubmit={submit} noValidate className="mt-5 rounded-2xl border border-border bg-surface p-5">
       {/* Lets password managers attach the new password to the account. */}
       <label className="block text-sm font-medium text-foreground">
         {t("Şu anki şifren")}
@@ -101,7 +101,7 @@ function ChangePassword() {
       )}
       <button
         disabled={busy}
-        className="mt-5 inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-medium text-accent-contrast shadow-[0_10px_24px_-14px_rgba(38,66,139,0.9)] hover:bg-accent-hover disabled:cursor-wait disabled:opacity-60"
+        className={`${buttonPrimary} mt-5 disabled:cursor-wait`}
       >
         {busy ? t("Değiştiriliyor…") : t("Şifreyi değiştir")}
       </button>
@@ -124,7 +124,7 @@ export default function AccountPage() {
   if (me === null) return <SignInPrompt title={t("Hesabını görmek için giriş yap")} />;
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12">
+    <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">{t("Hesap")}</p>
       <h1 className="mt-2 font-display text-4xl leading-tight">{t("Hesap ve güvenlik")}</h1>
       {me?.username && (
@@ -135,9 +135,9 @@ export default function AccountPage() {
       )}
 
       {/* Membership */}
-      <section className="mt-10 rounded-2xl border border-border bg-surface p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+      <section className={`${card} ${sectionGap}`}>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="min-w-0">
             <h2 className="flex items-center gap-2 font-display text-2xl">
               {t("Plus üyeliği")}
               {plus?.isPlus && <PlusBadge />}
@@ -148,28 +148,28 @@ export default function AccountPage() {
                 : t("Tüm temalar ve yazma sesleri, adının yanında Plus rozeti.")}
             </p>
           </div>
-          <Link href="/membership" className="inline-flex h-10 items-center rounded-full border border-border px-5 text-sm font-medium hover:border-accent hover:text-accent">
+          <Link href="/membership" className={buttonSecondary}>
             {plus?.isPlus ? t("Üyeliğini gör") : t("Plus'ı keşfet")}
           </Link>
         </div>
       </section>
 
       {/* Colour theme */}
-      <section className="mt-10">
+      <section className={sectionGap}>
         <h2 className="font-display text-2xl">{t("Renk teması")}</h2>
         <p className="mt-1 mb-4 text-sm text-muted">{t("Bütün sayfalarda ve yazma ekranında geçerli; hesabınla her cihaza gelir.")}</p>
         <ThemeGrid />
       </section>
 
       {/* Password */}
-      <section className="mt-12">
+      <section className={sectionGap}>
         <h2 className="font-display text-2xl">{t("Şifre")}</h2>
         <p className="mt-1 text-sm text-muted">{t("Şifreni değiştirmek için önce şu ankini yaz.")}</p>
         <ChangePassword />
       </section>
 
       {/* Backup */}
-      <section className="mt-12">
+      <section className={sectionGap}>
         <h2 className="font-display text-2xl">{t("Yazılarının yedeği")}</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted">
           {t("Bütün yazılarını, her biri ayrı bir Markdown dosyası olarak tek bir ZIP içinde indir. Notların ve taslakların da dahil; ne olursa olsun metnin sende kalır.")}
@@ -181,7 +181,7 @@ export default function AccountPage() {
 
       {/* Leaving */}
       {me?.username && (
-        <section className="mt-12 border-t border-border pt-10">
+        <section className={`${sectionGap} border-t border-border pt-10`}>
           <h2 className="font-display text-2xl">{t("Hesabı sil")}</h2>
           <p className="mt-1 text-sm leading-relaxed text-muted">
             {t("Hesabın ve yazdığın her şey kalıcı olarak silinir.")}

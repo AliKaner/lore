@@ -15,8 +15,8 @@ export default function LibraryPage() {
   const t = useT();
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-2xl font-semibold mb-1">{t("Kütüphanem")}</h1>
+    <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
+      <h1 className="mb-2 text-2xl font-semibold">{t("Kütüphanem")}</h1>
 
       {me === undefined ? (
         <Loading />
@@ -24,7 +24,7 @@ export default function LibraryPage() {
         <SignInPrompt title={t("Kütüphaneni görmek için giriş yap")} />
       ) : (
         <>
-          <div className="mb-6 mt-1">
+          <div className="mb-8 mt-1">
             {(() => {
               const { badge, title, progressPercent } = levelInfo(me.level, me.xp);
               return (
@@ -32,7 +32,7 @@ export default function LibraryPage() {
                   <p className="text-muted text-sm">
                     {badge} {t(title)} · {t("Seviye {n}", { n: me.level })} · {me.xp} XP
                   </p>
-                  <div className="w-48 h-1.5 bg-border rounded-full mt-1">
+                  <div className="mt-2 h-1.5 w-48 rounded-full bg-border">
                     <div
                       className="h-1.5 bg-foreground rounded-full"
                       style={{ width: `${progressPercent}%` }}
@@ -46,14 +46,14 @@ export default function LibraryPage() {
           {library === undefined ? (
             <Loading />
           ) : library.length === 0 ? (
-            <p className="text-muted text-sm">
+            <p className="menu-pop text-sm text-muted">
               {t("Henüz bir bölüm okumadın. Sana paylaşılan bir bağlantıdan okumaya başla.")}
             </p>
           ) : (
-            <ul className={cardList}>
+            <ul data-stagger className={cardList}>
               {library.map((entry) => (
-                <li key={entry!.book._id} className={card}>
-                  <Link href={`/book/${entry!.book._id}`} className="font-medium">
+                <li key={entry!.book._id} className={`${card} lift`}>
+                  <Link href={`/book/${entry!.book._id}`} className="font-medium hover:text-accent">
                     {entry!.book.title}
                   </Link>
                   <p className="text-muted text-sm mt-1">

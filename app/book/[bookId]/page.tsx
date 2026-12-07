@@ -25,7 +25,7 @@ import ExportMenu from "@/components/ExportMenu";
 import CoAuthors from "@/components/CoAuthors";
 import WorkDiaryPanel from "@/components/WorkDiaryPanel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
-import { buttonPrimary } from "@/lib/ui";
+import { buttonPrimary, rowWrap, sectionGap } from "@/lib/ui";
 import { useKindConfig } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
 import { AVERAGE_WPM, FLOW_WPM, readingTime } from "@/lib/readingTime";
@@ -97,10 +97,10 @@ export default function BookPage({
     "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-accent-soft/50 hover:text-accent";
 
   return (
-    <main className="book-opening mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 lg:px-10">
+    <main className="book-opening mx-auto max-w-6xl px-4 pb-24 pt-8 sm:px-6 lg:px-10">
       {isOwner && book.trashedAt !== undefined && <TrashBanner bookId={bookId} trashedAt={book.trashedAt} />}
       {/* The book itself: cover, name, who wrote it, how long, read it. */}
-      <section className="relative grid gap-8 sm:grid-cols-[13rem_1fr] sm:gap-10">
+      <section className="relative grid gap-8 sm:grid-cols-[13rem_1fr] sm:gap-12">
         <BookCover
           storageId={book.coverStorageId}
           title={book.title}
@@ -111,7 +111,7 @@ export default function BookPage({
           className="mx-auto aspect-[2/3] w-44 rounded-md sm:w-52"
         />
         <div className="min-w-0 sm:pt-2">
-          <p className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-sapphire">
+          <p className="flex flex-wrap items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-sapphire">
             {cfg.label}
             {book.classic && (
               <span className="rounded-full bg-caramel-soft px-2 py-0.5 normal-case tracking-normal text-foreground/80">
@@ -122,18 +122,18 @@ export default function BookPage({
               <span className="rounded-full bg-accent-soft px-2 py-0.5 normal-case tracking-normal text-foreground/80">{t("Gizli")}</span>
             )}
           </p>
-          <h1 className="mt-3 font-display text-4xl leading-[1.05] tracking-tight sm:text-6xl">{book.title}</h1>
+          <h1 className="mt-4 font-display text-4xl leading-[1.05] tracking-tight sm:text-6xl">{book.title}</h1>
           {book.classic && (
-            <p className="mt-3 text-lg">
-              <Link href={`/profile/${book.ownerId}`} className="underline decoration-border-hover underline-offset-4 hover:text-accent">
+            <p className="mt-4 text-lg">
+              <Link href={`/profile/${book.ownerId}`} className="link-draw transition-colors hover:text-accent">
                 {book.classic.author}
               </Link>
               {book.classic.year && <span className="text-muted"> · {book.classic.year}</span>}
             </p>
           )}
-          {book.description && <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-foreground/80">{book.description}</p>}
+          {book.description && <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-foreground/80">{book.description}</p>}
 
-          <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+          <dl data-stagger className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
             {[
               [t("Bölüm"), num(mainLine)],
               [t("Okuma"), readingTime(words, AVERAGE_WPM, t, num)],
@@ -147,17 +147,17 @@ export default function BookPage({
             ))}
           </dl>
 
-          <div className="mt-7 flex flex-wrap items-center gap-2">
+          <div className={`${rowWrap} mt-8`}>
             {book.rootChapterId && progress.next ? (
-              <Link href={`/book/${bookId}/chapter/${progress.next._id}`} className={`${buttonPrimary} inline-flex h-11 items-center gap-1.5 rounded-full px-6 text-[15px]`}>
-                {t("Okumaya devam et")} <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              <Link href={`/book/${bookId}/chapter/${progress.next._id}`} className={`${buttonPrimary} group !h-11 !px-6 text-[15px]`}>
+                {t("Okumaya devam et")} <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
             ) : book.rootChapterId ? (
-              <Link href={`/book/${bookId}/chapter/${book.rootChapterId}`} className={`${buttonPrimary} inline-flex h-11 items-center gap-1.5 rounded-full px-6 text-[15px]`}>
-                {t("Okumaya başla")} <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              <Link href={`/book/${bookId}/chapter/${book.rootChapterId}`} className={`${buttonPrimary} group !h-11 !px-6 text-[15px]`}>
+                {t("Okumaya başla")} <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
             ) : isWriter ? (
-              <Link href={`/book/${bookId}/write`} className={`${buttonPrimary} h-11 rounded-full px-6 text-[15px]`}>
+              <Link href={`/book/${bookId}/write`} className={`${buttonPrimary} !h-11 !px-6 text-[15px]`}>
                 {cfg.firstUnitCta}
               </Link>
             ) : (
@@ -171,7 +171,7 @@ export default function BookPage({
           </div>
 
           {progress.read > 0 && mainLine > 0 && (
-            <div className="mt-5 max-w-sm">
+            <div className="mt-6 max-w-sm">
               <div className="flex justify-between gap-3 text-xs text-muted">
                 <span className="truncate">{progress.next ? t("Sıradaki: {title}", { title: progress.next.title }) : t("Bitirdin")}</span>
                 <span className="shrink-0 tabular-nums">{t("{n}/{m} bölüm", { n: num(progress.read), m: num(mainLine) })}</span>
@@ -183,7 +183,7 @@ export default function BookPage({
           )}
 
           {book.classic && (
-            <p className="mt-6 max-w-2xl text-sm text-muted">
+            <p className="mt-8 max-w-2xl text-sm leading-relaxed text-muted">
               {t("İstediğin bölümden kendi dalını açıp hikâyeyi devam ettirebilirsin; ana hat özgün metin olarak kalır.")}
             </p>
           )}
@@ -191,11 +191,11 @@ export default function BookPage({
       </section>
 
       {/* Below the book itself, two columns on a wide screen: the contents on the left, the writer's tools and the story's world beside them. */}
-      <div className="mt-12 grid gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <div className={`${sectionGap} grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start`}>
         {isWriter && (
           <section className="rounded-2xl border border-border bg-surface p-3 lg:col-start-2 lg:row-start-1">
             <p className="px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{t("Yazar araçları")}</p>
-            <div className="flex flex-col">
+            <div data-stagger className="flex flex-col">
               <Link href={`/book/${bookId}/board`} className={tool}>
                 <span aria-hidden="true" className="h-2 w-2 rounded-full bg-caramel" />
                 {t("Mantar pano")}
@@ -224,7 +224,7 @@ export default function BookPage({
 
         <div className="min-w-0 lg:col-start-1 lg:row-span-3 lg:row-start-1">
           {isOwner && settingsOpen && (
-            <section className="mb-10 grid gap-6 rounded-2xl border border-border bg-surface p-5 sm:grid-cols-[1fr_auto]">
+            <section className="mb-12 grid gap-6 rounded-2xl border border-border bg-surface p-5 sm:grid-cols-[1fr_auto]">
               <BookTitleEditor book={book} />
               <ImageUploader
                 label={t("Kitap kapağı")}
@@ -235,13 +235,13 @@ export default function BookPage({
           )}
 
           {isOwner && (book.kind === "diary" || book.kind === "journal") && (
-            <div className="mb-10">
+            <div className="mb-12">
               <WorkDiaryPanel bookId={bookId} />
             </div>
           )}
 
           <section>
-            <h2 className="mb-3 font-display text-2xl">{hasBranches ? cfg.mapLabel : t("İçindekiler")}</h2>
+            <h2 className="mb-4 font-display text-2xl">{hasBranches ? cfg.mapLabel : t("İçindekiler")}</h2>
             {chapters === undefined ? <Loading /> : <ChapterTree
                 chapters={chapters}
                 bookId={bookId}
@@ -251,12 +251,12 @@ export default function BookPage({
           </section>
 
           {book.classic && (
-            <section className="mt-14 border-t border-border pt-8">
+            <section className="mt-16 border-t border-border pt-8">
               <h2 className="font-display text-2xl">{t("Künye")}</h2>
-              <dl className="mt-4 grid gap-x-10 gap-y-3 text-sm sm:grid-cols-[9rem_1fr]">
+              <dl className="mt-5 grid gap-x-10 gap-y-3.5 text-sm sm:grid-cols-[9rem_1fr]">
                 <dt className="text-muted">{t("Eserin yazarı")}</dt>
                 <dd>
-                  <Link href={`/profile/${book.ownerId}`} className="hover:text-accent">
+                  <Link href={`/profile/${book.ownerId}`} className="link-draw transition-colors hover:text-accent">
                     {book.classic.author}
                   </Link>
                 </dd>
@@ -268,7 +268,7 @@ export default function BookPage({
                 )}
                 <dt className="text-muted">{t("Metnin kaynağı")}</dt>
                 <dd>
-                  <a href={book.classic.sourceUrl} target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-accent">
+                  <a href={book.classic.sourceUrl} target="_blank" rel="noreferrer" className="link-draw transition-colors hover:text-accent">
                     {book.classic.source}
                   </a>
                 </dd>
@@ -285,7 +285,7 @@ export default function BookPage({
           )}
         </div>
 
-        <div className={`flex min-w-0 flex-col gap-8 lg:col-start-2 ${isWriter ? "lg:row-start-2" : "lg:row-start-1"}`}>
+        <div className={`flex min-w-0 flex-col gap-10 lg:col-start-2 ${isWriter ? "lg:row-start-2" : "lg:row-start-1"}`}>
           <BookUniverse bookId={bookId} isOwner={isOwner} />
 
           {isWriter && (
@@ -295,7 +295,7 @@ export default function BookPage({
           )}
 
           {isOwner && book.trashedAt === undefined && (
-            <div className="border-t border-border pt-4">
+            <div className="border-t border-border pt-5">
               <DeleteButton
                 target={{ kind: "book", id: bookId }}
                 label={t("Bu yazıyı sil")}

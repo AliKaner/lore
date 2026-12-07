@@ -11,12 +11,13 @@ import { useKindConfig } from "@/lib/localized";
 import ChapterTree, { layoutGraph, laneColor } from "@/components/ChapterTree";
 import { materialFor, swatchFor } from "@/components/BookCover";
 import RelationsGraph from "@/components/entity/RelationsGraph";
+import { buttonPrimary, buttonSmall, iconButton } from "@/lib/ui";
 
 // Live cards for the side boards: they show what is already elsewhere in
 // Booktions (the writing's timeline, its corkboard, today's goal), so the
 // writer doesn't leave the page to look.
 
-const shell = "rounded-xl border border-border bg-surface px-3.5 pb-3 pt-3";
+const shell = "rounded-2xl border border-border bg-surface px-4 pb-3.5 pt-3.5";
 const head = "mb-2 flex items-baseline justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted";
 
 export function TimelineCard({ bookId }: { bookId: Id<"books"> }) {
@@ -112,7 +113,7 @@ function StoryMapDialog({ bookId, onClose }: { bookId: Id<"books">; onClose: () 
       <div role="dialog" aria-modal="true" aria-label={cfg.mapLabel} className="menu-pop flex max-h-[84vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_30px_80px_-30px_rgba(15,25,57,0.6)]">
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
           <h2 className="font-display text-2xl">{cfg.mapLabel}</h2>
-          <button type="button" onClick={onClose} aria-label={t("Kapat")} className="rounded-full px-2 py-1 text-lg leading-none text-muted hover:bg-accent-soft/60 hover:text-foreground">
+          <button type="button" onClick={onClose} aria-label={t("Kapat")} className={`${iconButton} text-lg leading-none`}>
             ×
           </button>
         </div>
@@ -292,7 +293,7 @@ export function LinkCard({ itemId, title, url }: { itemId: Id<"boardItems">; tit
   if (editing) {
     return (
       <form
-        className={`${shell} flex flex-col gap-2`}
+        className={`${shell} flex flex-col gap-2.5`}
         onSubmit={(event) => {
           event.preventDefault();
           void update({ itemId, title: draft.title, text: draft.url });
@@ -312,7 +313,7 @@ export function LinkCard({ itemId, title, url }: { itemId: Id<"boardItems">; tit
           placeholder="https://…"
           className="bg-transparent text-xs text-muted outline-none placeholder:text-muted/60"
         />
-        <button type="submit" className="self-end rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-contrast">
+        <button type="submit" className={`${buttonPrimary} ${buttonSmall} self-end`}>
           {t("Kaydet")}
         </button>
       </form>
@@ -327,7 +328,7 @@ export function LinkCard({ itemId, title, url }: { itemId: Id<"boardItems">; tit
           {host}
         </span>
       </a>
-      <button type="button" onClick={() => setEditing(true)} className="mt-1.5 text-[11px] text-muted hover:text-foreground">
+      <button type="button" onClick={() => setEditing(true)} className="link-draw mt-2 text-[11px] text-muted transition-colors hover:text-foreground">
         {t("Düzenle")}
       </button>
     </div>

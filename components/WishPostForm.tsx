@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { buttonPrimary } from "@/lib/ui";
+import { buttonPrimary, buttonQuiet, card, pillActive, pillInactive, rowWrap } from "@/lib/ui";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { WISH_CATEGORIES, type WishCategory } from "@/components/WishBits";
 import { useT } from "@/lib/i18n";
@@ -38,7 +38,7 @@ export default function WishPostForm({ onCreated, onCancel }: { onCreated: (post
   }
 
   return (
-    <form onSubmit={(event) => void submit(event)} className="rounded-2xl border border-border bg-surface p-5">
+    <form onSubmit={(event) => void submit(event)} className={card}>
       <input
         autoFocus
         value={title}
@@ -55,7 +55,7 @@ export default function WishPostForm({ onCreated, onCancel }: { onCreated: (post
         rows={5}
         className="mt-3 w-full resize-y bg-transparent text-sm leading-relaxed outline-none placeholder:text-muted/50"
       />
-      <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={t("Kategori")}>
+      <div className={`${rowWrap} mt-4`} role="radiogroup" aria-label={t("Kategori")}>
         {WISH_CATEGORIES.map((entry) => (
           <button
             key={entry.id}
@@ -63,22 +63,20 @@ export default function WishPostForm({ onCreated, onCancel }: { onCreated: (post
             role="radio"
             aria-checked={category === entry.id}
             onClick={() => setCategory(entry.id)}
-            className={`rounded-full border px-3 py-1 text-sm transition-colors ${
-              category === entry.id ? "border-accent bg-accent-soft text-foreground" : "border-border text-muted hover:border-border-hover"
-            }`}
+            className={category === entry.id ? pillActive : pillInactive}
           >
             {t(entry.label)}
           </button>
         ))}
       </div>
-      <div className="mt-4 flex items-center gap-2">
+      <div className="mt-5 flex items-center gap-2.5">
         <button type="submit" disabled={!ready || pending} className={buttonPrimary}>
           {pending ? t("Paylaşılıyor…") : t("İsteği paylaş")}
         </button>
-        <button type="button" onClick={onCancel} disabled={pending} className="rounded-full px-4 py-2 text-sm text-muted hover:text-foreground">
+        <button type="button" onClick={onCancel} disabled={pending} className={buttonQuiet}>
           {t("Vazgeç")}
         </button>
-        <span className="ml-auto text-xs tabular-nums text-muted">{body.length}/{BODY_MAX}</span>
+        <span className="ml-auto shrink-0 whitespace-nowrap text-xs tabular-nums text-muted">{body.length}/{BODY_MAX}</span>
       </div>
     </form>
   );

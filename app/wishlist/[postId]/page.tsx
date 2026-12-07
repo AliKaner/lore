@@ -6,7 +6,7 @@ import { use, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { buttonPrimary, inputBase } from "@/lib/ui";
+import { buttonDanger, buttonPrimary, buttonQuiet, buttonSmall, inputBase, pageShell, sectionGap } from "@/lib/ui";
 import EmptyState from "@/components/EmptyState";
 import { Busy, Skeleton, SkeletonLines } from "@/components/Skeleton";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
@@ -30,12 +30,12 @@ export default function WishPostPage({ params }: { params: Promise<{ postId: Id<
 
   const date = (time: number) => new Date(time).toLocaleDateString(intlLocale(locale), { day: "numeric", month: "short", year: "numeric" });
   const backLink = (
-    <Link href="/wishlist" className="text-sm text-muted hover:text-foreground">← {t("İstek listesine dön")}</Link>
+    <Link href="/wishlist" className="link-draw inline-block text-sm text-muted hover:text-foreground">← {t("İstek listesine dön")}</Link>
   );
 
   if (found === undefined) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+      <main className={`${pageShell} max-w-3xl py-10 sm:py-14`}>
         <Busy label={t("Yükleniyor…")}>
           <Skeleton className="h-4 w-40" />
           <div className="mt-6 flex gap-4">
@@ -51,9 +51,9 @@ export default function WishPostPage({ params }: { params: Promise<{ postId: Id<
   }
   if (found === null) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+      <main className={`${pageShell} max-w-3xl py-10 sm:py-14`}>
         {backLink}
-        <EmptyState art="lost" title={t("Bu istek bulunamadı")} actions={<Link href="/wishlist" className={`${buttonPrimary} rounded-xl`}>{t("İstek listesine dön")}</Link>}>
+        <EmptyState art="lost" title={t("Bu istek bulunamadı")} actions={<Link href="/wishlist" className={buttonPrimary}>{t("İstek listesine dön")}</Link>}>
           {t("Silinmiş ya da hiç var olmamış olabilir.")}
         </EmptyState>
       </main>
@@ -96,7 +96,7 @@ export default function WishPostPage({ params }: { params: Promise<{ postId: Id<
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className={`${pageShell} max-w-3xl py-10 sm:py-14`}>
       {backLink}
 
       <article className="mt-6 flex gap-4 sm:gap-6">
@@ -115,7 +115,7 @@ export default function WishPostPage({ params }: { params: Promise<{ postId: Id<
           <p className="mt-6 whitespace-pre-wrap break-words leading-relaxed">{post.body}</p>
 
           {(viewerIsAdmin || post.mine) && (
-            <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-border pt-4 text-sm">
+            <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-border pt-5 text-sm">
               {viewerIsAdmin && (
                 <label className="flex items-center gap-2 text-muted">
                   {t("Durumu değiştir")}
@@ -123,7 +123,7 @@ export default function WishPostPage({ params }: { params: Promise<{ postId: Id<
                     value={post.status}
                     disabled={busy}
                     onChange={(event) => void run(() => setStatus({ postId, status: event.target.value as WishStatus }), t("Durum güncellendi."))}
-                    className="rounded border border-border bg-background px-2 py-1 text-foreground"
+                    className="h-9 rounded-xl border border-border bg-surface px-3 text-sm text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent"
                   >
                     {WISH_STATUSES.map((entry) => (
                       <option key={entry.id} value={entry.id}>{t(entry.label)}</option>
@@ -132,55 +132,53 @@ export default function WishPostPage({ params }: { params: Promise<{ postId: Id<
                 </label>
               )}
               {confirming === "post" ? (
-                <span className="ml-auto inline-flex items-center gap-3 text-muted">
+                <span className="ml-auto inline-flex flex-wrap items-center justify-end gap-x-3 gap-y-2 text-muted">
                   {t("Bu istek, oyları ve yorumlarıyla birlikte silinsin mi?")}
-                  <button type="button" disabled={busy} onClick={() => void deletePost()} className="font-medium text-red-700 hover:underline disabled:opacity-50 dark:text-red-300">{t("Evet, sil")}</button>
-                  <button type="button" onClick={() => setConfirming(null)} className="hover:text-foreground">{t("Vazgeç")}</button>
+                  <button type="button" disabled={busy} onClick={() => void deletePost()} className={`${buttonDanger} ${buttonSmall}`}>{t("Evet, sil")}</button>
+                  <button type="button" onClick={() => setConfirming(null)} className={`${buttonQuiet} ${buttonSmall}`}>{t("Vazgeç")}</button>
                 </span>
               ) : (
-                <button type="button" onClick={() => setConfirming("post")} className="ml-auto text-muted hover:text-red-700">{t("İsteği sil")}</button>
+                <button type="button" onClick={() => setConfirming("post")} className={`${buttonQuiet} ${buttonSmall} ml-auto hover:!text-red-700`}>{t("İsteği sil")}</button>
               )}
             </div>
           )}
         </div>
       </article>
 
-      <section className="mt-12">
+      <section className={sectionGap}>
         <h2 className="font-display text-2xl">{t("Yorumlar")} <span className="text-base text-muted">({comments.length})</span></h2>
-        <form onSubmit={(event) => void submitComment(event)} className="mt-4 flex flex-col gap-2">
+        <form onSubmit={(event) => void submitComment(event)} className="mt-5 flex flex-col items-start gap-3">
           <textarea
             value={text}
             maxLength={2000}
             rows={3}
             onChange={(event) => setText(event.target.value)}
             placeholder={t("Bir yorum yaz…")}
-            className={`${inputBase} bg-transparent text-sm`}
+            className={`${inputBase} bg-transparent`}
           />
-          <div>
-            <button type="submit" disabled={sending || !text.trim()} className={buttonPrimary}>
-              {sending ? t("Gönderiliyor…") : t("Gönder")}
-            </button>
-          </div>
+          <button type="submit" disabled={sending || !text.trim()} className={buttonPrimary}>
+            {sending ? t("Gönderiliyor…") : t("Gönder")}
+          </button>
         </form>
 
         {comments.length === 0 ? (
           <p className="mt-6 text-sm text-muted">{t("Henüz yorum yok. İlk yorumu sen yaz.")}</p>
         ) : (
-          <ul className="mt-6 flex flex-col gap-4">
+          <ul data-stagger className="mt-8 flex flex-col gap-3">
             {comments.map((comment) => (
-              <li key={comment.id} className="group rounded-xl border border-border bg-surface p-4 text-sm">
-                <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+              <li key={comment.id} className="group rounded-2xl border border-border bg-surface p-4 text-sm">
+                <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                   <WishAuthor username={comment.authorUsername} hasPlus={comment.authorHasPlus} isAdmin={comment.authorIsAdmin} />
                   <span>{date(comment.createdAt)}</span>
                   {(comment.mine || viewerIsAdmin) &&
                     (confirming === comment.id ? (
-                      <span className="ml-auto inline-flex items-center gap-2">
+                      <span className="ml-auto inline-flex items-center gap-1.5">
                         <span>{t("Yorum silinsin mi?")}</span>
-                        <button type="button" disabled={busy} onClick={() => void run(() => removeComment({ commentId: comment.id }), t("Yorum silindi."))} className="font-medium text-red-700 hover:underline disabled:opacity-50 dark:text-red-300">{t("Evet, sil")}</button>
-                        <button type="button" onClick={() => setConfirming(null)} className="hover:text-foreground">{t("Vazgeç")}</button>
+                        <button type="button" disabled={busy} onClick={() => void run(() => removeComment({ commentId: comment.id }), t("Yorum silindi."))} className="rounded-lg px-2 py-1 font-medium text-red-700 hover:bg-red-50 disabled:opacity-50 dark:text-red-300 dark:hover:bg-red-950/40">{t("Evet, sil")}</button>
+                        <button type="button" onClick={() => setConfirming(null)} className="rounded-lg px-2 py-1 hover:text-foreground">{t("Vazgeç")}</button>
                       </span>
                     ) : (
-                      <button type="button" onClick={() => setConfirming(comment.id)} className="ml-auto opacity-0 transition-opacity hover:text-red-700 focus:opacity-100 group-hover:opacity-100 max-sm:opacity-100">{t("Sil")}</button>
+                      <button type="button" onClick={() => setConfirming(comment.id)} className="ml-auto rounded-lg px-2 py-1 opacity-0 transition-opacity hover:text-red-700 focus:opacity-100 group-hover:opacity-100 max-sm:opacity-100">{t("Sil")}</button>
                     ))}
                 </div>
                 <p className="whitespace-pre-wrap break-words leading-relaxed">{comment.body}</p>

@@ -7,6 +7,7 @@ import { MAX_PET_NAME, PET_SPECIES, moodOf, stageOf, type PetSpecies } from "@/c
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
 import { useNow } from "@/lib/useNow";
+import { buttonPrimary, buttonSmall, inputBase } from "@/lib/ui";
 
 // The writer's pet: it eats the words they write and grows with them.
 
@@ -81,7 +82,7 @@ function Adopt() {
   return (
     <div>
       <p className="text-xs leading-relaxed text-muted">{t("Yazdığın her kelime onu besler. Bir yumurta seç, adını koy.")}</p>
-      <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("Evcil hayvan türü")}>
+      <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={t("Evcil hayvan türü")}>
         {PET_SPECIES.map((option) => (
           <button
             key={option}
@@ -90,13 +91,13 @@ function Adopt() {
             aria-checked={species === option}
             title={t(SPECIES[option].name)}
             onClick={() => setSpecies(option)}
-            className={`h-9 w-9 rounded-full border text-lg ${species === option ? "border-accent bg-accent-soft/60" : "border-border hover:border-accent/60"}`}
+            className={`h-9 w-9 rounded-full border text-lg transition-[border-color,background-color,transform] duration-150 hover:scale-110 active:scale-95 ${species === option ? "border-accent bg-accent-soft/60" : "border-border hover:border-accent/60"}`}
           >
             {SPECIES[option].glyph}
           </button>
         ))}
       </div>
-      <div className="mt-2 flex gap-1.5">
+      <div className="mt-3 flex items-center gap-2">
         <input
           value={name}
           maxLength={MAX_PET_NAME}
@@ -104,13 +105,13 @@ function Adopt() {
           onKeyDown={(event) => event.key === "Enter" && name.trim() && void submit()}
           placeholder={t("Adı")}
           aria-label={t("Evcil hayvanın adı")}
-          className="h-8 min-w-0 flex-1 rounded-lg border border-border bg-background px-2.5 text-sm outline-none focus:border-accent"
+          className={`${inputBase} !h-9 min-w-0 flex-1 !py-0`}
         />
         <button
           type="button"
           disabled={busy || !name.trim()}
           onClick={() => void submit()}
-          className="h-8 rounded-lg bg-accent px-3 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-45"
+          className={`${buttonPrimary} ${buttonSmall}`}
         >
           {t("Sahiplen")}
         </button>
@@ -128,8 +129,8 @@ export function PetCard() {
   const [editing, setEditing] = useState<string | null>(null);
 
   return (
-    <div className="rounded-xl border border-border bg-surface px-3.5 pb-3 pt-3">
-      <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{t("Evcil hayvanın")}</p>
+    <div className="rounded-2xl border border-border bg-surface px-4 pb-4 pt-4">
+      <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{t("Evcil hayvanın")}</p>
       {pet === undefined ? null : pet === null || !stage || !mood ? (
         <Adopt />
       ) : (
@@ -161,13 +162,13 @@ export function PetCard() {
                   if (event.key === "Escape") setEditing(null);
                 }}
                 aria-label={t("Evcil hayvanın adı")}
-                className="h-7 w-full rounded-md border border-border bg-background px-2 text-sm outline-none focus:border-accent"
+                className="h-8 w-full rounded-lg border border-border bg-background px-2.5 text-sm outline-none focus:border-accent"
               />
             )}
             <p className="text-[11px] text-muted">
               {t(STAGE_TEXT[stage.id])} · {t(MOOD_TEXT[mood])}
             </p>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-accent-soft/60" aria-hidden="true">
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-accent-soft/60" aria-hidden="true">
               <div className="h-full rounded-full bg-caramel transition-[width] duration-500" style={{ width: `${Math.round(stage.progress * 100)}%` }} />
             </div>
             <p className="mt-1 text-[11px] tabular-nums text-muted">
@@ -188,7 +189,7 @@ export function PetChip() {
   const { pet, stage, mood } = usePet();
   if (!pet || !stage || !mood) return null;
   return (
-    <span title={`${pet.name} · ${t(STAGE_TEXT[stage.id])} · ${t(MOOD_TEXT[mood])}`} className="inline-flex h-9 items-center">
+    <span title={`${pet.name} · ${t(STAGE_TEXT[stage.id])} · ${t(MOOD_TEXT[mood])}`} className="inline-flex h-9 w-9 shrink-0 items-center justify-center">
       <Glyph species={pet.species} stage={stage.id} mood={mood} compact />
     </span>
   );

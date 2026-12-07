@@ -9,6 +9,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { intlLocale, useI18n } from "@/lib/i18n";
 import { timeAgo, useNow } from "@/lib/useNow";
+import { buttonDangerSolid, buttonLink, buttonPrimary, buttonQuiet, buttonSmall, iconButton, inputBase, sectionGap } from "@/lib/ui";
 
 type Draft = FunctionReturnType<typeof api.chapters.myDrafts>[number];
 
@@ -60,17 +61,16 @@ export function PublishDraftButton({
   const { t } = useI18n();
   const { busy, run } = usePublish(chapterId, bookPrivate);
   const [asking, setAsking] = useState(false);
-  const style =
-    className ?? "rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50";
+  const style = className ?? `${buttonPrimary} ${buttonSmall}`;
 
   if (asking) {
     return (
-      <span className="inline-flex flex-wrap items-center gap-2">
+      <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-2">
         <span>{t("Yazı herkese açılacak.")}</span>
         <button type="button" disabled={busy} onClick={() => void run(true)} className={style}>
           {busy ? t("Yayınlanıyor…") : t("Aç ve yayınla")}
         </button>
-        <button type="button" onClick={() => setAsking(false)} className="underline">
+        <button type="button" onClick={() => setAsking(false)} className={buttonLink}>
           {t("Vazgeç")}
         </button>
       </span>
@@ -198,7 +198,7 @@ function DraftRow({ draft, now }: { draft: Draft; now: number }) {
 
   return (
     <li className="group relative px-4 py-4 sm:px-5">
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-3 sm:gap-4">
         <Link href={editHref} className="min-w-0 flex-1">
           <p className="truncate font-display text-xl leading-snug group-hover:text-accent">{draft.title || t("Adsız bölüm")}</p>
           {draft.excerpt ? (
@@ -232,10 +232,10 @@ function DraftRow({ draft, now }: { draft: Draft; now: number }) {
         </Link>
 
         {step === null && (
-          <div ref={box} className="relative flex shrink-0 items-center gap-1.5">
+          <div ref={box} className="relative flex shrink-0 items-center gap-2">
             <Link
               href={editHref}
-              className="inline-flex h-9 items-center rounded-full bg-accent px-4 text-sm font-medium text-accent-contrast hover:bg-accent-hover"
+              className={`${buttonPrimary} ${buttonSmall}`}
             >
               {t("Devam et")}
             </Link>
@@ -245,12 +245,12 @@ function DraftRow({ draft, now }: { draft: Draft; now: number }) {
               aria-expanded={menu}
               aria-label={t("Diğer işlemler")}
               onClick={() => setMenu((m) => !m)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-accent-soft/60 hover:text-foreground"
+              className={iconButton}
             >
               <DotsIcon />
             </button>
             {menu && (
-              <div role="menu" className="menu-pop absolute right-0 top-11 z-20 w-60 rounded-xl border border-border bg-surface p-1.5 shadow-[0_18px_40px_-20px_rgba(15,25,57,0.55)]">
+              <div role="menu" className="menu-pop absolute right-0 top-11 z-20 w-60 rounded-2xl border border-border bg-surface p-1.5 shadow-[0_18px_40px_-20px_rgba(15,25,57,0.55)]">
                 <Link role="menuitem" href={previewHref} className={item}>
                   {t("Okur gibi önizle")}
                 </Link>
@@ -291,7 +291,7 @@ function DraftRow({ draft, now }: { draft: Draft; now: number }) {
       </div>
 
       {step === "publish" && (
-        <div role="alertdialog" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-accent/40 bg-accent-soft/40 px-4 py-3 text-sm">
+        <div role="alertdialog" className="menu-pop mt-4 flex flex-wrap items-center gap-x-3 gap-y-3 rounded-2xl border border-accent/40 bg-accent-soft/40 px-4 py-3 text-sm">
           <span className="min-w-[12rem] flex-1">
             {opens
               ? t("“{book}” herkese açılacak ve bu bölüm okurlara görünecek.", { book: draft.bookTitle })
@@ -305,25 +305,25 @@ function DraftRow({ draft, now }: { draft: Draft; now: number }) {
             autoFocus
             disabled={busy}
             onClick={() => void run(opens).then((ok) => ok || setStep(null))}
-            className="rounded-full bg-accent px-4 py-1.5 font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+            className={`${buttonPrimary} ${buttonSmall}`}
           >
             {busy ? t("Yayınlanıyor…") : opens ? t("Aç ve yayınla") : t("Yayınla")}
           </button>
-          <button type="button" onClick={() => setStep(null)} disabled={busy} className="underline">
+          <button type="button" onClick={() => setStep(null)} disabled={busy} className={`${buttonQuiet} ${buttonSmall}`}>
             {t("Vazgeç")}
           </button>
         </div>
       )}
 
       {step === "schedule" && (
-        <div role="dialog" aria-label={t("Yayını zamanla")} className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-accent/40 bg-accent-soft/40 px-4 py-3 text-sm">
+        <div role="dialog" aria-label={t("Yayını zamanla")} className="menu-pop mt-4 flex flex-wrap items-center gap-x-3 gap-y-3 rounded-2xl border border-accent/40 bg-accent-soft/40 px-4 py-3 text-sm">
           <label className="flex items-center gap-2">
             <span>{t("Ne zaman?")}</span>
             <input
               type="datetime-local"
               value={at}
               onChange={(event) => setAt(event.target.value)}
-              className="rounded-md border border-border bg-surface px-2 py-1"
+              className={`${inputBase} !w-auto !py-1.5`}
             />
           </label>
           <span className="min-w-[10rem] flex-1 text-muted">
@@ -337,11 +337,11 @@ function DraftRow({ draft, now }: { draft: Draft; now: number }) {
             type="button"
             disabled={scheduling}
             onClick={() => void saveSchedule()}
-            className="rounded-full bg-accent px-4 py-1.5 font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+            className={`${buttonPrimary} ${buttonSmall}`}
           >
             {t("Zamanla")}
           </button>
-          <button type="button" onClick={() => setStep(null)} className="underline">
+          <button type="button" onClick={() => setStep(null)} className={`${buttonQuiet} ${buttonSmall}`}>
             {t("Vazgeç")}
           </button>
         </div>
@@ -350,7 +350,7 @@ function DraftRow({ draft, now }: { draft: Draft; now: number }) {
       {step === "delete" && (
         <div
           role="alertdialog"
-          className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
+          className="menu-pop mt-4 flex flex-wrap items-center gap-x-3 gap-y-3 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
         >
           <span className="min-w-[12rem] flex-1">{t("Bu taslak kalıcı olarak silinecek. Geri alınamaz.")}</span>
           <button
@@ -358,11 +358,11 @@ function DraftRow({ draft, now }: { draft: Draft; now: number }) {
             autoFocus
             disabled={removing}
             onClick={() => void deleteDraft()}
-            className="rounded-full bg-red-700 px-4 py-1.5 font-medium text-white hover:bg-red-800 disabled:opacity-50"
+            className={`${buttonDangerSolid} ${buttonSmall}`}
           >
             {removing ? t("Siliniyor…") : t("Evet, sil")}
           </button>
-          <button type="button" onClick={() => setStep(null)} disabled={removing} className="underline">
+          <button type="button" onClick={() => setStep(null)} disabled={removing} className={`${buttonQuiet} ${buttonSmall}`}>
             {t("Vazgeç")}
           </button>
         </div>
@@ -381,11 +381,11 @@ export default function Drafts({ skip }: { skip?: Id<"chapters"> }) {
   const now = useNow();
   if (!drafts || drafts.length === 0) return null;
   return (
-    <section className="mt-12">
+    <section className={sectionGap}>
       <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
         {t("Taslakların")} <span className="ml-1 tabular-nums text-muted/70">{num(drafts.length)}</span>
       </h2>
-      <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
+      <ul data-stagger className="divide-y divide-border rounded-2xl border border-border bg-surface">
         {drafts.map((draft) => (
           <DraftRow key={draft._id} draft={draft} now={now} />
         ))}

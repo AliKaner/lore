@@ -7,6 +7,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
+import { buttonPrimary, buttonSmall, pillInactive } from "@/lib/ui";
 
 // Follow a writer, with how many follow them. On your own profile only the
 // numbers show.
@@ -40,9 +41,9 @@ export default function FollowButton({ userId }: { userId: Id<"users"> }) {
   }
 
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-3">
+    <div className="mb-4 flex items-center gap-3">
       {!status.signedIn ? (
-        <Link href="/sign-in" className="rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover">
+        <Link href="/sign-in" className={`${buttonPrimary} ${buttonSmall}`}>
           {t("Takip et")}
         </Link>
       ) : status.following ? (
@@ -53,7 +54,7 @@ export default function FollowButton({ userId }: { userId: Id<"users"> }) {
           onClick={() => void flip()}
           onMouseEnter={() => setHover(true)}
           onMouseLeave={() => setHover(false)}
-          className="min-w-[7.5rem] rounded-full border border-border px-4 py-1.5 text-sm transition-colors hover:border-red-300 hover:text-red-700 disabled:opacity-50"
+          className={`${pillInactive} !h-9 min-w-[7.5rem] justify-center !px-4 hover:!border-red-300 hover:text-red-700 disabled:opacity-50`}
         >
           {hover ? t("Takibi bırak") : t("Takip ediliyor")}
         </button>
@@ -63,7 +64,7 @@ export default function FollowButton({ userId }: { userId: Id<"users"> }) {
           disabled={busy}
           aria-pressed="false"
           onClick={() => void flip()}
-          className="rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+          className={`${buttonPrimary} ${buttonSmall}`}
         >
           {t("Takip et")}
         </button>

@@ -9,6 +9,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { useNow } from "@/lib/useNow";
 import { useToast } from "@/components/Toaster";
 import { useI18n, useT } from "@/lib/i18n";
+import { buttonPrimary, buttonSmall, inputBase, pillActive, pillInactive } from "@/lib/ui";
 
 type Summary = NonNullable<FunctionReturnType<typeof api.goals.summary>>;
 type Kind = "writing" | "reading";
@@ -136,22 +137,20 @@ function GoalEditor({ kind, current, onDone }: { kind: Kind; current: number | n
 
   return (
     <div className="menu-pop mt-3">
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-x-2 gap-y-2">
         {cfg.presets.map((preset) => (
           <button
             key={preset}
             type="button"
             onClick={() => void save(preset)}
-            className={`rounded-full border px-3 py-1 text-sm transition-colors ${
-              current === preset ? "border-accent bg-accent text-accent-contrast" : "border-border hover:border-border-hover"
-            }`}
+            className={current === preset ? pillActive : pillInactive}
           >
             {num(preset)}
           </button>
         ))}
       </div>
       <form
-        className="mt-2 flex items-center gap-2"
+        className="mt-3 flex items-center gap-2.5"
         onSubmit={(event) => {
           event.preventDefault();
           void save(Number(value));
@@ -166,17 +165,17 @@ function GoalEditor({ kind, current, onDone }: { kind: Kind; current: number | n
           value={value}
           onChange={(event) => setValue(event.target.value)}
           aria-label={kind === "writing" ? t("Günlük yazma hedefi (kelime)") : t("Günlük okuma hedefi (dakika)")}
-          className="h-8 w-24 rounded-lg border border-border bg-background px-2 text-sm tabular-nums outline-none focus:border-accent"
+          className={`${inputBase} !h-9 !w-24 !px-3 !py-0 tabular-nums`}
         />
-        <span className="text-sm text-muted">{kind === "writing" ? t("kelime / gün") : t("dakika / gün")}</span>
-        <button className="ml-auto rounded-lg bg-accent px-3 py-1 text-sm text-accent-contrast hover:bg-accent-hover">{t("Kaydet")}</button>
+        <span className="min-w-0 truncate text-sm text-muted">{kind === "writing" ? t("kelime / gün") : t("dakika / gün")}</span>
+        <button className={`${buttonPrimary} ${buttonSmall} ml-auto`}>{t("Kaydet")}</button>
       </form>
-      <div className="mt-2 flex gap-3 text-xs">
-        <button type="button" onClick={onDone} className="text-muted hover:text-foreground">
+      <div className="mt-3 flex items-center gap-4 text-xs">
+        <button type="button" onClick={onDone} className="link-draw text-muted hover:text-foreground">
           {t("Vazgeç")}
         </button>
         {current !== null && (
-          <button type="button" onClick={() => void save(null)} className="text-muted hover:text-red-700">
+          <button type="button" onClick={() => void save(null)} className="link-draw text-muted hover:text-red-700">
             {t("Hedefi kaldır")}
           </button>
         )}
@@ -199,7 +198,7 @@ function GoalHalf({ kind, summary, today }: { kind: Kind; summary: Summary; toda
       <div className="flex items-center justify-between">
         <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t(cfg.label)}</p>
         {goal !== null && !editing && (
-          <button type="button" onClick={() => setEditing(true)} className="text-xs text-muted hover:text-foreground">
+          <button type="button" onClick={() => setEditing(true)} className="link-draw text-xs text-muted hover:text-foreground">
             {t("Düzenle")}
           </button>
         )}
@@ -214,7 +213,7 @@ function GoalHalf({ kind, summary, today }: { kind: Kind; summary: Summary; toda
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="mt-3 rounded-full border border-dashed border-border-hover px-3.5 py-1.5 text-sm hover:border-accent hover:text-accent"
+            className={`${pillInactive} mt-3 !border-dashed !border-border-hover hover:!border-accent hover:text-accent`}
           >
             {kind === "writing" ? t("+ Günlük yazma hedefi koy") : t("+ Günlük okuma hedefi koy")}
           </button>

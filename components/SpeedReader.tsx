@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Minus, Plus } from "lucide-react";
 import type { FlowWord } from "@/lib/editorExtensions";
 import { readPref, writePref } from "@/lib/readingPrefs";
 import { useT } from "@/lib/i18n";
+import { buttonPrimary, buttonQuiet, buttonSmall } from "@/lib/ui";
 
 const MIN_WPM = 100;
 const MAX_WPM = 900;
@@ -111,13 +112,13 @@ export default function SpeedReader({
       role="dialog"
       aria-modal="true"
       aria-label={t("Hızlı okuma")}
-      className="fixed inset-0 z-50 flex flex-col bg-background text-foreground"
+      className="fixed inset-0 z-50 flex animate-[page-in_0.3s_ease-out_backwards] flex-col bg-background text-foreground"
     >
       <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <p className="truncate text-sm text-muted">
           <span className="font-medium text-foreground">{t("Akış")}</span> · {title}
         </p>
-        <button onClick={onClose} className="shrink-0 text-sm text-muted underline">
+        <button onClick={onClose} className={`${buttonQuiet} ${buttonSmall} -mr-2`}>
           {t("Kapat")} <span className="hidden sm:inline">(Esc)</span>
         </button>
       </div>
@@ -156,38 +157,38 @@ export default function SpeedReader({
             aria-label={t("Metindeki yer")}
             className="w-full accent-[var(--caramel)]"
           />
-          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <div className="flex flex-col items-center gap-3 text-sm sm:flex-row sm:justify-between">
             <span className="tabular-nums text-muted">
               {index + 1} / {words.length} · {t("kalan")} {minutes(last - index, wpm, t)}
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <button
                 onClick={() => jump(-10)}
                 aria-label={t("10 kelime geri")}
-                className="inline-flex items-center gap-1 rounded-sm px-2 py-1 text-muted hover:text-foreground"
+                className={`${buttonQuiet} ${buttonSmall} !gap-1 !px-3`}
               >
                 <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> 10
               </button>
               <button
                 onClick={toggle}
                 autoFocus
-                className="min-w-28 rounded-sm bg-accent px-4 py-2 font-medium text-accent-contrast hover:bg-accent-hover"
+                className={`${buttonPrimary} min-w-28`}
               >
                 {playing ? t("Durdur") : finished ? t("Baştan") : index === 0 ? t("Başlat") : t("Devam")}
               </button>
               <button
                 onClick={() => jump(10)}
                 aria-label={t("10 kelime ileri")}
-                className="inline-flex items-center gap-1 rounded-sm px-2 py-1 text-muted hover:text-foreground"
+                className={`${buttonQuiet} ${buttonSmall} !gap-1 !px-3`}
               >
                 10 <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
               </button>
             </div>
-            <div className="flex items-center gap-1" role="group" aria-label={t("Hız")}>
+            <div className="flex items-center gap-1.5" role="group" aria-label={t("Hız")}>
               <button
                 onClick={() => changeSpeed(-25)}
                 aria-label={t("Yavaşlat")}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-border hover:border-border-hover"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border transition-[border-color,transform] duration-150 hover:border-border-hover active:scale-90"
               >
                 <Minus aria-hidden="true" className="h-3.5 w-3.5" />
               </button>
@@ -195,7 +196,7 @@ export default function SpeedReader({
               <button
                 onClick={() => changeSpeed(25)}
                 aria-label={t("Hızlandır")}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-border hover:border-border-hover"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border transition-[border-color,transform] duration-150 hover:border-border-hover active:scale-90"
               >
                 <Plus aria-hidden="true" className="h-3.5 w-3.5" />
               </button>

@@ -7,6 +7,7 @@ import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useT } from "@/lib/i18n";
+import { pillInactive } from "@/lib/ui";
 
 type Web = NonNullable<FunctionReturnType<typeof api.family.web>>;
 
@@ -152,7 +153,7 @@ export default function RelationsGraph({
   return (
     <section>
       {title && <h2 className="border-b border-border pb-2 font-display text-2xl">{title}</h2>}
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="mt-4 flex flex-wrap gap-x-2 gap-y-2">
         {present.map((kind) => {
           const spec = KINDS[kind];
           const off = hidden.has(kind);
@@ -169,7 +170,7 @@ export default function RelationsGraph({
                   return next;
                 })
               }
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs transition-opacity ${off ? "border-border opacity-40" : "border-border"}`}
+              className={`${pillInactive} !h-7 !px-3 !text-xs ${off ? "opacity-40" : ""}`}
             >
               <svg width="18" height="6" aria-hidden="true">
                 <line x1="1" y1="3" x2="17" y2="3" stroke={spec.color} strokeWidth="2" strokeDasharray={spec.dash} />
@@ -179,7 +180,7 @@ export default function RelationsGraph({
           );
         })}
       </div>
-      <div ref={box} className="mt-3 overflow-hidden rounded-2xl border border-border bg-[radial-gradient(circle_at_50%_40%,var(--surface),var(--background))]">
+      <div ref={box} className="mt-4 overflow-hidden rounded-2xl border border-border bg-[radial-gradient(circle_at_50%_40%,var(--surface),var(--background))]">
         <svg width={width} height={height} role="img" aria-label={title ?? t("İlişki ağı")}>
           <defs>
             {Object.entries(KINDS).map(([kind, spec]) => (

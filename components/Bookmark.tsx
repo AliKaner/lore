@@ -10,6 +10,7 @@ import { BOOKMARK_STYLES, DEFAULT_BOOKMARK_STYLE, type BookmarkStyle } from "@/c
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { BOOKMARK_LOOK, useBookmarkStyle } from "@/lib/bookmarkStyle";
 import { useI18n } from "@/lib/i18n";
+import { pillActive, pillInactive } from "@/lib/ui";
 import { anchorAtPoint, locate, surface, textMap } from "@/lib/textAnchor";
 
 // A reader's own bookmark: not a note for anyone else to see, just a marker
@@ -188,16 +189,14 @@ export default function ChapterBookmark({
       : null;
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-2">
+    <span className="inline-flex items-center gap-2.5">
       <button
         type="button"
         onClick={() => (armed ? setArmed(false) : bookmark && spot ? jumpToBookmark() : setArmed(true))}
         title={armed ? t("Vazgeçmek için Esc") : undefined}
-        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm transition-colors ${
-          armed ? "bg-accent text-accent-contrast" : "border border-border text-muted hover:text-foreground"
-        }`}
+        className={armed ? pillActive : pillInactive}
       >
-        <BookmarkIcon aria-hidden="true" className="h-4 w-4" style={{ color: armed ? undefined : look.color }} fill={armed ? "none" : "currentColor"} />
+        <BookmarkIcon aria-hidden="true" className="h-3.5 w-3.5" style={{ color: armed ? undefined : look.color }} fill={armed ? "none" : "currentColor"} />
         {armed ? t("Metinde bir yere tıkla…") : bookmark ? t("Ayracına git") : t("Ayraç koy")}
       </button>
       <span role="radiogroup" aria-label={t("Ayraç türü")} className="inline-flex items-center gap-0.5">
@@ -213,7 +212,7 @@ export default function ChapterBookmark({
               title={t(Option.label)}
               aria-label={t(Option.label)}
               onClick={() => void pick(option)}
-              className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors ${active ? "bg-accent-soft/70 ring-1 ring-border-hover" : "hover:bg-accent-soft/50"}`}
+              className={`flex h-7 w-7 items-center justify-center rounded-full transition-[background-color,transform] active:scale-90 ${active ? "bg-accent-soft/70 ring-1 ring-border-hover" : "hover:bg-accent-soft/50"}`}
             >
               <Option.Icon aria-hidden="true" className="h-4 w-4" style={{ color: Option.color }} fill={active ? "currentColor" : "none"} />
             </button>

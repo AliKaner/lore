@@ -27,7 +27,7 @@ export default function OfflineNotice() {
   if (online && !back) return null;
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed bottom-4 left-4 z-[70] max-w-[min(22rem,calc(100vw-2rem))]">
-      <div className={`menu-pop flex items-start gap-2.5 rounded-xl px-4 py-2.5 text-sm shadow-lg ${online ? "bg-[#1f5a35] text-white" : "bg-ink text-on-ink"}`}>
+      <div className={`menu-pop flex items-start gap-3 rounded-2xl px-4 py-3 text-sm shadow-lg ${online ? "bg-[#1f5a35] text-white" : "bg-ink text-on-ink"}`}>
         <span aria-hidden="true" className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${online ? "bg-[#a6dfb7]" : "animate-pulse bg-caramel"}`} />
         <span>
           {online

@@ -103,7 +103,7 @@ export default function EmptyState({
 }) {
   return (
     <section
-      className={`relative mx-auto flex flex-col items-center overflow-hidden text-center ${
+      className={`relative mx-auto flex animate-[item-in_0.45s_cubic-bezier(0.22,1,0.36,1)_backwards] flex-col items-center overflow-hidden text-center ${
         compact
           ? "max-w-md py-10"
           : "my-[clamp(1.5rem,calc((100vh-560px-10rem)/2),14rem)] min-h-[min(62vh,560px)] max-w-xl justify-center rounded-2xl border border-border bg-surface px-6 py-14 shadow-[0_1px_0_rgba(15,25,57,0.03),0_24px_60px_-32px_rgba(15,25,57,0.25)] sm:px-14"
@@ -136,7 +136,7 @@ export default function EmptyState({
       )}
       {actions && (
         <div
-          className="anim-rise mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3"
+          className="anim-rise mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-3"
           style={delay(0.24)}
         >
           {actions}

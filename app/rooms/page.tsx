@@ -9,6 +9,7 @@ import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
+import { buttonPrimary, buttonSecondary, buttonSmall, inputBase } from "@/lib/ui";
 
 const DESK_SIZE = 120;
 const SEAT_SIZE = 34;
@@ -90,7 +91,7 @@ function RoomCard({
   }
 
   return (
-    <li className={`flex flex-col items-center gap-3 rounded-2xl border p-5 text-center ${
+    <li className={`flex flex-col items-center gap-3 rounded-2xl border p-5 text-center lift ${
       empty
         ? "border-dashed border-border-hover"
         : "border-border bg-surface shadow-[0_20px_40px_-28px_rgba(15,25,57,0.4)]"
@@ -117,17 +118,17 @@ function RoomCard({
           placeholder={t("Şifre")}
           aria-label={t("Şifre")}
           maxLength={40}
-          className="h-9 w-full rounded-full border border-border bg-background px-3 text-center text-sm outline-none focus:border-accent"
+          className={`${inputBase} !h-9 !py-0 bg-background text-center`}
         />
       )}
       <button
         type="button"
         disabled={busy || (!empty && full && !alreadyIn)}
         onClick={handleClick}
-        className={`w-full rounded-full py-2 text-sm font-medium disabled:opacity-50 ${
+        className={`w-full ${
           empty
-            ? "border border-dashed border-border-hover text-muted hover:border-accent hover:text-accent"
-            : "bg-accent text-accent-contrast hover:bg-accent-hover"
+            ? "inline-flex h-10 items-center justify-center rounded-xl border border-dashed border-border-hover text-sm font-medium text-muted transition-[background-color,border-color,color,transform] duration-150 hover:border-accent hover:text-accent active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50"
+            : buttonPrimary
         }`}
       >
         {empty ? t("Masayı aç") : alreadyIn ? t("Masandasın") : full ? t("Masa dolu") : t("Katıl")}
@@ -187,8 +188,8 @@ export default function PublicRoomsPage() {
   while (rooms !== undefined && slots.length < MIN_DESKS) slots.push({ roomId: null, hasPassword: false, members: [] });
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-4">
         <div>
           <h1 className="mb-1 font-display text-2xl">{t("Herkese açık odalar")}</h1>
           <p className="text-sm text-muted">
@@ -200,7 +201,7 @@ export default function PublicRoomsPage() {
             type="button"
             disabled={busy}
             onClick={() => void handleRandom()}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm hover:border-accent hover:text-accent disabled:opacity-50"
+            className={`${buttonSecondary} ${buttonSmall}`}
           >
             <Shuffle aria-hidden="true" className="h-3.5 w-3.5" />
             {t("Rastgele bir masaya otur")}
@@ -213,7 +214,7 @@ export default function PublicRoomsPage() {
       ) : rooms === undefined ? (
         <Loading label={t("Odalar yükleniyor…")} />
       ) : (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3" data-stagger>
           {slots.map((room, i) => (
             <RoomCard
               key={room.roomId ?? `empty-${i}`}

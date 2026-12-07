@@ -41,22 +41,22 @@ export default function WorldPicker({ bookId }: { bookId: Id<"books"> }) {
   }
 
   return (
-    <section className="mt-3 rounded-xl border border-border/70 bg-background/40 px-3 py-2.5">
-      <div className="flex flex-wrap items-center gap-2">
+    <section className="mt-3 rounded-2xl border border-border/70 bg-background/40 px-3.5 py-3">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
         <span className="text-xs font-medium text-muted">{t("Bağlı dünyalar")}</span>
         {linked?.map((world) => (
-          <span key={world._id} className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-xs text-foreground">
+          <span key={world._id} className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-xs text-foreground">
             <Link href={`/worlds/${world._id}`} className="hover:text-accent">{world.title}</Link>
             <button type="button" onClick={() => void remove(world._id)} aria-label={t("{title} dünyasından çıkar", { title: world.title })} className="text-muted hover:text-foreground">×</button>
           </span>
         ))}
         {available.length > 0 && (
-          <select value="" onChange={(event) => { if (event.target.value) void add(event.target.value as Id<"worlds">); }} aria-label={t("Dünyaya bağla")} className="h-7 rounded-full border border-dashed border-border-hover bg-transparent px-2 text-xs text-muted outline-none hover:text-foreground">
+          <select value="" onChange={(event) => { if (event.target.value) void add(event.target.value as Id<"worlds">); }} aria-label={t("Dünyaya bağla")} className="h-7 rounded-full border border-dashed border-border-hover bg-transparent px-2 text-xs text-muted outline-none transition-colors hover:text-foreground">
             <option value="">{t("+ Dünya ekle")}</option>
             {available.map((world) => <option key={world._id} value={world._id}>{pathLabel(world._id)}</option>)}
           </select>
         )}
-        <Link href="/worlds" className="text-xs text-accent hover:underline">{t("Dünyaları yönet")}</Link>
+        <Link href="/worlds" className="link-draw text-xs text-accent">{t("Dünyaları yönet")}</Link>
       </div>
       {linked?.length === 0 && available.length === 0 && <p className="mt-1 text-xs text-muted">{t("Henüz dünya yok. Önce bir dünya oluştur.")}</p>}
     </section>

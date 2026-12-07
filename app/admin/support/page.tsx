@@ -9,6 +9,7 @@ import NotFoundState from "@/components/NotFoundState";
 import PlusBadge from "@/components/PlusBadge";
 import { Busy, ListSkeleton } from "@/components/Skeleton";
 import { useI18n } from "@/lib/i18n";
+import { pillActive, pillInactive, row } from "@/lib/ui";
 import { timeAgo, useNow } from "@/lib/useNow";
 
 export default function AdminSupportPage() {
@@ -38,7 +39,7 @@ export default function AdminSupportPage() {
         {inbox.unreadTotal > 0 ? t("{count} okunmamış mesaj", { count: inbox.unreadTotal }) : t("Okunmamış mesaj yok.")}
       </p>
 
-      <div className="mt-6 flex gap-2" role="tablist">
+      <div className={`${row} mt-8`} role="tablist">
         {(["open", "closed"] as const).map((value) => (
           <button
             key={value}
@@ -46,7 +47,7 @@ export default function AdminSupportPage() {
             role="tab"
             aria-selected={status === value}
             onClick={() => setStatus(value)}
-            className={`rounded-full border px-3 py-1 text-sm ${status === value ? "border-accent bg-accent-soft/60" : "border-border text-muted hover:text-foreground"}`}
+            className={status === value ? pillActive : `${pillInactive} text-muted hover:text-foreground`}
           >
             {value === "open" ? t("Açık konuşmalar") : t("Kapatılanlar")}
           </button>
@@ -58,12 +59,12 @@ export default function AdminSupportPage() {
           <p>{t("Yeni mesajlar geldiğinde burada görünür.")}</p>
         </EmptyState>
       ) : (
-        <ul className="mt-6 flex flex-col gap-3">
+        <ul className="mt-6 flex flex-col gap-3" data-stagger>
           {inbox.threads.map((thread) => (
             <li key={thread.threadId}>
               <Link
                 href={`/admin/support/${thread.threadId}`}
-                className={`flex items-start justify-between gap-4 rounded-2xl border p-4 transition-colors hover:border-accent ${
+                className={`lift flex items-start justify-between gap-4 rounded-2xl border p-4 hover:border-accent ${
                   thread.hasPlus ? "border-caramel/60 bg-caramel/5" : "border-border bg-surface"
                 }`}
               >

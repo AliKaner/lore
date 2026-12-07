@@ -13,6 +13,7 @@ import NotFoundState from "@/components/NotFoundState";
 import { chaptersIn } from "@/lib/exportFormats";
 import { useWritingKinds } from "@/lib/localized";
 import { useT } from "@/lib/i18n";
+import { buttonPrimary, buttonSmall } from "@/lib/ui";
 import { editorialFont, useEditorialSettings } from "@/lib/editorial";
 import { usePaperChoice } from "@/lib/paper";
 
@@ -40,14 +41,14 @@ export default function PrintPage({ params }: { params: Promise<{ bookId: Id<"bo
 
   if (data === undefined) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="mx-auto max-w-2xl px-4 pb-16 pt-10">
         <Loading />
       </main>
     );
   }
   if (data === null) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="mx-auto max-w-2xl px-4 pb-16 pt-10">
         <NotFoundState />
       </main>
     );
@@ -70,7 +71,7 @@ export default function PrintPage({ params }: { params: Promise<{ bookId: Id<"bo
     <div className="print-book bg-background print:bg-white" style={printStyle}>
       {pageStyle && <style>{pageStyle}</style>}
       <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-surface/90 px-4 py-3 backdrop-blur print:hidden sm:px-6">
-        <Link href={`/book/${bookId}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
+        <Link href={`/book/${bookId}`} className="link-draw inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground">
           <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Yazıya dön")}
         </Link>
         <p className="hidden text-sm text-muted sm:block">
@@ -79,7 +80,7 @@ export default function PrintPage({ params }: { params: Promise<{ bookId: Id<"bo
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex h-9 items-center rounded-full bg-accent px-4 text-sm font-medium text-accent-contrast hover:bg-accent-hover"
+          className={`${buttonPrimary} ${buttonSmall}`}
         >
           {t("PDF olarak kaydet")}
         </button>

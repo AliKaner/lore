@@ -12,6 +12,7 @@ import {
 } from "@/lib/writingLook";
 import { useI18n } from "@/lib/i18n";
 import { usePopupPosition } from "@/lib/popupPosition";
+import { buttonSecondary, iconButton } from "@/lib/ui";
 
 const label = "px-1 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted";
 
@@ -28,7 +29,7 @@ function Segmented<T extends string>({
 }) {
   const { t } = useI18n();
   return (
-    <div role="radiogroup" aria-label={name} className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-accent-soft/50 p-1">
+    <div role="radiogroup" aria-label={name} className="grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-accent-soft/50 p-1">
       {options.map((option) => (
         <button
           key={option.id}
@@ -36,7 +37,7 @@ function Segmented<T extends string>({
           role="radio"
           aria-checked={value === option.id}
           onClick={() => onChange(option.id)}
-          className={`rounded-lg px-2 py-1.5 text-sm transition-colors ${
+          className={`h-8 min-w-0 truncate whitespace-nowrap rounded-full px-2.5 text-sm transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] ${
             value === option.id ? "bg-surface font-medium text-foreground shadow-sm" : "text-muted hover:text-foreground"
           }`}
         >
@@ -88,9 +89,7 @@ export default function WritingLookMenu({
         aria-expanded={open}
         title={t("Yazı görünümü")}
         onClick={() => setOpen((o) => !o)}
-        className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
-          open || changed ? "bg-accent-soft/70 text-foreground" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
-        }`}
+        className={`${iconButton} relative ${open || changed ? "!bg-accent-soft/70 !text-foreground" : ""}`}
       >
         <Type aria-hidden="true" className="h-4 w-4" />
         <span className="sr-only">{t("Yazı görünümü")}</span>
@@ -113,7 +112,7 @@ export default function WritingLookMenu({
             value={look.font}
             onChange={(event) => onChange({ font: event.target.value as WritingLook["font"] })}
             aria-label={t("Yazı tipi")}
-            className="mb-3 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-accent"
+            className="mb-4 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent"
           >
             {LOOK_FONTS.map((font) => (
               <option key={font.id} value={font.id}>
@@ -122,7 +121,7 @@ export default function WritingLookMenu({
             ))}
           </select>
 
-          <label className="mb-3 block">
+          <label className="mb-4 block">
             <span className="flex items-baseline justify-between">
               <span className={label}>{t("Yazı boyutu")}</span>
               <span className="text-xs tabular-nums text-muted">{num(look.size)} px</span>
@@ -140,17 +139,17 @@ export default function WritingLookMenu({
           </label>
 
           <p className={label}>{t("Satır aralığı")}</p>
-          <div className="mb-3">
+          <div className="mb-4">
             <Segmented name={t("Satır aralığı")} value={look.leading} options={LOOK_LEADINGS} onChange={(leading) => onChange({ leading })} />
           </div>
 
           <p className={label}>{t("Sütun genişliği")}</p>
-          <div className="mb-3">
+          <div className="mb-4">
             <Segmented name={t("Sütun genişliği")} value={look.width} options={LOOK_WIDTHS} onChange={(width) => onChange({ width })} />
           </div>
 
           <p className={label}>{t("Paragraf")}</p>
-          <div className="mb-3">
+          <div className="mb-4">
             <Segmented
               name={t("Paragraf")}
               value={look.paragraph}
@@ -163,7 +162,7 @@ export default function WritingLookMenu({
           </div>
 
           <p className={label}>{t("Hizalama")}</p>
-          <div className="mb-3">
+          <div className="mb-5">
             <Segmented
               name={t("Hizalama")}
               value={look.align}
@@ -179,7 +178,7 @@ export default function WritingLookMenu({
             type="button"
             disabled={!changed}
             onClick={onReset}
-            className="w-full rounded-lg border border-border px-3 py-2 text-sm text-muted transition-colors hover:border-border-hover hover:text-foreground disabled:opacity-40"
+            className={`${buttonSecondary} w-full !text-muted hover:!text-foreground`}
           >
             {t("Varsayılana dön")}
           </button>

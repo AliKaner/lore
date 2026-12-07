@@ -35,9 +35,9 @@ export default function ModerationPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-2xl font-semibold mb-2">{t("Moderasyon")}</h1>
-      <p className="text-muted text-sm mb-6">
+    <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
+      <h1 className="font-display text-4xl tracking-tight">{t("Moderasyon")}</h1>
+      <p className="mb-8 mt-2 text-sm text-muted">
         {t("Kitaplarındaki bölümler veya kitapların hakkında yapılan bildirimler.")}
       </p>
 
@@ -50,20 +50,20 @@ export default function ModerationPage() {
       ) : reports.length === 0 ? (
         <p className="text-muted text-sm">{t("Açık bildirim yok.")}</p>
       ) : (
-        <ul className={cardList}>
+        <ul className={cardList} data-stagger>
           {reports.map((report) => (
             <li key={report._id} className={card}>
               <p className="text-sm text-muted mb-1">
                 {report.targetType === "book" ? t("Kitap bildirimi") : t("Bölüm bildirimi")}
               </p>
               <p className="text-sm mb-3">{report.reason}</p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 {report.targetType === "chapter" && (
                   <button
                     onClick={() =>
                       void handleHideBranch(report.targetId as Id<"chapters">)
                     }
-                    className={buttonSecondary}
+                    className={`${buttonSecondary} !h-9 !px-4`}
                   >
                     {t("Dalı gizle")}
                   </button>

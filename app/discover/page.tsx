@@ -10,7 +10,7 @@ import type { Doc } from "@/convex/_generated/dataModel";
 import type { WritingKind } from "@/convex/writingKinds";
 import BookCover from "@/components/BookCover";
 import Loading from "@/components/Loading";
-import { buttonLink, cardHover, cardList } from "@/lib/ui";
+import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, cardHover, cardList, pillActive, pillInactive, rowScroll, rowWrap } from "@/lib/ui";
 import { KIND_ORDER } from "@/lib/writingKinds";
 import { useKindConfig, useWritingKinds } from "@/lib/localized";
 import { useT } from "@/lib/i18n";
@@ -24,9 +24,9 @@ function TagSearch({ value, onChange }: { value: string; onChange: (next: string
         event.preventDefault();
         onChange(draft.trim());
       }}
-      className="mb-4 flex items-center gap-2"
+      className="mb-5 flex items-center gap-2.5"
     >
-      <div className="flex h-10 flex-1 items-center gap-2 rounded-full border border-border bg-surface px-4 sm:max-w-xs">
+      <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-border bg-surface px-3.5 transition-colors focus-within:border-accent hover:border-border-hover sm:max-w-xs">
         <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" />
         <input
           value={draft}
@@ -49,7 +49,7 @@ function TagSearch({ value, onChange }: { value: string; onChange: (next: string
           </button>
         )}
       </div>
-      <button type="submit" className={`${buttonLink} shrink-0`}>
+      <button type="submit" className={`${buttonQuiet} ${buttonSmall}`}>
         {t("Ara")}
       </button>
     </form>
@@ -61,7 +61,7 @@ function PopularTags({ active, onPick }: { active: string; onPick: (tag: string)
   const tags = useQuery(api.bookTags.popularTags, {});
   if (!tags || tags.length === 0) return null;
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-1.5">
+    <div className={`${rowWrap} mb-5`}>
       <span className="text-xs text-muted">{t("Popüler etiketler:")}</span>
       {tags.map(({ tag, count }) => (
         <button
@@ -69,11 +69,7 @@ function PopularTags({ active, onPick }: { active: string; onPick: (tag: string)
           type="button"
           aria-pressed={active === tag}
           onClick={() => onPick(active === tag ? "" : tag)}
-          className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
-            active === tag
-              ? "border-accent bg-accent text-accent-contrast"
-              : "border-border text-muted hover:border-border-hover hover:text-foreground"
-          }`}
+          className={`${active === tag ? pillActive : pillInactive} !h-7 !px-3 !text-xs`}
         >
           {tag} <span className="tabular-nums opacity-70">{count}</span>
         </button>
@@ -96,7 +92,7 @@ function KindFilter({
     ...KIND_ORDER.map((kind) => ({ kind, label: kinds[kind].label })),
   ];
   return (
-    <div role="group" aria-label={t("Türe göre filtrele")} className="mb-6 flex flex-wrap gap-2">
+    <div role="group" aria-label={t("Türe göre filtrele")} className={`${rowScroll} mb-8`}>
       {options.map((option) => {
         const active = option.kind === value;
         return (
@@ -104,11 +100,7 @@ function KindFilter({
             key={option.label}
             aria-pressed={active}
             onClick={() => onChange(option.kind)}
-            className={`rounded-full border px-3 py-1 text-sm transition-colors ${
-              active
-                ? "border-accent bg-accent text-accent-contrast"
-                : "border-border text-foreground hover:border-border-hover"
-            }`}
+            className={active ? pillActive : pillInactive}
           >
             {option.label}
           </button>
@@ -164,7 +156,7 @@ export default function Home() {
   if (community === undefined) return <PageLoading variant="shelf" />;
   if (!community.open) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-16">
+      <main className="mx-auto max-w-xl px-4 py-16 sm:px-6">
         <h1 className="text-3xl font-semibold">{t("Keşfet yakında açılıyor")}</h1>
         <p className="mt-3 text-muted">
           {t("Keşfet, beğeniler, yorumlar ve okur dalları Booktions'ta {n} yazı olduğunda açılacak. O zamana kadar bir yazı yalnızca yazarının paylaştığı bağlantıyla okunur.", { n: community.threshold })}
@@ -172,7 +164,7 @@ export default function Home() {
         <p className="mt-2 text-sm text-muted">
           {t("Şu an {count}/{total}.", { count: community.bookCount, total: community.threshold })}
         </p>
-        <Link href="/new" className="mt-6 inline-block underline">
+        <Link href="/new" className={`${buttonPrimary} mt-6`}>
           {t("Sen de bir yazı başlat")}
         </Link>
       </main>
@@ -180,18 +172,18 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-semibold mb-1">{t("Keşfet")}</h1>
-      <p className="text-muted mb-6 text-sm">
+    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+      <h1 className="mb-2 text-2xl font-semibold">{t("Keşfet")}</h1>
+      <p className="mb-8 text-sm text-muted">
         {t("Herkese açık kitaplar, öyküler, şiirler, köşe yazıları ve röportajlar. Oku, beğen, yorum yap — kurmacada istediğin yerden kendi dalını yaz.")}
       </p>
       <TagSearch key={tag} value={tag} onChange={setTag} />
       <PopularTags active={tag} onPick={setTag} />
       <KindFilter value={kind} onChange={setKind} />
       <Unauthenticated>
-        <p className="text-muted mb-6 text-sm">
+        <p className="mb-8 text-sm text-muted">
           {t("Okumak için hesaba gerek yok.")}{" "}
-          <Link href="/sign-in" className="underline">
+          <Link href="/sign-in" className="link-draw">
             {t("Giriş yap")}
           </Link>{" "}
           {t("— beğenmek, yorum yapmak veya kendi hikayeni yazmak istediğinde gerekecek.")}
@@ -204,7 +196,7 @@ export default function Home() {
         ) : tagResults.length === 0 ? (
           <p className="text-muted">{t("“{tag}” etiketiyle bir kitap bulunamadı.", { tag })}</p>
         ) : (
-          <ul className={cardList}>
+          <ul data-stagger className={cardList}>
             {tagResults.map((book) => (
               <BookCard key={book._id} book={book} />
             ))}
@@ -213,15 +205,15 @@ export default function Home() {
       ) : status === "LoadingFirstPage" ? (
         <Loading label={t("Kitaplar yükleniyor…")} />
       ) : results.length === 0 ? (
-        <p className="text-muted">
+        <p className="menu-pop text-muted">
           {t("Burada henüz bir şey yok.")}{" "}
-          <Link href="/new" className="underline">
+          <Link href="/new" className="link-draw">
             {t("İlkini sen yaz")}
           </Link>
           .
         </p>
       ) : (
-        <ul className={cardList}>
+        <ul data-stagger className={cardList}>
           {results.map((book) => (
             <BookCard key={book._id} book={book} />
           ))}
@@ -229,7 +221,7 @@ export default function Home() {
       )}
 
       {!tag && status === "CanLoadMore" && (
-        <button onClick={() => loadMore(20)} className={`${buttonLink} mt-6`}>
+        <button onClick={() => loadMore(20)} className={`${buttonSecondary} mt-8`}>
           {t("Daha fazla göster")}
         </button>
       )}

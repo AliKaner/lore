@@ -6,6 +6,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
+import { buttonPrimary, buttonQuiet, buttonSmall, iconButton, inputBase } from "@/lib/ui";
 import { anchorForRange, lineRangeAtY, locate, surface, textMap } from "@/lib/textAnchor";
 import { Bookmark as BookmarkIcon, StickyNote, Underline as UnderlineIcon, X } from "lucide-react";
 import { BOOKMARK_LOOK, useBookmarkStyle } from "@/lib/bookmarkStyle";
@@ -184,7 +185,7 @@ export default function ReaderTools({
             showToast(t("Ayraç buraya kondu."), "success");
           })}
           title={t("Buraya ayraç koy")}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted shadow-sm hover:border-accent hover:text-accent"
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted shadow-sm transition-[border-color,color,transform] duration-150 hover:scale-110 hover:border-accent hover:text-accent active:scale-95"
         >
           <BookmarkIcon aria-hidden="true" className="h-4 w-4" style={{ color: BOOKMARK_LOOK[chosenStyle].color }} />
         </button>
@@ -196,7 +197,7 @@ export default function ReaderTools({
             )
           }
           title={t("Bu satırın altını çiz")}
-          className={`flex h-8 w-8 items-center justify-center rounded-full border shadow-sm ${
+          className={`flex h-8 w-8 items-center justify-center rounded-full border shadow-sm transition-[border-color,color,transform] duration-150 hover:scale-110 active:scale-95 ${
             existingQuote ? "border-sapphire bg-sapphire-soft text-sapphire" : "border-border bg-surface text-muted hover:border-accent hover:text-accent"
           }`}
         >
@@ -206,25 +207,25 @@ export default function ReaderTools({
           type="button"
           onClick={() => setComposer(true)}
           title={t("Postit bırak")}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted shadow-sm hover:border-accent hover:text-accent"
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted shadow-sm transition-[border-color,color,transform] duration-150 hover:scale-110 hover:border-accent hover:text-accent active:scale-95"
         >
           <StickyNote aria-hidden="true" className="h-4 w-4" />
         </button>
       </div>
       {composer && (
         <div
-          className="menu-pop fixed z-30 w-64 rounded-xl border border-border bg-surface p-3 shadow-[0_20px_50px_-24px_rgba(15,25,57,0.6)]"
+          className="menu-pop fixed z-30 w-64 rounded-2xl border border-border bg-surface p-4 shadow-[0_20px_50px_-24px_rgba(15,25,57,0.6)]"
           style={{ top: composerTop, left: composerLeft }}
         >
           <div className="flex items-start justify-between gap-2">
             <p className="line-clamp-2 flex-1 border-l-2 pl-2 text-xs italic text-muted" style={{ borderColor: COLORS.find((c) => c.id === color)!.border }}>
               {line.anchor.quote}
             </p>
-            <button type="button" onClick={() => setComposer(false)} className="shrink-0 text-muted hover:text-foreground">
+            <button type="button" onClick={() => setComposer(false)} aria-label={t("Kapat")} className={`${iconButton} -mr-2 -mt-2 !h-8 !w-8`}>
               <X aria-hidden="true" className="h-3.5 w-3.5" />
             </button>
           </div>
-          <div className="mt-2 flex gap-1.5">
+          <div className="mt-3 flex gap-2">
             {COLORS.map((c) => (
               <button
                 key={c.id}
@@ -232,7 +233,7 @@ export default function ReaderTools({
                 aria-label={c.id}
                 aria-pressed={color === c.id}
                 onClick={() => setColor(c.id)}
-                className={`h-6 w-6 rounded-full ${c.dot} ${color === c.id ? "ring-2 ring-offset-2 ring-offset-surface ring-foreground/60" : ""}`}
+                className={`h-6 w-6 rounded-full transition-transform duration-150 hover:scale-110 active:scale-90 ${c.dot} ${color === c.id ? "ring-2 ring-offset-2 ring-offset-surface ring-foreground/60" : ""}`}
               />
             ))}
           </div>
@@ -242,24 +243,24 @@ export default function ReaderTools({
             onChange={(event) => setName(event.target.value)}
             placeholder={t("Ad ver (ör. güzel replik)")}
             aria-label={t("Postitin adı")}
-            className="mt-2 w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm outline-none focus:border-accent"
+            className={`${inputBase} mt-3 !py-1.5`}
           />
           <textarea
             value={body}
             onChange={(event) => setBody(event.target.value)}
             placeholder={t("İstersen birkaç kelime ekle…")}
             rows={2}
-            className="mt-1.5 w-full resize-none rounded-md border border-border bg-background px-2.5 py-1.5 text-sm outline-none focus:border-accent"
+            className={`${inputBase} mt-2 resize-none !py-1.5`}
           />
-          <div className="mt-2 flex justify-end gap-2">
-            <button type="button" onClick={() => setComposer(false)} className="px-2 text-sm text-muted hover:text-foreground">
+          <div className="mt-3 flex items-center justify-end gap-2">
+            <button type="button" onClick={() => setComposer(false)} className={`${buttonQuiet} ${buttonSmall}`}>
               {t("Vazgeç")}
             </button>
             <button
               type="button"
               disabled={busy || !name.trim()}
               onClick={() => void savePostit()}
-              className="rounded-full bg-accent px-3 py-1 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-45"
+              className={`${buttonPrimary} ${buttonSmall}`}
             >
               {t("Postiti bırak")}
             </button>

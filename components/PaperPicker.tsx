@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { PAPERS, type Paper, type PaperId } from "@/lib/paper";
 import { usePopupPosition } from "@/lib/popupPosition";
 import { useT } from "@/lib/i18n";
+import { iconButton } from "@/lib/ui";
 
 // A little sheet in the paper's proportions.
 function SheetIcon({ paper, active }: { paper: Paper | null; active?: boolean }) {
@@ -69,9 +70,7 @@ export default function PaperPicker({
         aria-expanded={open}
         title={t("Sayfa görünümü")}
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm transition-colors ${
-          open || paper ? "bg-accent-soft/70 text-foreground" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
-        }`}
+        className={`${iconButton} !w-auto gap-1.5 px-2.5 ${open || paper ? "!bg-accent-soft/70 !text-foreground" : ""}`}
       >
         <SheetIcon paper={paper} />
         {paper && <span className="hidden text-xs tabular-nums text-muted xl:inline">{t("{n} sayfa", { n: pages })}</span>}
@@ -90,7 +89,7 @@ export default function PaperPicker({
             role="menuitemradio"
             aria-checked={paper === null}
             onClick={() => choose(null)}
-            className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm ${
+            className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left text-sm transition-colors ${
               paper === null ? "bg-accent-soft/70 font-medium" : "hover:bg-accent-soft/40"
             }`}
           >
@@ -98,7 +97,7 @@ export default function PaperPicker({
             <span className="flex-1">{t("Serbest")}</span>
             <span className="text-xs text-muted">{t("ekran genişliği")}</span>
           </button>
-          <div className="my-1 h-px bg-border" />
+          <div className="my-1.5 h-px bg-border" />
           {PAPERS.map((option) => (
             <button
               key={option.id}
@@ -106,7 +105,7 @@ export default function PaperPicker({
               role="menuitemradio"
               aria-checked={paper?.id === option.id}
               onClick={() => choose(option.id)}
-              className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm ${
+              className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left text-sm transition-colors ${
                 paper?.id === option.id ? "bg-accent-soft/70" : "hover:bg-accent-soft/40"
               }`}
             >

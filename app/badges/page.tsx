@@ -25,7 +25,7 @@ export default function BadgesPage() {
       <h1 className="mt-2 font-display text-5xl tracking-tight">{t("Rozetlerin")}</h1>
       <p className="mt-3 max-w-xl text-muted">{t("Yazdıkça, okundukça ve evrenini kurdukça kazanırsın. Kazandıkların profilinde görünür.")}</p>
       {/* The shelf takes the width; the month's challenge sits beside it (above it on a narrow screen). */}
-      <div className="mt-10 grid gap-x-10 gap-y-2 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+      <div className="mt-10 grid gap-x-10 gap-y-6 sm:mt-12 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
         <div className="min-w-0">
           <BadgeShelf userId={me._id} />
         </div>

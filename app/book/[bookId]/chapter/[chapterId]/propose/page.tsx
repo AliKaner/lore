@@ -11,6 +11,7 @@ import { ChapterEditor } from "@/components/Editor";
 import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { errorText } from "@/components/entity/shared";
+import { buttonPrimary, inputBase } from "@/lib/ui";
 import { useWritingModes } from "@/lib/writingModes";
 import { useI18n } from "@/lib/i18n";
 
@@ -42,11 +43,11 @@ export default function ProposePage({
   const changed = (content ?? chapter.content) !== chapter.content || (title ?? chapter.title) !== chapter.title;
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <Link href={back} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
+    <main className="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+      <Link href={back} className="link-draw inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Bölüme dön")}
       </Link>
-      <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-caramel">{t("Değişiklik önerisi")}</p>
+      <p className="mt-8 text-[11px] font-semibold uppercase tracking-[0.16em] text-caramel">{t("Değişiklik önerisi")}</p>
       <p className="mt-1 max-w-xl text-sm text-muted">
         {t("Metni istediğin gibi düzenle. Bölümün yazarı farkı kelime kelime görür; birleştirirse bölüm senin halin olur.")}
       </p>
@@ -70,9 +71,9 @@ export default function ProposePage({
           placeholder={t("Yazara bir not: neyi neden değiştirdin?")}
           rows={2}
           maxLength={1000}
-          className="w-full resize-none rounded-xl border border-border bg-surface px-3 py-2 text-[15px] outline-none focus:border-accent"
+          className={`${inputBase} resize-none`}
         />
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
           <button
             type="button"
             disabled={!changed || busy}
@@ -87,7 +88,7 @@ export default function ProposePage({
                 setBusy(false);
               }
             }}
-            className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-45"
+            className={buttonPrimary}
           >
             {busy ? t("Gönderiliyor…") : t("Öneriyi gönder")}
           </button>

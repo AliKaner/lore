@@ -8,6 +8,7 @@ import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import { AVERAGE_WPM, readingTime } from "@/lib/readingTime";
 import { useI18n } from "@/lib/i18n";
+import { buttonSecondary, buttonSmall, groupGap } from "@/lib/ui";
 import { timeAgo, useNow } from "@/lib/useNow";
 
 // New chapters by the writers I follow, newest first, with who I follow
@@ -20,7 +21,7 @@ export default function FollowingPage() {
 
   if (feed === undefined) {
     return (
-      <main className="mx-auto max-w-7xl px-4 py-10">
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-10">
         <Loading />
       </main>
     );
@@ -35,21 +36,21 @@ export default function FollowingPage() {
         {t("Takip ettiğin yazarların açık yazılarındaki yeni bölümler. Yeni bir bölüm çıkınca ayrıca bildirim de gelir.")}
       </p>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <div className={`${groupGap} grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start`}>
         <section>
           {feed.items.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-border px-6 py-14 text-center text-muted">
+            <div className="menu-pop rounded-2xl border border-dashed border-border px-6 py-14 text-center text-muted">
               {feed.following === 0
                 ? t("Henüz kimseyi takip etmiyorsun. Sevdiğin bir yazarın profilinde “Takip et”e bas.")
                 : t("Takip ettiğin yazarlar henüz açık bir yazıda bölüm yayınlamadı.")}
               <div className="mt-4">
-                <Link href="/books" className="text-accent hover:underline">
+                <Link href="/books" className="link-draw text-accent">
                   {t("Kitaplara göz at")}
                 </Link>
               </div>
             </div>
           ) : (
-            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+            <ul data-stagger className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
               {feed.items.map((item) => (
                 <li key={item._id} className="flex gap-4 px-4 py-4 sm:px-5">
                   <Link href={`/book/${item.bookId}`} className="w-14 shrink-0">
@@ -72,7 +73,7 @@ export default function FollowingPage() {
                   </div>
                   <Link
                     href={`/book/${item.bookId}/chapter/${item._id}`}
-                    className="hidden h-9 shrink-0 items-center self-center rounded-full border border-border px-4 text-sm hover:border-accent hover:text-accent sm:inline-flex"
+                    className={`${buttonSecondary} ${buttonSmall} hidden self-center sm:inline-flex`}
                   >
                     {t("Oku")}
                   </Link>
@@ -90,7 +91,7 @@ export default function FollowingPage() {
             <ul className="flex flex-col gap-1">
               {people.map((person) => (
                 <li key={person._id}>
-                  <Link href={`/profile/${person._id}`} className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-accent-soft/40">
+                  <Link href={`/profile/${person._id}`} className="flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-accent-soft/40">
                     <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-surface font-display text-caramel-strong">
                       {(person.name ?? "?").slice(0, 1).toLocaleUpperCase("tr-TR")}
                     </span>

@@ -8,6 +8,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { intlLocale, useI18n } from "@/lib/i18n";
+import { sectionGap } from "@/lib/ui";
 
 const DAYS = 30;
 
@@ -38,7 +39,7 @@ export default function BookStatsPage({ params }: { params: Promise<{ bookId: st
 
   if (stats === undefined) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-10">
+      <main className="mx-auto max-w-4xl px-4 pb-16 pt-10 sm:px-6">
         <Loading />
       </main>
     );
@@ -70,19 +71,19 @@ export default function BookStatsPage({ params }: { params: Promise<{ bookId: st
   ];
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10 sm:py-14">
-      <Link href={`/book/${bookId}`} className="text-sm text-muted hover:text-foreground">
+    <main className="mx-auto max-w-4xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
+      <Link href={`/book/${bookId}`} className="link-draw text-sm text-muted transition-colors hover:text-foreground">
         ← {stats.bookTitle}
       </Link>
-      <p className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">{t("Yazar araçları")}</p>
-      <h1 className="mt-2 font-display text-5xl tracking-tight">{t("Okur istatistikleri")}</h1>
-      <p className="mt-3 max-w-xl text-sm text-muted">
+      <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">{t("Yazar araçları")}</p>
+      <h1 className="mt-2 font-display text-4xl tracking-tight sm:text-5xl">{t("Okur istatistikleri")}</h1>
+      <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
         {t("Giriş yapmış okurların açtığı bölümler sayılır; senin ve bölümü yazanın kendi ziyaretleri sayılmaz.")}
       </p>
 
-      <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-4">
+      <dl data-stagger className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-4">
         {tiles.map((tile) => (
-          <div key={tile.label} className="bg-surface px-5 py-4">
+          <div key={tile.label} className="bg-surface px-5 py-5">
             <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{tile.label}</dt>
             <dd className="mt-1 font-display text-4xl tabular-nums">{num(tile.value)}</dd>
             <dd className="text-xs text-muted">{tile.hint}</dd>
@@ -91,13 +92,13 @@ export default function BookStatsPage({ params }: { params: Promise<{ bookId: st
       </dl>
 
       {/* Where readers stop along the main line. */}
-      <section className="mt-12">
+      <section className={sectionGap}>
         <h2 className="border-b border-border pb-2 font-display text-2xl">{t("Okurlar bölüm bölüm")}</h2>
         {stats.mainLine.length === 0 ? (
           <p className="mt-4 text-sm text-muted">{t("Henüz yayında bölüm yok.")}</p>
         ) : (
           <>
-            <p className="mt-3 text-sm text-muted">
+            <p className="mt-4 text-sm leading-relaxed text-muted">
               {worstStep
                 ? t("Okurlar en çok {from}. bölümden {to}. bölüme geçerken bırakıyor: %{n} devam etmiyor.", {
                     from: worstStep.index,
@@ -108,19 +109,19 @@ export default function BookStatsPage({ params }: { params: Promise<{ bookId: st
                   ? t("Ana hatta belirgin bir kopuş yok.")
                   : t("Okurlar geldikçe burada nerede bıraktıklarını göreceksin.")}
             </p>
-            <ol className="mt-5 flex flex-col gap-2.5">
+            <ol data-stagger className="mt-6 flex flex-col gap-3">
               {stats.mainLine.map((chapter, i) => {
                 const before = i > 0 ? stats.mainLine[i - 1].readers : null;
                 const drop = before && before > 0 ? (before - chapter.readers) / before : 0;
                 const isWorst = worstStep?.index === i;
                 return (
                   <li key={chapter._id} className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto]">
-                    <Link href={`/book/${bookId}/chapter/${chapter._id}`} className="truncate hover:text-accent" title={chapter.title}>
+                    <Link href={`/book/${bookId}/chapter/${chapter._id}`} className="truncate transition-colors hover:text-accent" title={chapter.title}>
                       <span className="tabular-nums text-muted">{num(i + 1)}.</span> {chapter.title || t("Adsız bölüm")}
                     </Link>
-                    <div className="h-6 overflow-hidden rounded-md bg-background">
+                    <div className="h-6 overflow-hidden rounded-lg bg-background">
                       <div
-                        className={`h-full rounded-md ${isWorst ? "bg-[#c2410c]/80" : "bg-sapphire/75"}`}
+                        className={`h-full rounded-lg ${isWorst ? "bg-[#c2410c]/80" : "bg-sapphire/75"}`}
                         style={{ width: `${Math.max(chapter.readers > 0 ? 2 : 0, (chapter.readers / peak) * 100)}%` }}
                       />
                     </div>
@@ -133,44 +134,44 @@ export default function BookStatsPage({ params }: { params: Promise<{ bookId: st
                 );
               })}
             </ol>
-            <p className="mt-3 text-xs text-muted">{t("Yüzde: ilk bölümü okuyanların kaçı buraya kadar geldi.")}</p>
+            <p className="mt-4 text-xs text-muted">{t("Yüzde: ilk bölümü okuyanların kaçı buraya kadar geldi.")}</p>
           </>
         )}
       </section>
 
       {/* Reads over the last month. */}
-      <section className="mt-12">
+      <section className={sectionGap}>
         <h2 className="flex items-baseline justify-between border-b border-border pb-2 font-display text-2xl">
           {t("Son 30 gün")}
           <span className="font-sans text-sm text-muted">{t("{n} okunma", { n: num(monthReads) })}</span>
         </h2>
-        <div className="mt-5 flex h-32 items-end gap-[3px]" role="img" aria-label={t("Son 30 günde günlük okunma")}>
+        <div className="mt-6 flex h-32 items-end gap-[3px]" role="img" aria-label={t("Son 30 günde günlük okunma")}>
           {daily.map((d) => (
             <div key={d.day.toISOString()} className="group relative flex h-full flex-1 items-end">
               <div
-                className={`w-full rounded-t-sm ${d.count > 0 ? "bg-caramel" : "bg-border"}`}
+                className={`w-full rounded-t-sm transition-opacity duration-150 group-hover:opacity-70 ${d.count > 0 ? "bg-caramel" : "bg-border"}`}
                 style={{ height: d.count > 0 ? `${Math.max(6, (d.count / dayMax) * 100)}%` : "3px" }}
               />
-              <span className="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded bg-ink px-1.5 py-0.5 text-[10px] text-on-ink opacity-0 group-hover:opacity-100">
+              <span className="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink px-2 py-1 text-[10px] text-on-ink opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                 {fmtDay(d.day)} · {num(d.count)}
               </span>
             </div>
           ))}
         </div>
-        <div className="mt-1.5 flex justify-between text-[11px] text-muted">
+        <div className="mt-2 flex justify-between text-[11px] text-muted">
           <span>{daily[0] && fmtDay(daily[0].day)}</span>
           <span>{t("bugün")}</span>
         </div>
       </section>
 
       {stats.branches.length > 0 && (
-        <section className="mt-12">
+        <section className={sectionGap}>
           <h2 className="border-b border-border pb-2 font-display text-2xl">{t("Dallar")}</h2>
-          <table className="mt-3 w-full text-sm">
+          <table className="mt-4 w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-muted">
-                <th className="py-2 font-normal">{t("Bölüm")}</th>
-                <th className="py-2 font-normal">{t("Yazan")}</th>
+                <th className="py-2.5 font-normal">{t("Bölüm")}</th>
+                <th className="py-2.5 font-normal">{t("Yazan")}</th>
                 <th className="py-2 text-right font-normal">{t("Okur")}</th>
                 <th className="hidden py-2 text-right font-normal sm:table-cell">{t("Beğeni")}</th>
                 <th className="hidden py-2 text-right font-normal sm:table-cell">{t("Yorum")}</th>
@@ -178,16 +179,16 @@ export default function BookStatsPage({ params }: { params: Promise<{ bookId: st
             </thead>
             <tbody className="divide-y divide-border">
               {stats.branches.map((b) => (
-                <tr key={b._id}>
-                  <td className="max-w-[14rem] truncate py-2">
+                <tr key={b._id} className="transition-colors hover:bg-accent-soft/30">
+                  <td className="max-w-[14rem] truncate py-3">
                     <Link href={`/book/${bookId}/chapter/${b._id}`} className="hover:text-accent">
                       {b.title || t("Adsız bölüm")}
                     </Link>
                   </td>
-                  <td className="py-2 text-muted">{b.authorName ? `@${b.authorName}` : "—"}</td>
-                  <td className="py-2 text-right tabular-nums">{num(b.readers)}</td>
-                  <td className="hidden py-2 text-right tabular-nums sm:table-cell">{num(b.likes)}</td>
-                  <td className="hidden py-2 text-right tabular-nums sm:table-cell">{num(b.comments)}</td>
+                  <td className="py-3 text-muted">{b.authorName ? `@${b.authorName}` : "—"}</td>
+                  <td className="py-3 text-right tabular-nums">{num(b.readers)}</td>
+                  <td className="hidden py-3 text-right tabular-nums sm:table-cell">{num(b.likes)}</td>
+                  <td className="hidden py-3 text-right tabular-nums sm:table-cell">{num(b.comments)}</td>
                 </tr>
               ))}
             </tbody>

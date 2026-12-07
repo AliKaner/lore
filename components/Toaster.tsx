@@ -42,12 +42,13 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div className="fixed bottom-4 left-4 z-50 flex flex-col gap-2 px-4 sm:px-0">
+      <div className="pointer-events-none fixed bottom-4 left-4 z-50 flex w-[min(26rem,calc(100vw-2rem))] flex-col gap-2.5">
         {toasts.map((entry) => (
           <div
             key={entry.id}
             role="alert"
-            className={`rounded-lg px-4 py-2.5 text-sm shadow-lg ${
+            style={{ transformOrigin: "0 100%" }}
+            className={`menu-pop pointer-events-auto w-fit max-w-full rounded-2xl px-4 py-3 text-sm shadow-lg ${
               entry.tone === "error" ? "bg-red-600 text-white" : "bg-ink text-on-ink"
             }`}
           >

@@ -31,7 +31,7 @@ function EditorPreview() {
     <div
       role="img"
       aria-label={t("Booktions editörü: karakter ve mekan adları vurgulu, bir yazar notu açık")}
-      className="anim-settle relative w-full max-w-[30rem] rounded-xl border border-border bg-surface shadow-[0_30px_80px_-40px_rgba(15,25,57,0.45)]"
+      className="anim-settle relative w-full max-w-[30rem] rounded-2xl border border-border bg-surface shadow-[0_30px_80px_-40px_rgba(15,25,57,0.45)]"
       style={delay(0.15)}
     >
       <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
@@ -44,11 +44,11 @@ function EditorPreview() {
         </span>
       </div>
       <div className="flex items-center gap-1 border-b border-border px-3 py-1.5 text-xs text-muted">
-        <span className="rounded-sm px-1.5 py-0.5 font-bold text-foreground">{t("K")}</span>
-        <span className="rounded-sm px-1.5 py-0.5 italic text-foreground">{t("İ")}</span>
-        <span className="rounded-sm px-1.5 py-0.5 font-display text-foreground">{t("Başlık")}</span>
+        <span className="rounded-lg px-2 py-0.5 font-bold text-foreground">{t("K")}</span>
+        <span className="rounded-lg px-2 py-0.5 italic text-foreground">{t("İ")}</span>
+        <span className="rounded-lg px-2 py-0.5 font-display text-foreground">{t("Başlık")}</span>
         <span className="mx-1 h-4 w-px bg-border" />
-        <span className="inline-flex items-center gap-1 rounded-sm bg-accent-soft px-1.5 py-0.5 text-accent">
+        <span className="inline-flex items-center gap-1 rounded-lg bg-accent-soft px-2 py-0.5 text-accent">
           <span className="inline-block h-2 w-2 rounded-[2px] bg-caramel/70" /> {t("Not")}
         </span>
         <span className="px-1.5 py-0.5">+ {t("Karakter")}</span>
@@ -69,7 +69,7 @@ function EditorPreview() {
         </p>
 
         <div
-          className="anim-pop absolute -right-6 -top-14 w-52 rounded-lg border border-caramel/60 bg-caramel-soft px-3 py-2.5 text-left shadow-[0_16px_40px_-24px_rgba(15,25,57,0.5)] sm:-right-10"
+          className="anim-pop absolute -right-6 -top-14 w-52 rounded-2xl border border-caramel/60 bg-caramel-soft px-3.5 py-3 text-left shadow-[0_16px_40px_-24px_rgba(15,25,57,0.5)] sm:-right-10"
           style={delay(1.1)}
         >
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
@@ -95,7 +95,7 @@ function SpeedPreview() {
   return (
     <div
       aria-hidden="true"
-      className="anim-pop absolute -bottom-24 -left-8 hidden w-48 rounded-lg border border-border bg-surface px-4 py-3 shadow-[0_16px_40px_-24px_rgba(15,25,57,0.5)] xl:block"
+      className="anim-pop absolute -bottom-24 -left-8 hidden w-48 rounded-2xl border border-border bg-surface px-4 py-3.5 shadow-[0_16px_40px_-24px_rgba(15,25,57,0.5)] xl:block"
       style={delay(1.4)}
     >
       <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">{t("Akış ile oku")}</p>
@@ -129,7 +129,7 @@ const EMAIL_FOCUS: FrameName = "read";
 const PASSWORD_FOCUS: FrameName = "blink";
 
 const field =
-  "mt-2 flex h-12 items-center rounded-md border bg-surface transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-[0_0_0_4px_var(--accent-soft)]";
+  "mt-2 flex h-12 items-center rounded-xl border bg-surface transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-[0_0_0_4px_var(--accent-soft)]";
 
 export default function SignInPage() {
   const { signIn, pending: signingIn } = useSignInWithUsernamePassword(api.auth);
@@ -318,7 +318,7 @@ export default function SignInPage() {
           <Link href="/" className="text-2xl lg:hidden">
             <Wordmark owl="away" />
           </Link>
-          <Link href="/" className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
+          <Link href="/" className="link-draw whitespace-nowrap text-sm text-muted transition-colors hover:text-foreground">
             ← {t("Booktions'ı tanı")}
           </Link>
         </div>
@@ -343,7 +343,7 @@ export default function SignInPage() {
             <div
               role="tablist"
               aria-label={t("Giriş ya da kayıt")}
-              className="anim-rise relative mt-[5.75rem] grid grid-cols-2 rounded-md border border-border bg-surface p-1 text-sm"
+              className="anim-rise relative mt-[5.75rem] grid grid-cols-2 rounded-full border border-border bg-surface p-1 text-sm"
               style={delay(0.15)}
             >
               {/* The owl perches on the tabs' top edge and reacts to the form. */}
@@ -364,7 +364,7 @@ export default function SignInPage() {
                   role="tab"
                   aria-selected={mode === option}
                   onClick={() => switchMode(option)}
-                  className={`h-9 rounded-[5px] font-medium transition-colors ${
+                  className={`h-9 rounded-full font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] ${
                     mode === option ? "bg-accent text-accent-contrast" : "text-muted hover:text-foreground"
                   }`}
                 >
@@ -436,7 +436,7 @@ export default function SignInPage() {
                   type="button"
                   onClick={() => setShowPassword((shown) => !shown)}
                   aria-pressed={showPassword}
-                  className="mr-2 rounded px-2 py-1 text-xs text-muted hover:text-foreground"
+                  className="mr-2 shrink-0 rounded-lg px-2.5 py-1 text-xs text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
                 >
                   {showPassword ? t("Gizle") : t("Göster")}
                 </button>
@@ -455,7 +455,7 @@ export default function SignInPage() {
               <button
                 type="submit"
                 disabled={pending}
-                className="group mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-accent text-[15px] font-medium text-accent-contrast shadow-[0_10px_24px_-14px_rgba(38,66,139,0.9)] transition-colors hover:bg-accent-hover disabled:cursor-wait"
+                className="group mt-6 inline-flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-accent text-[15px] font-medium text-accent-contrast shadow-[0_10px_24px_-14px_rgba(38,66,139,0.9)] transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.98] disabled:cursor-wait"
               >
                 {pending ? (
                   <>
@@ -484,10 +484,10 @@ export default function SignInPage() {
           </div>
         </div>
 
-        <ul className="hidden flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-muted lg:flex">
+        <ul className="mx-auto hidden w-full max-w-[34rem] grid-cols-2 gap-x-8 gap-y-3 pt-4 text-xs text-muted lg:grid">
           {promises.map((line) => (
-            <li key={line} className="inline-flex items-center gap-2">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-caramel" />
+            <li key={line} className="flex items-start gap-2.5 leading-snug">
+              <span aria-hidden="true" className="mt-[0.3rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-caramel" />
               {t(line)}
             </li>
           ))}

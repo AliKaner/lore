@@ -8,6 +8,7 @@ import { api } from "@/convex/_generated/api";
 import BookCover from "@/components/BookCover";
 import { useI18n } from "@/lib/i18n";
 import { AVERAGE_WPM, FLOW_WPM, readingTime } from "@/lib/readingTime";
+import { groupGap, pageShell, pillActive, pillInactive, rowScroll, sectionGap } from "@/lib/ui";
 
 type Category = "all" | "classics" | "book" | "story";
 
@@ -28,17 +29,15 @@ export default function BooksPage() {
       ),
     [books, lang, category],
   );
-  const chip = (active: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm transition-colors ${active ? "bg-foreground text-background" : "border border-border text-muted hover:border-border-hover hover:text-foreground"}`;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <main className={`${pageShell} py-10 sm:py-14`}>
       <h1 className="font-display text-5xl leading-tight sm:text-6xl">{t("Kitaplar")}</h1>
       <p className="mt-3 max-w-2xl text-[17px] text-muted">
         {t("Bölüm bölüm oku; istediğin bölümden kendi dalını aç ve hikâyeyi sen devam ettir.")}
       </p>
 
-      <div className="mt-8 flex flex-wrap items-center gap-2">
+      <div className={`${groupGap} ${rowScroll}`}>
         {(
           [
             ["all", t("Tümü")],
@@ -47,11 +46,11 @@ export default function BooksPage() {
             ["story", t("Öyküler")],
           ] as const
         ).map(([value, label]) => (
-          <button key={value} type="button" aria-pressed={category === value} onClick={() => setCategory(value)} className={chip(category === value)}>
+          <button key={value} type="button" aria-pressed={category === value} onClick={() => setCategory(value)} className={category === value ? pillActive : pillInactive}>
             {label}
           </button>
         ))}
-        <span className="mx-1 hidden h-5 w-px bg-border sm:block" />
+        <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
         {(
           [
             ["all", t("Her dil")],
@@ -59,28 +58,28 @@ export default function BooksPage() {
             ["en", "English"],
           ] as const
         ).map(([value, label]) => (
-          <button key={value} type="button" aria-pressed={lang === value} onClick={() => setLang(value)} className={chip(lang === value)}>
+          <button key={value} type="button" aria-pressed={lang === value} onClick={() => setLang(value)} className={lang === value ? pillActive : pillInactive}>
             {label}
           </button>
         ))}
       </div>
 
       {category === "classics" && (
-        <p className="mt-5 max-w-2xl text-sm text-muted">
+        <p className="mt-4 max-w-2xl text-sm text-muted">
           {t("Telif süresi dolmuş, herkesin olan kitaplar. Kaynakları ve lisansları her kitabın sayfasında.")}
         </p>
       )}
 
       {books === undefined ? (
-        <div className="mt-10">
+        <div className={sectionGap}>
           <Busy label={t("Yükleniyor…")}>
             <ShelfSkeleton />
           </Busy>
         </div>
       ) : shown.length === 0 ? (
-        <p className="mt-10 text-muted">{t("Bu rafta henüz kitap yok.")}</p>
+        <p className={`${sectionGap} menu-pop text-muted`}>{t("Bu rafta henüz kitap yok.")}</p>
       ) : (
-        <ul className="mt-10 grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-4">
+        <ul data-stagger className={`${groupGap} grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-4`}>
           {shown.map((book) => (
             <li key={book._id} className="group">
               <Link href={`/book/${book._id}`} className="block">

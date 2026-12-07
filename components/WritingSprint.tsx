@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Timer } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { usePopupPosition } from "@/lib/popupPosition";
+import { buttonPrimary, buttonSmall, iconButton, pillActive, pillInactive } from "@/lib/ui";
 
 // A writing sprint: a set time (and a word target, if wanted), a quiet
 // countdown in the top bar, and at the end how many words came out. The
@@ -105,7 +106,7 @@ export default function WritingSprint({ words }: { words: number }) {
           type="button"
           onClick={() => setOpen((o) => !o)}
           title={t("Sprint sürüyor")}
-          className="relative inline-flex h-9 items-center gap-2 overflow-hidden rounded-full bg-caramel-soft px-3 text-sm tabular-nums text-foreground"
+          className="relative inline-flex h-9 shrink-0 items-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-caramel-soft px-3.5 text-sm tabular-nums text-foreground transition-transform active:scale-[0.97]"
         >
           <span
             aria-hidden="true"
@@ -124,9 +125,7 @@ export default function WritingSprint({ words }: { words: number }) {
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           title={t("Yazma sprinti")}
-          className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm transition-colors ${
-            open ? "bg-accent-soft/70 text-foreground" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
-          }`}
+          className={`${iconButton} ${open ? "!bg-accent-soft/70 !text-foreground" : ""}`}
         >
           <Timer aria-hidden="true" className="h-4 w-4" />
         </button>
@@ -160,28 +159,28 @@ export default function WritingSprint({ words }: { words: number }) {
                 {t("Süre bitene kadar yalnızca yaz; düzeltmeyi sonraya bırak.")}
               </p>
               <p className="mt-3 text-sm">{t("Süre")}</p>
-              <div className="mt-1.5 flex gap-1.5">
+              <div className="mt-2 flex gap-1.5">
                 {DURATIONS.map((m) => (
                   <button
                     key={m}
                     type="button"
                     aria-pressed={minutes === m}
                     onClick={() => setMinutes(m)}
-                    className={`flex-1 rounded-full py-1 text-sm ${minutes === m ? "bg-accent text-accent-contrast" : "bg-accent-soft/50 text-muted hover:text-foreground"}`}
+                    className={`${minutes === m ? pillActive : pillInactive} min-w-0 flex-1 justify-center !px-1`}
                   >
                     {t("{n} dk", { n: m })}
                   </button>
                 ))}
               </div>
               <p className="mt-3 text-sm">{t("Kelime hedefi")}</p>
-              <div className="mt-1.5 flex gap-1.5">
+              <div className="mt-2 flex gap-1.5">
                 {TARGETS.map((n) => (
                   <button
                     key={n ?? "none"}
                     type="button"
                     aria-pressed={target === n}
                     onClick={() => setTarget(n)}
-                    className={`flex-1 rounded-full py-1 text-sm ${target === n ? "bg-accent text-accent-contrast" : "bg-accent-soft/50 text-muted hover:text-foreground"}`}
+                    className={`${target === n ? pillActive : pillInactive} min-w-0 flex-1 justify-center !px-1`}
                   >
                     {n === null ? t("Yok") : num(n)}
                   </button>
@@ -190,7 +189,7 @@ export default function WritingSprint({ words }: { words: number }) {
               <button
                 type="button"
                 onClick={start}
-                className="mt-4 w-full rounded-full bg-accent py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover"
+                className={`${buttonPrimary} mt-5 w-full`}
               >
                 {t("Başla")}
               </button>
@@ -214,7 +213,7 @@ export default function WritingSprint({ words }: { words: number }) {
           <button
             type="button"
             onClick={() => setResult(null)}
-            className="mt-4 rounded-full bg-accent px-5 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover"
+            className={`${buttonPrimary} ${buttonSmall} mt-5`}
           >
             {t("Tamam")}
           </button>

@@ -11,9 +11,9 @@ import { LanguageSwitch } from "@/lib/i18n";
 import { getT, type T } from "@/lib/serverI18n";
 
 const ctaPrimary =
-  "inline-flex h-12 items-center justify-center rounded-sm bg-accent px-6 text-[15px] font-medium text-accent-contrast transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-hover hover:shadow-[0_14px_30px_-12px_rgba(38,66,139,0.65)]";
+  "inline-flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-accent px-6 text-[15px] font-medium text-accent-contrast transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-hover hover:shadow-[0_14px_30px_-12px_rgba(38,66,139,0.65)] active:translate-y-0 active:scale-[0.98]";
 const ctaSecondary =
-  "inline-flex h-12 items-center justify-center rounded-sm border border-foreground/25 px-6 text-[15px] font-medium text-foreground transition-colors hover:border-foreground/60";
+  "inline-flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-foreground/25 px-6 text-[15px] font-medium text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-foreground/60 active:translate-y-0 active:scale-[0.98]";
 const container = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 const eyebrow =
   "text-xs font-semibold uppercase tracking-[0.16em] text-sapphire";
@@ -95,7 +95,7 @@ function StoryMap({ t }: { t: T }) {
         <div
           key={`${node.chapter}-${node.title}`}
           style={{ left: node.x, top: node.y, width: node.w, animationDelay: `${node.delay}s` }}
-          className={`anim-pop absolute flex h-12 flex-col justify-center rounded-sm px-2 ${
+          className={`anim-pop absolute flex h-12 flex-col justify-center rounded-lg px-2 ${
             node.main
               ? "bg-caramel text-ink"
               : "border border-sapphire bg-surface text-foreground"
@@ -184,7 +184,7 @@ function FloatingCard({
       style={{ animationDelay: `${delay}s` }}
     >
       <div
-        className="anim-float flex items-center gap-3 rounded-md border border-border bg-surface/95 px-4 py-3 shadow-[0_24px_50px_-20px_rgba(15,25,57,0.45)] backdrop-blur"
+        className="anim-float flex items-center gap-3 rounded-2xl border border-border bg-surface/95 px-4 py-3 shadow-[0_24px_50px_-20px_rgba(15,25,57,0.45)] backdrop-blur"
         style={{ animationDelay: `${floatOffset}s` }}
       >
         {children}
@@ -198,7 +198,7 @@ function ProductWindow({ social, t }: { social: boolean; t: T }) {
     <div
       role="img"
       aria-label={t("Booktions arayüzü: solda bir kitabın dallanan bölüm haritası, sağda bir okurun açtığı 'Kayıp Tekne' dalının okuma ekranı")}
-      className="overflow-hidden rounded-lg border border-border bg-surface shadow-[0_40px_90px_-40px_rgba(15,25,57,0.45)]"
+      className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_40px_90px_-40px_rgba(15,25,57,0.45)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3">
         <span className="font-serif text-[15px] font-medium">{t("Kuzey Limanı")}</span>
@@ -244,14 +244,14 @@ function ProductWindow({ social, t }: { social: boolean; t: T }) {
               <>
                 <span>{t("248 beğeni")}</span>
                 <span>{t("31 yorum")}</span>
-                <span className="ml-auto rounded-sm border border-accent px-3 py-1.5 font-medium text-accent">
+                <span className="ml-auto shrink-0 whitespace-nowrap rounded-xl border border-accent px-3.5 py-1.5 font-medium text-accent">
                   {t("Bu bölümden dal aç")}
                 </span>
               </>
             ) : (
               <>
                 <span>{t("Bağlantıyla paylaşıldı")}</span>
-                <span className="ml-auto rounded-sm border border-accent px-3 py-1.5 font-medium text-accent">
+                <span className="ml-auto shrink-0 whitespace-nowrap rounded-xl border border-accent px-3.5 py-1.5 font-medium text-accent">
                   {t("Devam bölümü yaz")}
                 </span>
               </>
@@ -268,7 +268,7 @@ function EditorMock({ t }: { t: T }) {
     <div
       role="img"
       aria-label={t("Bölüm editörü: başlık satır içinde düzenleniyor, kitap gizli ve taslak durumda")}
-      className="rounded-lg border border-border bg-surface p-7 shadow-[0_30px_70px_-45px_rgba(15,25,57,0.5)]"
+      className="rounded-2xl border border-border bg-surface p-7 shadow-[0_30px_70px_-45px_rgba(15,25,57,0.5)]"
     >
       <div className="flex flex-wrap items-center gap-2 text-[11px]">
         <span className="rounded-full bg-caramel-soft px-2.5 py-1 font-semibold text-foreground">{t("Gizli · yalnızca sen")}</span>
@@ -278,11 +278,11 @@ function EditorMock({ t }: { t: T }) {
       <div className="mt-5 border-b border-dashed border-border-hover pb-2 font-display text-3xl">
         {t("Başlıksız hikâye")}<span className="anim-blink ml-0.5 inline-block h-7 w-px translate-y-1 bg-accent" />
       </div>
-      <div className="mt-4 flex gap-1.5 text-xs text-muted">
-        <span className="rounded-sm border border-border px-2 py-1 font-semibold">{t("K")}</span>
-        <span className="rounded-sm border border-border px-2 py-1 italic">{t("İ")}</span>
-        <span className="rounded-sm border border-border px-2 py-1">{t("Başlık")}</span>
-        <span className="rounded-sm border border-border px-2 py-1">{t("Alıntı")}</span>
+      <div className="mt-4 flex gap-2 text-xs text-muted">
+        <span className="rounded-lg border border-border px-2.5 py-1 font-semibold">{t("K")}</span>
+        <span className="rounded-lg border border-border px-2.5 py-1 italic">{t("İ")}</span>
+        <span className="rounded-lg border border-border px-2.5 py-1">{t("Başlık")}</span>
+        <span className="rounded-lg border border-border px-2.5 py-1">{t("Alıntı")}</span>
       </div>
       <p className="mt-4 font-serif text-[16px] leading-[1.75] text-foreground/85">
         {t("Liman o sabah sisin altında kaybolmuştu. Selin fenerin merdivenlerini sayarak çıktı; yüz on iki basamak, her zamanki gibi.")}
@@ -301,7 +301,7 @@ function MainLineMock({ t }: { t: T }) {
     <div
       role="img"
       aria-label={t("Bölüm 3'ün üç dalı listeleniyor; biri ana hat olarak işaretli, diğerleri için ana hat yapma ve gizleme seçenekleri var")}
-      className="rounded-lg border border-border bg-surface p-7 shadow-[0_30px_70px_-45px_rgba(15,25,57,0.5)]"
+      className="rounded-2xl border border-border bg-surface p-7 shadow-[0_30px_70px_-45px_rgba(15,25,57,0.5)]"
     >
       <span className="text-[11px] uppercase tracking-wider text-muted">{t("Bölüm 2 · Fener — devam eden dallar")}</span>
       <ul className="mt-4 flex flex-col divide-y divide-border">
@@ -339,12 +339,12 @@ function PackagesMock({ t }: { t: T }) {
     <div
       role="img"
       aria-label={t("Karakter ve mekân kartları; her biri birden fazla kitapta kullanılıyor ve yeni bir kitaba eklenebiliyor")}
-      className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface px-6 shadow-[0_30px_70px_-45px_rgba(15,25,57,0.5)]"
+      className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-surface px-6 shadow-[0_30px_70px_-45px_rgba(15,25,57,0.5)]"
     >
       {items.map((item) => (
         <div key={item.name} className="flex items-center gap-4 py-4">
           <span
-            className={`flex size-12 shrink-0 items-center justify-center rounded-sm font-display text-xl ${
+            className={`flex size-12 shrink-0 items-center justify-center rounded-xl font-display text-xl ${
               item.kind === "Mekân" ? "bg-caramel-soft text-foreground" : "bg-sapphire-soft text-accent"
             }`}
           >
@@ -370,7 +370,7 @@ function ReaderMock({ t }: { t: T }) {
       aria-label={t("Okur paneli: seviye ilerlemesi ve bir bölümün altındaki yorumlar")}
       className="flex flex-col gap-4"
     >
-      <div className="rounded-lg border border-white/15 bg-white/[0.06] p-6 backdrop-blur-sm">
+      <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-6 backdrop-blur-sm">
         <div className="flex items-baseline justify-between gap-4">
           <span className="font-display text-2xl text-on-ink">{t("Meraklı Okuyucu")}</span>
           <span className="text-xs text-on-ink/70">{t("Seviye {n}", { n: 4 })}</span>
@@ -380,7 +380,7 @@ function ReaderMock({ t }: { t: T }) {
         </div>
         <span className="mt-2 block text-xs text-on-ink/70">{t("Hikaye Avcısı unvanına 2 seviye")}</span>
       </div>
-      <div className="rounded-lg border border-white/15 bg-white/[0.06] p-6 backdrop-blur-sm">
+      <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-6 backdrop-blur-sm">
         <span className="text-[11px] uppercase tracking-wider text-on-ink/60">{t("Bölüm 3 · Kayıp Tekne — yorumlar")}</span>
         <div className="mt-4 flex flex-col gap-4 text-sm">
           <div className="flex gap-3">
@@ -404,7 +404,7 @@ function ReaderMock({ t }: { t: T }) {
 }
 
 const mockCard =
-  "rounded-lg border border-border bg-surface p-7 shadow-[0_30px_70px_-45px_rgba(15,25,57,0.5)]";
+  "rounded-2xl border border-border bg-surface p-7 shadow-[0_30px_70px_-45px_rgba(15,25,57,0.5)]";
 
 function ReadingToolsMock({ t }: { t: T }) {
   return (
@@ -437,7 +437,7 @@ function ReadingToolsMock({ t }: { t: T }) {
           </span>
         </span>
       </div>
-      <div className="mt-7 flex items-center gap-3 rounded-sm border-l-2 border-sapphire bg-sapphire-soft/60 px-3.5 py-2.5">
+      <div className="mt-7 flex items-center gap-3 rounded-lg border-l-2 border-sapphire bg-sapphire-soft/60 px-3.5 py-2.5">
         <span className="font-serif text-[14px] italic leading-snug text-foreground/85">
           {t("“…teknenin gitmiş olduğunu fark etti.”")}
         </span>
@@ -706,22 +706,22 @@ export default async function Landing() {
             <Wordmark />
           </Link>
           <nav aria-label={t("Sayfa bölümleri")} className="hidden items-center gap-8 text-sm text-muted md:flex">
-            <a href="#turler" className="hover:text-foreground">{t("Yazı türleri")}</a>
-            <a href="#kurmaca" className="hover:text-foreground">{t("Kurmaca")}</a>
+            <a href="#turler" className="link-draw transition-colors hover:text-foreground">{t("Yazı türleri")}</a>
+            <a href="#kurmaca" className="link-draw transition-colors hover:text-foreground">{t("Kurmaca")}</a>
             {community.open && (
-              <a href="#okurlar" className="hover:text-foreground">{t("Okurlar")}</a>
+              <a href="#okurlar" className="link-draw transition-colors hover:text-foreground">{t("Okurlar")}</a>
             )}
-            <a href="#fiyatlar" className="hover:text-foreground">{t("Fiyatlar")}</a>
-            <a href="#sss" className="hover:text-foreground">{t("SSS")}</a>
+            <a href="#fiyatlar" className="link-draw transition-colors hover:text-foreground">{t("Fiyatlar")}</a>
+            <a href="#sss" className="link-draw transition-colors hover:text-foreground">{t("SSS")}</a>
           </nav>
-          <div className="flex items-center gap-5 text-sm">
+          <div className="flex shrink-0 items-center gap-3 text-sm sm:gap-5">
             <LanguageSwitch />
-            <Link href="/sign-in" className="hidden text-muted hover:text-foreground sm:inline">
+            <Link href="/sign-in" className="link-draw hidden whitespace-nowrap text-muted transition-colors hover:text-foreground sm:inline">
               {t("Giriş yap")}
             </Link>
             <Link
               href="/sign-in"
-              className="inline-flex h-10 items-center rounded-sm bg-accent px-4 font-medium text-accent-contrast hover:bg-accent-hover"
+              className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-xl bg-accent px-4 font-medium text-accent-contrast transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97]"
             >
               {t("Ücretsiz başla")}
             </Link>
@@ -771,7 +771,7 @@ export default async function Landing() {
               {t("Romanını, köşe yazını, röportajını ya da günlüğünü Booktions'ta yaz. Her tür kendi şablonuyla, kendi düzeniyle gelir — kurmacada ise hikâyen dallanır.")}
             </p>
             <div
-              className="anim-rise mt-10 flex flex-wrap justify-center gap-3"
+              className="anim-rise mt-10 flex w-full max-w-xs flex-col justify-center gap-3 sm:w-auto sm:max-w-none sm:flex-row"
               style={{ animationDelay: "0.7s" }}
             >
               <Link href="/sign-in" className={ctaPrimary}>
@@ -819,7 +819,7 @@ export default async function Landing() {
               </span>
             </FloatingCard>
             <FloatingCard className="left-[3%] -bottom-12" delay={3.9} floatOffset={-2.5}>
-              <span className="flex size-8 items-center justify-center rounded-sm bg-sapphire-soft font-display text-sm text-accent">
+              <span className="flex size-8 items-center justify-center rounded-lg bg-sapphire-soft font-display text-sm text-accent">
                 SA
               </span>
               <span className="flex flex-col text-left">
@@ -851,7 +851,7 @@ export default async function Landing() {
                 {t("Ne yazacağını seçtiğin an şablon, başlık, kimin görebileceği ve okurların neler yapabileceği ona göre ayarlanır. Ayar menüsü yok — doğrudan yazarsın.")}
               </p>
             </div>
-            <ul className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
               {KIND_ORDER.map((kind) => {
                 const cfg = KINDS[kind];
                 return (
@@ -968,7 +968,7 @@ export default async function Landing() {
             >
               {t("Bir oda aç, kodunu arkadaşlarına gönder; en fazla beş kişi aynı anda yazar. Kimse kimsenin kelimesini okumaz — yalnızca ne kadar yazdığınız, yan yana, canlı olarak görünür.")}
             </FeatureRow>
-            <div className="reveal grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+            <div className="reveal grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
               {extraFeatures.map((feature) => (
                 <div key={feature.title} className="flex flex-col gap-2 bg-surface p-6">
                   <span className="font-serif text-[17px] font-medium">{t(feature.title)}</span>
@@ -1024,7 +1024,7 @@ export default async function Landing() {
               </p>
             </div>
             <div className="reveal-late grid w-full max-w-4xl gap-5 md:grid-cols-2">
-              <div className="flex flex-col gap-7 rounded-lg border border-border bg-surface p-9">
+              <div className="lift flex flex-col gap-7 rounded-2xl border border-border bg-surface p-9">
                 <div className="flex flex-col gap-2">
                   <span className="font-serif text-xl font-medium">Booktions</span>
                   <span className="font-display text-5xl">{t("Ücretsiz")}</span>
@@ -1055,7 +1055,7 @@ export default async function Landing() {
                   {t("Ücretsiz yazmaya başla")}
                 </Link>
               </div>
-              <div className="flex flex-col gap-7 rounded-lg bg-ink p-9 text-on-ink">
+              <div className="lift flex flex-col gap-7 rounded-2xl bg-ink p-9 text-on-ink">
                 <div className="flex flex-col gap-2">
                   <span className="flex items-center gap-3">
                     <PlusSeal className="h-8 w-8" />
@@ -1132,15 +1132,15 @@ export default async function Landing() {
       <footer className="border-t border-border">
         <div className={`${container} flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between`}>
           <Wordmark className="text-2xl" />
-          <nav aria-label={t("Alt bağlantılar")} className="flex flex-wrap gap-6 text-sm text-muted">
+          <nav aria-label={t("Alt bağlantılar")} className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
             {community.open && (
-              <Link href="/discover" className="hover:text-foreground">{t("Keşfet")}</Link>
+              <Link href="/discover" className="link-draw transition-colors hover:text-foreground">{t("Keşfet")}</Link>
             )}
-            <Link href="/sign-in" className="hover:text-foreground">{t("Giriş yap")}</Link>
-            <a href="#sss" className="hover:text-foreground">{t("SSS")}</a>
-            <Link href="/privacy" className="hover:text-foreground">{t("Gizlilik")}</Link>
-            <Link href="/terms" className="hover:text-foreground">{t("Kullanım şartları")}</Link>
-            <a href="https://alikaner.com" target="_blank" rel="noreferrer" className="hover:text-foreground">
+            <Link href="/sign-in" className="link-draw transition-colors hover:text-foreground">{t("Giriş yap")}</Link>
+            <a href="#sss" className="link-draw transition-colors hover:text-foreground">{t("SSS")}</a>
+            <Link href="/privacy" className="link-draw transition-colors hover:text-foreground">{t("Gizlilik")}</Link>
+            <Link href="/terms" className="link-draw transition-colors hover:text-foreground">{t("Kullanım şartları")}</Link>
+            <a href="https://alikaner.com" target="_blank" rel="noreferrer" className="link-draw transition-colors hover:text-foreground">
               {t("Ali Kaner tarafından yapıldı")}
             </a>
           </nav>

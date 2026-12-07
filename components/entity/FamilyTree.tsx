@@ -161,7 +161,7 @@ export default function FamilyTree({
                     {person.birthYear && <span className="block text-xs text-muted">{person.birthYear}</span>}
                   </>
                 );
-                const cls = `relative z-10 flex w-28 flex-col items-center rounded-xl border bg-surface px-2 py-2.5 text-center transition-colors ${
+                const cls = `relative z-10 flex w-28 flex-col items-center rounded-2xl border bg-surface px-2 py-2.5 text-center transition-colors ${
                   person.root ? "border-caramel shadow-[0_0_0_3px_var(--caramel-soft)]" : "border-border hover:border-border-hover"
                 }`;
                 if (person.root) {

@@ -10,6 +10,7 @@ import EntityEditor from "@/components/entity/EntityEditor";
 import { KIND_ICON, KindGlyph, errorText, eyebrow } from "@/components/entity/shared";
 import { useToast } from "@/components/Toaster";
 import { useT } from "@/lib/i18n";
+import { buttonPrimary, iconButton, inputBase, pillActive, pillInactive } from "@/lib/ui";
 import { useEntityKinds } from "@/lib/localized";
 
 const lower = (text: string) => text.toLocaleLowerCase("tr-TR");
@@ -82,9 +83,9 @@ export default function EntityDrawer({
         open ? "visible translate-x-0 shadow-[-24px_0_60px_-40px_rgba(15,25,57,0.5)]" : "invisible translate-x-full"
       }`}
     >
-      <div className="flex items-center justify-between border-b border-border bg-surface px-5 py-4">
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-surface px-5 py-4">
         {openId ? (
-          <button type="button" onClick={() => setOpenId(null)} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
+          <button type="button" onClick={() => setOpenId(null)} className="link-draw inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap text-sm text-muted hover:text-foreground">
             <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Bu yazının evreni")}
           </button>
         ) : (
@@ -93,13 +94,13 @@ export default function EntityDrawer({
             <h2 className="font-display text-2xl">{t("Evreni")}</h2>
           </div>
         )}
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1.5">
           {openId && (
             <a
               href={`/world/${openId}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs text-muted hover:bg-accent-soft/60 hover:text-foreground"
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
             >
               {t("Tam sayfa")} <ExternalLink aria-hidden="true" className="h-3 w-3" />
             </a>
@@ -108,7 +109,7 @@ export default function EntityDrawer({
             type="button"
             onClick={onClose}
             aria-label={t("Evreni kapat")}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-accent-soft/60 hover:text-foreground"
+            className={iconButton}
           >
             <X aria-hidden="true" className="h-4 w-4" />
           </button>
@@ -128,10 +129,10 @@ export default function EntityDrawer({
             />
           </div>
         ) : (
-          <div className="flex flex-col gap-8 px-5 py-5">
-            <form onSubmit={create} className="rounded-2xl border border-border bg-surface p-4">
+          <div className="flex flex-col gap-8 px-5 py-6">
+            <form onSubmit={create} className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
               <p className={`${eyebrow} text-muted`}>{t("Yeni ekle")}</p>
-              <div className="mt-2.5 flex flex-wrap gap-1">
+              <div className="mt-3 flex flex-wrap gap-x-2 gap-y-2">
                 {ENTITY_KIND_ORDER.map((kind) => {
                   const KindIcon = KIND_ICON[kind];
                   return (
@@ -140,9 +141,7 @@ export default function EntityDrawer({
                       type="button"
                       aria-pressed={kind === newKind}
                       onClick={() => setNewKind(kind)}
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs transition-colors ${
-                        kind === newKind ? "bg-ink text-on-ink" : "bg-accent-soft/50 text-muted hover:text-foreground"
-                      }`}
+                      className={`${kind === newKind ? pillActive : pillInactive} !h-8 !px-3 !text-xs`}
                     >
                       <KindIcon aria-hidden="true" className="h-3 w-3 shrink-0" />
                       {kinds[kind].label}
@@ -150,18 +149,15 @@ export default function EntityDrawer({
                   );
                 })}
               </div>
-              <div className="mt-3 flex gap-2">
+              <div className="mt-4 flex items-center gap-2.5">
                 <input
                   value={newName}
                   onChange={(event) => setNewName(event.target.value)}
                   placeholder={kinds[newKind].namePlaceholder}
                   aria-label={t("Adı")}
-                  className="h-10 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 font-display text-lg outline-none focus:border-accent"
+                  className={`${inputBase} !h-10 min-w-0 flex-1 !bg-background !py-0 font-display !text-lg`}
                 />
-                <button
-                  disabled={!newName.trim()}
-                  className="h-10 rounded-xl bg-accent px-4 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-40"
-                >
+                <button disabled={!newName.trim()} className={buttonPrimary}>
                   {t("Ekle")}
                 </button>
               </div>
@@ -175,7 +171,7 @@ export default function EntityDrawer({
               ENTITY_KIND_ORDER.filter((kind) => inBook.some((e) => e.kind === kind)).map((kind) => (
                 <section key={kind}>
                   <h3 className={`${eyebrow} px-1 text-muted`}>{kinds[kind].plural}</h3>
-                  <ul className="mt-2">
+                  <ul data-stagger className="mt-2">
                     {inBook
                       .filter((e) => e.kind === kind)
                       .map((entity) => (
@@ -183,7 +179,7 @@ export default function EntityDrawer({
                           <button
                             type="button"
                             onClick={() => setOpenId(entity._id)}
-                            className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-surface"
+                            className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-surface"
                           >
                             {entity.coverUrl ? (
                               // eslint-disable-next-line @next/next/no-img-element
@@ -215,9 +211,9 @@ export default function EntityDrawer({
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={t("Başka bir yazıdaki karakter, ülke…")}
                   aria-label={t("Evreninde ara")}
-                  className="mt-2 h-9 w-full rounded-full border border-border bg-surface px-4 text-sm outline-none focus:border-accent"
+                  className={`${inputBase} mt-3 !h-9 !py-0`}
                 />
-                <ul className="mt-2">
+                <ul className="mt-3">
                   {fromUniverse.map((entity) => (
                     <li key={entity._id} className="flex items-center gap-3 px-2 py-1.5">
                       <KindGlyph kind={entity.kind} />
@@ -227,7 +223,7 @@ export default function EntityDrawer({
                         onClick={() =>
                           void attachToBook({ bookId, entityId: entity._id }).catch((err) => showToast(errorText(err)))
                         }
-                        className="rounded-full px-3 py-1 text-xs text-accent hover:bg-accent-soft/60"
+                        className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs text-accent transition-colors hover:bg-accent-soft/60"
                       >
                         {t("+ Bu yazıya ekle")}
                       </button>

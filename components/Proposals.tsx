@@ -9,6 +9,7 @@ import { changeCount, diffChapters } from "@/lib/diff";
 import { errorText } from "@/components/entity/shared";
 import { useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
+import { buttonPrimary, buttonSecondary, buttonSmall } from "@/lib/ui";
 
 function Diff({ before, after }: { before: string; after: string }) {
   const diff = useMemo(() => diffChapters(before, after), [before, after]);
@@ -50,28 +51,28 @@ export default function Proposals({ bookId, chapterId }: { bookId: Id<"books">; 
   if (!data || (data.proposals.length === 0 && !data.canPropose)) return null;
 
   return (
-    <section className="mt-10 rounded-2xl border border-border bg-surface px-5 py-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-medium">
+    <section className="mt-12 rounded-2xl border border-border bg-surface p-5 sm:mt-16">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="min-w-0 font-display text-xl">
           {t("Değişiklik önerileri")}
           {data.proposals.length > 0 && (
             <span className="ml-2 rounded-full bg-caramel-soft px-2 py-0.5 text-xs">{num(data.proposals.length)}</span>
           )}
         </h2>
         {data.canPropose && (
-          <Link href={`/book/${bookId}/chapter/${chapterId}/propose`} className="rounded-full border border-border px-3 py-1 text-sm hover:border-accent hover:text-accent">
+          <Link href={`/book/${bookId}/chapter/${chapterId}/propose`} className={`${buttonSecondary} ${buttonSmall}`}>
             {t("Değişiklik öner")}
           </Link>
         )}
       </div>
       {data.proposals.length === 0 ? (
-        <p className="mt-1 text-sm text-muted">{t("Bu bölümü düzeltmek ya da geliştirmek istersen kendi halini önerebilirsin; yazarı farkı görüp birleştirir.")}</p>
+        <p className="mt-2 text-sm text-muted">{t("Bu bölümü düzeltmek ya da geliştirmek istersen kendi halini önerebilirsin; yazarı farkı görüp birleştirir.")}</p>
       ) : (
-        <ul className="mt-3 flex flex-col gap-3">
+        <ul data-stagger className="mt-4 flex flex-col gap-3">
           {data.proposals.map((p) => {
             const counts = changeCount(diffChapters(p.baseContent, p.content));
             return (
-              <li key={p._id} className="rounded-xl border border-border px-4 py-3">
+              <li key={p._id} className="rounded-2xl border border-border px-4 py-3.5">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="font-medium">@{p.proposerName ?? "—"}</span>
                   <span className="text-xs text-[#2f6b44] dark:text-[#9fd2ad]">+{num(counts.added)}</span>
@@ -85,7 +86,7 @@ export default function Proposals({ bookId, chapterId }: { bookId: Id<"books">; 
                 {open === p._id && (
                   <div className="mt-3">
                     <Diff before={p.baseContent} after={p.content} />
-                    <div className="mt-3 flex flex-wrap gap-2">
+                    <div className="mt-4 flex items-center gap-2.5">
                       {data.canDecide && (
                         <button
                           type="button"
@@ -96,7 +97,7 @@ export default function Proposals({ bookId, chapterId }: { bookId: Id<"books">; 
                             if (!window.confirm(message)) return;
                             void merge({ proposalId: p._id }).catch((err) => showToast(errorText(err)));
                           }}
-                          className="rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover"
+                          className={`${buttonPrimary} ${buttonSmall}`}
                         >
                           {t("Birleştir")}
                         </button>
@@ -104,7 +105,7 @@ export default function Proposals({ bookId, chapterId }: { bookId: Id<"books">; 
                       <button
                         type="button"
                         onClick={() => void close({ proposalId: p._id }).catch((err) => showToast(errorText(err)))}
-                        className="rounded-full border border-border px-4 py-1.5 text-sm text-muted hover:text-foreground"
+                        className={`${buttonSecondary} ${buttonSmall} !text-muted hover:!text-foreground`}
                       >
                         {p.mine && !data.canDecide ? t("Öneriyi geri çek") : t("Kapat")}
                       </button>

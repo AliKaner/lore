@@ -12,7 +12,7 @@ import { Busy, ListSkeleton } from "@/components/Skeleton";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { THEMES, isPremiumTheme } from "@/lib/themes";
 import { SOUNDS } from "@/lib/writingModes";
-import { buttonPrimary } from "@/lib/ui";
+import { buttonPrimary, card, sectionGap } from "@/lib/ui";
 import { useI18n } from "@/lib/i18n";
 
 type Interval = "month" | "year";
@@ -29,7 +29,7 @@ const REASONS: Record<string, string> = {
 
 function Perk({ icon: Icon, title, children }: { icon: typeof Palette; title: string; children: React.ReactNode }) {
   return (
-    <li className="flex gap-4 rounded-2xl border border-border bg-surface p-5">
+    <li className={`${card} flex gap-4`}>
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-caramel-soft text-caramel">
         <Icon aria-hidden="true" className="h-5 w-5" />
       </span>
@@ -81,7 +81,7 @@ function Membership() {
   const plusSounds = SOUNDS.filter((sound) => sound.plus);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
+    <main className="mx-auto max-w-5xl px-4 pb-20 pt-10 sm:px-6 sm:pb-24 sm:pt-14">
       <section className="text-center">
         <PlusSeal className="mx-auto h-24 w-24 drop-shadow-[0_14px_24px_rgba(143,98,32,0.35)]" />
         <p className="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-caramel">{t("Booktions Plus")}</p>
@@ -92,24 +92,24 @@ function Membership() {
       </section>
 
       {reason && REASONS[reason] && (
-        <p role="status" className="mx-auto mt-8 max-w-xl rounded-xl border border-caramel/50 bg-caramel-soft px-4 py-3 text-center text-sm">
+        <p role="status" className="mx-auto mt-8 max-w-xl rounded-2xl border border-caramel/50 bg-caramel-soft px-4 py-3 text-center text-sm">
           {t(REASONS[reason])}
         </p>
       )}
       {justPaid && !plus?.isPlus && (
-        <p role="status" className="mx-auto mt-8 max-w-xl rounded-xl border border-border bg-surface px-4 py-3 text-center text-sm">
+        <p role="status" className="mx-auto mt-8 max-w-xl rounded-2xl border border-border bg-surface px-4 py-3 text-center text-sm">
           {t("Ödemen alındı. Üyeliğin birkaç saniye içinde açılır; bu sayfa kendiliğinden güncellenir.")}
         </p>
       )}
 
       {/* Where the writer stands. */}
-      <section className="mx-auto mt-10 max-w-3xl">
+      <section className="mx-auto mt-10 max-w-3xl sm:mt-12">
         {plus === undefined || isLoading ? (
           <Busy label={t("Yükleniyor…")}>
             <ListSkeleton rows={2} />
           </Busy>
         ) : plus.isPlus ? (
-          <div className="rounded-3xl border border-caramel/60 bg-[linear-gradient(135deg,var(--caramel-soft),var(--surface))] p-6 sm:p-8">
+          <div className="rounded-2xl border border-caramel/60 bg-[linear-gradient(135deg,var(--caramel-soft),var(--surface))] p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-3">
               <PlusBadge />
               <h2 className="font-display text-3xl">{t("Plus üyesisin. Teşekkürler!")}</h2>
@@ -130,7 +130,7 @@ function Membership() {
               {plus.status === "past_due" && <> {t("Son ödemen alınamadı; kartını güncellersen her şey olduğu gibi devam eder.")}</>}
             </p>
             {plus.hasCustomer && (
-              <button type="button" disabled={busy} onClick={() => void go(() => portal({}))} className={`${buttonPrimary} mt-5 disabled:opacity-60`}>
+              <button type="button" disabled={busy} onClick={() => void go(() => portal({}))} className={`${buttonPrimary} mt-6`}>
                 {t("Üyeliği yönet")}
               </button>
             )}
@@ -140,7 +140,7 @@ function Membership() {
             <ListSkeleton rows={2} />
           </Busy>
         ) : !plans.configured ? (
-          <div className="rounded-3xl border border-dashed border-border p-8 text-center">
+          <div className="rounded-2xl border border-dashed border-border p-8 text-center">
             <h2 className="font-display text-2xl">{t("Plus çok yakında")}</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted">
               {t("Ödeme henüz açılmadı. Açıldığında bu sayfadan üye olabilirsin; o güne kadar yazmaya ücretsiz devam.")}
@@ -156,14 +156,14 @@ function Membership() {
                   role="radio"
                   aria-checked={interval === option}
                   onClick={() => setInterval(option)}
-                  className={`rounded-full px-5 py-1.5 transition-colors ${interval === option ? "bg-accent text-accent-contrast" : "text-muted hover:text-foreground"}`}
+                  className={`h-8 whitespace-nowrap rounded-full px-5 transition-[background-color,color,transform] duration-150 active:scale-[0.97] ${interval === option ? "bg-accent text-accent-contrast" : "text-muted hover:text-foreground"}`}
                 >
                   {option === "month" ? t("Aylık") : t("Yıllık")}
                   {option === "year" && yearSaving && yearSaving > 0 ? <span className="ml-1.5 text-[11px] opacity-90">−%{yearSaving}</span> : null}
                 </button>
               ))}
             </div>
-            <div className="mt-6 rounded-3xl border border-border bg-surface p-7 text-center sm:p-9">
+            <div className="mt-6 rounded-2xl border border-border bg-surface p-7 text-center sm:p-9">
               <p className="font-display text-6xl tabular-nums">
                 {(() => {
                   const price = interval === "year" ? plans.year : plans.month;
@@ -172,11 +172,11 @@ function Membership() {
               </p>
               <p className="mt-1 text-sm text-muted">{interval === "year" ? t("yılda bir; istediğin zaman bırakabilirsin") : t("ayda bir; istediğin zaman bırakabilirsin")}</p>
               {isAuthenticated ? (
-                <button type="button" disabled={busy} onClick={() => void go(() => checkout({ interval }))} className={`${buttonPrimary} mt-6 px-8 py-3 text-base disabled:opacity-60`}>
+                <button type="button" disabled={busy} onClick={() => void go(() => checkout({ interval }))} className={`${buttonPrimary} mt-6 !h-12 !px-8 !text-base`}>
                   {busy ? t("Ödeme sayfası açılıyor…") : t("Plus'a geç")}
                 </button>
               ) : (
-                <Link href="/sign-in?next=%2Fmembership" className={`${buttonPrimary} mt-6 inline-flex px-8 py-3 text-base`}>
+                <Link href="/sign-in?next=%2Fmembership" className={`${buttonPrimary} mt-6 !h-12 !px-8 !text-base`}>
                   {t("Giriş yap ve Plus'a geç")}
                 </Link>
               )}
@@ -187,9 +187,9 @@ function Membership() {
       </section>
 
       {/* What it holds. */}
-      <section className="mt-14">
+      <section className={sectionGap}>
         <h2 className="text-center font-display text-3xl">{t("Plus ile neler açılır?")}</h2>
-        <ul className="mt-6 grid gap-4 md:grid-cols-2">
+        <ul className="mt-8 grid gap-4 md:grid-cols-2" data-stagger>
           <Perk icon={Palette} title={t("Tüm renk temaları")}>
             <p>{t("Booktions'ın açık ve koyu hali herkese ücretsiz. Plus ile {n} tema daha: Çilek'ten Terminal'e.", { n: premiumThemes.length })}</p>
             <div className="mt-3 flex flex-wrap gap-1.5" aria-hidden="true">
@@ -216,11 +216,11 @@ function Membership() {
         </ul>
       </section>
 
-      <p className="mt-12 text-center text-sm text-muted">
+      <p className="mt-12 text-center text-sm text-muted sm:mt-16">
         {t("Soruların mı var?")}{" "}
-        <Link href="/support" className="text-accent underline underline-offset-4">{t("Bize yaz")}</Link>
+        <Link href="/support" className="link-draw text-accent">{t("Bize yaz")}</Link>
         {" · "}
-        <Link href="/wishlist" className="text-accent underline underline-offset-4">{t("İstek listesi")}</Link>
+        <Link href="/wishlist" className="link-draw text-accent">{t("İstek listesi")}</Link>
       </p>
     </main>
   );

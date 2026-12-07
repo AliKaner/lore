@@ -7,6 +7,7 @@ import { useConvexAuth } from "convex/react";
 import { ArrowRight, ChevronDown, ChevronRight, CircleHelp } from "lucide-react";
 import { useHelpGuide } from "@/lib/localized";
 import { useT } from "@/lib/i18n";
+import { iconButton, pillActive, pillInactive } from "@/lib/ui";
 import { OwlFrame, type FrameName } from "@/components/Owl";
 
 // Pages the guide can take you to straight away.
@@ -128,7 +129,7 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={onClose}
             aria-label={t("Kapat")}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+            className={`${iconButton} !h-8 !w-8`}
           >
             ✕
           </button>
@@ -139,7 +140,7 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
               <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
                 {t("Hızlı geçiş")}
               </p>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-x-1.5 gap-y-2">
                 {QUICK_LINKS.map((link) => (
                   <Link
                     key={link.href}
@@ -147,9 +148,8 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
                     onClick={() => go(link.href)}
                     onMouseEnter={() => play([["point", 700]])}
                     onFocus={() => play([["point", 700]])}
-                    className={`rounded-full border px-3 py-1 text-xs transition-colors hover:border-accent hover:text-accent ${
-                      pathname === link.href ? "border-accent text-accent" : "border-border text-foreground"
-                    }`}
+                    aria-current={pathname === link.href ? "page" : undefined}
+                    className={`${pathname === link.href ? pillActive : pillInactive} !h-7 !px-3 !text-xs`}
                   >
                     {t(link.label)}
                   </Link>
@@ -208,7 +208,7 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
                                   href={item.href}
                                   onClick={() => go(item.href!)}
                                   onMouseEnter={() => play([["point", 700]])}
-                                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-contrast transition-colors hover:bg-accent-hover"
+                                  className="mt-2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-contrast transition-colors hover:bg-accent-hover"
                                 >
                                   {t("Şuraya git")}
                                   <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -242,7 +242,7 @@ export default function HelpGuide() {
         title={t("Yardım")}
         aria-label={t("Yardım")}
         aria-expanded={open}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+        className={iconButton}
       >
         <CircleHelp aria-hidden="true" className="h-5 w-5" />
       </button>

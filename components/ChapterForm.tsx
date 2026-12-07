@@ -13,6 +13,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Columns2, History as HistoryIcon, Rows2, Scissors, Sparkles, StickyNote } from "lucide-react";
+import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, iconButton } from "@/lib/ui";
 import WritingSprint from "@/components/WritingSprint";
 import { RoomHeartbeat } from "@/components/WritingRoom";
 import { errorText } from "@/components/entity/shared";
@@ -550,12 +551,12 @@ export default function ChapterForm({
             href={backHref}
             aria-label={backLabel}
             title={backLabel}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+            className={iconButton}
           >
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           </Link>
-          <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
-            <p className="hidden min-w-0 truncate text-sm sm:block">
+          <div className="flex min-w-0 shrink items-center gap-3 overflow-hidden">
+            <p className="hidden min-w-0 max-w-[18rem] truncate text-sm xl:block">
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sapphire">
                 {cfg.label}
               </span>
@@ -564,16 +565,19 @@ export default function ChapterForm({
             <span
               aria-live="polite"
               title={status.hint}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ${
+              className={`inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs transition-colors ${
                 status.tone === "error" ? "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300" : "text-muted"
               }`}
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
-              {status.label}
+              <span className={`h-1.5 w-1.5 rounded-full transition-colors ${dot}`} />
+              <span className="sr-only sm:not-sr-only">{status.label}</span>
             </span>
           </div>
           <RoomHeartbeat words={words} />
-          <div className="flex min-w-0 items-center gap-2 overflow-x-auto py-1 sm:gap-3 [scrollbar-width:thin] [&>*]:shrink-0 [&>*]:whitespace-nowrap">
+          {/* Tools scroll sideways when there are more than fit; the publish
+              actions beside them never leave the line. */}
+          <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
+          <div className="flex w-max min-w-full items-center justify-end gap-1 py-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
           <PetChip />
           <WritingGoalBadge />
           <WritingSprint words={words} />
@@ -586,9 +590,7 @@ export default function ChapterForm({
             title={split === "off" ? t("İkinci sayfa aç (yan yana)") : split === "side" ? t("Alt alta yap") : t("İkinci sayfayı kapat")}
             aria-label={t("İkinci sayfa")}
             aria-pressed={split !== "off"}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
-              split !== "off" ? "bg-accent-soft/70 text-foreground" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
-            }`}
+            className={`${iconButton} ${split !== "off" ? "!bg-accent-soft/70 !text-foreground" : ""}`}
           >
             {split === "stack" ? <Rows2 aria-hidden="true" className="h-4 w-4" /> : <Columns2 aria-hidden="true" className="h-4 w-4" />}
           </button>
@@ -606,7 +608,7 @@ export default function ChapterForm({
               onClick={() => setOverviewOpen(true)}
               title={t("Hikâye özeti ve adımları")}
               aria-label={t("Hikâye özeti ve adımları")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+              className={iconButton}
             >
               <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 4.5h12M4 9.5h8M4 14.5h5" />
@@ -621,12 +623,12 @@ export default function ChapterForm({
               onClick={() => setWorkDiaryOpen(true)}
               title={t("İş günlüğü")}
               aria-label={t("İş günlüğü")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+              className={iconButton}
             >
               <BookOpen aria-hidden="true" className="h-4 w-4" />
             </button>
           )}
-          <span className="hidden text-xs tabular-nums text-muted xl:inline">
+          <span className="hidden px-1 text-xs tabular-nums text-muted xl:inline">
             {t("{n} kelime", { n: num(words) })}
           </span>
           <button
@@ -634,7 +636,7 @@ export default function ChapterForm({
             onClick={() => setNotesOpen(true)}
             title={t("Notların")}
             aria-label={t("Notların")}
-            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+            className={`${iconButton} relative`}
           >
             <StickyNote aria-hidden="true" className="h-4 w-4 text-caramel" />
             {notes.length > 0 && (
@@ -649,7 +651,7 @@ export default function ChapterForm({
               onClick={() => setWorldOpen(true)}
               title={t("Bu yazının karakterleri, yerleri ve fazlası")}
               aria-label={t("Evren")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+              className={`${iconButton} relative`}
             >
               <Sparkles aria-hidden="true" className="h-4 w-4 text-sapphire" />
               {names.length > 0 && (
@@ -664,7 +666,7 @@ export default function ChapterForm({
             onClick={() => setHistoryOpen(true)}
             title={t("Sürüm geçmişi")}
             aria-label={t("Sürüm geçmişi")}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+            className={iconButton}
           >
             <HistoryIcon aria-hidden="true" className="h-4 w-4" />
           </button>
@@ -679,7 +681,7 @@ export default function ChapterForm({
                   : t("Bu bölümü okurların gördüğü gibi aç")
               }
               aria-label={t("Oku")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground disabled:opacity-50"
+              className={`${iconButton} disabled:opacity-50`}
             >
               <BookOpen aria-hidden="true" className="h-4 w-4" />
             </button>
@@ -691,32 +693,36 @@ export default function ChapterForm({
               disabled={splitting || submitting !== null}
               title={t("Bölümü buradan böl")}
               aria-label={t("Bölümü buradan böl")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground disabled:opacity-50"
+              className={`${iconButton} disabled:opacity-50`}
             >
               <Scissors aria-hidden="true" className="h-4 w-4" />
             </button>
           )}
           <ThemeButton />
           {isOwner && book && <BookSettingsButton book={book} />}
-          {liveEdit && (
+          </div>
+          </div>
+          {/* Publish actions: always on the line, always last. */}
+          <div className="flex shrink-0 items-center gap-2">
+            {liveEdit && (
+              <button
+                type="button"
+                onClick={() => void handleSubmit("draft")}
+                disabled={submitting !== null}
+                title={t("Okurlardan gizle, taslağa çevir")}
+                className={`${buttonQuiet} ${buttonSmall} max-sm:hidden`}
+              >
+                {submitting === "draft" ? t("Çevriliyor…") : t("Taslağa çevir")}
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => void handleSubmit("draft")}
-              disabled={submitting !== null}
-              title={t("Okurlardan gizle, taslağa çevir")}
-              className="hidden h-9 rounded-full px-3 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground disabled:opacity-50 sm:inline-flex sm:items-center"
+              onClick={requestPublish}
+              disabled={disabled}
+              className={`${buttonPrimary} ${buttonSmall}`}
             >
-              {submitting === "draft" ? t("Çevriliyor…") : t("Taslağa çevir")}
+              {submitting === "published" ? t("Yayınlanıyor…") : liveEdit ? t("Güncelle") : t("Yayınla")}
             </button>
-          )}
-          <button
-            type="button"
-            onClick={requestPublish}
-            disabled={disabled}
-            className="inline-flex h-9 shrink-0 items-center rounded-full bg-accent px-4 text-sm font-medium text-accent-contrast shadow-[0_8px_20px_-12px_rgba(38,66,139,0.9)] transition-colors hover:bg-accent-hover disabled:opacity-45"
-          >
-            {submitting === "published" ? t("Yayınlanıyor…") : liveEdit ? t("Güncelle") : t("Yayınla")}
-          </button>
           </div>
         </div>
       </header>
@@ -726,21 +732,23 @@ export default function ChapterForm({
           {restorable && (
             <div
               role="status"
-              className="menu-pop flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-caramel/70 bg-caramel-soft px-4 py-2.5 text-sm text-foreground"
+              className="menu-pop flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-caramel/70 bg-caramel-soft px-4 py-3 text-sm text-foreground"
             >
               <span className="min-w-[12rem] flex-1">
                 {t("Bu cihazda {time} saatinden kalma, kaydedilmemiş bir sürüm var.", { time: clock(restorable.at, locale) })}
               </span>
-              <button onClick={restore} className="font-medium underline underline-offset-4">
-                {t("Geri yükle")}
-              </button>
-              <button onClick={discardBackup} className="text-muted underline underline-offset-4">
-                {t("Yok say")}
-              </button>
+              <div className="flex items-center gap-2">
+                <button onClick={restore} className={`${buttonPrimary} ${buttonSmall}`}>
+                  {t("Geri yükle")}
+                </button>
+                <button onClick={discardBackup} className={`${buttonQuiet} ${buttonSmall}`}>
+                  {t("Yok say")}
+                </button>
+              </div>
             </div>
           )}
           {error && (
-            <p role="alert" className="mt-2 rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
+            <p role="alert" className="mt-3 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
               {error}
             </p>
           )}
@@ -948,7 +956,7 @@ export default function ChapterForm({
         <div className="fixed inset-0 z-50 overflow-y-auto bg-ink/20 p-3 backdrop-blur-sm sm:p-8">
           <div className="mx-auto max-w-3xl">
             <div className="mb-3 flex justify-end">
-              <button type="button" onClick={() => setWorkDiaryOpen(false)} className="rounded-full bg-surface px-4 py-2 text-sm shadow-lg hover:bg-accent-soft">
+              <button type="button" onClick={() => setWorkDiaryOpen(false)} className={`${buttonSecondary} ${buttonSmall} shadow-lg`}>
                 {t("Kapat")}
               </button>
             </div>

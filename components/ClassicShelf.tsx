@@ -13,9 +13,9 @@ export default function ClassicShelf({ author }: { author: string }) {
   const mine = (books ?? []).filter((b) => b.author === author);
   if (mine.length === 0) return null;
   return (
-    <section className="mb-8 mt-6">
+    <section className="mb-8 mt-6 sm:mb-12">
       <h2 className="mb-4 font-display text-2xl">{t("Kitapları")}</h2>
-      <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3" data-stagger>
         {mine.map((book) => (
           <li key={book._id} className="group">
             <Link href={`/book/${book._id}`}>

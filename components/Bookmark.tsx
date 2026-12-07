@@ -1,18 +1,26 @@
 "use client";
 
 import { useEffect, useState, type MouseEvent as ReactMouseEvent, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
-import { X } from "lucide-react";
+import { Bookmark as BookmarkIcon, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import { BOOKMARK_STYLES, DEFAULT_BOOKMARK_STYLE, type BookmarkStyle } from "@/convex/bookmarkStyles";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
+import { BOOKMARK_LOOK, useBookmarkStyle } from "@/lib/bookmarkStyle";
 import { useI18n } from "@/lib/i18n";
 import { anchorAtPoint, locate, surface, textMap } from "@/lib/textAnchor";
 
 // A reader's own bookmark: not a note for anyone else to see, just a marker
 // they drop wherever they like in the text and can come back to. The
 // button arms placement; the next click inside the chapter drops it there,
-// replacing any earlier spot — there is only ever one per chapter.
+// replacing any earlier spot — there is only ever one per chapter. It sits
+// in the margin as a large coloured mark, with the line it marks tinted, and
+// the reader picks which of a few looks it has.
+
+type Spot = { top: number; height: number; textLeft: number; textWidth: number };
+
 export default function ChapterBookmark({
   container,
   chapterId,
@@ -23,30 +31,41 @@ export default function ChapterBookmark({
   const { isAuthenticated } = useConvexAuth();
   const bookmark = useQuery(api.bookmarks.mine, isAuthenticated ? { chapterId } : "skip");
   const setBookmark = useMutation(api.bookmarks.set);
+  const restyle = useMutation(api.bookmarks.restyle);
   const removeBookmark = useMutation(api.bookmarks.remove);
   const showToast = useToast();
   const { t } = useI18n();
+  const [chosen, chooseStyle] = useBookmarkStyle();
   const [armed, setArmed] = useState(false);
-  const [rect, setRect] = useState<{ top: number; left: number } | null>(null);
+  const [spot, setSpot] = useState<Spot | null>(null);
   const [flash, setFlash] = useState(false);
 
-  // Where the bookmark sits on screen, kept in sync as the page re-renders.
+  const style: BookmarkStyle = bookmark ? (bookmark.style ?? DEFAULT_BOOKMARK_STYLE) : chosen;
+  const look = BOOKMARK_LOOK[style];
+
+  // Where the bookmark sits on the page, kept in sync as it re-renders.
   useEffect(() => {
     const root = surface(container.current);
     let frame = 0;
     if (!root || !bookmark) {
-      frame = requestAnimationFrame(() => setRect(null));
+      frame = requestAnimationFrame(() => setSpot(null));
       return () => cancelAnimationFrame(frame);
     }
     const place = () => {
       frame = 0;
       const range = locate(textMap(root), bookmark);
       if (!range) {
-        setRect(null);
+        setSpot(null);
         return;
       }
-      const r = range.getBoundingClientRect();
-      setRect({ top: r.top + window.scrollY, left: r.left + window.scrollX });
+      const line = range.getClientRects()[0] ?? range.getBoundingClientRect();
+      const box = root.getBoundingClientRect();
+      setSpot({
+        top: line.top + window.scrollY,
+        height: line.height,
+        textLeft: box.left + window.scrollX,
+        textWidth: box.width,
+      });
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(place);
@@ -76,7 +95,7 @@ export default function ChapterBookmark({
         showToast(t("Oraya bir ayraç koyamadım, başka bir yer dene."));
         return;
       }
-      void setBookmark({ chapterId, ...anchor }).catch((err) => showToast(toastErrorMessage(err)));
+      void setBookmark({ chapterId, ...anchor, style: chosen }).catch((err) => showToast(toastErrorMessage(err)));
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setArmed(false);
@@ -87,13 +106,13 @@ export default function ChapterBookmark({
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("keydown", onKey);
     };
-  }, [armed, container, chapterId, setBookmark, showToast, t]);
+  }, [armed, container, chapterId, chosen, setBookmark, showToast, t]);
 
   function jumpToBookmark() {
-    if (!rect) return;
-    window.scrollTo({ top: Math.max(0, rect.top - 140), behavior: "smooth" });
+    if (!spot) return;
+    window.scrollTo({ top: Math.max(0, spot.top - 160), behavior: "smooth" });
     setFlash(true);
-    window.setTimeout(() => setFlash(false), 1200);
+    window.setTimeout(() => setFlash(false), 1400);
   }
 
   async function handleRemove(event: ReactMouseEvent) {
@@ -105,46 +124,95 @@ export default function ChapterBookmark({
     }
   }
 
+  async function pick(next: BookmarkStyle) {
+    chooseStyle(next);
+    if (!bookmark) return;
+    try {
+      await restyle({ chapterId, style: next });
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    }
+  }
+
   if (!isAuthenticated) return null;
 
+  const MainIcon = look.Icon;
+  const marker =
+    spot && !armed
+      ? createPortal(
+          <div aria-hidden={false} className="pointer-events-none absolute z-20" style={{ top: spot.top, left: 0, width: 0 }}>
+            {/* The marked line, tinted so it can be found at a glance. */}
+            <span
+              className={`absolute rounded-sm transition-opacity duration-500 ${flash ? "opacity-100" : "opacity-70"}`}
+              style={{
+                left: spot.textLeft - 6,
+                width: spot.textWidth + 12,
+                height: spot.height + 4,
+                top: -2,
+                background: `color-mix(in srgb, ${look.color} ${flash ? 34 : 22}%, transparent)`,
+                borderLeft: `3px solid ${look.color}`,
+              }}
+            />
+            <div className="group pointer-events-auto absolute" style={{ left: Math.max(4, spot.textLeft - 44), top: -10 }}>
+              <button
+                type="button"
+                onClick={jumpToBookmark}
+                title={t("Ayracına git")}
+                aria-label={t("Ayracına git")}
+                className={`flex h-9 w-9 items-center justify-center transition-transform group-hover:opacity-0 ${flash ? "scale-125" : ""}`}
+                style={{ color: look.color, filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.35))" }}
+              >
+                <MainIcon aria-hidden="true" className="h-8 w-8" fill="currentColor" strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                onClick={handleRemove}
+                title={t("Ayracı kaldır")}
+                aria-label={t("Ayracı kaldır")}
+                className="absolute inset-0 hidden h-9 w-9 items-center justify-center rounded-full bg-ink text-on-ink shadow-md group-hover:flex"
+              >
+                <X aria-hidden="true" className="h-4 w-4" />
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
+
   return (
-    <>
+    <span className="inline-flex flex-wrap items-center gap-2">
       <button
         type="button"
-        onClick={() => (armed ? setArmed(false) : bookmark && rect ? jumpToBookmark() : setArmed(true))}
+        onClick={() => (armed ? setArmed(false) : bookmark && spot ? jumpToBookmark() : setArmed(true))}
         title={armed ? t("Vazgeçmek için Esc") : undefined}
         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm transition-colors ${
           armed ? "bg-accent text-accent-contrast" : "border border-border text-muted hover:text-foreground"
         }`}
       >
-        🔖 {armed ? t("Metinde bir yere tıkla…") : bookmark ? t("Ayracına git") : t("Ayraç koy")}
+        <BookmarkIcon aria-hidden="true" className="h-4 w-4" style={{ color: armed ? undefined : look.color }} fill={armed ? "none" : "currentColor"} />
+        {armed ? t("Metinde bir yere tıkla…") : bookmark ? t("Ayracına git") : t("Ayraç koy")}
       </button>
-      {rect && !armed && (
-        <div
-          className="group"
-          style={{ position: "fixed", top: rect.top - 22, left: Math.max(4, rect.left - 8), zIndex: 20 }}
-        >
-          <button
-            type="button"
-            onClick={jumpToBookmark}
-            title={t("Ayracına git")}
-            className={`flex h-7 w-7 items-center justify-center rounded-full text-sm shadow-md transition-transform group-hover:opacity-0 ${
-              flash ? "scale-125 bg-caramel" : "bg-ink"
-            }`}
-          >
-            <span className="text-on-ink">🔖</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleRemove}
-            title={t("Ayracı kaldır")}
-            aria-label={t("Ayracı kaldır")}
-            className="absolute inset-0 hidden h-7 w-7 items-center justify-center rounded-full bg-ink text-on-ink shadow-md group-hover:flex"
-          >
-            <X aria-hidden="true" className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
-    </>
+      <span role="radiogroup" aria-label={t("Ayraç türü")} className="inline-flex items-center gap-0.5">
+        {BOOKMARK_STYLES.map((option) => {
+          const Option = BOOKMARK_LOOK[option];
+          const active = option === style;
+          return (
+            <button
+              key={option}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              title={t(Option.label)}
+              aria-label={t(Option.label)}
+              onClick={() => void pick(option)}
+              className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors ${active ? "bg-accent-soft/70 ring-1 ring-border-hover" : "hover:bg-accent-soft/50"}`}
+            >
+              <Option.Icon aria-hidden="true" className="h-4 w-4" style={{ color: Option.color }} fill={active ? "currentColor" : "none"} />
+            </button>
+          );
+        })}
+      </span>
+      {marker}
+    </span>
   );
 }

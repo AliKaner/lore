@@ -2,6 +2,7 @@ import { mutation, query } from "./lib/functions";
 import { v } from "convex/values";
 import { requireUserId } from "./users";
 import { canViewChapter, optionalUserId } from "./access";
+import { bookmarkStyleValidator } from "./bookmarkStyles";
 
 const MAX_ANCHOR = 400;
 
@@ -24,7 +25,7 @@ export const mine = query({
 // Drop it wherever the reader clicked: replaces any earlier bookmark in
 // this chapter, since there is only ever one.
 export const set = mutation({
-  args: { chapterId: v.id("chapters"), quote: v.string(), before: v.string() },
+  args: { chapterId: v.id("chapters"), quote: v.string(), before: v.string(), style: v.optional(bookmarkStyleValidator) },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
     const chapter = await ctx.db.get(args.chapterId);
@@ -39,7 +40,7 @@ export const set = mutation({
       .withIndex("by_user_and_chapter", (q) => q.eq("userId", userId).eq("chapterId", args.chapterId))
       .unique();
     if (existing) {
-      await ctx.db.patch(existing._id, { quote, before, createdAt: Date.now() });
+      await ctx.db.patch(existing._id, { quote, before, createdAt: Date.now(), ...(args.style ? { style: args.style } : {}) });
       return existing._id;
     }
     return await ctx.db.insert("bookmarks", {
@@ -48,8 +49,24 @@ export const set = mutation({
       userId,
       quote,
       before,
+      style: args.style,
       createdAt: Date.now(),
     });
+  },
+});
+
+// Changes how an existing bookmark looks, leaving it where it is.
+export const restyle = mutation({
+  args: { chapterId: v.id("chapters"), style: bookmarkStyleValidator },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const existing = await ctx.db
+      .query("bookmarks")
+      .withIndex("by_user_and_chapter", (q) => q.eq("userId", userId).eq("chapterId", args.chapterId))
+      .unique();
+    if (existing) await ctx.db.patch(existing._id, { style: args.style });
+    return null;
   },
 });
 

@@ -638,4 +638,10 @@ export const WRITING: Record<string, Entry> = {
   "Yayındaki bölüm yalnızca okunur.": "A published chapter is read-only here.",
   "Düzenlemek için aç": "Open it to edit",
   "Yukarıdan bir bölüm seç ya da yeni bir bölüm aç; ana sayfayı yazarken yanında açık dursun.": "Pick a chapter above or start a new one; keep it open beside the main page while you write.",
+  "Ayraç türü": "Bookmark style",
+  "Kırmızı kurdele": "Red ribbon",
+  "Mavi bayrak": "Blue flag",
+  "Altın yıldız": "Gold star",
+  "Pembe kalp": "Pink heart",
+  "Yeşil tüy": "Green feather",
 };

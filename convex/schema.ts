@@ -1,3 +1,4 @@
+import { bookmarkStyleValidator } from "./bookmarkStyles";
 import { petSpeciesValidator } from "./petStages";
 import { workLogKindValidator } from "./workLogKinds";
 import { defineSchema, defineTable } from "convex/server";
@@ -415,6 +416,8 @@ export default defineSchema({
     userId: v.id("users"),
     quote: v.string(),
     before: v.string(),
+    // How the reader dressed it; unset on older bookmarks (the default look).
+    style: v.optional(bookmarkStyleValidator),
     createdAt: v.number(),
   })
     .index("by_user_and_chapter", ["userId", "chapterId"])

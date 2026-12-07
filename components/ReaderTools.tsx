@@ -8,6 +8,7 @@ import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
 import { anchorForRange, lineRangeAtY, locate, surface, textMap } from "@/lib/textAnchor";
 import { Bookmark as BookmarkIcon, StickyNote, Underline as UnderlineIcon, X } from "lucide-react";
+import { useBookmarkStyle } from "@/lib/bookmarkStyle";
 
 // Follows the reader down the page (desktop only): a ruler that tracks
 // whichever line sits under it, with three things you can do to that one
@@ -45,6 +46,7 @@ export default function ReaderTools({
   const postits = useQuery(api.postits.forChapter, isAuthenticated ? { chapterId } : "skip");
   const popular = useQuery(api.quotes.popularForChapter, { chapterId });
   const setBookmark = useMutation(api.bookmarks.set);
+  const [chosenStyle] = useBookmarkStyle();
   const addQuote = useMutation(api.quotes.add);
   const removeQuote = useMutation(api.quotes.remove);
   const addPostit = useMutation(api.postits.add);
@@ -173,7 +175,7 @@ export default function ReaderTools({
         <button
           type="button"
           onClick={() => void act(async () => {
-            await setBookmark({ chapterId, ...line.anchor });
+            await setBookmark({ chapterId, ...line.anchor, style: chosenStyle });
             showToast(t("Ayraç buraya kondu."), "success");
           })}
           title={t("Buraya ayraç koy")}

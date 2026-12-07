@@ -187,6 +187,11 @@ export default function ChapterTree({
           {branchCount > 0 && ` · ${branchWord(branchCount)}`}
         </span>
         {branchCount > 0 && (
+          <Link href={`/book/${bookId}/fan-fic`} {...linkProps} className="ml-auto shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-accent transition-colors hover:bg-accent-soft/50">
+            {t("Fan-fic sayfası →")}
+          </Link>
+        )}
+        {branchCount > 0 && (
           <button
             type="button"
             onClick={() =>
@@ -250,17 +255,27 @@ export default function ChapterTree({
                   </span>
                 </Link>
                 {count > 0 && (
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => toggle(r.chapter._id)}
-                    title={isOpen ? t("Dalları gizle") : t("Bu bölümden açılan dalları göster")}
-                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs text-muted/80 transition-colors hover:bg-accent-soft/60 hover:text-foreground"
-                  >
-                    <CornerDownRight aria-hidden="true" className="h-3 w-3" />
-                    {branchWord(count)}
-                    {isOpen ? <ChevronUp aria-hidden="true" className="h-3 w-3" /> : <ChevronDown aria-hidden="true" className="h-3 w-3" />}
-                  </button>
+                  <span className="inline-flex shrink-0 items-center">
+                    <Link
+                      href={`/book/${bookId}/fan-fic#from-${r.chapter._id}`}
+                      {...linkProps}
+                      title={t("Bu bölümden ayrılan dalları fan-fic sayfasında gör")}
+                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-accent-soft/60 px-2 py-0.5 text-xs text-foreground/80 transition-colors hover:bg-accent-soft hover:text-accent"
+                    >
+                      <CornerDownRight aria-hidden="true" className="h-3 w-3" />
+                      {count > 1 ? num(count) : t("dal")}
+                    </Link>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => toggle(r.chapter._id)}
+                      title={isOpen ? t("Dalları gizle") : t("Bu bölümden açılan dalları göster")}
+                      aria-label={isOpen ? t("Dalları gizle") : t("Bu bölümden açılan dalları göster")}
+                      className="ml-0.5 inline-flex h-6 w-6 items-center justify-center rounded-md text-muted/80 transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+                    >
+                      {isOpen ? <ChevronUp aria-hidden="true" className="h-3.5 w-3.5" /> : <ChevronDown aria-hidden="true" className="h-3.5 w-3.5" />}
+                    </button>
+                  </span>
                 )}
               </li>
             );

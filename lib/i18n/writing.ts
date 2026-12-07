@@ -1,6 +1,17 @@
 import type { Entry } from "@/lib/translate";
 
 export const WRITING: Record<string, Entry> = {
+  "Fan-fic": "Fan fiction",
+  "Fan-fic sayfası →": "Fan-fic page →",
+  "Ana hattın dışında yazılan bölümler: okurların ve yazarın açtığı dallar.": "Chapters written off the main line: the branches readers and the author opened.",
+  "Henüz fan-fic yok": "No fan-fic yet",
+  "Kitaba dön": "Back to the book",
+  "Bu kitabın ana hattının dışında yazılmış bir bölüm yok. Okurken bir bölümden kendi dalını açabilirsin.": "Nothing has been written off this book's main line yet. While reading, you can open your own branch from a chapter.",
+  "{n} dal · {m} bölüm": "{n} branches · {m} chapters",
+  "{n}. bölümden ayrılan dallar": "Branches from chapter {n}",
+  "{title} bölümünden ayrılan dallar": "Branches from {title}",
+  "Başlangıçtan ayrılan dallar": "Branches from the very start",
+  "Bu bölümden ayrılan dalları fan-fic sayfasında gör": "See this chapter's branches on the fan-fic page",
   "Yakınlaştır": "Zoom in",
   "Uzaklaştır": "Zoom out",
   "Görünümü sıfırla": "Reset view",

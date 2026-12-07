@@ -337,7 +337,7 @@ function AddMenu({ bookId, side, allCards }: { bookId: Id<"books">; side: Side; 
         type="button"
         disabled={busy}
         onClick={() => setMode(mode === "closed" ? "menu" : "closed")}
-        className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-hover text-sm text-muted transition-[border-color,color,background-color,transform] duration-150 hover:border-accent hover:bg-accent-soft/30 hover:text-accent active:scale-[0.98] disabled:opacity-50"
+        className="flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-border-hover text-sm text-muted transition-[border-color,color,background-color,transform] duration-150 hover:border-accent hover:bg-accent-soft/30 hover:text-accent active:scale-[0.98] disabled:opacity-50"
       >
         {busy ? t("Ekleniyor…") : t("+ Panoya ekle")}
       </button>
@@ -420,7 +420,7 @@ function AddMenu({ bookId, side, allCards }: { bookId: Id<"books">; side: Side; 
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t("Karakter, yer, ülke ara…")}
                 aria-label={t("Evreninde ara")}
-                className="mb-1.5 h-9 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none transition-colors hover:border-border-hover focus:border-accent"
+                className="mb-1.5 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors hover:border-border-hover focus:border-accent"
               />
               {mine === undefined ? null : matches.length === 0 ? (
                 <p className="px-2.5 py-1.5 text-xs text-muted">{t("Evreninde böyle bir kayıt yok.")}</p>

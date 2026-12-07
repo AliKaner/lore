@@ -107,7 +107,7 @@ export default function MyQuotesPage() {
         <SignInPrompt title={t("Alıntılarını görmek için giriş yap")} />
       ) : (
         <>
-          <SegmentTrack indicator="bg-surface shadow-sm" role="tablist" className={`${groupGap} inline-flex rounded-full bg-accent-soft/60 p-0.5 text-sm`}>
+          <SegmentTrack indicator="bg-surface shadow-sm" role="tablist" className={`${groupGap} inline-flex bg-accent-soft/60 text-sm`}>
             {(
               [
                 ["quotes", t("Alıntılar"), quotes?.length],
@@ -120,7 +120,7 @@ export default function MyQuotesPage() {
                 role="tab"
                 aria-selected={tab === value}
                 onClick={() => setTab(value)}
-                className={`whitespace-nowrap rounded-full px-4 py-1.5 transition-[background-color,color,box-shadow] duration-150 ${
+                className={`whitespace-nowrap px-4 transition-[background-color,color,box-shadow] duration-150 ${
                   tab === value ? "font-medium text-foreground" : "text-muted hover:text-foreground"
                 }`}
               >

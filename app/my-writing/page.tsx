@@ -330,16 +330,16 @@ export default function MyWritingsPage() {
                     onChange={(event) => setBookFilter(event.target.value)}
                     placeholder={t("Yazı ara")}
                     aria-label={t("Yazı ara")}
-                    className={`${inputBase} !h-9 !w-40 !py-0`}
+                    className={`${inputBase} !h-10 !w-40 !py-0`}
                   />
-                  <SegmentTrack indicator="bg-surface shadow-sm" role="radiogroup" aria-label={t("Görünüm")} className="inline-flex rounded-full bg-accent-soft/60 p-0.5">
+                  <SegmentTrack indicator="bg-surface shadow-sm" size="sm" role="radiogroup" aria-label={t("Görünüm")} className="inline-flex bg-accent-soft/60">
                     <button
                       type="button"
                       role="radio"
                       aria-checked={shelfView === "covers"}
                       title={t("Kapaklar")}
                       onClick={() => setShelfView("covers")}
-                      className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-[background-color,color,box-shadow] duration-150 ${
+                      className={`inline-flex w-7 items-center justify-center transition-[background-color,color,box-shadow] duration-150 ${
                         shelfView === "covers" ? "text-foreground" : "text-muted hover:text-foreground"
                       }`}
                     >
@@ -351,7 +351,7 @@ export default function MyWritingsPage() {
                       aria-checked={shelfView === "spines"}
                       title={t("Raf (sırtlar)")}
                       onClick={() => setShelfView("spines")}
-                      className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-[background-color,color,box-shadow] duration-150 ${
+                      className={`inline-flex w-7 items-center justify-center transition-[background-color,color,box-shadow] duration-150 ${
                         shelfView === "spines" ? "text-foreground" : "text-muted hover:text-foreground"
                       }`}
                     >
@@ -411,7 +411,7 @@ export default function MyWritingsPage() {
                   <p className="truncate font-display text-xl leading-snug hover:text-accent">{book.title}</p>
                   <p className="text-xs text-muted">{t("@{name} ile birlikte", { name: book.ownerName ?? "—" })}</p>
                 </Link>
-                <Link href={`/book/${book._id}/board`} className="hidden shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground sm:inline-flex">
+                <Link href={`/book/${book._id}/board`} className="hidden shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground sm:inline-flex">
                   {t("Mantar pano")}
                 </Link>
                 <Link href={book.rootChapterId ? `/book/${book._id}/chapter/${book.rootChapterId}` : `/book/${book._id}/write`} className={`${buttonSecondary} ${buttonSmall}`}>

@@ -112,6 +112,7 @@ export default function SpellFixAll({ editor, lang }: { editor: Editor; lang: La
                     <span className="text-xs text-muted">{t("Öneri yok")}</span>
                   ) : (
                     <select
+                      data-size="sm"
                       value={fix.pick}
                       onChange={(event) => setFixes(fixes.map((f, j) => (j === i ? { ...f, pick: event.target.value, on: true } : f)))}
                       className="max-w-[9rem] rounded-md border border-border bg-background px-1.5 py-1 text-sm font-medium text-[#1f5a35] dark:text-[#a6dfb7]"
@@ -133,7 +134,7 @@ export default function SpellFixAll({ editor, lang }: { editor: Editor; lang: La
               type="button"
               onClick={apply}
               disabled={!fixes || !fixes.some((f) => f.on)}
-              className="rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-45"
+              className="rounded-lg bg-accent px-4 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-45"
             >
               {t("Uygula ({n})", { n: num(fixes?.filter((f) => f.on).reduce((s, f) => s + f.count, 0) ?? 0) })}
             </button>
@@ -152,7 +153,7 @@ export default function SpellFixAll({ editor, lang }: { editor: Editor; lang: La
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/95 px-4 py-2 text-sm shadow-[0_12px_30px_-16px_rgba(15,25,57,0.5)] backdrop-blur hover:border-accent"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface/95 px-4 py-2 text-sm shadow-[0_12px_30px_-16px_rgba(15,25,57,0.5)] backdrop-blur hover:border-accent"
           >
             <span className="h-2 w-2 rounded-full bg-[#c2410c]" aria-hidden="true" />
             {t("{n} yazım hatası", { n: num(total) })}

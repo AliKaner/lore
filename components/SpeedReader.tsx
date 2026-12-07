@@ -188,7 +188,7 @@ export default function SpeedReader({
               <button
                 onClick={() => changeSpeed(-25)}
                 aria-label={t("Yavaşlat")}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border transition-[border-color,transform] duration-150 hover:border-border-hover active:scale-90"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border transition-[border-color,transform] duration-150 hover:border-border-hover active:scale-90"
               >
                 <Minus aria-hidden="true" className="h-3.5 w-3.5" />
               </button>
@@ -196,7 +196,7 @@ export default function SpeedReader({
               <button
                 onClick={() => changeSpeed(25)}
                 aria-label={t("Hızlandır")}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border transition-[border-color,transform] duration-150 hover:border-border-hover active:scale-90"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border transition-[border-color,transform] duration-150 hover:border-border-hover active:scale-90"
               >
                 <Plus aria-hidden="true" className="h-3.5 w-3.5" />
               </button>

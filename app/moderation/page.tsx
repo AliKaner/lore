@@ -63,7 +63,7 @@ export default function ModerationPage() {
                     onClick={() =>
                       void handleHideBranch(report.targetId as Id<"chapters">)
                     }
-                    className={`${buttonSecondary} !h-9 !px-4`}
+                    className={`${buttonSecondary} !h-8 !px-4`}
                   >
                     {t("Dalı gizle")}
                   </button>

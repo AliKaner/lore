@@ -170,7 +170,7 @@ export default function ReadAloud({ container, lang }: { container: RefObject<HT
         type="button"
         aria-label={t("Önceki paragraf")}
         onClick={() => readFrom(Math.max(0, index.current - 1))}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-[background-color,color,transform] hover:bg-accent-soft/60 hover:text-foreground active:scale-90"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-[background-color,color,transform] hover:bg-accent-soft/60 hover:text-foreground active:scale-90"
       >
         <SkipBack aria-hidden="true" className="h-4 w-4" />
       </button>
@@ -205,7 +205,7 @@ export default function ReadAloud({ container, lang }: { container: RefObject<HT
         type="button"
         aria-label={t("Sonraki paragraf")}
         onClick={() => readFrom(index.current + 1)}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-[background-color,color,transform] hover:bg-accent-soft/60 hover:text-foreground active:scale-90"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-[background-color,color,transform] hover:bg-accent-soft/60 hover:text-foreground active:scale-90"
       >
         <SkipForward aria-hidden="true" className="h-4 w-4" />
       </button>
@@ -218,7 +218,7 @@ export default function ReadAloud({ container, lang }: { container: RefObject<HT
           rateRef.current = next;
           if (state === "speaking") readFrom(index.current);
         }}
-        className="inline-flex h-9 min-w-12 items-center justify-center rounded-full px-2 text-sm tabular-nums text-muted hover:bg-accent-soft/60 hover:text-foreground"
+        className="inline-flex h-10 min-w-12 items-center justify-center rounded-lg px-2 text-sm tabular-nums text-muted hover:bg-accent-soft/60 hover:text-foreground"
       >
         {rate}×
       </button>
@@ -226,7 +226,7 @@ export default function ReadAloud({ container, lang }: { container: RefObject<HT
         type="button"
         aria-label={t("Sesli okumayı kapat")}
         onClick={stop}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-[background-color,color,transform] hover:bg-accent-soft/60 hover:text-foreground active:scale-90"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-[background-color,color,transform] hover:bg-accent-soft/60 hover:text-foreground active:scale-90"
       >
         <X aria-hidden="true" className="h-4 w-4" />
       </button>

@@ -54,6 +54,7 @@ function StepRow({ card, index }: { card: PlanCardPreview; index: number }) {
           {card.chapter && <p className="mt-0.5 text-[11px] text-muted">{t("Bağlı bölüm")}: {card.chapter.title}</p>}
         </div>
         <select
+          data-size="sm"
           defaultValue={card.status}
           onChange={(event) => void save({ status: event.target.value as PlanCardPreview["status"] })}
           className="rounded-lg border border-border bg-surface px-1.5 py-1 text-[11px] text-muted outline-none"
@@ -202,7 +203,7 @@ export default function StoryOverview({
           <form onSubmit={(event) => void addStep(event)} className="mt-3 rounded-xl border border-dashed border-border p-3">
             <input value={newTitle} onChange={(event) => setNewTitle(event.target.value)} placeholder={t("Yeni hikâye adımı")} className="w-full bg-transparent text-sm font-medium outline-none placeholder:text-muted/55" />
             <textarea value={newSynopsis} onChange={(event) => setNewSynopsis(event.target.value)} rows={2} placeholder={t("Adımın kısa özeti…")} className="mt-2 w-full resize-none bg-transparent text-sm leading-relaxed text-muted outline-none placeholder:text-muted/55" />
-            <button type="submit" className="mt-2 rounded-full bg-accent px-3 py-1.5 text-xs font-medium text-accent-contrast hover:bg-accent-hover">{t("Adım ekle")}</button>
+            <button type="submit" className="mt-2 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-contrast hover:bg-accent-hover">{t("Adım ekle")}</button>
           </form>
         </section>
       </aside>

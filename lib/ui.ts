@@ -1,13 +1,16 @@
 // Booktions' shapes and spacing, in one place.
 //
 // SHAPES — each has a job, so you can tell what a thing does by its outline:
-//   rounded-xl   a command: save, publish, send, continue. Buttons you press
-//                to make something happen, and the fields you type into.
-//   rounded-full a choice: filters, tabs, tags, toggles, chips, and round
-//                icon buttons. Things you switch, not things you run.
+//   rounded-lg   every control: buttons, fields, selects, filters, tabs and
+//                icon buttons share one corner, so they sit together.
+//   rounded-md   the highlight inside a segmented control.
+//   rounded-full status chips, tags and dots: things you read, not press.
 //   rounded-2xl  a surface: cards, panels, dialogs and menus.
-//   rounded-lg   something small and inline: a button inside a field, a
-//                key hint, a row inside a menu.
+//
+// HEIGHTS — two sizes, and a row of controls uses one of them:
+//   md  40px (h-10)  buttons, fields, selects, segments. The default.
+//   sm  32px (h-8)   dense rows and toolbars: buttonSmall, pills, small
+//                    segments, select data-size="sm".
 //
 // SPACING — a 4px rhythm. Controls sit 8–12px apart (gap-2 / gap-3); groups
 // of controls 20–24px apart; sections 48–64px apart. A row of controls never
@@ -17,7 +20,7 @@
 const press = "transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:scale-[0.97]";
 
 // ----- Commands -----
-const command = `inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium disabled:pointer-events-none disabled:opacity-50 ${press}`;
+const command = `inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium disabled:pointer-events-none disabled:opacity-50 ${press}`;
 
 export const buttonPrimary = `${command} h-10 bg-accent px-5 text-accent-contrast shadow-[0_8px_20px_-12px_rgba(38,66,139,0.8)] hover:bg-accent-hover hover:shadow-[0_10px_24px_-12px_rgba(38,66,139,0.9)]`;
 
@@ -29,7 +32,7 @@ export const buttonQuiet = `${command} h-10 px-4 text-muted hover:bg-accent-soft
 export const buttonDanger = `${command} h-10 border border-red-300 px-5 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40`;
 
 // The smaller sizes, for toolbars and dense rows.
-export const buttonSmall = "!h-9 !px-4";
+export const buttonSmall = "!h-8 !px-3.5";
 
 export const buttonLink =
   "text-sm text-muted underline underline-offset-4 decoration-border-hover hover:text-foreground hover:decoration-current";
@@ -38,19 +41,19 @@ export const buttonLink =
 export const buttonDangerSolid = `${command} h-10 bg-red-700 px-5 text-white shadow-none hover:bg-red-800`;
 
 // A smaller pill, for tags and quick links.
-export const pillSmall = "!h-7 !px-3 !text-xs";
+export const pillSmall = "!h-8 !px-3 !text-xs";
 
 // ----- Choices -----
-export const pillBase = `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 h-8 text-sm ${press}`;
+export const pillBase = `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 h-8 text-sm ${press}`;
 export const pillInactive = `${pillBase} border-border text-foreground hover:border-border-hover hover:bg-accent-soft/40`;
 export const pillActive = `${pillBase} border-accent bg-accent-soft/60 text-foreground`;
 
 // A round icon-only button.
-export const iconButton = `inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-accent-soft/60 hover:text-foreground ${press}`;
+export const iconButton = `inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-accent-soft/60 hover:text-foreground ${press}`;
 
 // ----- Fields and surfaces -----
 export const inputBase =
-  "w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm outline-none transition-colors hover:border-border-hover focus:border-accent";
+  "min-h-10 w-full rounded-lg border border-border bg-surface px-3.5 py-2 text-sm outline-none transition-colors hover:border-border-hover focus:border-accent";
 
 export const card = "rounded-2xl border border-border bg-surface p-5";
 export const cardHover = `${card} lift hover:border-border-hover`;

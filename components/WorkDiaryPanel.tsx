@@ -294,22 +294,22 @@ export default function WorkDiaryPanel({ bookId }: { bookId: Id<"books"> }) {
       <div className="mt-8">
         <h3 className="font-display text-xl">{t("Gün gün")}</h3>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <button type="button" onClick={() => setFilter(null)} className={`rounded-full px-3 py-1 text-xs ${filter === null ? "bg-foreground text-background" : "bg-accent-soft text-muted hover:text-foreground"}`}>
+          <button type="button" onClick={() => setFilter(null)} className={`rounded-lg px-3 py-1 text-xs ${filter === null ? "bg-foreground text-background" : "bg-accent-soft text-muted hover:text-foreground"}`}>
             {t("Tümü")}
           </button>
           {WORK_LOG_KINDS.filter((entryKind) => entryKind !== "task").map((entryKind) => (
-            <button key={entryKind} type="button" onClick={() => setFilter(filter === entryKind ? null : entryKind)} className={`rounded-full px-3 py-1 text-xs ${filter === entryKind ? "bg-foreground text-background" : "bg-accent-soft text-muted hover:text-foreground"}`}>
+            <button key={entryKind} type="button" onClick={() => setFilter(filter === entryKind ? null : entryKind)} className={`rounded-lg px-3 py-1 text-xs ${filter === entryKind ? "bg-foreground text-background" : "bg-accent-soft text-muted hover:text-foreground"}`}>
               {t(KIND_TEXT[entryKind].label)}
             </button>
           ))}
         </div>
         {days.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1.5">
-            <button type="button" onClick={() => setSelectedDay(null)} className={`rounded-full px-2.5 py-1 text-[11px] ${selectedDay === null ? "bg-foreground text-background" : "border border-border text-muted hover:text-foreground"}`}>
+            <button type="button" onClick={() => setSelectedDay(null)} className={`rounded-lg px-2.5 py-1 text-[11px] ${selectedDay === null ? "bg-foreground text-background" : "border border-border text-muted hover:text-foreground"}`}>
               {t("Tüm günler")}
             </button>
             {days.map((entryDay) => (
-              <button key={entryDay} type="button" onClick={() => setSelectedDay(entryDay)} className={`rounded-full px-2.5 py-1 text-[11px] tabular-nums ${selectedDay === entryDay ? "bg-foreground text-background" : "border border-border text-muted hover:text-foreground"}`}>
+              <button key={entryDay} type="button" onClick={() => setSelectedDay(entryDay)} className={`rounded-lg px-2.5 py-1 text-[11px] tabular-nums ${selectedDay === entryDay ? "bg-foreground text-background" : "border border-border text-muted hover:text-foreground"}`}>
                 {entryDay}
               </button>
             ))}

@@ -78,7 +78,7 @@ export default function BookUniverse({ bookId, isOwner }: { bookId: Id<"books">;
                             <Link
                               href={isOwner ? `/world/${entity._id}` : `/book/${bookId}/world/${entity._id}`}
                               title={entity.summary ?? undefined}
-                              className="flex items-center gap-2 rounded-full border border-border py-1 pl-1 pr-3 transition-[color,border-color,transform] duration-150 hover:border-border-hover hover:text-accent active:scale-[0.97]"
+                              className="flex items-center gap-2 rounded-lg border border-border py-1 pl-1 pr-3 transition-[color,border-color,transform] duration-150 hover:border-border-hover hover:text-accent active:scale-[0.97]"
                             >
                               {entity.coverUrl ? (
                                 // eslint-disable-next-line @next/next/no-img-element

@@ -164,7 +164,7 @@ export default function SplitPane({
           disabled={busy}
           onChange={(event) => void choose(event.target.value)}
           aria-label={t("İkinci sayfada hangi bölüm?")}
-          className={`${inputBase} !h-9 min-w-0 flex-1 !py-0`}
+          className={`${inputBase} !h-10 min-w-0 flex-1 !py-0`}
         >
           <option value="">{t("Bir bölüm seç…")}</option>
           {mine.map((chapter) => (

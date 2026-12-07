@@ -24,7 +24,7 @@ import { intlLocale, useI18n } from "@/lib/i18n";
 
 type Sort = "top" | "new";
 
-const filterSelect = "h-8 rounded-full border border-border bg-background px-3 text-sm text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent";
+const filterSelect = "rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent";
 
 export default function WishlistPage() {
   const { t, locale } = useI18n();
@@ -67,7 +67,7 @@ export default function WishlistPage() {
       </section>
 
       <div className={`${groupGap} flex flex-wrap items-center gap-3`}>
-        <SegmentTrack indicator="bg-accent" className="inline-flex shrink-0 rounded-full border border-border p-0.5" role="tablist" aria-label={t("Sırala")}>
+        <SegmentTrack indicator="bg-accent" className="inline-flex shrink-0 border border-border !p-[3px]" role="tablist" aria-label={t("Sırala")}>
           {([["top", "En çok beğenilenler"], ["new", "Yeni"]] as const).map(([id, label]) => (
             <button
               key={id}
@@ -75,7 +75,7 @@ export default function WishlistPage() {
               role="tab"
               aria-selected={sort === id}
               onClick={() => setSort(id)}
-              className={`h-8 whitespace-nowrap rounded-full px-4 text-sm transition-colors ${sort === id ? "text-accent-contrast" : "text-muted hover:text-foreground"}`}
+              className={`whitespace-nowrap px-4 text-sm transition-colors ${sort === id ? "text-accent-contrast" : "text-muted hover:text-foreground"}`}
             >
               {t(label)}
             </button>

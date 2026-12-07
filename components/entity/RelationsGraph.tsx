@@ -170,7 +170,7 @@ export default function RelationsGraph({
                   return next;
                 })
               }
-              className={`${pillInactive} !h-7 !px-3 !text-xs ${off ? "opacity-40" : ""}`}
+              className={`${pillInactive} !h-8 !px-3 !text-xs ${off ? "opacity-40" : ""}`}
             >
               <svg width="18" height="6" aria-hidden="true">
                 <line x1="1" y1="3" x2="17" y2="3" stroke={spec.color} strokeWidth="2" strokeDasharray={spec.dash} />

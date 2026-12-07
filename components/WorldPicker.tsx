@@ -51,7 +51,7 @@ export default function WorldPicker({ bookId }: { bookId: Id<"books"> }) {
           </span>
         ))}
         {available.length > 0 && (
-          <select value="" onChange={(event) => { if (event.target.value) void add(event.target.value as Id<"worlds">); }} aria-label={t("Dünyaya bağla")} className="h-7 rounded-full border border-dashed border-border-hover bg-transparent px-2 text-xs text-muted outline-none transition-colors hover:text-foreground">
+          <select data-size="sm" value="" onChange={(event) => { if (event.target.value) void add(event.target.value as Id<"worlds">); }} aria-label={t("Dünyaya bağla")} className="h-8 rounded-lg border border-dashed border-border-hover bg-transparent px-2 text-xs text-muted outline-none transition-colors hover:text-foreground">
             <option value="">{t("+ Dünya ekle")}</option>
             {available.map((world) => <option key={world._id} value={world._id}>{pathLabel(world._id)}</option>)}
           </select>

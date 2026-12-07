@@ -165,7 +165,7 @@ function GoalEditor({ kind, current, onDone }: { kind: Kind; current: number | n
           value={value}
           onChange={(event) => setValue(event.target.value)}
           aria-label={kind === "writing" ? t("Günlük yazma hedefi (kelime)") : t("Günlük okuma hedefi (dakika)")}
-          className={`${inputBase} !h-9 !w-24 !px-3 !py-0 tabular-nums`}
+          className={`${inputBase} !h-10 !w-24 !px-3 !py-0 tabular-nums`}
         />
         <span className="min-w-0 truncate text-sm text-muted">{kind === "writing" ? t("kelime / gün") : t("dakika / gün")}</span>
         <button className={`${buttonPrimary} ${buttonSmall} ml-auto`}>{t("Kaydet")}</button>

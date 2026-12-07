@@ -345,7 +345,7 @@ export default function SignInPage() {
               indicator="bg-accent"
               role="tablist"
               aria-label={t("Giriş ya da kayıt")}
-              className="anim-rise relative mt-[5.75rem] grid grid-cols-2 rounded-full border border-border bg-surface p-1 text-sm"
+              className="anim-rise relative mt-[5.75rem] grid grid-cols-2 border border-border bg-surface !p-[3px] text-sm"
               style={delay(0.15)}
             >
               {/* The owl perches on the tabs' top edge and reacts to the form. */}
@@ -366,7 +366,7 @@ export default function SignInPage() {
                   role="tab"
                   aria-selected={mode === option}
                   onClick={() => switchMode(option)}
-                  className={`h-9 rounded-full font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] ${
+                  className={`font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] ${
                     mode === option ? "text-accent-contrast" : "text-muted hover:text-foreground"
                   }`}
                 >

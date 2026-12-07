@@ -47,7 +47,7 @@ export function NamesCard({ card, onOpen }: { card: Card; onOpen: () => void }) 
       <button
         type="button"
         onClick={onOpen}
-        className="mt-2.5 w-full rounded-full border border-dashed border-border-hover py-1.5 text-sm text-muted transition-colors hover:border-accent hover:text-accent"
+        className="mt-2.5 w-full rounded-lg border border-dashed border-border-hover py-1.5 text-sm text-muted transition-colors hover:border-accent hover:text-accent"
       >
         {t("İsim bul →")}
       </button>
@@ -134,7 +134,7 @@ export function NameStudio({ card, onClose }: { card: Card; onClose: () => void 
   }
 
   const tab = (active: boolean) =>
-    `rounded-full px-3.5 py-1.5 text-sm transition-colors ${active ? "bg-ink text-on-ink" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"}`;
+    `rounded-lg px-3.5 py-1.5 text-sm transition-colors ${active ? "bg-ink text-on-ink" : "text-muted hover:bg-accent-soft/60 hover:text-foreground"}`;
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/25 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={t("İsim bulucu")}>
@@ -177,7 +177,7 @@ export function NameStudio({ card, onClose }: { card: Card; onClose: () => void 
                   value={vowels}
                   onChange={(event) => setVowels(event.target.value)}
                   placeholder="a e i o u"
-                  className="mt-1 h-9 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-accent"
+                  className="mt-1 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-accent"
                 />
               </label>
               <label className="block text-sm">
@@ -186,7 +186,7 @@ export function NameStudio({ card, onClose }: { card: Card; onClose: () => void 
                   value={consonants}
                   onChange={(event) => setConsonants(event.target.value)}
                   placeholder="b c d f g…"
-                  className="mt-1 h-9 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-accent"
+                  className="mt-1 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-accent"
                 />
               </label>
               <label className="block text-sm">
@@ -195,7 +195,7 @@ export function NameStudio({ card, onClose }: { card: Card; onClose: () => void 
                   value={affixes}
                   onChange={(event) => setAffixes(event.target.value)}
                   placeholder="me- -lr -tr -hen- -han"
-                  className="mt-1 h-9 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-accent"
+                  className="mt-1 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-accent"
                 />
               </label>
               <div className="flex items-center gap-3 text-sm">
@@ -207,7 +207,7 @@ export function NameStudio({ card, onClose }: { card: Card; onClose: () => void 
                     max={6}
                     value={minSyllables}
                     onChange={(event) => setMinSyllables(Math.max(1, Number(event.target.value) || 1))}
-                    className="h-9 w-16 rounded-lg border border-border bg-background px-2 text-sm outline-none focus:border-accent"
+                    className="h-10 w-16 rounded-lg border border-border bg-background px-2 text-sm outline-none focus:border-accent"
                   />
                 </label>
                 <label className="flex items-center gap-1.5">
@@ -218,7 +218,7 @@ export function NameStudio({ card, onClose }: { card: Card; onClose: () => void 
                     max={6}
                     value={maxSyllables}
                     onChange={(event) => setMaxSyllables(Math.max(1, Number(event.target.value) || 1))}
-                    className="h-9 w-16 rounded-lg border border-border bg-background px-2 text-sm outline-none focus:border-accent"
+                    className="h-10 w-16 rounded-lg border border-border bg-background px-2 text-sm outline-none focus:border-accent"
                   />
                 </label>
                 <span className="text-xs text-muted">{t("hece")}</span>
@@ -244,7 +244,7 @@ export function NameStudio({ card, onClose }: { card: Card; onClose: () => void 
                 {n}
               </button>
             ))}
-            <button type="button" onClick={generate} className={`${buttonPrimary} ml-auto gap-1.5 rounded-full px-4`}>
+            <button type="button" onClick={generate} className={`${buttonPrimary} ml-auto gap-1.5 rounded-lg px-4`}>
               <Shuffle aria-hidden="true" className="h-3.5 w-3.5" />
               {t("Üret")}
             </button>

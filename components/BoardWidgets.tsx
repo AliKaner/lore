@@ -357,7 +357,7 @@ export function CastCard({ bookId, onOpen }: { bookId: Id<"books">; onOpen: (id:
                 type="button"
                 onClick={() => onOpen(entity._id)}
                 title={entity.summary ?? entity.name}
-                className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-background py-0.5 pl-0.5 pr-2.5 text-xs hover:border-accent"
+                className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-border bg-background py-0.5 pl-0.5 pr-2.5 text-xs hover:border-accent"
               >
                 {entity.coverUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element

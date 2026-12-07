@@ -61,7 +61,7 @@ function TagEditor({ bookId }: { bookId: Doc<"books">["_id"] }) {
             placeholder={t("+ Etiket ekle")}
             aria-label={t("Etiket ekle")}
             maxLength={24}
-            className="h-7 w-28 rounded-full border border-dashed border-border bg-transparent px-3 text-sm outline-none focus:border-accent"
+            className="h-8 w-28 rounded-lg border border-dashed border-border bg-transparent px-3 text-sm outline-none focus:border-accent"
           />
         </form>
       )}
@@ -139,6 +139,7 @@ export default function BookTitleEditor({ book }: { book: Doc<"books"> }) {
         </button>
         {(book.kind ?? "book") === "book" || book.kind === "story" ? (
           <select
+            data-size="sm"
             value={book.genre ?? ""}
             onChange={(event) => void changeGenre(event.target.value)}
             aria-label={t("Tür")}

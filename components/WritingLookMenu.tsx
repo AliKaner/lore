@@ -30,7 +30,7 @@ function Segmented<T extends string>({
 }) {
   const { t } = useI18n();
   return (
-    <SegmentTrack indicator="bg-surface shadow-sm" role="radiogroup" aria-label={name} className="grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-accent-soft/50 p-1">
+    <SegmentTrack indicator="bg-surface shadow-sm" size="sm" role="radiogroup" aria-label={name} className="grid auto-cols-fr grid-flow-col gap-1 bg-accent-soft/50">
       {options.map((option) => (
         <button
           key={option.id}
@@ -38,7 +38,7 @@ function Segmented<T extends string>({
           role="radio"
           aria-checked={value === option.id}
           onClick={() => onChange(option.id)}
-          className={`h-8 min-w-0 truncate whitespace-nowrap rounded-full px-2.5 text-sm transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] ${
+          className={`min-w-0 truncate whitespace-nowrap px-2.5 text-sm transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] ${
             value === option.id ? "font-medium text-foreground" : "text-muted hover:text-foreground"
           }`}
         >

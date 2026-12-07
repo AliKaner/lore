@@ -52,7 +52,7 @@ function NewEntity({ initialKind, onClose }: { initialKind: EntityKind; onClose:
             role="radio"
             aria-checked={kind === option}
             onClick={() => setKind(option)}
-            className={`flex items-center gap-2 rounded-full border px-3.5 py-2.5 text-left text-sm transition-[background-color,border-color] duration-150 active:scale-[0.97] ${
+            className={`flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-left text-sm transition-[background-color,border-color] duration-150 active:scale-[0.97] ${
               kind === option
                 ? "border-accent bg-accent-soft/60 font-medium"
                 : "border-border hover:border-border-hover hover:bg-accent-soft/40"
@@ -191,7 +191,7 @@ function Universe() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("Ada göre ara")}
             aria-label={t("Ada göre ara")}
-            className={`${inputBase} !h-9 !py-0 md:w-60 md:shrink-0`}
+            className={`${inputBase} !h-10 !py-0 md:w-60 md:shrink-0`}
           />
         )}
       </div>
@@ -202,7 +202,7 @@ function Universe() {
             value={gender}
             onChange={(event) => setGender(event.target.value)}
             aria-label={t("Cinsiyete göre")}
-            className={`${inputBase} !h-9 !w-auto !py-0`}
+            className={`${inputBase} !h-10 !w-auto !py-0`}
           >
             <option value="">{t("Her cinsiyet")}</option>
             <option value="Kadın">{t("Kadın")}</option>
@@ -213,7 +213,7 @@ function Universe() {
             onChange={(event) => setHair(event.target.value)}
             placeholder={t("Saçına göre (ör. siyah)")}
             aria-label={t("Saçına göre (ör. siyah)")}
-            className={`${inputBase} !h-9 !w-40 !py-0`}
+            className={`${inputBase} !h-10 !w-40 !py-0`}
           />
           <input
             type="number"
@@ -223,7 +223,7 @@ function Universe() {
             onChange={(event) => setMinHeight(event.target.value)}
             placeholder={t("En az boy (m)")}
             aria-label={t("En az boy (m)")}
-            className={`${inputBase} !h-9 !w-32 !py-0`}
+            className={`${inputBase} !h-10 !w-32 !py-0`}
           />
           {(gender || hair || minHeight) && (
             <button

@@ -123,7 +123,7 @@ export default function WishPostPage({ params }: { params: Promise<{ postId: Id<
                     value={post.status}
                     disabled={busy}
                     onChange={(event) => void run(() => setStatus({ postId, status: event.target.value as WishStatus }), t("Durum güncellendi."))}
-                    className="h-9 rounded-xl border border-border bg-surface px-3 text-sm text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent"
+                    className="h-10 rounded-lg border border-border bg-surface px-3 text-sm text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent"
                   >
                     {WISH_STATUSES.map((entry) => (
                       <option key={entry.id} value={entry.id}>{t(entry.label)}</option>

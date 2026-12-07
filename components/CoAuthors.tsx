@@ -53,7 +53,7 @@ export default function CoAuthors({ bookId }: { bookId: Id<"books"> }) {
                     .then(() => router.push("/my-writing"))
                     .catch((err) => setError(errorText(err)));
                 }}
-                className="rounded-full px-2 text-xs text-muted hover:text-foreground"
+                className="rounded-lg px-2 text-xs text-muted hover:text-foreground"
               >
                 {t("Ayrıl")}
               </button>
@@ -86,7 +86,7 @@ export default function CoAuthors({ bookId }: { bookId: Id<"books"> }) {
               onChange={(event) => setName(event.target.value)}
               placeholder={t("kullanıcı adı")}
               aria-label={t("Ortak yazar ekle")}
-              className={`${inputBase} h-9 !py-0 !pl-7`}
+              className={`${inputBase} h-10 !py-0 !pl-7`}
             />
           </div>
           <button type="submit" disabled={busy} className={`${buttonPrimary} ${buttonSmall}`}>

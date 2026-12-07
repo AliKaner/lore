@@ -26,7 +26,7 @@ function TagSearch({ value, onChange }: { value: string; onChange: (next: string
       }}
       className="mb-5 flex items-center gap-2.5"
     >
-      <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-border bg-surface px-3.5 transition-colors focus-within:border-accent hover:border-border-hover sm:max-w-xs">
+      <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-border bg-surface px-3.5 transition-colors focus-within:border-accent hover:border-border-hover sm:max-w-xs">
         <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" />
         <input
           value={draft}
@@ -69,7 +69,7 @@ function PopularTags({ active, onPick }: { active: string; onPick: (tag: string)
           type="button"
           aria-pressed={active === tag}
           onClick={() => onPick(active === tag ? "" : tag)}
-          className={`${active === tag ? pillActive : pillInactive} !h-7 !px-3 !text-xs`}
+          className={`${active === tag ? pillActive : pillInactive} !h-8 !px-3 !text-xs`}
         >
           {tag} <span className="tabular-nums opacity-70">{count}</span>
         </button>

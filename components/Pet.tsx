@@ -91,7 +91,7 @@ function Adopt() {
             aria-checked={species === option}
             title={t(SPECIES[option].name)}
             onClick={() => setSpecies(option)}
-            className={`h-9 w-9 rounded-full border text-lg transition-[border-color,background-color,transform] duration-150 hover:scale-110 active:scale-95 ${species === option ? "border-accent bg-accent-soft/60" : "border-border hover:border-accent/60"}`}
+            className={`h-10 w-10 rounded-lg border text-lg transition-[border-color,background-color,transform] duration-150 hover:scale-110 active:scale-95 ${species === option ? "border-accent bg-accent-soft/60" : "border-border hover:border-accent/60"}`}
           >
             {SPECIES[option].glyph}
           </button>
@@ -105,7 +105,7 @@ function Adopt() {
           onKeyDown={(event) => event.key === "Enter" && name.trim() && void submit()}
           placeholder={t("Adı")}
           aria-label={t("Evcil hayvanın adı")}
-          className={`${inputBase} !h-9 min-w-0 flex-1 !py-0`}
+          className={`${inputBase} !h-10 min-w-0 flex-1 !py-0`}
         />
         <button
           type="button"

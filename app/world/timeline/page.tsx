@@ -75,7 +75,7 @@ function Participants({
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder={t("Karakter, yer ya da eşya ara…")}
-        className={`${inputBase} mt-3 !h-9 !py-0`}
+        className={`${inputBase} mt-3 !h-10 !py-0`}
       />
       {query.trim() !== "" && (
         <ul className="mt-1 overflow-hidden rounded-xl border border-border bg-surface">
@@ -434,7 +434,7 @@ function TimelinePage() {
                                   <Link
                                     key={entity._id}
                                     href={`/world/${entity._id}`}
-                                    className="inline-flex items-center gap-1.5 rounded-full border border-border py-0.5 pl-0.5 pr-2.5 text-sm hover:border-border-hover hover:text-accent"
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-border py-0.5 pl-0.5 pr-2.5 text-sm hover:border-border-hover hover:text-accent"
                                   >
                                     <KindGlyph kind={entity.kind} />
                                     {entity.name}

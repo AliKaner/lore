@@ -70,7 +70,7 @@ export default function ImageUploader({
       <div className="text-sm">
         <p className="text-muted">{label}</p>
         <label
-          className={`mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border px-3 py-1 text-sm transition-colors hover:border-border-hover hover:bg-accent-soft/40 ${
+          className={`mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border px-3 py-1 text-sm transition-colors hover:border-border-hover hover:bg-accent-soft/40 ${
             uploading ? "pointer-events-none opacity-60" : ""
           }`}
         >

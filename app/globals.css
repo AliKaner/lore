@@ -1537,4 +1537,10 @@ select:not([multiple]):not([size]) {
   background-size: 0.9rem 0.9rem;
   padding-inline-end: 2.4rem;
   cursor: pointer;
+  /* One control height, and the same corner as buttons and fields. */
+  height: 2.5rem;
+  border-radius: 0.5rem;
+}
+select[data-size="sm"]:not([multiple]):not([size]) {
+  height: 2rem;
 }

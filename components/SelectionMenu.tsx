@@ -574,14 +574,14 @@ export default function SelectionMenu({
               <div className="mt-2.5 flex items-center gap-2">
                 <span className="mr-auto text-[11px] text-on-ink/45">{t("↵ kaydet · Esc geri")}</span>
                 {inNote && (
-                  <button type="button" onClick={removeNote} className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-xl px-3 text-[13px] text-on-ink/70 transition-[background-color,color,transform] hover:bg-white/10 hover:text-on-ink active:scale-[0.97]">
+                  <button type="button" onClick={removeNote} className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13px] text-on-ink/70 transition-[background-color,color,transform] hover:bg-white/10 hover:text-on-ink active:scale-[0.97]">
                     {t("Kaldır")}
                   </button>
                 )}
                 <button
                   type="submit"
                   disabled={!noteText.trim()}
-                  className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-caramel px-4 text-[13px] font-semibold text-on-caramel transition-[opacity,transform] hover:opacity-90 active:scale-[0.97] disabled:opacity-40"
+                  className="inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-caramel px-4 text-[13px] font-semibold text-on-caramel transition-[opacity,transform] hover:opacity-90 active:scale-[0.97] disabled:opacity-40"
                 >
                   {t("Kaydet")}
                 </button>
@@ -643,7 +643,7 @@ export default function SelectionMenu({
                 <button
                   type="submit"
                   disabled={busy || nameText.trim().length < 2}
-                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-caramel px-4 text-[13px] font-semibold text-on-caramel transition-[opacity,transform] hover:opacity-90 active:scale-[0.97] disabled:opacity-40"
+                  className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-caramel px-4 text-[13px] font-semibold text-on-caramel transition-[opacity,transform] hover:opacity-90 active:scale-[0.97] disabled:opacity-40"
                 >
                   {busy && <span className="h-3 w-3 animate-spin rounded-full border-2 border-on-caramel/30 border-t-on-caramel" />}
                   {t("Kaydet")}

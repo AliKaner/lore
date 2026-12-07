@@ -149,7 +149,7 @@ function Membership() {
           </div>
         ) : (
           <div>
-            <SegmentTrack indicator="bg-accent" role="radiogroup" aria-label={t("Ödeme dönemi")} className="mx-auto flex w-fit rounded-full border border-border bg-surface p-1 text-sm">
+            <SegmentTrack indicator="bg-accent" role="radiogroup" aria-label={t("Ödeme dönemi")} className="mx-auto flex w-fit border border-border bg-surface !p-[3px] text-sm">
               {(["month", "year"] as const).map((option) => (
                 <button
                   key={option}
@@ -157,7 +157,7 @@ function Membership() {
                   role="radio"
                   aria-checked={interval === option}
                   onClick={() => setInterval(option)}
-                  className={`h-8 whitespace-nowrap rounded-full px-5 transition-[background-color,color,transform] duration-150 active:scale-[0.97] ${interval === option ? "text-accent-contrast" : "text-muted hover:text-foreground"}`}
+                  className={`whitespace-nowrap px-5 transition-[background-color,color,transform] duration-150 active:scale-[0.97] ${interval === option ? "text-accent-contrast" : "text-muted hover:text-foreground"}`}
                 >
                   {option === "month" ? t("Aylık") : t("Yıllık")}
                   {option === "year" && yearSaving && yearSaving > 0 ? <span className="ml-1.5 text-[11px] opacity-90">−%{yearSaving}</span> : null}

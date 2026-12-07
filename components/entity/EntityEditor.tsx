@@ -118,7 +118,7 @@ function Lifespan({
   const value = mode === "age" ? age : birthYear;
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
-      <SegmentTrack indicator="bg-surface shadow-sm" role="radiogroup" aria-label={t("Yaşı ya da doğum yılı")} className="inline-flex rounded-full bg-accent-soft/60 p-0.5 text-xs">
+      <SegmentTrack indicator="bg-surface shadow-sm" size="sm" role="radiogroup" aria-label={t("Yaşı ya da doğum yılı")} className="inline-flex bg-accent-soft/60 text-xs">
         {(["age", "birthYear"] as const).map((option) => (
           <button
             key={option}
@@ -131,7 +131,7 @@ function Lifespan({
               onChange(option === "age" ? { age: value, birthYear: "" } : { birthYear: value, age: "" });
               setMode(option);
             }}
-            className={`rounded-full px-3 py-1 transition-colors ${
+            className={`px-3 transition-colors ${
               mode === option ? "font-medium text-foreground" : "text-muted hover:text-foreground"
             }`}
           >
@@ -740,13 +740,14 @@ function EditorBody({
                 ))}
                 {otherBooks.length > 0 && (
                   <select
+                    data-size="sm"
                     value=""
                     aria-label={t("Bir yazıya ekle")}
                     onChange={(event) => {
                       const id = event.target.value as Id<"books">;
                       if (id) void run(() => attachToBook({ bookId: id, entityId: entity._id }));
                     }}
-                    className="h-8 rounded-full border border-dashed border-border-hover bg-transparent px-3 text-sm text-muted hover:text-foreground"
+                    className="h-8 rounded-lg border border-dashed border-border-hover bg-transparent px-3 text-sm text-muted hover:text-foreground"
                   >
                     <option value="">{t("+ Bir yazıya ekle")}</option>
                     {otherBooks.map((book) => (
@@ -771,7 +772,7 @@ function EditorBody({
                   </span>
                 ))}
                 {otherWorlds.length > 0 && (
-                  <select value="" aria-label={t("Bir dünyaya ekle")} onChange={(event) => { const id = event.target.value as Id<"worlds">; if (id) void run(() => attachToWorld({ worldId: id, entityId: entity._id })); }} className="h-8 rounded-full border border-dashed border-border-hover bg-transparent px-3 text-sm text-muted hover:text-foreground">
+                  <select data-size="sm" value="" aria-label={t("Bir dünyaya ekle")} onChange={(event) => { const id = event.target.value as Id<"worlds">; if (id) void run(() => attachToWorld({ worldId: id, entityId: entity._id })); }} className="h-8 rounded-lg border border-dashed border-border-hover bg-transparent px-3 text-sm text-muted hover:text-foreground">
                     <option value="">{t("+ Bir dünyaya ekle")}</option>
                     {otherWorlds.map((world) => <option key={world._id} value={world._id}>{world.title}</option>)}
                   </select>

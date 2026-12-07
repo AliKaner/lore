@@ -115,7 +115,7 @@ export function LanguageSwitch({ className = "" }: { className?: string }) {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Language / Dil"
-        className="inline-flex h-8 items-center gap-1 rounded-full border border-border px-2.5 text-[11px] font-semibold uppercase tracking-wide text-foreground transition-colors hover:border-border-hover focus-visible:border-accent"
+        className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold uppercase tracking-wide text-foreground transition-colors hover:border-border-hover focus-visible:border-accent"
       >
         <Globe aria-hidden="true" className="h-3.5 w-3.5 text-muted" />
         <span>{locale}</span>

@@ -721,7 +721,7 @@ export default async function Landing() {
             </Link>
             <Link
               href="/sign-in"
-              className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-xl bg-accent px-4 font-medium text-accent-contrast transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97]"
+              className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-lg bg-accent px-4 font-medium text-accent-contrast transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97]"
             >
               {t("Ücretsiz başla")}
             </Link>

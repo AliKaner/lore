@@ -149,7 +149,7 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
                     onMouseEnter={() => play([["point", 700]])}
                     onFocus={() => play([["point", 700]])}
                     aria-current={pathname === link.href ? "page" : undefined}
-                    className={`${pathname === link.href ? pillActive : pillInactive} !h-7 !px-3 !text-xs`}
+                    className={`${pathname === link.href ? pillActive : pillInactive} !h-8 !px-3 !text-xs`}
                   >
                     {t(link.label)}
                   </Link>

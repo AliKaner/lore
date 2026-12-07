@@ -118,7 +118,7 @@ function RoomCard({
           placeholder={t("Şifre")}
           aria-label={t("Şifre")}
           maxLength={40}
-          className={`${inputBase} !h-9 !py-0 bg-background text-center`}
+          className={`${inputBase} !h-10 !py-0 bg-background text-center`}
         />
       )}
       <button
@@ -127,7 +127,7 @@ function RoomCard({
         onClick={handleClick}
         className={`w-full ${
           empty
-            ? "inline-flex h-10 items-center justify-center rounded-xl border border-dashed border-border-hover text-sm font-medium text-muted transition-[background-color,border-color,color,transform] duration-150 hover:border-accent hover:text-accent active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50"
+            ? "inline-flex h-10 items-center justify-center rounded-lg border border-dashed border-border-hover text-sm font-medium text-muted transition-[background-color,border-color,color,transform] duration-150 hover:border-accent hover:text-accent active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50"
             : buttonPrimary
         }`}
       >

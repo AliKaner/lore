@@ -100,7 +100,7 @@ export default function EntityDrawer({
               href={`/world/${openId}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-xs text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
             >
               {t("Tam sayfa")} <ExternalLink aria-hidden="true" className="h-3 w-3" />
             </a>
@@ -211,7 +211,7 @@ export default function EntityDrawer({
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={t("Başka bir yazıdaki karakter, ülke…")}
                   aria-label={t("Evreninde ara")}
-                  className={`${inputBase} mt-3 !h-9 !py-0`}
+                  className={`${inputBase} mt-3 !h-10 !py-0`}
                 />
                 <ul className="mt-3">
                   {fromUniverse.map((entity) => (
@@ -223,7 +223,7 @@ export default function EntityDrawer({
                         onClick={() =>
                           void attachToBook({ bookId, entityId: entity._id }).catch((err) => showToast(errorText(err)))
                         }
-                        className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs text-accent transition-colors hover:bg-accent-soft/60"
+                        className="shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs text-accent transition-colors hover:bg-accent-soft/60"
                       >
                         {t("+ Bu yazıya ekle")}
                       </button>

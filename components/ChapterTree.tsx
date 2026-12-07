@@ -194,7 +194,7 @@ export default function ChapterTree({
                 prev.size > 0 ? new Set() : new Set([...branchesAt.keys()].map((i) => rows[i].chapter._id as string)),
               )
             }
-            className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-muted transition-colors hover:bg-accent-soft/50 hover:text-foreground"
+            className="shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-muted transition-colors hover:bg-accent-soft/50 hover:text-foreground"
           >
             {openAt.size > 0 ? t("Dalları gizle") : t("Bütün dalları göster")}
           </button>
@@ -255,7 +255,7 @@ export default function ChapterTree({
                     aria-expanded={isOpen}
                     onClick={() => toggle(r.chapter._id)}
                     title={isOpen ? t("Dalları gizle") : t("Bu bölümden açılan dalları göster")}
-                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs text-muted/80 transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs text-muted/80 transition-colors hover:bg-accent-soft/60 hover:text-foreground"
                   >
                     <CornerDownRight aria-hidden="true" className="h-3 w-3" />
                     {branchWord(count)}

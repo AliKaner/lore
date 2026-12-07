@@ -76,7 +76,7 @@ export default function DeleteAccount({ username }: { username: string }) {
         <button
           type="submit"
           disabled={!matches || !password || busy}
-          className="inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-red-700 px-5 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-red-800 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45"
+          className="inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-red-700 px-5 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-red-800 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45"
         >
           {busy ? t("Siliniyor…") : t("Hesabımı kalıcı olarak sil")}
         </button>

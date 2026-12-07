@@ -185,7 +185,7 @@ export default function ReaderTools({
             showToast(t("Ayraç buraya kondu."), "success");
           })}
           title={t("Buraya ayraç koy")}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted shadow-sm transition-[border-color,color,transform] duration-150 hover:scale-110 hover:border-accent hover:text-accent active:scale-95"
+          className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-muted shadow-sm transition-[border-color,color,transform] duration-150 hover:scale-110 hover:border-accent hover:text-accent active:scale-95"
         >
           <BookmarkIcon aria-hidden="true" className="h-4 w-4" style={{ color: BOOKMARK_LOOK[chosenStyle].color }} />
         </button>
@@ -197,7 +197,7 @@ export default function ReaderTools({
             )
           }
           title={t("Bu satırın altını çiz")}
-          className={`flex h-8 w-8 items-center justify-center rounded-full border shadow-sm transition-[border-color,color,transform] duration-150 hover:scale-110 active:scale-95 ${
+          className={`flex h-8 w-8 items-center justify-center rounded-lg border shadow-sm transition-[border-color,color,transform] duration-150 hover:scale-110 active:scale-95 ${
             existingQuote ? "border-sapphire bg-sapphire-soft text-sapphire" : "border-border bg-surface text-muted hover:border-accent hover:text-accent"
           }`}
         >
@@ -207,7 +207,7 @@ export default function ReaderTools({
           type="button"
           onClick={() => setComposer(true)}
           title={t("Postit bırak")}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted shadow-sm transition-[border-color,color,transform] duration-150 hover:scale-110 hover:border-accent hover:text-accent active:scale-95"
+          className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-muted shadow-sm transition-[border-color,color,transform] duration-150 hover:scale-110 hover:border-accent hover:text-accent active:scale-95"
         >
           <StickyNote aria-hidden="true" className="h-4 w-4" />
         </button>

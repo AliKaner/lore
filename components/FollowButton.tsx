@@ -54,7 +54,7 @@ export default function FollowButton({ userId }: { userId: Id<"users"> }) {
           onClick={() => void flip()}
           onMouseEnter={() => setHover(true)}
           onMouseLeave={() => setHover(false)}
-          className={`${pillInactive} !h-9 min-w-[7.5rem] justify-center !px-4 hover:!border-red-300 hover:text-red-700 disabled:opacity-50`}
+          className={`${pillInactive} !h-10 min-w-[7.5rem] justify-center !px-4 hover:!border-red-300 hover:text-red-700 disabled:opacity-50`}
         >
           {hover ? t("Takibi bırak") : t("Takip ediliyor")}
         </button>

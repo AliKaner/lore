@@ -269,7 +269,7 @@ export default function ProfilePage({
                                 setEditingBio(false);
                                 setBio(profile.bio ?? "");
                               }}
-                              className={`${buttonQuiet} !h-9`}
+                              className={`${buttonQuiet} !h-8`}
                             >
                               {t("Vazgeç")}
                             </button>

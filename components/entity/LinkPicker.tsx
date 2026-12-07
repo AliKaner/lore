@@ -100,7 +100,7 @@ export default function LinkPicker({
         <button
           type="button"
           onClick={open}
-          className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full px-3 text-sm text-muted transition-[background-color,color,transform] duration-150 hover:bg-accent-soft/70 hover:text-foreground active:scale-[0.97]"
+          className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-lg px-3 text-sm text-muted transition-[background-color,color,transform] duration-150 hover:bg-accent-soft/70 hover:text-foreground active:scale-[0.97]"
         >
           <Plus aria-hidden="true" className="h-3.5 w-3.5" />
           {value.length === 0 ? t("Seç ya da oluştur") : t("Ekle")}

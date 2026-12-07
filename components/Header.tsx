@@ -25,7 +25,7 @@ import { LanguageSwitch, useT } from "@/lib/i18n";
 export const WRITING_SCREEN = /^\/book\/[^/]+((\/chapter\/[^/]+)?\/(write|edit)|\/print)$/;
 
 const navLink =
-  "inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-sm text-muted transition-[background-color,color,transform] duration-150 hover:bg-accent-soft/50 hover:text-foreground active:scale-[0.97]";
+  "inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-sm text-muted transition-[background-color,color,transform] duration-150 hover:bg-accent-soft/50 hover:text-foreground active:scale-[0.97]";
 const navLinkActive = "bg-accent-soft/60 !text-foreground";
 
 function NavLinks() {
@@ -134,7 +134,7 @@ function UserBadge() {
           aria-expanded={open}
           aria-label={name}
           title={name}
-          className="inline-flex h-9 items-center gap-2 rounded-full py-1 pl-1 pr-2.5 font-medium transition-[background-color,transform] hover:bg-accent-soft/60 active:scale-[0.97]"
+          className="inline-flex h-10 items-center gap-2 rounded-lg py-1 pl-1 pr-2.5 font-medium transition-[background-color,transform] hover:bg-accent-soft/60 active:scale-[0.97]"
         >
           <span className="relative inline-flex h-7 w-7 shrink-0 overflow-hidden rounded-full">
             <StoredImage
@@ -267,7 +267,7 @@ export default function Header() {
               href="/new"
               aria-label={t("+ Yeni yazı")}
               title={t("+ Yeni yazı")}
-              className={`${buttonPrimary} !h-9 !px-0 w-9 xl:w-auto xl:!px-4`}
+              className={`${buttonPrimary} !h-10 !px-0 w-10 xl:w-auto xl:!px-4`}
             >
               <Plus aria-hidden="true" className="h-4 w-4 xl:hidden" />
               <span className="hidden xl:inline">{t("+ Yeni yazı")}</span>

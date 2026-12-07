@@ -85,13 +85,21 @@ export default defineSchema({
 
   // A larger setting that can contain several books. A writer can have many
   // worlds; books may belong to more than one when they share a setting.
+  // Worlds nest: a world can sit inside another (a country inside a
+  // continent, a continent inside a universe).
   worlds: defineTable({
     ownerId: v.id("users"),
     title: v.string(),
     description: v.optional(v.string()),
+    parentWorldId: v.optional(v.id("worlds")),
+    // Made on its own when this book was created without a world; it takes
+    // the book's name until the writer renames it themselves.
+    autoForBookId: v.optional(v.id("books")),
     createdAt: v.number(),
     updatedAt: v.number(),
-  }).index("by_owner_and_updated", ["ownerId", "updatedAt"]),
+  })
+    .index("by_owner_and_updated", ["ownerId", "updatedAt"])
+    .index("by_parent", ["parentWorldId"]),
 
   bookWorlds: defineTable({
     worldId: v.id("worlds"),

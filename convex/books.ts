@@ -7,6 +7,7 @@ import { requireUserId } from "./users";
 import { isMember, optionalUserId, viewableBook } from "./access";
 import { bookLanguageValidator, genreValidator, writingKindValidator } from "./writingKinds";
 import { rateLimiter } from "./rateLimit";
+import { ensureBookWorld, followBookTitle } from "./worldLinks";
 
 export const create = mutation({
   args: {
@@ -21,7 +22,7 @@ export const create = mutation({
     if (!(await rateLimiter.limit(ctx, "bookCreate", { key: userId })).ok) {
       throw new Error("Çok fazla yeni kitap açtın, birazdan tekrar dene.");
     }
-    return await ctx.db.insert("books", {
+    const bookId = await ctx.db.insert("books", {
       title: args.title,
       description: args.description,
       ownerId: userId,
@@ -32,6 +33,11 @@ export const create = mutation({
       shareCount: 0,
       createdAt: Date.now(),
     });
+    // Every writing gets a world of its own name, to hold its characters,
+    // places and events, until the writer links it to a bigger one.
+    const created = await ctx.db.get(bookId);
+    if (created) await ensureBookWorld(ctx, created);
+    return bookId;
   },
 });
 
@@ -175,6 +181,7 @@ export const update = mutation({
       throw new Error("Çöp kutusundaki bir yazının görünürlüğü değişmez; önce geri yükle.");
     }
     const { bookId, genre, ...patch } = args;
+    if (patch.title !== undefined && patch.title !== book.title) await followBookTitle(ctx, book, patch.title);
     // null clears the genre; omitted leaves it as it was.
     await ctx.db.patch(bookId, { ...patch, ...(genre !== undefined ? { genre: genre ?? undefined } : {}) });
     return null;

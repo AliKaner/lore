@@ -8,7 +8,7 @@ import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
 import { anchorForRange, lineRangeAtY, locate, surface, textMap } from "@/lib/textAnchor";
 import { Bookmark as BookmarkIcon, StickyNote, Underline as UnderlineIcon, X } from "lucide-react";
-import { useBookmarkStyle } from "@/lib/bookmarkStyle";
+import { BOOKMARK_LOOK, useBookmarkStyle } from "@/lib/bookmarkStyle";
 
 // Follows the reader down the page (desktop only): a ruler that tracks
 // whichever line sits under it, with three things you can do to that one
@@ -32,7 +32,7 @@ const highlights = () =>
 const Highlight = () =>
   typeof window !== "undefined" ? (window as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight : undefined;
 
-type Line = { rect: DOMRect; anchor: { quote: string; before: string } };
+type Line = { rect: DOMRect; columnRight: number; anchor: { quote: string; before: string } };
 
 export default function ReaderTools({
   container,
@@ -73,7 +73,7 @@ export default function ReaderTools({
       }
       const range = lineRangeAtY(root, window.innerHeight * RULER_FRACTION);
       const anchor = range && anchorForRange(root, range);
-      setLine(range && anchor ? { rect: range.getBoundingClientRect(), anchor } : null);
+      setLine(range && anchor ? { rect: range.getBoundingClientRect(), columnRight: root.getBoundingClientRect().right, anchor } : null);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(place);
@@ -161,6 +161,11 @@ export default function ReaderTools({
     Math.max(16, line.rect.top - 60),
   );
 
+  // The tools stand just beside the text column, not out at the screen's edge.
+  const viewportWidth = typeof window === "undefined" ? 1280 : window.innerWidth;
+  const toolsLeft = Math.min(line.columnRight + 14, viewportWidth - 48);
+  const composerLeft = Math.min(line.columnRight + 14, viewportWidth - 272);
+
   return (
     <>
       <div
@@ -169,8 +174,8 @@ export default function ReaderTools({
         style={{ top: line.rect.top, left: line.rect.left, width: line.rect.width, height: line.rect.height }}
       />
       <div
-        className="fixed right-4 z-20 hidden -translate-y-1/2 flex-col gap-1.5 lg:flex"
-        style={{ top: line.rect.top + line.rect.height / 2 }}
+        className="fixed z-20 hidden -translate-y-1/2 flex-col gap-1.5 lg:flex"
+        style={{ top: line.rect.top + line.rect.height / 2, left: toolsLeft }}
       >
         <button
           type="button"
@@ -181,7 +186,7 @@ export default function ReaderTools({
           title={t("Buraya ayraç koy")}
           className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted shadow-sm hover:border-accent hover:text-accent"
         >
-          <BookmarkIcon aria-hidden="true" className="h-4 w-4" />
+          <BookmarkIcon aria-hidden="true" className="h-4 w-4" style={{ color: BOOKMARK_LOOK[chosenStyle].color }} />
         </button>
         <button
           type="button"
@@ -208,8 +213,8 @@ export default function ReaderTools({
       </div>
       {composer && (
         <div
-          className="menu-pop fixed right-4 z-30 w-64 rounded-xl border border-border bg-surface p-3 shadow-[0_20px_50px_-24px_rgba(15,25,57,0.6)]"
-          style={{ top: composerTop }}
+          className="menu-pop fixed z-30 w-64 rounded-xl border border-border bg-surface p-3 shadow-[0_20px_50px_-24px_rgba(15,25,57,0.6)]"
+          style={{ top: composerTop, left: composerLeft }}
         >
           <div className="flex items-start justify-between gap-2">
             <p className="line-clamp-2 flex-1 border-l-2 pl-2 text-xs italic text-muted" style={{ borderColor: COLORS.find((c) => c.id === color)!.border }}>

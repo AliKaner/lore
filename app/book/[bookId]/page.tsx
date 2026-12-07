@@ -25,12 +25,11 @@ import CoAuthors from "@/components/CoAuthors";
 import WorkDiaryPanel from "@/components/WorkDiaryPanel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { buttonPrimary } from "@/lib/ui";
-import { useEntityKinds, useKindConfig } from "@/lib/localized";
+import { useKindConfig } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
 import { AVERAGE_WPM, FLOW_WPM, readingTime } from "@/lib/readingTime";
 import { useCommunityOpen } from "@/lib/community";
-import { ENTITY_KIND_ORDER } from "@/convex/entityKinds";
-import { KindGlyph } from "@/components/entity/shared";
+import BookUniverse from "@/components/BookUniverse";
 
 export default function BookPage({
   params,
@@ -40,7 +39,6 @@ export default function BookPage({
   const { bookId } = use(params);
   const book = useQuery(api.books.get, { bookId });
   const chapters = useQuery(api.chapters.getTree, { bookId });
-  const entities = useQuery(api.entities.listForBook, { bookId });
   const me = useQuery(api.users.me);
   const role = useQuery(api.members.myRole, { bookId });
   const openProposals = useQuery(api.proposals.openCount, { bookId });
@@ -51,8 +49,6 @@ export default function BookPage({
   const cfg = useKindConfig(book);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const reads = useQuery(api.reading.readInBook, { bookId });
-  const entityKinds = useEntityKinds();
-
   if (book === undefined) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-10">
@@ -295,43 +291,7 @@ export default function BookPage({
         </div>
 
         <div className={`flex min-w-0 flex-col gap-8 lg:col-start-2 ${isWriter ? "lg:row-start-2" : "lg:row-start-1"}`}>
-          {entities && entities.length > 0 && (
-            <section>
-              <h2 className="mb-3 font-display text-2xl">{t("Evreni")}</h2>
-              <div className="flex flex-col gap-5">
-                {ENTITY_KIND_ORDER.filter((kind) => entities.some((e) => e.kind === kind)).map((kind) => (
-                  <div key={kind}>
-                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
-                      {entityKinds[kind].plural}
-                    </p>
-                    <ul className="flex flex-wrap gap-2">
-                      {entities
-                        .filter((e) => e.kind === kind)
-                        .map((entity) => (
-                          <li key={entity._id}>
-                            <Link
-                              href={isOwner ? `/world/${entity._id}` : `/book/${bookId}/world/${entity._id}`}
-                              title={entity.summary ?? undefined}
-                              className="flex items-center gap-2 rounded-full border border-border py-1 pl-1 pr-3 transition-colors hover:border-border-hover hover:text-accent"
-                            >
-                              {entity.coverUrl ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img src={entity.coverUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
-                              ) : (
-                                <span className="inline-flex h-8 w-8 items-center justify-center">
-                                  <KindGlyph kind={entity.kind} />
-                                </span>
-                              )}
-                              <span className="text-sm">{entity.name}</span>
-                            </Link>
-                          </li>
-                        ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
+          <BookUniverse bookId={bookId} isOwner={isOwner} />
 
           {isWriter && (
             <div className="[&>section]:mt-0">

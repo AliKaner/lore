@@ -157,7 +157,10 @@ describe("entities", () => {
     const world = await asOwner.query(api.worlds.get, { worldId });
     expect(world?.books.map((book) => book._id)).toEqual([bookId]);
     expect(world?.entities.map((entity) => entity._id)).toEqual([shared]);
-    expect((await asOwner.query(api.entities.get, { entityId: shared }))?.worlds).toEqual([{ _id: worldId, title: "Kuzey Dünyası" }]);
+    // The book's own world (named like the book) holds its characters too.
+    const bookTitle = (await asOwner.query(api.books.get, { bookId }))?.title;
+    const worlds = (await asOwner.query(api.entities.get, { entityId: shared }))?.worlds ?? [];
+    expect(worlds.map((w) => w.title).sort()).toEqual([bookTitle, "Kuzey Dünyası"].sort());
     await asOwner.mutation(api.worlds.attachBook, { worldId, bookId: otherBook });
     expect((await asOwner.query(api.worlds.get, { worldId }))?.books.map((book) => book._id)).toEqual([bookId, otherBook]);
   });

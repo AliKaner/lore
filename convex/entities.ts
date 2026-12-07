@@ -4,6 +4,7 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireUserId } from "./users";
 import { optionalUserId, viewableBook } from "./access";
+import { linkEntityToBookWorlds } from "./worldLinks";
 import {
   ENTITY_KINDS,
   LIMITS,
@@ -66,6 +67,8 @@ async function attach(ctx: MutationCtx, bookId: Id<"books">, entityId: Id<"entit
     .withIndex("by_book_and_entity", (q) => q.eq("bookId", bookId).eq("entityId", entityId))
     .unique();
   if (existing === null) await ctx.db.insert("bookEntities", { bookId, entityId });
+  // A book's characters belong to the book's worlds.
+  await linkEntityToBookWorlds(ctx, bookId, entityId);
 }
 async function attachWorldLink(ctx: MutationCtx, worldId: Id<"worlds">, entityId: Id<"entities">) {
   const existing = await ctx.db

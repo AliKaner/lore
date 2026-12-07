@@ -19,7 +19,7 @@ import { anchorAtPoint, locate, surface, textMap } from "@/lib/textAnchor";
 // in the margin as a large coloured mark, with the line it marks tinted, and
 // the reader picks which of a few looks it has.
 
-type Spot = { top: number; height: number; textLeft: number; textWidth: number };
+type Spot = { top: number; height: number; textLeft: number; textWidth: number; pointLeft: number };
 
 export default function ChapterBookmark({
   container,
@@ -65,6 +65,7 @@ export default function ChapterBookmark({
         height: line.height,
         textLeft: box.left + window.scrollX,
         textWidth: box.width,
+        pointLeft: line.left + window.scrollX,
       });
     };
     const schedule = () => {
@@ -141,6 +142,13 @@ export default function ChapterBookmark({
     spot && !armed
       ? createPortal(
           <div aria-hidden={false} className="pointer-events-none absolute z-20" style={{ top: spot.top, left: 0, width: 0 }}>
+            {/* The exact spot that was clicked: a thin pin with a head. */}
+            <span
+              className="absolute"
+              style={{ left: spot.pointLeft - 1, top: -4, width: 2, height: spot.height + 8, background: look.color, borderRadius: 1 }}
+            >
+              <span className="absolute -left-[3px] -top-1.5 h-2 w-2 rounded-full" style={{ background: look.color }} />
+            </span>
             {/* The marked line, tinted so it can be found at a glance. */}
             <span
               className={`absolute rounded-sm transition-opacity duration-500 ${flash ? "opacity-100" : "opacity-70"}`}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -24,12 +25,16 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
   const attachEntity = useMutation(api.entities.attachToWorld);
   const detachEntity = useMutation(api.entities.detachFromWorld);
   const createEntity = useMutation(api.entities.create);
+  const allWorlds = useQuery(api.worlds.listMine, {});
+  const createWorld = useMutation(api.worlds.create);
+  const router = useRouter();
   const showToast = useToast();
   const kinds = useEntityKinds();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [newKind, setNewKind] = useState<EntityKind>("character");
   const [newName, setNewName] = useState("");
+  const [childName, setChildName] = useState("");
 
   if (world === undefined) return <main className="mx-auto max-w-5xl px-4 py-10 text-muted">{t("Yükleniyor…")}</main>;
   if (world === null) return <main className="mx-auto max-w-5xl px-4 py-10"><p>{t("Dünya bulunamadı")}</p></main>;
@@ -39,7 +44,7 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
   const availableBooks = (books ?? []).filter((book) => !linkedBookIds.has(book._id));
   const availableEntities = (entities ?? []).filter((entity) => !linkedEntityIds.has(entity._id));
 
-  async function save(patch: { title?: string; description?: string }) {
+  async function save(patch: { title?: string; description?: string; parentWorldId?: Id<"worlds"> | null }) {
     try {
       await update({ worldId, ...patch });
     } catch (err) {
@@ -58,12 +63,34 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
     }
   }
 
+  async function createChild(event: React.FormEvent) {
+    event.preventDefault();
+    if (!childName.trim()) return;
+    try {
+      const child = await createWorld({ title: childName, parentWorldId: worldId });
+      setChildName("");
+      router.push(`/worlds/${child}`);
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    }
+  }
+
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/worlds" className="text-sm text-muted hover:text-foreground">← {t("Dünyaların")}</Link>
         <Link href={`/world/timeline?world=${worldId}`} className="rounded-full border border-border px-4 py-2 text-sm hover:border-accent hover:text-accent">{t("Bu dünyanın zaman çizelgesi")}</Link>
       </div>
+      {world.path.length > 0 && (
+        <nav aria-label={t("Bağlı olduğu dünyalar")} className="mt-6 flex flex-wrap items-center gap-1.5 text-sm text-muted">
+          {world.path.map((above) => (
+            <span key={above._id} className="inline-flex items-center gap-1.5">
+              <Link href={`/worlds/${above._id}`} className="hover:text-accent">{above.title}</Link>
+              <span aria-hidden="true">›</span>
+            </span>
+          ))}
+        </nav>
+      )}
       <section className="mt-8 rounded-3xl border border-border bg-surface p-6 sm:p-8">
         <input
           value={title || world.title}
@@ -80,6 +107,37 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
           rows={3}
           className="mt-4 w-full max-w-2xl resize-y bg-transparent text-[17px] leading-relaxed text-muted outline-none placeholder:text-muted/50"
         />
+      </section>
+
+      <section className="mt-8 rounded-2xl border border-border bg-surface p-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">{t("İç içe dünyalar")}</p>
+        <label className="mt-3 block text-sm text-muted">
+          {t("Bu dünya hangi dünyanın içinde?")}
+          <select
+            value={world.path[world.path.length - 1]?._id ?? ""}
+            onChange={(event) => void save({ parentWorldId: (event.target.value || null) as Id<"worlds"> | null })}
+            aria-label={t("Üst dünya")}
+            className="mt-1 block h-10 w-full max-w-sm rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent"
+          >
+            <option value="">{t("Hiçbirinin — en üst dünya")}</option>
+            {(allWorlds ?? []).filter((other) => other._id !== worldId).map((other) => (
+              <option key={other._id} value={other._id}>{other.title}</option>
+            ))}
+          </select>
+        </label>
+        <div className="mt-5">
+          <p className="text-sm text-muted">{t("Bu dünyanın içindeki dünyalar")}</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {world.children.map((child) => (
+              <li key={child._id}><Link href={`/worlds/${child._id}`} className="inline-flex rounded-full border border-border px-3 py-1 text-sm hover:border-accent hover:text-accent">{child.title}</Link></li>
+            ))}
+            {world.children.length === 0 && <li className="text-sm text-muted">{t("Henüz iç dünya yok.")}</li>}
+          </ul>
+          <form onSubmit={(event) => void createChild(event)} className="mt-3 flex max-w-sm gap-2">
+            <input value={childName} onChange={(event) => setChildName(event.target.value)} placeholder={t("Yeni iç dünyanın adı")} className="h-9 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-accent" />
+            <button type="submit" disabled={!childName.trim()} className={`${buttonPrimary} h-9 disabled:opacity-50`}>{t("Ekle")}</button>
+          </form>
+        </div>
       </section>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-2">

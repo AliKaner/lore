@@ -55,6 +55,7 @@ import type * as users from "../users.js";
 import type * as versions from "../versions.js";
 import type * as workLog from "../workLog.js";
 import type * as workLogKinds from "../workLogKinds.js";
+import type * as worldLinks from "../worldLinks.js";
 import type * as worlds from "../worlds.js";
 import type * as writingKinds from "../writingKinds.js";
 
@@ -112,6 +113,7 @@ declare const fullApi: ApiFromModules<{
   versions: typeof versions;
   workLog: typeof workLog;
   workLogKinds: typeof workLogKinds;
+  worldLinks: typeof worldLinks;
   worlds: typeof worlds;
   writingKinds: typeof writingKinds;
 }>;

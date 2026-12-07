@@ -22,6 +22,7 @@ export default function WorldsPage() {
   const [adding, setAdding] = useState(false);
 
   if (me === null) return <SignInPrompt title={t("Dünyalarını görmek için giriş yap")} />;
+  const titleOf = new Map((worlds ?? []).map((world) => [world._id, world.title]));
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -64,6 +65,7 @@ export default function WorldsPage() {
           {worlds.map((world) => (
             <li key={world._id}>
               <Link href={`/worlds/${world._id}`} className="group block rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-accent">
+                {world.parentId && titleOf.get(world.parentId) && <p className="mb-1 text-xs text-muted">{titleOf.get(world.parentId)} ›</p>}
                 <h2 className="font-display text-2xl group-hover:text-accent">{world.title}</h2>
                 {world.description && <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{world.description}</p>}
                 <p className="mt-5 text-xs text-muted">{t("{books} kitap · {entities} kayıt", { books: world.bookCount, entities: world.entityCount })}</p>

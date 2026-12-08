@@ -35,7 +35,12 @@ export default defineSchema({
     // Can answer messages and set the status of wishes. Given from the
     // dashboard or CLI (convex/admin.ts), never from the app.
     isAdmin: v.optional(v.boolean()),
-  }).index("by_classic_author", ["classicAuthor"]),
+    // A copy of the username (which lives in the sign-in component) so the
+    // search box can find people by it. Kept by users.mirrorUsername.
+    username: v.optional(v.string()),
+  })
+    .index("by_classic_author", ["classicAuthor"])
+    .searchIndex("search_username", { searchField: "username" }),
 
   books: defineTable({
     title: v.string(),
@@ -87,7 +92,8 @@ export default defineSchema({
     .index("by_visibility", ["visibility"])
     .index("by_visibility_and_kind", ["visibility", "kind"])
     .index("by_root_chapter", ["rootChapterId"])
-    .index("by_classic_author", ["classic.author"]),
+    .index("by_classic_author", ["classic.author"])
+    .searchIndex("search_title", { searchField: "title", filterFields: ["visibility", "ownerId"] }),
 
   // A larger setting that can contain several books. A writer can have many
   // worlds; books may belong to more than one when they share a setting.
@@ -105,7 +111,8 @@ export default defineSchema({
     updatedAt: v.number(),
   })
     .index("by_owner_and_updated", ["ownerId", "updatedAt"])
-    .index("by_parent", ["parentWorldId"]),
+    .index("by_parent", ["parentWorldId"])
+    .searchIndex("search_title", { searchField: "title", filterFields: ["ownerId"] }),
 
   bookWorlds: defineTable({
     worldId: v.id("worlds"),
@@ -214,7 +221,9 @@ export default defineSchema({
     creatorId: v.id("users"),
     createdAt: v.number(),
     updatedAt: v.number(),
-  }).index("by_creator_and_kind", ["creatorId", "kind"]),
+  })
+    .index("by_creator_and_kind", ["creatorId", "kind"])
+    .searchIndex("search_name", { searchField: "name", filterFields: ["creatorId"] }),
 
   // A book's own tags (lowercased, for matching), one row per tag so a tag
   // can be looked up by index instead of scanning every book's array.

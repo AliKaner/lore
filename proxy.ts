@@ -10,6 +10,8 @@ const PUBLIC_PAGES = [
   /^\/sign-in$/,
   /^\/discover$/,
   /^\/books$/,
+  // Search: what a signed-out visitor finds is only what is public.
+  /^\/search$/,
   /^\/book\/[^/]+$/,
   /^\/book\/[^/]+\/chapter\/[^/]+$/,
   /^\/book\/[^/]+\/world\/[^/]+$/,

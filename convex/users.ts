@@ -25,7 +25,25 @@ export const createUser = internalMutation({
     if (!(await rateLimiter.limit(ctx, "signUp")).ok) {
       throw new Error("Şu anda çok fazla hesap oluşturuluyor, birazdan tekrar dene.");
     }
-    return await ctx.db.insert("users", { xp: 0, level: 1 });
+    const userId = await ctx.db.insert("users", { xp: 0, level: 1 });
+    // The username is stored right after this runs, in the same sign-up; the
+    // search copy of it is made once that has committed.
+    await ctx.scheduler.runAfter(0, internal.users.mirrorUsername, { userId });
+    return userId;
+  },
+});
+
+// Copies the username (kept by the sign-in component) onto the user, where the
+// search index can reach it. Safe to run again.
+export const mirrorUsername = internalMutation({
+  args: { userId: v.id("users") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const user = await ctx.db.get(args.userId);
+    if (!user || user.deletedAt !== undefined) return null;
+    const username: string | null = await ctx.runQuery(components.authUsername.public.getUsername, { userId: args.userId });
+    if (username !== null && user.username !== username) await ctx.db.patch(args.userId, { username });
+    return null;
   },
 });
 

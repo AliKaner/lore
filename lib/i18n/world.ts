@@ -112,6 +112,7 @@ export const WORLD: Record<string, Entry> = {
   "Zaman çizelgesinde": "On the timeline",
   "Zaman çizelgesine git →": "Open the timeline →",
   "Dünyalar": "Worlds",
+  "Evren kayıtları": "World entries",
   "Hangi dünyada": "In which world",
   "Dünyaya bağlı değil": "Not tied to a world",
   "Dünyaya göre süz": "Filter by world",

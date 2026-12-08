@@ -20,6 +20,7 @@ import WritingRoom from "@/components/WritingRoom";
 import HelpGuide from "@/components/HelpGuide";
 import OwlAvatar from "@/components/OwlAvatar";
 import { ThemeButton } from "@/components/ThemePicker";
+import SearchBox from "@/components/SearchBox";
 import { LanguageSwitch, useT } from "@/lib/i18n";
 
 export const WRITING_SCREEN = /^\/book\/[^/]+((\/chapter\/[^/]+)?\/(write|edit)|\/print)$/;
@@ -225,12 +226,12 @@ export default function Header() {
             : "grid-cols-[minmax(0,1fr)_auto]"
         }`}
       >
-        <Link
-          href={isAuthenticated ? "/my-writing" : "/"}
-          className="col-start-1 row-start-1 justify-self-start text-2xl"
-        >
-          <Wordmark />
-        </Link>
+        <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-3 justify-self-start">
+          <Link href={isAuthenticated ? "/my-writing" : "/"} className="shrink-0 text-2xl">
+            <Wordmark />
+          </Link>
+          <SearchBox />
+        </div>
         {/* The desk's pages are for signed-in writers only. */}
         <Authenticated>
           <div className="col-start-1 row-start-2 min-w-0 md:col-start-2 md:row-start-1">

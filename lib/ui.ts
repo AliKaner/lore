@@ -20,7 +20,20 @@
 const press = "transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:scale-[0.97]";
 
 // ----- Commands -----
-const command = `inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium disabled:pointer-events-none disabled:opacity-50 ${press}`;
+4:
+// Icon beside a label: a 16px icon, an 8px gap, and the leading icon nudged
+// out 2px so the padding looks even around the pair. An icon alone is centred.
+const command = `inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium [&>svg]:size-4 [&>svg]:shrink-0 [&>svg:first-child:not(:last-child)]:-ml-0.5 [&>svg:last-child:not(:first-child)]:-mr-0.5 disabled:pointer-events-none disabled:opacity-50 ${press}`;
+5:
+export const buttonSmall = "!h-8 !px-3.5 !gap-1.5 [&>svg]:!size-3.5";
+6:
+export const pillSmall = "!h-8 !px-3 !text-xs [&>svg]:!size-3";
+
+// ----- Choices -----
+// Icon beside a label: 14px icon, 6px gap, nudged toward the edge.
+export const pillBase = `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 h-8 text-sm [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg:first-child:not(:last-child)]:-ml-0.5 ${press}`;
+7:
+export const iconButton = `inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-accent-soft/60 hover:text-foreground [&>svg]:size-[1.125rem] ${press}`;
 
 export const buttonPrimary = `${command} h-10 bg-accent px-5 text-accent-contrast shadow-[0_8px_20px_-12px_rgba(38,66,139,0.8)] hover:bg-accent-hover hover:shadow-[0_10px_24px_-12px_rgba(38,66,139,0.9)]`;
 
@@ -32,7 +45,20 @@ export const buttonQuiet = `${command} h-10 px-4 text-muted hover:bg-accent-soft
 export const buttonDanger = `${command} h-10 border border-red-300 px-5 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40`;
 
 // The smaller sizes, for toolbars and dense rows.
-export const buttonSmall = "!h-8 !px-3.5";
+4:
+// Icon beside a label: a 16px icon, an 8px gap, and the leading icon nudged
+// out 2px so the padding looks even around the pair. An icon alone is centred.
+const command = `inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium [&>svg]:size-4 [&>svg]:shrink-0 [&>svg:first-child:not(:last-child)]:-ml-0.5 [&>svg:last-child:not(:first-child)]:-mr-0.5 disabled:pointer-events-none disabled:opacity-50 ${press}`;
+5:
+export const buttonSmall = "!h-8 !px-3.5 !gap-1.5 [&>svg]:!size-3.5";
+6:
+export const pillSmall = "!h-8 !px-3 !text-xs [&>svg]:!size-3";
+
+// ----- Choices -----
+// Icon beside a label: 14px icon, 6px gap, nudged toward the edge.
+export const pillBase = `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 h-8 text-sm [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg:first-child:not(:last-child)]:-ml-0.5 ${press}`;
+7:
+export const iconButton = `inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-accent-soft/60 hover:text-foreground [&>svg]:size-[1.125rem] ${press}`;
 
 export const buttonLink =
   "text-sm text-muted underline underline-offset-4 decoration-border-hover hover:text-foreground hover:decoration-current";
@@ -41,15 +67,38 @@ export const buttonLink =
 export const buttonDangerSolid = `${command} h-10 bg-red-700 px-5 text-white shadow-none hover:bg-red-800`;
 
 // A smaller pill, for tags and quick links.
-export const pillSmall = "!h-8 !px-3 !text-xs";
+4:
+// Icon beside a label: a 16px icon, an 8px gap, and the leading icon nudged
+// out 2px so the padding looks even around the pair. An icon alone is centred.
+const command = `inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium [&>svg]:size-4 [&>svg]:shrink-0 [&>svg:first-child:not(:last-child)]:-ml-0.5 [&>svg:last-child:not(:first-child)]:-mr-0.5 disabled:pointer-events-none disabled:opacity-50 ${press}`;
+5:
+export const buttonSmall = "!h-8 !px-3.5 !gap-1.5 [&>svg]:!size-3.5";
+6:
+export const pillSmall = "!h-8 !px-3 !text-xs [&>svg]:!size-3";
 
 // ----- Choices -----
-export const pillBase = `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 h-8 text-sm ${press}`;
+// Icon beside a label: 14px icon, 6px gap, nudged toward the edge.
+export const pillBase = `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 h-8 text-sm [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg:first-child:not(:last-child)]:-ml-0.5 ${press}`;
+7:
+export const iconButton = `inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-accent-soft/60 hover:text-foreground [&>svg]:size-[1.125rem] ${press}`;
 export const pillInactive = `${pillBase} border-border text-foreground hover:border-border-hover hover:bg-accent-soft/40`;
 export const pillActive = `${pillBase} border-accent bg-accent-soft/60 text-foreground`;
 
 // A round icon-only button.
-export const iconButton = `inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-accent-soft/60 hover:text-foreground ${press}`;
+4:
+// Icon beside a label: a 16px icon, an 8px gap, and the leading icon nudged
+// out 2px so the padding looks even around the pair. An icon alone is centred.
+const command = `inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium [&>svg]:size-4 [&>svg]:shrink-0 [&>svg:first-child:not(:last-child)]:-ml-0.5 [&>svg:last-child:not(:first-child)]:-mr-0.5 disabled:pointer-events-none disabled:opacity-50 ${press}`;
+5:
+export const buttonSmall = "!h-8 !px-3.5 !gap-1.5 [&>svg]:!size-3.5";
+6:
+export const pillSmall = "!h-8 !px-3 !text-xs [&>svg]:!size-3";
+
+// ----- Choices -----
+// Icon beside a label: 14px icon, 6px gap, nudged toward the edge.
+export const pillBase = `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 h-8 text-sm [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg:first-child:not(:last-child)]:-ml-0.5 ${press}`;
+7:
+export const iconButton = `inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-accent-soft/60 hover:text-foreground [&>svg]:size-[1.125rem] ${press}`;
 
 // ----- Fields and surfaces -----
 export const inputBase =

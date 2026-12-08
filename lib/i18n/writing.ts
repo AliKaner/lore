@@ -666,4 +666,8 @@ export const WRITING: Record<string, Entry> = {
   "Altın yıldız": "Gold star",
   "Pembe kalp": "Pink heart",
   "Yeşil tüy": "Green feather",
+  "Açık cinsel içerik; +18 de otomatik işaretlenir.": "Explicit sexual content; +18 is marked too.",
+  "Bu yazı yetişkinlere göre": "This writing is for adults",
+  "Açık içerik barındırabilir. Devam etmek için 18 yaşında ya da daha büyük olduğunu onayla.": "It may contain explicit content. Confirm you are 18 or older to continue.",
+  "18 yaşındayım ya da daha büyüğüm": "I am 18 or older",
 };

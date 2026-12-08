@@ -1,5 +1,6 @@
 "use client";
 import PageLoading from "@/components/PageLoading";
+import AdultGate from "@/components/AdultGate";
 
 import { use, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import ReadAloud from "@/components/ReadAloud";
@@ -154,6 +155,7 @@ export default function ChapterPage({
   }
 
   return (
+    <AdultGate adult={book?.adult === true} exempt={ownsBook || isAuthor}>
     <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
       <Link href={`/book/${bookId}`} className="link-draw inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {cfg.mapLabel}
@@ -416,5 +418,6 @@ export default function ChapterPage({
         </div>
       )}
     </main>
+    </AdultGate>
   );
 }

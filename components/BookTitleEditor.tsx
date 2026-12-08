@@ -7,7 +7,7 @@ import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
 import type { Genre } from "@/convex/writingKinds";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
-import { pillInactive } from "@/lib/ui";
+import { pillActive, pillInactive } from "@/lib/ui";
 import { useT } from "@/lib/i18n";
 import { useKindConfig } from "@/lib/localized";
 import { GENRE_LABELS, GENRE_ORDER } from "@/lib/genres";
@@ -105,6 +105,13 @@ export default function BookTitleEditor({ book }: { book: Doc<"books"> }) {
     }
   }
 
+  async function setFlags(flags: { adult?: boolean; smut?: boolean }) {
+    try {
+      await updateBook({ bookId: book._id, ...flags });
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    }
+  }
   async function toggleVisibility() {
     const next = book.visibility === "public" ? "private" : "public";
     try {
@@ -153,6 +160,23 @@ export default function BookTitleEditor({ book }: { book: Doc<"books"> }) {
             ))}
           </select>
         ) : null}
+        <button
+          type="button"
+          aria-pressed={book.adult === true}
+          onClick={() => void setFlags({ adult: !book.adult, ...(book.adult ? { smut: false } : {}) })}
+          className={book.adult ? pillActive : pillInactive}
+        >
+          +18
+        </button>
+        <button
+          type="button"
+          aria-pressed={book.smut === true}
+          onClick={() => void setFlags({ smut: !book.smut })}
+          className={book.smut ? pillActive : pillInactive}
+          title={t("Açık cinsel içerik; +18 de otomatik işaretlenir.")}
+        >
+          Smut
+        </button>
       </div>
       <TagEditor bookId={book._id} />
     </div>

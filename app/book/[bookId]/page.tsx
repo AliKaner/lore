@@ -7,7 +7,9 @@ import { useMutation, useQuery } from "convex/react";
 import { ArrowRight, ChevronDown, ChevronUp } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import AdultGate, { ContentBadges } from "@/components/AdultGate";
 import ChapterTree from "@/components/ChapterTree";
+import CommentSection from "@/components/CommentSection";
 import LikeButton from "@/components/LikeButton";
 import ShareButton from "@/components/ShareButton";
 import FavoriteButton from "@/components/FavoriteButton";
@@ -97,6 +99,7 @@ export default function BookPage({
     "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-accent-soft/50 hover:text-accent";
 
   return (
+    <AdultGate adult={book.adult === true} exempt={isOwner}>
     <main className="book-opening mx-auto max-w-6xl px-4 pb-24 pt-8 sm:px-6 lg:px-10">
       {isOwner && book.trashedAt !== undefined && <TrashBanner bookId={bookId} trashedAt={book.trashedAt} />}
       {/* The book itself: cover, name, who wrote it, how long, read it. */}
@@ -121,6 +124,7 @@ export default function BookPage({
             {book.visibility === "private" && (
               <span className="rounded-full bg-accent-soft px-2 py-0.5 normal-case tracking-normal text-foreground/80">{t("Gizli")}</span>
             )}
+            <ContentBadges adult={book.adult} smut={book.smut} />
           </p>
           <h1 className="mt-4 font-display text-4xl leading-[1.05] tracking-tight sm:text-6xl">{book.title}</h1>
           {book.classic && (
@@ -305,6 +309,12 @@ export default function BookPage({
           )}
         </div>
       </div>
+      {communityOpen && (
+        <section className="mt-16 max-w-2xl">
+          <CommentSection targetType="book" targetId={bookId} />
+        </section>
+      )}
     </main>
+    </AdultGate>
   );
 }

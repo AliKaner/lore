@@ -10,6 +10,7 @@ import type { Doc } from "@/convex/_generated/dataModel";
 import type { WritingKind } from "@/convex/writingKinds";
 import BookCover from "@/components/BookCover";
 import Loading from "@/components/Loading";
+import { ContentBadges } from "@/components/AdultGate";
 import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, cardHover, cardList, pillActive, pillInactive, rowScroll, rowWrap } from "@/lib/ui";
 import { KIND_ORDER } from "@/lib/writingKinds";
 import { useKindConfig, useWritingKinds } from "@/lib/localized";
@@ -128,7 +129,10 @@ function BookCard({ book }: { book: Doc<"books"> }) {
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sapphire">
             {cfg.label}
           </p>
-          <h2 className="font-medium">{book.title}</h2>
+          <h2 className="flex flex-wrap items-center gap-2 font-medium">
+            {book.title}
+            <ContentBadges adult={book.adult} smut={book.smut} />
+          </h2>
           {book.description && (
             <p className="text-muted text-sm mt-1">{book.description}</p>
           )}

@@ -45,6 +45,9 @@ export default defineSchema({
     kind: v.optional(writingKindValidator),
     // A fiction flourish (book/story only); unset elsewhere.
     genre: v.optional(genreValidator),
+    // Content markers: +18 and explicit ("smut", always also +18). Unset = no.
+    adult: v.optional(v.boolean()),
+    smut: v.optional(v.boolean()),
     // Unset on older writings: the writer's interface language stands in.
     language: v.optional(bookLanguageValidator),
     // A public-domain work brought in from an open library: who wrote it,

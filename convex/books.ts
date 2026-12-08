@@ -8,6 +8,7 @@ import { isMember, optionalUserId, viewableBook } from "./access";
 import { bookLanguageValidator, genreValidator, writingKindValidator } from "./writingKinds";
 import { rateLimiter } from "./rateLimit";
 import { ensureBookWorld, followBookTitle } from "./worldLinks";
+import { contentFlagsArgs, normalizeFlags } from "./contentFlags";
 
 export const create = mutation({
   args: {
@@ -16,6 +17,7 @@ export const create = mutation({
     kind: v.optional(writingKindValidator),
     language: v.optional(bookLanguageValidator),
     visibility: v.union(v.literal("public"), v.literal("private")),
+    ...contentFlagsArgs,
   },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
@@ -29,6 +31,7 @@ export const create = mutation({
       kind: args.kind ?? "book",
       language: args.language,
       visibility: args.visibility,
+      ...normalizeFlags(args),
       likeCount: 0,
       shareCount: 0,
       createdAt: Date.now(),
@@ -170,6 +173,7 @@ export const update = mutation({
     visibility: v.optional(v.union(v.literal("public"), v.literal("private"))),
     language: v.optional(bookLanguageValidator),
     genre: v.optional(v.union(genreValidator, v.null())),
+    ...contentFlagsArgs,
   },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
@@ -180,10 +184,14 @@ export const update = mutation({
     if (book.trashedAt !== undefined && args.visibility !== undefined) {
       throw new Error("Çöp kutusundaki bir yazının görünürlüğü değişmez; önce geri yükle.");
     }
-    const { bookId, genre, ...patch } = args;
+    const { bookId, genre, adult, smut, ...patch } = args;
     if (patch.title !== undefined && patch.title !== book.title) await followBookTitle(ctx, book, patch.title);
-    // null clears the genre; omitted leaves it as it was.
-    await ctx.db.patch(bookId, { ...patch, ...(genre !== undefined ? { genre: genre ?? undefined } : {}) });
+    // null clears the genre; omitted leaves it as it was. Smut implies +18.
+    const flags =
+      adult !== undefined || smut !== undefined
+        ? normalizeFlags({ adult: adult ?? book.adult, smut: smut ?? book.smut })
+        : undefined;
+    await ctx.db.patch(bookId, { ...patch, ...flags, ...(genre !== undefined ? { genre: genre ?? undefined } : {}) });
     return null;
   },
 });

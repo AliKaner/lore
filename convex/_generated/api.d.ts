@@ -23,6 +23,7 @@ import type * as chapters from "../chapters.js";
 import type * as classics from "../classics.js";
 import type * as classicsParse from "../classicsParse.js";
 import type * as cleanup from "../cleanup.js";
+import type * as contentFlags from "../contentFlags.js";
 import type * as desk from "../desk.js";
 import type * as entities from "../entities.js";
 import type * as entityKinds from "../entityKinds.js";
@@ -88,6 +89,7 @@ declare const fullApi: ApiFromModules<{
   classics: typeof classics;
   classicsParse: typeof classicsParse;
   cleanup: typeof cleanup;
+  contentFlags: typeof contentFlags;
   desk: typeof desk;
   entities: typeof entities;
   entityKinds: typeof entityKinds;

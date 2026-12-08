@@ -44,6 +44,7 @@ import type * as pets from "../pets.js";
 import type * as planCards from "../planCards.js";
 import type * as plus from "../plus.js";
 import type * as postits from "../postits.js";
+import type * as projectStyle from "../projectStyle.js";
 import type * as projects from "../projects.js";
 import type * as proposals from "../proposals.js";
 import type * as quotes from "../quotes.js";
@@ -112,6 +113,7 @@ declare const fullApi: ApiFromModules<{
   planCards: typeof planCards;
   plus: typeof plus;
   postits: typeof postits;
+  projectStyle: typeof projectStyle;
   projects: typeof projects;
   proposals: typeof proposals;
   quotes: typeof quotes;

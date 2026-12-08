@@ -12,6 +12,9 @@ export const SERVER: Record<string, Entry> = {
   "Klasörler en fazla 8 kat iç içe olabilir.": "Folders can nest at most 8 levels deep.",
   "Klasörün metni olmaz.": "A folder has no text.",
   "Belge çok uzun.": "That document is too long.",
+  "Bu renk yok.": "There's no such colour.",
+  "Bu simge yok.": "There's no such icon.",
+  "Bu klasör türü yok.": "There's no such folder kind.",
   "Buraya taşınamaz.": "It can't be moved here.",
   "Bir klasör kendi içine taşınamaz.": "A folder can't be moved into itself.",
   // Boards

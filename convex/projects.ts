@@ -4,6 +4,8 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { requireUserId } from "./users";
 import { canWriteBook, optionalUserId, viewableBook } from "./access";
 import { wordsIn } from "./versions";
+import { recordWriting } from "./goals";
+import { isProjectColor, isProjectIcon, isProjectPreset } from "./projectStyle";
 
 // A "project" writing is a tree: folders, and documents inside them, in the
 // writer's own order. Documents link to each other with links to `#doc-<id>`;
@@ -28,6 +30,14 @@ async function itemFor(ctx: MutationCtx, itemId: Id<"projectItems">) {
   if (!item) throw new Error("Bu öğe bulunamadı.");
   const { book } = await writableProject(ctx, item.bookId);
   return { item, book };
+}
+
+// Only the colours, icons and kinds the workspace knows; folders alone have a kind.
+function cleanStyle(args: { type?: "folder" | "doc"; color?: string; icon?: string; preset?: string }) {
+  if (args.color !== undefined && !isProjectColor(args.color)) throw new Error("Bu renk yok.");
+  if (args.icon !== undefined && !isProjectIcon(args.icon)) throw new Error("Bu simge yok.");
+  if (args.preset !== undefined && (!isProjectPreset(args.preset) || args.type === "doc")) throw new Error("Bu klasör türü yok.");
+  return { color: args.color, icon: args.icon, preset: args.preset };
 }
 
 function cleanTitle(title: string) {
@@ -68,7 +78,17 @@ export const tree = query({
     if (!book || book.kind !== "project") return null;
     const items = await ctx.db.query("projectItems").withIndex("by_book", (q) => q.eq("bookId", args.bookId)).take(LIMITS.items);
     return items
-      .map((item) => ({ _id: item._id, parentId: item.parentId ?? null, type: item.type, title: item.title, order: item.order, words: item.words }))
+      .map((item) => ({
+        _id: item._id,
+        parentId: item.parentId ?? null,
+        type: item.type,
+        title: item.title,
+        order: item.order,
+        words: item.words,
+        color: item.color ?? null,
+        icon: item.icon ?? null,
+        preset: item.preset ?? null,
+      }))
       .sort((a, b) => a.order - b.order);
   },
 });
@@ -95,6 +115,8 @@ export const get = query({
       title: item.title,
       content: item.content,
       words: item.words,
+      color: item.color ?? null,
+      icon: item.icon ?? null,
       canWrite: await canWriteBook(ctx, book, viewerId),
       links: await named(out.map((link) => link.toId)),
       backlinks: await named(into.map((link) => link.fromId)),
@@ -108,9 +130,18 @@ export const create = mutation({
     parentId: v.optional(v.id("projectItems")),
     type: v.union(v.literal("folder"), v.literal("doc")),
     title: v.string(),
+    // What a new document starts with (a folder's template); empty if unset.
+    content: v.optional(v.string()),
+    color: v.optional(v.string()),
+    icon: v.optional(v.string()),
+    preset: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     await writableProject(ctx, args.bookId);
+    const style = cleanStyle(args);
+    const content = args.type === "doc" ? (args.content ?? "") : "";
+    if (content.length > LIMITS.content) throw new Error("Belge çok uzun.");
+    const words = content ? wordsIn(content) : 0;
     const items = await itemsOf(ctx, args.bookId);
     if (items.length >= LIMITS.items) throw new Error("Bir projede en fazla 500 öğe olabilir.");
     const byId = new Map(items.map((item) => [item._id, item]));
@@ -126,9 +157,10 @@ export const create = mutation({
       parentId: args.parentId,
       type: args.type,
       title: cleanTitle(args.title),
-      content: "",
+      content,
       order: siblings.reduce((max, item) => Math.max(max, item.order), 0) + 1,
-      words: 0,
+      words,
+      ...style,
       createdAt: now,
       updatedAt: now,
     });
@@ -146,15 +178,43 @@ export const rename = mutation({
   },
 });
 
+// Dresses an item up: a colour, an icon, and for a folder its kind. Passing
+// null clears one; leaving one out keeps it.
+export const style = mutation({
+  args: {
+    itemId: v.id("projectItems"),
+    color: v.optional(v.union(v.string(), v.null())),
+    icon: v.optional(v.union(v.string(), v.null())),
+    preset: v.optional(v.union(v.string(), v.null())),
+  },
+  handler: async (ctx, args) => {
+    const { item } = await itemFor(ctx, args.itemId);
+    const patch: Partial<Doc<"projectItems">> = {};
+    const next = cleanStyle({
+      type: item.type,
+      color: args.color ?? undefined,
+      icon: args.icon ?? undefined,
+      preset: args.preset ?? undefined,
+    });
+    if (args.color !== undefined) patch.color = next.color;
+    if (args.icon !== undefined) patch.icon = next.icon;
+    if (args.preset !== undefined) patch.preset = next.preset;
+    await ctx.db.patch(item._id, { ...patch, updatedAt: Date.now() });
+    return null;
+  },
+});
+
 // Saves a document's text and keeps its links up to date.
 export const saveContent = mutation({
   args: { itemId: v.id("projectItems"), content: v.string() },
   handler: async (ctx, args) => {
     const { item } = await itemFor(ctx, args.itemId);
+    const userId = await requireUserId(ctx);
     if (item.type !== "doc") throw new Error("Klasörün metni olmaz.");
     if (args.content.length > LIMITS.content) throw new Error("Belge çok uzun.");
     const words = wordsIn(args.content);
     await ctx.db.patch(item._id, { content: args.content, words, updatedAt: Date.now() });
+    await recordWriting(ctx, userId, words - item.words);
 
     const targets = new Set<Id<"projectItems">>();
     for (const match of args.content.matchAll(DOC_LINK)) {

@@ -108,6 +108,12 @@ export default defineSchema({
     content: v.string(),
     order: v.number(),
     words: v.number(),
+    // How the writer dressed it up (see convex/projectStyle.ts): a colour, an
+    // icon, and for folders a kind (character, place…) that its new documents
+    // start from.
+    color: v.optional(v.string()),
+    icon: v.optional(v.string()),
+    preset: v.optional(v.string()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

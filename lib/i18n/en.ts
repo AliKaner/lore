@@ -10,6 +10,7 @@ import { HELP_EN } from "@/lib/i18n/help";
 import { SUPPORT } from "@/lib/i18n/support";
 import { WISHLIST } from "@/lib/i18n/wishlist";
 import { PLUS } from "@/lib/i18n/plus";
+import { PROJECT_STYLE_EN } from "@/lib/i18n/projectStyle";
 
 // English for every Turkish string of the interface, keyed by the Turkish.
 export const EN: Record<string, Entry> = {
@@ -24,4 +25,5 @@ export const EN: Record<string, Entry> = {
   ...SUPPORT,
   ...WISHLIST,
   ...PLUS,
+  ...PROJECT_STYLE_EN,
 };

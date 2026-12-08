@@ -87,6 +87,37 @@ describe("projects", () => {
     expect((await asOwner.query(api.projects.get, { itemId: outer }))?.links).toEqual([]);
   });
 
+  test("folders and documents can be coloured, given an icon and a kind", async () => {
+    const { t, asOwner, bookId } = await setup();
+    const folder = await asOwner.mutation(api.projects.create, { bookId, type: "folder", title: "Karakterler", color: "rose", icon: "user", preset: "character" });
+    const doc = await asOwner.mutation(api.projects.create, { bookId, parentId: folder, type: "doc", title: "Ada", content: text("bir iki üç") });
+    let row = (await asOwner.query(api.projects.tree, { bookId }))!.find((i) => i._id === folder);
+    expect([row?.color, row?.icon, row?.preset]).toEqual(["rose", "user", "character"]);
+    // A starting text counts as words.
+    expect((await t.run((ctx) => ctx.db.get(bookId)))?.wordCount).toBe(3);
+
+    await asOwner.mutation(api.projects.style, { itemId: folder, color: "sky", icon: null });
+    row = (await asOwner.query(api.projects.tree, { bookId }))!.find((i) => i._id === folder);
+    expect([row?.color, row?.icon, row?.preset]).toEqual(["sky", null, "character"]);
+    await asOwner.mutation(api.projects.style, { itemId: doc, icon: "feather" });
+    expect((await asOwner.query(api.projects.get, { itemId: doc }))?.icon).toBe("feather");
+
+    await expect(asOwner.mutation(api.projects.style, { itemId: folder, color: "pembe" })).rejects.toThrow();
+    await expect(asOwner.mutation(api.projects.style, { itemId: folder, icon: "nope" })).rejects.toThrow();
+    await expect(asOwner.mutation(api.projects.style, { itemId: folder, preset: "nope" })).rejects.toThrow();
+    // Only a folder has a kind.
+    await expect(asOwner.mutation(api.projects.style, { itemId: doc, preset: "place" })).rejects.toThrow();
+  });
+
+  test("writing in a document counts toward the day's words, once", async () => {
+    const { t, asOwner, bookId } = await setup();
+    const doc = await asOwner.mutation(api.projects.create, { bookId, type: "doc", title: "Not" });
+    await asOwner.mutation(api.projects.saveContent, { itemId: doc, content: text("bir iki üç dört") });
+    await asOwner.mutation(api.projects.saveContent, { itemId: doc, content: text("bir iki üç dört beş altı") });
+    const rows = await t.run((ctx) => ctx.db.query("dailyActivity").collect());
+    expect(rows.reduce((sum, row) => sum + row.wordsWritten, 0)).toBe(6);
+  });
+
   test("only a project has an inside", async () => {
     const { t, authApi } = setupTest(modules);
     const { t: asOwner } = await signInAsNewUser(t, authApi);

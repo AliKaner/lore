@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
@@ -14,25 +14,24 @@ import {
   FolderOpen,
   FolderPlus,
   GripVertical,
-  Link2,
+  Palette,
   Pencil,
+  Sparkles,
   Trash2,
-  X,
 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
-import { ChapterEditor, ChapterReader, type ChapterEditorHandle } from "@/components/Editor";
+import DocPane from "@/components/ProjectDocPane";
+import { PresetDialog, StyleDialog, type StylePatch } from "@/components/ProjectStyleDialog";
 import EmptyState from "@/components/EmptyState";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
-import { landing, pathOf, visibleRows, zoneOf, type Landing, type TreeItem, type Zone } from "@/lib/projectTree";
-import { buttonPrimary, buttonSecondary, iconButton, inputBase } from "@/lib/ui";
+import { PRESET_INFO, colorHex, iconFor, presetOf, templateHtml } from "@/lib/projectStyle";
+import type { ProjectPreset } from "@/convex/projectStyle";
+import { landing, visibleRows, zoneOf, type Landing, type TreeItem, type Zone } from "@/lib/projectTree";
+import { buttonPrimary, buttonSecondary } from "@/lib/ui";
 
 type DropMark = { rowId: string; zone: Zone } | { end: true };
-
-function escapeHtml(text: string) {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
 
 // ---------- the tree ----------
 
@@ -55,6 +54,9 @@ function ProjectTree({
   const rename = useMutation(api.projects.rename);
   const remove = useMutation(api.projects.remove);
   const move = useMutation(api.projects.move);
+  const style = useMutation(api.projects.style);
+  const [styling, setStyling] = useState<string | null>(null);
+  const [presetOpen, setPresetOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [renaming, setRenaming] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -70,17 +72,30 @@ function ProjectTree({
     return current.type === "folder" ? current._id : current.parentId;
   }
 
-  async function add(type: "folder" | "doc", parentId: string | null = homeFolder()) {
+  // A document in a character folder (or any kind) starts with that kind's headings.
+  async function add(type: "folder" | "doc", parentId: string | null = homeFolder(), preset?: ProjectPreset) {
     try {
+      const kind = type === "doc" ? presetOf(items, parentId) : null;
+      const info = preset ? PRESET_INFO[preset] : null;
       const id = await create({
         bookId,
         parentId: (parentId ?? undefined) as Id<"projectItems"> | undefined,
         type,
-        title: type === "folder" ? t("Yeni klasör") : t("Başlıksız belge"),
+        title: info ? t(info.label) : type === "folder" ? t("Yeni klasör") : t("Başlıksız belge"),
+        content: kind ? templateHtml(kind, t) : undefined,
+        ...(preset && info ? { preset, icon: info.icon, color: info.color } : {}),
       });
       if (parentId) setCollapsed((current) => new Set([...current].filter((folder) => folder !== parentId)));
       if (type === "doc") onSelect(id);
-      else setRenaming(id);
+      else if (!preset) setRenaming(id);
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    }
+  }
+
+  async function restyle(itemId: string, patch: StylePatch) {
+    try {
+      await style({ itemId: itemId as Id<"projectItems">, ...patch });
     } catch (err) {
       showToast(toastErrorMessage(err));
     }
@@ -140,6 +155,15 @@ function ProjectTree({
           <button type="button" onClick={() => void add("folder")} className={`${buttonSecondary} !h-8 flex-1 !px-3 text-xs`}>
             <FolderPlus aria-hidden="true" className="h-3.5 w-3.5" /> {t("Klasör")}
           </button>
+          <button
+            type="button"
+            onClick={() => setPresetOpen(true)}
+            title={t("Hazır klasör: karakter, yer, olay…")}
+            aria-label={t("Hazır klasör: karakter, yer, olay…")}
+            className={`${buttonSecondary} !h-8 shrink-0 !px-2.5`}
+          >
+            <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
       <ul
@@ -165,6 +189,9 @@ function ProjectTree({
           const active = selected === item._id;
           const marked = mark && "rowId" in mark && mark.rowId === item._id ? mark.zone : null;
           const empty = isFolder && !items.some((child) => child.parentId === item._id);
+          const tint = colorHex(item.color);
+          const Custom = iconFor(item.icon);
+          const iconClass = "h-4 w-4 shrink-0";
           return (
             <li
               key={item._id}
@@ -202,7 +229,7 @@ function ProjectTree({
               {marked === "before" && <span aria-hidden="true" className="pointer-events-none absolute inset-x-1 top-0 z-10 h-0.5 rounded bg-caramel" />}
               {marked === "after" && <span aria-hidden="true" className="pointer-events-none absolute inset-x-1 bottom-0 z-10 h-0.5 rounded bg-caramel" />}
               <div
-                style={{ paddingLeft: `${0.25 + depth * 1.1}rem` }}
+                style={{ paddingLeft: `${0.25 + depth * 1.1}rem`, ...(tint && !marked && !active ? { backgroundColor: `${tint}14` } : null) }}
                 className={`flex items-center gap-1 rounded-lg py-0.5 pr-1 transition-colors ${
                   marked === "into" ? "bg-caramel-soft ring-1 ring-caramel" : active ? "bg-accent-soft/80" : "hover:bg-accent-soft/50"
                 }`}
@@ -241,10 +268,12 @@ function ProjectTree({
                     onDoubleClick={() => canWrite && setRenaming(item._id)}
                     className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left text-sm"
                   >
-                    {isFolder ? (
-                      open ? <FolderOpen aria-hidden="true" className="h-4 w-4 shrink-0 text-caramel" /> : <Folder aria-hidden="true" className="h-4 w-4 shrink-0 text-caramel" />
+                    {Custom ? (
+                      <Custom aria-hidden="true" className={iconClass} style={{ color: tint ?? undefined }} />
+                    ) : isFolder ? (
+                      open ? <FolderOpen aria-hidden="true" className={`${iconClass} text-caramel`} style={{ color: tint ?? undefined }} /> : <Folder aria-hidden="true" className={`${iconClass} text-caramel`} style={{ color: tint ?? undefined }} />
                     ) : (
-                      <FileText aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" />
+                      <FileText aria-hidden="true" className={`${iconClass} text-muted`} style={{ color: tint ?? undefined }} />
                     )}
                     <span className={`truncate ${active ? "font-medium text-foreground" : ""}`}>{item.title || t("Başlıksız belge")}</span>
                   </button>
@@ -261,6 +290,9 @@ function ProjectTree({
                         </button>
                       </>
                     )}
+                    <button type="button" title={t("Renk ve simge")} aria-label={t("Renk ve simge")} onClick={() => setStyling(item._id)} className={small}>
+                      <Palette aria-hidden="true" className="h-3.5 w-3.5" />
+                    </button>
                     <button type="button" title={t("Adını değiştir")} aria-label={t("Adını değiştir")} onClick={() => setRenaming(item._id)} className={small}>
                       <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
                     </button>
@@ -286,215 +318,13 @@ function ProjectTree({
         })}
         {mark && "end" in mark && <li aria-hidden="true" className="mx-1 mt-1 h-0.5 rounded bg-caramel" />}
       </ul>
-    </div>
-  );
-}
-
-// ---------- picking a document to link to ----------
-
-function LinkPicker({ items, currentId, onPick, onClose }: { items: TreeItem[]; currentId: string; onPick: (item: TreeItem) => void; onClose: () => void }) {
-  const { t } = useI18n();
-  const [text, setText] = useState("");
-  const query = text.trim().toLocaleLowerCase();
-  const docs = items.filter((item) => item.type === "doc" && item._id !== currentId && item.title.toLocaleLowerCase().includes(query));
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  return (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center bg-ink/30 px-4 pt-[12vh] backdrop-blur-[2px]" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={t("Belgeye bağla")} className="menu-pop w-full max-w-md overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_30px_80px_-30px_rgba(15,25,57,0.6)]">
-        <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
-          <h2 className="font-display text-2xl">{t("Belgeye bağla")}</h2>
-          <button type="button" onClick={onClose} aria-label={t("Kapat")} className={`${iconButton} -mr-2`}>
-            <X aria-hidden="true" />
-          </button>
-        </div>
-        <div className="p-4">
-          <input
-            autoFocus
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && docs[0]) onPick(docs[0]);
-            }}
-            placeholder={t("Belge ara…")}
-            aria-label={t("Belge ara…")}
-            className={inputBase}
-          />
-          <ul className="mt-3 max-h-72 overflow-y-auto">
-            {docs.map((item) => (
-              <li key={item._id}>
-                <button type="button" onClick={() => onPick(item)} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-accent-soft/60">
-                  <FileText aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{item.title}</span>
-                    {pathOf(items, item._id) && <span className="block truncate text-xs text-muted">{pathOf(items, item._id)}</span>}
-                  </span>
-                </button>
-              </li>
-            ))}
-            {docs.length === 0 && <li className="px-2.5 py-3 text-sm text-muted">{t("Bağlanacak başka belge yok.")}</li>}
-          </ul>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ---------- one document ----------
-
-function DocPane({
-  itemId,
-  items,
-  language,
-  onOpen,
-}: {
-  itemId: Id<"projectItems">;
-  items: TreeItem[];
-  language: "tr" | "en";
-  onOpen: (id: string) => void;
-}) {
-  const { t } = useI18n();
-  const showToast = useToast();
-  const doc = useQuery(api.projects.get, { itemId });
-  const save = useMutation(api.projects.saveContent);
-  const rename = useMutation(api.projects.rename);
-  const editor = useRef<ChapterEditorHandle>(null);
-  const pending = useRef<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const [status, setStatus] = useState<"saved" | "saving" | "error">("saved");
-  const [picking, setPicking] = useState(false);
-
-  const flush = useCallback(async () => {
-    clearTimeout(timer.current);
-    const content = pending.current;
-    if (content === null) return;
-    pending.current = null;
-    try {
-      await save({ itemId, content });
-      setStatus(pending.current === null ? "saved" : "saving");
-    } catch (err) {
-      pending.current = pending.current ?? content;
-      setStatus("error");
-      showToast(toastErrorMessage(err));
-    }
-  }, [itemId, save, showToast]);
-
-  const onChange = useCallback(
-    (json: string) => {
-      pending.current = json;
-      setStatus("saving");
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => void flush(), 800);
-    },
-    [flush],
-  );
-
-  // Whatever is still waiting goes out when you switch documents or leave.
-  useEffect(() => {
-    const leave = () => void flush();
-    window.addEventListener("beforeunload", leave);
-    return () => {
-      window.removeEventListener("beforeunload", leave);
-      void flush();
-    };
-  }, [flush]);
-
-  if (doc === undefined) return <p className="py-10 text-sm text-muted">{t("Yükleniyor…")}</p>;
-  if (doc === null) return <p className="py-10 text-sm text-muted">{t("Bu belge bulunamadı.")}</p>;
-
-  const known = new Set(items.map((item) => item._id));
-  // A link in the text jumps to its document; one whose document is gone says so.
-  function followLink(event: React.MouseEvent) {
-    const anchor = (event.target as HTMLElement).closest?.("a[href^='#doc-']");
-    if (!anchor) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const id = anchor.getAttribute("href")?.slice(5) ?? "";
-    if (known.has(id)) onOpen(id);
-    else showToast(t("Bu bağlantının gittiği belge silinmiş."));
-  }
-
-  const chip = "inline-flex max-w-full items-center gap-1.5 truncate rounded-lg border border-border bg-surface px-2.5 py-1 text-sm transition-colors hover:border-accent hover:text-accent";
-  return (
-    <div>
-      <div className="flex items-start gap-3">
-        <input
-          key={doc._id + doc.title}
-          defaultValue={doc.title}
-          readOnly={!doc.canWrite}
-          maxLength={160}
-          aria-label={t("Belgenin adı")}
-          placeholder={t("Belgenin adı")}
-          onBlur={(event) => {
-            const next = event.currentTarget.value.trim();
-            if (doc.canWrite && next && next !== doc.title) rename({ itemId, title: next }).catch((err) => showToast(toastErrorMessage(err)));
-          }}
-          onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-          className="min-w-0 flex-1 bg-transparent font-display text-3xl leading-tight outline-none placeholder:text-muted sm:text-4xl"
-        />
-        {doc.canWrite && (
-          <button type="button" onClick={() => setPicking(true)} className={`${buttonSecondary} !h-8 shrink-0 !px-3 text-xs`}>
-            <Link2 aria-hidden="true" className="h-3.5 w-3.5" /> {t("Belgeye bağla")}
-          </button>
-        )}
-      </div>
-      <p className="mt-1 flex items-center gap-3 text-xs text-muted">
-        <span className="tabular-nums">{t("{n} kelime", { n: doc.words })}</span>
-        {doc.canWrite && (
-          <span aria-live="polite">{status === "saving" ? t("Kaydediliyor…") : status === "error" ? t("Kaydedilemedi") : t("Kaydedildi")}</span>
-        )}
-      </p>
-
-      <div onClickCapture={followLink} className="mt-6 [&_a]:cursor-pointer [&_a]:text-accent [&_a]:underline [&_a]:decoration-dotted [&_a]:underline-offset-4">
-        {doc.canWrite ? (
-          <ChapterEditor ref={editor} key={doc._id} content={doc.content} onChange={onChange} placeholder={t("Yazmaya başla…")} lang={language} />
-        ) : (
-          <ChapterReader content={doc.content} />
-        )}
-      </div>
-
-      {(doc.links.length > 0 || doc.backlinks.length > 0) && (
-        <div className="mt-10 grid gap-6 border-t border-border pt-6 sm:grid-cols-2">
-          <section>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("Bağlandığı belgeler")}</h3>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {doc.links.map((link) => (
-                <li key={link._id} className="max-w-full">
-                  <button type="button" onClick={() => onOpen(link._id)} className={chip}>
-                    <Link2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{link.title}</span>
-                  </button>
-                </li>
-              ))}
-              {doc.links.length === 0 && <li className="text-sm text-muted">—</li>}
-            </ul>
-          </section>
-          <section>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("Bu belgeye bağlananlar")}</h3>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {doc.backlinks.map((link) => (
-                <li key={link._id} className="max-w-full">
-                  <button type="button" onClick={() => onOpen(link._id)} className={chip}>
-                    <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{link.title}</span>
-                  </button>
-                </li>
-              ))}
-              {doc.backlinks.length === 0 && <li className="text-sm text-muted">—</li>}
-            </ul>
-          </section>
-        </div>
-      )}
-
-      {picking && (
-        <LinkPicker
-          items={items}
-          currentId={itemId}
-          onClose={() => setPicking(false)}
-          onPick={(item) => {
-            setPicking(false);
-            editor.current?.insertAtCursor(`<a href="#doc-${item._id}">${escapeHtml(item.title)}</a> `);
+      {styling && byId.get(styling) && <StyleDialog item={byId.get(styling)!} onStyle={(patch) => void restyle(styling, patch)} onClose={() => setStyling(null)} />}
+      {presetOpen && (
+        <PresetDialog
+          onClose={() => setPresetOpen(false)}
+          onPick={(preset) => {
+            setPresetOpen(false);
+            void add("folder", homeFolder(), preset);
           }}
         />
       )}
@@ -505,7 +335,7 @@ function DocPane({
 // ---------- the workspace ----------
 
 function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const showToast = useToast();
   const tree = useQuery(api.projects.tree, { bookId: book._id });
   const create = useMutation(api.projects.create);
@@ -524,7 +354,6 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
   const current = selected ? items.find((item) => item._id === selected && item.type === "doc") : undefined;
 
   const wordCount = items.reduce((sum, item) => sum + item.words, 0);
-  const language = (book.language ?? locale) === "en" ? "en" : "tr";
 
   async function firstDoc() {
     try {
@@ -573,7 +402,7 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
         </aside>
         <section className="min-w-0">
           {tree === undefined ? null : current ? (
-            <DocPane key={current._id} itemId={current._id as Id<"projectItems">} items={items} language={language} onOpen={open} />
+            <DocPane key={current._id} itemId={current._id as Id<"projectItems">} book={book} items={items} onOpen={open} />
           ) : items.length === 0 ? (
             <EmptyState
               art="blank"

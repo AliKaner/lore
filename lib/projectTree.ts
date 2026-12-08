@@ -8,6 +8,10 @@ export type TreeItem = {
   title: string;
   order: number;
   words: number;
+  // How the writer dressed it up (see convex/projectStyle.ts).
+  color?: string | null;
+  icon?: string | null;
+  preset?: string | null;
 };
 
 export type Row = { item: TreeItem; depth: number };

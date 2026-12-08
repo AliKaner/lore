@@ -1,5 +1,6 @@
 "use client";
 
+import { TRASH_DAYS } from "@/lib/trash";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
@@ -9,7 +10,6 @@ import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { intlLocale, useI18n } from "@/lib/i18n";
 import { buttonDanger, buttonDangerSolid, buttonPrimary, buttonQuiet, buttonSmall } from "@/lib/ui";
 
-const TRASH_DAYS = 30;
 
 // Restore a writing from the trash, or delete it for good now (two steps).
 export function TrashActions({ bookId }: { bookId: Id<"books"> }) {

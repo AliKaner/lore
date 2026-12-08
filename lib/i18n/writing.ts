@@ -475,6 +475,10 @@ export const WRITING: Record<string, Entry> = {
   "Birlikte yazanlar": "Writing together",
   "Herkese açık": "Public",
   "Özel": "Private",
+  "Bu yazıyı silmek istiyor musun?": "Do you want to delete this writing?",
+  "“{title}” {n} kelime. Çöp kutusuna taşınacak ve kimse göremeyecek; {days} gün içinde geri yükleyebilirsin, sonra kalıcı olarak silinir.": (v) =>
+    `“${v.title}” is ${v.n} words. It will move to the trash and no one will see it; you can restore it within ${v.days} days, after which it is deleted for good.`,
+  "Emin olduğunu göstermek için yazının adını yaz:": "To confirm, type the writing's name:",
   "Herkese açık yap (odalar sayfasında görünsün)": "Make it public (listed on the rooms page)",
   "Şifre (opsiyonel)": "Password (optional)",
   "Şifre (gerekirse)": "Password (if needed)",

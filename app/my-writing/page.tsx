@@ -8,6 +8,7 @@ import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import BookCover from "@/components/BookCover";
+import TrashBookButton from "@/components/TrashBookButton";
 import BookSpine, { spineWidth } from "@/components/BookSpine";
 import SignInPrompt from "@/components/SignInPrompt";
 import EmptyState from "@/components/EmptyState";
@@ -136,6 +137,7 @@ function ContinueCard({ book, now }: { book: DeskBook; now: number }) {
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,transparent,var(--caramel),transparent)] opacity-70"
       />
+      <TrashBookButton bookId={book._id} title={book.title} words={book.wordCount ?? 0} className="absolute right-3 top-3 z-10" />
       <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
         <BookCover
           storageId={book.coverStorageId}
@@ -222,6 +224,10 @@ function DeskRow({ book, now }: { book: DeskBook; now: number }) {
             className="aspect-[2/3] w-full rounded-md shadow-[0_18px_36px_-22px_rgba(15,25,57,0.6)] transition-transform duration-300 group-hover:-translate-y-1"
           />
         </Link>
+        {/* On hover: the trash can in the corner. */}
+        <div className="absolute right-2 top-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
+          <TrashBookButton bookId={book._id} title={book.title} words={book.wordCount ?? 0} className="bg-surface/95 shadow-md" />
+        </div>
         {/* On hover: carry on writing, or read it as readers do. */}
         <div className="pointer-events-none absolute inset-x-2 bottom-2 flex gap-1.5 opacity-0 transition-[opacity,transform] duration-300 group-hover:-translate-y-1 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:-translate-y-1 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
           <Link href={continueHref(book)} className="flex-1 whitespace-nowrap rounded-xl bg-accent py-1.5 text-center text-xs font-medium text-accent-contrast shadow-lg transition-colors hover:bg-accent-hover">

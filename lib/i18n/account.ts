@@ -48,6 +48,8 @@ export const ACCOUNT: Record<string, Entry> = {
   "Booktions'ı herkesten önce deneyenlerden": "Tried Booktions before everyone else",
   "Booktions'u başka dillere taşıyan": "Brings Booktions to other languages",
   "Booktions'a destek olan": "Supports Booktions",
+  "VIP": "VIP",
+  "Booktions'ın özel konuğu": "A special guest of Booktions",
   "Yazarlık seviyesi": "Writing level",
   "Hakkında": "About",
   "Düzenlenebilir": "Editable",

@@ -1,7 +1,7 @@
 import { internalMutation, mutation, query, type QueryCtx } from "./lib/functions";
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
-import { internal } from "./_generated/api";
+import { components, internal } from "./_generated/api";
 import { requireAdmin } from "./admin";
 import { optionalUserId } from "./access";
 
@@ -125,6 +125,28 @@ export const grant = mutation({
     else await ctx.db.insert("memberships", { userId: args.userId, createdAt: now, ...fields });
     if (end) await ctx.scheduler.runAt(end, internal.plus.expireGrant, { userId: args.userId, end });
     return null;
+  },
+});
+
+// The same grant from the dashboard / CLI, by username:
+//   npx convex run plus:grantByUsername '{"username":"ayse"}'
+export const grantByUsername = internalMutation({
+  args: { username: v.string(), days: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const id: string | null = await ctx.runQuery(components.authUsername.public.getUserIdByUsername, {
+      username: args.username.trim().replace(/^@/, ""),
+    });
+    const userId = id === null ? null : ctx.db.normalizeId("users", id);
+    if (userId === null) return { done: false, reason: "no such user" };
+    const now = Date.now();
+    const end = args.days ? now + args.days * 86_400_000 : undefined;
+    const existing = await membershipOf(ctx, userId);
+    if (existing && ACTIVE.has(existing.status) && existing.provider !== "admin") return { done: false, reason: "already has Plus" };
+    const fields = { status: "granted" as const, provider: "admin" as const, currentPeriodEnd: end, cancelAtPeriodEnd: false, updatedAt: now };
+    if (existing) await ctx.db.patch(existing._id, fields);
+    else await ctx.db.insert("memberships", { userId, createdAt: now, ...fields });
+    if (end) await ctx.scheduler.runAt(end, internal.plus.expireGrant, { userId, end });
+    return { done: true, reason: "" };
   },
 });
 

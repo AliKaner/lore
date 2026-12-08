@@ -11,6 +11,7 @@ export const USER_TITLES = [
   "betaTester",
   "translator",
   "supporter",
+  "vip",
 ] as const;
 
 export const userTitleValidator = v.union(
@@ -21,6 +22,7 @@ export const userTitleValidator = v.union(
   v.literal("betaTester"),
   v.literal("translator"),
   v.literal("supporter"),
+  v.literal("vip"),
 );
 
 export type UserTitle = Infer<typeof userTitleValidator>;

@@ -38,4 +38,9 @@ export const USER_TITLE_INFO: Record<UserTitle, { label: string; hint: string; t
     hint: "Booktions'a destek olan",
     tone: "bg-caramel-soft text-foreground",
   },
+  vip: {
+    label: "VIP",
+    hint: "Booktions'ın özel konuğu",
+    tone: "bg-ink text-[#f6d58f] shadow-[inset_0_0_0_1px_rgba(227,175,100,0.55)]",
+  },
 };

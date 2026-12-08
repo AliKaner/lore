@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
@@ -14,7 +14,10 @@ import {
   FolderOpen,
   FolderPlus,
   GripVertical,
+  Network,
   Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
   Pencil,
   Sparkles,
   Trash2,
@@ -22,6 +25,8 @@ import {
 import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
 import DocPane from "@/components/ProjectDocPane";
+import ProjectMap from "@/components/ProjectMap";
+import { setDocTitles } from "@/lib/docLink";
 import EntityDrawer from "@/components/entity/EntityDrawer";
 import SideBoards, { useBoardsHidden } from "@/components/SideBoards";
 import { PresetDialog, StyleDialog, type StylePatch } from "@/components/ProjectStyleDialog";
@@ -36,6 +41,34 @@ import { buttonPrimary, buttonSecondary } from "@/lib/ui";
 const BOARD_WIDTH = 288;
 // The widgets sit in a column of their own from this width up.
 const BOARDS_FROM = 1280;
+
+// Whether the folders column is open, kept on this device.
+const TREE_KEY = "booktion:proje-klasorler";
+const treeListeners = new Set<() => void>();
+function useTreeOpen() {
+  const open = useSyncExternalStore(
+    (listener) => {
+      treeListeners.add(listener);
+      return () => treeListeners.delete(listener);
+    },
+    () => {
+      try {
+        return window.localStorage.getItem(TREE_KEY) !== "kapali";
+      } catch {
+        return true;
+      }
+    },
+    () => true,
+  );
+  function set(next: boolean) {
+    try {
+      if (next) window.localStorage.removeItem(TREE_KEY);
+      else window.localStorage.setItem(TREE_KEY, "kapali");
+    } catch {}
+    for (const listener of treeListeners) listener();
+  }
+  return [open, set] as const;
+}
 
 function subscribeResize(onChange: () => void) {
   window.addEventListener("resize", onChange);
@@ -357,6 +390,14 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
   const router = useRouter();
   const pathname = usePathname();
   const items = useMemo<TreeItem[]>(() => tree ?? [], [tree]);
+  // Link chips in the text show each document's current name (and that one is gone).
+  useEffect(() => {
+    if (tree === undefined || tree === null) return;
+    setDocTitles(new Map(tree.map((item) => [item._id as string, item.title])));
+    return () => setDocTitles(null);
+  }, [tree]);
+  const links = useQuery(api.projects.links, { bookId: book._id });
+  const [treeOpen, setTreeOpen] = useTreeOpen();
   const me = useQuery(api.users.me);
   const isOwner = me != null && book.ownerId === me._id;
   const viewportWidth = useViewportWidth();
@@ -367,10 +408,17 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
   const [worldEntity, setWorldEntity] = useState<Id<"entities"> | null>(null);
 
   // The address names the open document, so a reload (or a copied address) comes back to it.
-  const selected = useSearchParams().get("doc");
+  const params = useSearchParams();
+  const selected = params.get("doc");
+  const mapping = params.get("view") === "map";
   const open = useCallback(
     (id: string | null) => router.replace(id ? `${pathname}?doc=${encodeURIComponent(id)}` : pathname, { scroll: false }),
     [router, pathname],
+  );
+  // The map is a view of the same page: the open document stays chosen under it.
+  const showMap = useCallback(
+    (on: boolean) => router.replace(on ? `${pathname}?${selected ? `doc=${encodeURIComponent(selected)}&` : ""}view=map` : selected ? `${pathname}?doc=${encodeURIComponent(selected)}` : pathname, { scroll: false }),
+    [router, pathname, selected],
   );
   // One that was deleted (here or elsewhere) simply isn't found any more.
   const current = selected ? items.find((item) => item._id === selected && item.type === "doc") : undefined;
@@ -407,13 +455,33 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
             className="mt-1 w-full min-w-0 bg-transparent font-display text-4xl leading-tight outline-none sm:text-5xl"
           />
         </div>
-        <p className="text-sm tabular-nums text-muted">
-          {t("{n} belge", { n: items.filter((item) => item.type === "doc").length })} · {t("{n} kelime", { n: wordCount })}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="text-sm tabular-nums text-muted">
+            {t("{n} belge", { n: items.filter((item) => item.type === "doc").length })} · {t("{n} kelime", { n: wordCount })}
+          </p>
+          <button
+            type="button"
+            onClick={() => setTreeOpen(!treeOpen)}
+            aria-pressed={treeOpen}
+            title={treeOpen ? t("Klasörleri gizle") : t("Klasörleri göster")}
+            className={`${buttonSecondary} !h-8 !px-3 text-xs`}
+          >
+            {treeOpen ? <PanelLeftClose aria-hidden="true" className="h-3.5 w-3.5" /> : <PanelLeftOpen aria-hidden="true" className="h-3.5 w-3.5" />} {t("Klasörler")}
+          </button>
+          <button
+            type="button"
+            onClick={() => showMap(!mapping)}
+            aria-pressed={mapping}
+            title={t("Bağlantı haritası")}
+            className={`${buttonSecondary} !h-8 !px-3 text-xs ${mapping ? "!border-accent !bg-accent-soft/60" : ""}`}
+          >
+            <Network aria-hidden="true" className="h-3.5 w-3.5" /> {t("Harita")}
+          </button>
+        </div>
       </div>
 
-      <div className="mt-8 grid gap-8 md:grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[19rem_minmax(0,1fr)]">
-        <aside className="md:sticky md:top-6 md:max-h-[calc(100dvh-3rem)] md:self-start md:overflow-y-auto">
+      <div className={`mt-8 grid gap-8 ${treeOpen ? "md:grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[19rem_minmax(0,1fr)]" : ""}`}>
+        {treeOpen && <aside className="md:sticky md:top-6 md:max-h-[calc(100dvh-3rem)] md:self-start md:overflow-y-auto">
           {tree === undefined ? (
             <p className="text-sm text-muted">{t("Yükleniyor…")}</p>
           ) : tree === null ? (
@@ -421,9 +489,11 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
           ) : (
             <ProjectTree bookId={book._id} items={items} selected={selected} canWrite={canWrite} onSelect={open} />
           )}
-        </aside>
+        </aside>}
         <section className="min-w-0">
-          {tree === undefined ? null : current ? (
+          {tree === undefined ? null : mapping ? (
+            <ProjectMap items={items} edges={links ?? []} selected={current?._id ?? null} onOpen={open} />
+          ) : current ? (
             <DocPane key={current._id} itemId={current._id as Id<"projectItems">} book={book} items={items} onOpen={open} />
           ) : items.length === 0 ? (
             <EmptyState

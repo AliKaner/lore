@@ -14,6 +14,8 @@ import { loadWords, type Lang } from "@/lib/completion";
 import { SpellCheck } from "@/lib/spellExtension";
 import { PoetryAid } from "@/lib/poetryExtension";
 import { LyricsMarks } from "@/lib/lyrics";
+import { DocLink } from "@/lib/docLink";
+import DocLinkMenu, { type DocRef } from "@/components/DocLinkMenu";
 import SpellMenu from "@/components/SpellMenu";
 import SpellFixAll from "@/components/SpellFixAll";
 import { FlashChanges } from "@/lib/flashExtension";
@@ -296,7 +298,7 @@ export function ChapterReader({
   const editor = useEditor({
     editable: false,
     immediatelyRender: false,
-    extensions: [StarterKit, AuthorNoteHidden, ReadingAids, ...(lyrics ? [LyricsMarks.configure({ reading: true })] : [])],
+    extensions: [StarterKit, DocLink, AuthorNoteHidden, ReadingAids, ...(lyrics ? [LyricsMarks.configure({ reading: true })] : [])],
     content: parseContent(content),
   });
   useReadingAids(editor, names, bionic);
@@ -319,6 +321,8 @@ export type ChapterEditorHandle = {
   insertHtml: (html: string) => void;
   // The same, where the cursor is (or replacing what is selected).
   insertAtCursor: (html: string) => void;
+  // A link chip to another project document, where the cursor is.
+  insertDocLink: (id: string, title: string) => void;
   // The text before and after the cursor, for splitting a chapter there.
   splitAtCursor: () => { head: string; tail: string } | null;
 };
@@ -338,6 +342,7 @@ export function ChapterEditor({
   poetry,
   meter,
   lyrics = false,
+  docs,
   ref,
 }: {
   content: string;
@@ -357,6 +362,8 @@ export function ChapterEditor({
   meter?: number[] | null;
   // Song lyrics: chords and section labels marked.
   lyrics?: boolean;
+  // A project's other documents: typing [[ offers them as links.
+  docs?: DocRef[];
   ref?: Ref<ChapterEditorHandle>;
 }) {
   const menuRef = useRef<SelectionMenuHandle>(null);
@@ -364,6 +371,7 @@ export function ChapterEditor({
     immediatelyRender: false,
     extensions: [
       StarterKit,
+      DocLink,
       AuthorNote,
       ReadingAids,
       HeldSelection,
@@ -437,6 +445,13 @@ export function ChapterEditor({
     insertAtCursor: (html: string) => {
       editor?.chain().focus().insertContent(html).run();
     },
+    insertDocLink: (id: string, title: string) => {
+      editor
+        ?.chain()
+        .focus()
+        .insertContent([{ type: "docLink", attrs: { href: `#doc-${id}`, title } }, { type: "text", text: " " }])
+        .run();
+    },
     splitAtCursor: () => {
       if (!editor) return null;
       const { doc, selection } = editor.state;
@@ -455,6 +470,7 @@ export function ChapterEditor({
   return (
     <>
       <EditorContent editor={editor} className={`${writingProse} ${modes?.focus ? "focus-mode" : ""}`} />
+      {docs && <DocLinkMenu editor={editor} docs={docs} />}
       <SelectionMenu ref={menuRef} editor={editor} names={names} onAddName={onAddName} />
       {lang && modes?.spell && <SpellMenu editor={editor} lang={lang} />}
       {lang && modes?.spell && <SpellFixAll editor={editor} lang={lang} />}

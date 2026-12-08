@@ -20,6 +20,7 @@ import WritingNudge from "@/components/WritingNudge";
 import { RoomHeartbeat } from "@/components/WritingRoom";
 import WritingSprint from "@/components/WritingSprint";
 import { useBookNames } from "@/lib/bookNames";
+import type { DocRef } from "@/components/DocLinkMenu";
 import { editorialFont, useEditorialSettings } from "@/lib/editorial";
 import { useI18n } from "@/lib/i18n";
 import type { NoteEntry } from "@/lib/editorExtensions";
@@ -32,10 +33,6 @@ import { isPlusSound, useWritingModes } from "@/lib/writingModes";
 import { lookStyle, useWritingLook } from "@/lib/writingLook";
 
 const SAVE_MS = 800;
-
-function escapeHtml(text: string) {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
 
 // ---------- picking a document to link to ----------
 
@@ -260,13 +257,20 @@ export default function DocPane({
   if (doc === null) return <p className="py-10 text-sm text-muted">{t("Bu belge bulunamadı.")}</p>;
 
   const known = new Set(items.map((item) => item._id));
+  const docRefs: DocRef[] = items
+    .filter((item) => item.type === "doc" && item._id !== itemId)
+    .map((item) => ({ id: item._id, title: item.title || t("Başlıksız belge"), path: pathOf(items, item._id) || undefined }));
   // A link in the text jumps to its document; one whose document is gone says so.
+  // The × on a chip takes the link out instead, and is the editor's to handle.
   function followLink(event: React.MouseEvent) {
-    const anchor = (event.target as HTMLElement).closest?.("a[href^='#doc-']");
+    const target = event.target as HTMLElement;
+    if (target.closest?.("[data-doc-link-x]")) return;
+    const chip = target.closest?.("[data-doc-link]");
+    const anchor = chip ?? target.closest?.("a[href^='#doc-']");
     if (!anchor) return;
     event.preventDefault();
     event.stopPropagation();
-    const id = anchor.getAttribute("href")?.slice(5) ?? "";
+    const id = (anchor.getAttribute(chip ? "data-doc-link" : "href") ?? "").slice(5);
     if (known.has(id)) onOpen(id);
     else showToast(t("Bu bağlantının gittiği belge silinmiş."));
   }
@@ -412,6 +416,7 @@ export default function DocPane({
                   pageView={pageView}
                   modes={playedModes}
                   lang={book.language ?? locale}
+                  docs={docRefs}
                 />
               ) : (
                 <ChapterReader content={doc.content} />
@@ -491,7 +496,7 @@ export default function DocPane({
           onClose={() => setPicking(false)}
           onPick={(item) => {
             setPicking(false);
-            editor.current?.insertAtCursor(`<a href="#doc-${item._id}">${escapeHtml(item.title)}</a> `);
+            editor.current?.insertDocLink(item._id, item.title);
           }}
         />
       )}

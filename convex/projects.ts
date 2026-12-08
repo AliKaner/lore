@@ -93,6 +93,17 @@ export const tree = query({
   },
 });
 
+// Every link between the project's documents, for its map.
+export const links = query({
+  args: { bookId: v.id("books") },
+  handler: async (ctx, args) => {
+    const book = await viewableBook(ctx, args.bookId, await optionalUserId(ctx));
+    if (!book || book.kind !== "project") return null;
+    const rows = await ctx.db.query("projectLinks").withIndex("by_book", (q) => q.eq("bookId", args.bookId)).take(2000);
+    return rows.map((row) => ({ from: row.fromId, to: row.toId }));
+  },
+});
+
 // One document with its text, what it links to and what links to it.
 export const get = query({
   args: { itemId: v.id("projectItems") },

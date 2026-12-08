@@ -20,6 +20,18 @@ export const PROJECT_STYLE_EN: Record<string, Entry> = {
   "Genişlet ↓": "Expand ↓",
   "Daralt ↑": "Collapse ↑",
   "Günlük kelime hedefi": "Daily word goal",
+  "Eşleşen belge yok.": "No matching document.",
+  // Map and folders column
+  "Harita": "Map",
+  "Bağlantı haritası": "Link map",
+  "{n} bağlantı": "{n} links",
+  "Sadece bağlı olanlar": "Linked ones only",
+  "Henüz belge yok.": "No documents yet.",
+  "Henüz bağlantı yok. Bir belgede [[ yaz ya da bağlantı düğmesini kullan; bağlananlar burada çizilir.":
+    "No links yet. Type [[ in a document or use the link button; what you link is drawn here.",
+  "Bir noktaya tıkla, belge açılır. Noktanın rengi klasörünün rengidir.": "Click a dot to open that document. A dot takes its folder's colour.",
+  "Klasörleri gizle": "Hide folders",
+  "Klasörleri göster": "Show folders",
   // Colours
   "Kehribar": "Amber",
   "Yeşil": "Green",

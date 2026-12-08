@@ -118,6 +118,16 @@ describe("projects", () => {
     expect(rows.reduce((sum, row) => sum + row.wordsWritten, 0)).toBe(6);
   });
 
+  test("the project's links come back for its map, and only to who may see it", async () => {
+    const { t, authApi, asOwner, bookId } = await setup();
+    const a = await asOwner.mutation(api.projects.create, { bookId, type: "doc", title: "Ada" });
+    const b = await asOwner.mutation(api.projects.create, { bookId, type: "doc", title: "Bora" });
+    await asOwner.mutation(api.projects.saveContent, { itemId: a, content: linkTo(b, "Bora") });
+    expect(await asOwner.query(api.projects.links, { bookId })).toEqual([{ from: a, to: b }]);
+    const { t: asStranger } = await signInAsNewUser(t, authApi);
+    expect(await asStranger.query(api.projects.links, { bookId })).toBeNull();
+  });
+
   test("only a project has an inside", async () => {
     const { t, authApi } = setupTest(modules);
     const { t: asOwner } = await signInAsNewUser(t, authApi);

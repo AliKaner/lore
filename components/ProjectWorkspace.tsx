@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
@@ -22,6 +22,8 @@ import {
 import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
 import DocPane from "@/components/ProjectDocPane";
+import EntityDrawer from "@/components/entity/EntityDrawer";
+import SideBoards, { useBoardsHidden } from "@/components/SideBoards";
 import { PresetDialog, StyleDialog, type StylePatch } from "@/components/ProjectStyleDialog";
 import EmptyState from "@/components/EmptyState";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
@@ -30,6 +32,18 @@ import { PRESET_INFO, colorHex, iconFor, presetOf, templateHtml } from "@/lib/pr
 import type { ProjectPreset } from "@/convex/projectStyle";
 import { landing, visibleRows, zoneOf, type Landing, type TreeItem, type Zone } from "@/lib/projectTree";
 import { buttonPrimary, buttonSecondary } from "@/lib/ui";
+
+const BOARD_WIDTH = 288;
+// The widgets sit in a column of their own from this width up.
+const BOARDS_FROM = 1280;
+
+function subscribeResize(onChange: () => void) {
+  window.addEventListener("resize", onChange);
+  return () => window.removeEventListener("resize", onChange);
+}
+function useViewportWidth() {
+  return useSyncExternalStore(subscribeResize, () => window.innerWidth, () => 1280);
+}
 
 type DropMark = { rowId: string; zone: Zone } | { end: true };
 
@@ -343,6 +357,14 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
   const router = useRouter();
   const pathname = usePathname();
   const items = useMemo<TreeItem[]>(() => tree ?? [], [tree]);
+  const me = useQuery(api.users.me);
+  const isOwner = me != null && book.ownerId === me._id;
+  const viewportWidth = useViewportWidth();
+  const [boardsHidden] = useBoardsHidden();
+  const beside = viewportWidth >= BOARDS_FROM;
+  const boards = me != null && beside && !boardsHidden;
+  const [worldOpen, setWorldOpen] = useState(false);
+  const [worldEntity, setWorldEntity] = useState<Id<"entities"> | null>(null);
 
   // The address names the open document, so a reload (or a copied address) comes back to it.
   const selected = useSearchParams().get("doc");
@@ -364,7 +386,7 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
   }
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:px-10">
+    <main className={`w-full max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:px-10 ${boards ? "ml-auto" : "mx-auto"}`} style={boards ? { maxWidth: Math.min(1280, viewportWidth - BOARD_WIDTH - 32), marginRight: BOARD_WIDTH + 32 } : undefined}>
       <Link href="/my-writing" className="link-draw inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Yazılarım")}
       </Link>
@@ -425,6 +447,26 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
           )}
         </section>
       </div>
+      {me != null && (
+        <div className={beside ? undefined : "mt-12 border-t border-border pt-6"}>
+        <SideBoards
+          bookId={book._id}
+          contentWidth={0}
+          viewportWidth={viewportWidth}
+          sides={["right"]}
+          reserved={BOARD_WIDTH}
+          inline={!beside}
+          chapters={false}
+          onOpenEntity={(id) => {
+            // The universe opens in a drawer over the page, never on another page.
+            if (!isOwner) return;
+            setWorldEntity(id);
+            setWorldOpen(true);
+          }}
+        />
+        </div>
+      )}
+      {isOwner && <EntityDrawer bookId={book._id} open={worldOpen} onClose={() => setWorldOpen(false)} openId={worldEntity} onOpenId={setWorldEntity} />}
     </main>
   );
 }

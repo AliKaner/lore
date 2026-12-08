@@ -59,7 +59,7 @@ function readHidden() {
     return false;
   }
 }
-function useBoardsHidden() {
+export function useBoardsHidden() {
   const hidden = useSyncExternalStore(
     (listener) => {
       listeners.add(listener);
@@ -290,19 +290,28 @@ function EntityCard({ card, onOpenEntity }: { card: Card; onOpenEntity: (id: Id<
   );
 }
 
+// A click grows the picture in place (the board scrolls); another folds it back.
 function ImageCard({ card }: { card: Card }) {
+  const t = useT();
+  const [big, setBig] = useState(false);
   if (!card.imageUrl) return null;
   return (
-    <a href={card.imageUrl} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-border">
+    <button
+      type="button"
+      aria-expanded={big}
+      title={big ? t("Daralt ↑") : t("Genişlet ↓")}
+      onClick={() => setBig(!big)}
+      className={`block w-full overflow-hidden rounded-xl border border-border ${big ? "cursor-zoom-out" : "cursor-zoom-in"}`}
+    >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={card.imageUrl} alt="" className="w-full object-cover" loading="lazy" decoding="async" />
-    </a>
+      <img src={card.imageUrl} alt="" className={`w-full ${big ? "h-auto" : "max-h-48 object-cover"}`} loading="lazy" decoding="async" />
+    </button>
   );
 }
 
 /* ---------- Adding ---------- */
 
-function AddMenu({ bookId, side, allCards }: { bookId: Id<"books">; side: Side; allCards: Card[] }) {
+function AddMenu({ bookId, side, allCards, chapters }: { bookId: Id<"books">; side: Side; allCards: Card[]; chapters: boolean }) {
   const add = useMutation(api.boards.add);
   const upload = useImageUpload();
   const showToast = useToast();
@@ -378,14 +387,18 @@ function AddMenu({ bookId, side, allCards }: { bookId: Id<"books">; side: Side; 
                 <Target aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" /> {t("Bugünkü hedef")}
                 <Added kind="goal" present={present} />
               </button>
-              <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "branches" }))}>
-                <GitBranch aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-sapphire" /> {t("Bölüm haritası")}
-                <Added kind="branches" present={present} />
-              </button>
-              <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "pages" }))}>
-                <Files aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" /> {t("Sayfalar")}
-                <Added kind="pages" present={present} />
-              </button>
+              {chapters && (
+                <>
+                  <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "branches" }))}>
+                    <GitBranch aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-sapphire" /> {t("Bölüm haritası")}
+                    <Added kind="branches" present={present} />
+                  </button>
+                  <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "pages" }))}>
+                    <Files aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" /> {t("Sayfalar")}
+                    <Added kind="pages" present={present} />
+                  </button>
+                </>
+              )}
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "relations" }))}>
                 <Share2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-sapphire" /> {t("İlişki haritası")}
                 <Added kind="relations" present={present} />
@@ -471,6 +484,8 @@ function Board({
   setDragging,
   setTarget,
   onDrop,
+  chapters,
+  inline,
 }: {
   side: Side;
   cards: Card[];
@@ -484,6 +499,9 @@ function Board({
   setDragging: (id: Id<"boardItems"> | null) => void;
   setTarget: (target: DropTarget | null) => void;
   onDrop: () => void;
+  chapters: boolean;
+  // In the flow of the page (below the text) instead of fixed beside it.
+  inline: boolean;
 }) {
   const t = useT();
   const line = (beforeId: Id<"boardItems"> | null) => dragging !== null && target?.side === side && target.beforeId === beforeId;
@@ -492,8 +510,8 @@ function Board({
   return (
     <aside
       aria-label={side === "left" ? t("Sol pano") : t("Sağ pano")}
-      className={`fixed bottom-4 top-[4.75rem] z-30 flex flex-col gap-3 ${side === "left" ? "left-4" : "right-4"}`}
-      style={{ width }}
+      className={inline ? "flex w-full flex-col gap-3" : `fixed bottom-4 top-[4.75rem] z-30 flex flex-col gap-3 ${side === "left" ? "left-4" : "right-4"}`}
+      style={inline ? undefined : { width }}
     >
       <div className="flex items-center justify-between px-1">
         <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
@@ -505,7 +523,7 @@ function Board({
       </div>
       <div
         data-stagger
-        className="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 pb-1 [scrollbar-width:thin]"
+        className={inline ? "grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0" : "-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 pb-1 [scrollbar-width:thin]"}
         onDragOver={(event) => {
           if (!dragging) return;
           event.preventDefault();
@@ -555,8 +573,8 @@ function Board({
             {card.kind === "timeline" && <TimelineCard bookId={bookId} />}
             {card.kind === "plan" && <PlanCard bookId={bookId} />}
             {card.kind === "goal" && <GoalCard />}
-            {card.kind === "branches" && <BranchesCard bookId={bookId} />}
-            {card.kind === "pages" && <PagesCard bookId={bookId} />}
+            {card.kind === "branches" && chapters && <BranchesCard bookId={bookId} />}
+            {card.kind === "pages" && chapters && <PagesCard bookId={bookId} />}
             {card.kind === "relations" && <RelationsCard bookId={bookId} onOpen={onOpenEntity} />}
             {card.kind === "cast" && <CastCard bookId={bookId} onOpen={onOpenEntity} />}
             {card.kind === "worldTimeline" && <WorldTimelineCard bookId={bookId} />}
@@ -574,7 +592,7 @@ function Board({
           </p>
         )}
       </div>
-      <AddMenu bookId={bookId} side={side} allCards={allCards} />
+      <AddMenu bookId={bookId} side={side} allCards={allCards} chapters={chapters} />
       {studioCard && <NameStudio card={studioCard} onClose={() => setStudioForId(null)} />}
     </aside>
   );
@@ -592,11 +610,23 @@ export default function SideBoards({
   contentWidth,
   viewportWidth,
   onOpenEntity,
+  sides = ["left", "right"],
+  reserved,
+  chapters = true,
+  inline = false,
 }: {
   bookId: Id<"books">;
   contentWidth: number;
   viewportWidth: number;
   onOpenEntity: (id: Id<"entities">) => void;
+  // Which boards to show (a project page has the folders on its left).
+  sides?: Side[];
+  // A width the page keeps free for the boards, instead of the margins around the text.
+  reserved?: number;
+  // Whether the writing has chapters (a project has documents instead).
+  chapters?: boolean;
+  // Below the page rather than beside it, for screens with no room at the sides.
+  inline?: boolean;
 }) {
   const [hidden, setHidden] = useBoardsHidden();
   const t = useT();
@@ -604,8 +634,15 @@ export default function SideBoards({
   const [dragging, setDragging] = useState<Id<"boardItems"> | null>(null);
   const [target, setTarget] = useState<DropTarget | null>(null);
   const cards = useQuery(api.boards.list, hidden ? "skip" : { bookId });
-  const room = (viewportWidth - contentWidth) / 2 - 48;
-  if (room < MIN_WIDTH) return null;
+  const room = reserved ?? (viewportWidth - contentWidth) / 2 - 48;
+  if (!inline && room < MIN_WIDTH) return null;
+  if (hidden && inline) {
+    return (
+      <button type="button" onClick={() => setHidden(false)} className="link-draw text-sm text-muted transition-colors hover:text-foreground">
+        {t("Panoları göster")}
+      </button>
+    );
+  }
   if (hidden) {
     return (
       <button
@@ -621,7 +658,7 @@ export default function SideBoards({
   const width = Math.min(MAX_WIDTH, room);
   return (
     <>
-      {(["left", "right"] as const).map((side) => (
+      {sides.map((side) => (
         <Board
           key={side}
           side={side}
@@ -635,6 +672,8 @@ export default function SideBoards({
           target={target}
           setDragging={setDragging}
           setTarget={setTarget}
+          chapters={chapters}
+          inline={inline}
           onDrop={() => {
             if (dragging && target && target.beforeId !== dragging) {
               void place({ itemId: dragging, side: target.side, beforeId: target.beforeId ?? undefined });

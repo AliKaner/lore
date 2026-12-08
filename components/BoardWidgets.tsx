@@ -11,6 +11,7 @@ import { useKindConfig } from "@/lib/localized";
 import ChapterTree, { layoutGraph, laneColor } from "@/components/ChapterTree";
 import { materialFor, swatchFor } from "@/components/BookCover";
 import RelationsGraph from "@/components/entity/RelationsGraph";
+import { useToast } from "@/components/Toaster";
 import { buttonPrimary, buttonSmall, iconButton } from "@/lib/ui";
 
 // Live cards for the side boards: they show what is already elsewhere in
@@ -18,24 +19,34 @@ import { buttonPrimary, buttonSmall, iconButton } from "@/lib/ui";
 // writer doesn't leave the page to look.
 
 const shell = "rounded-xl border border-border bg-surface p-4";
+// Cards never take the writer to another page: "Genişlet" grows the card
+// where it stands (down the board), "Daralt" folds it back.
+function Grow({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const { t } = useI18n();
+  return (
+    <button type="button" aria-expanded={open} onClick={onToggle} className="normal-case tracking-normal text-accent hover:underline">
+      {open ? t("Daralt ↑") : t("Genişlet ↓")}
+    </button>
+  );
+}
+
 const head = "mb-3 flex items-baseline justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted";
 
 export function TimelineCard({ bookId }: { bookId: Id<"books"> }) {
   const { t, num } = useI18n();
   const events = useQuery(api.events.list, { bookId });
+  const [open, setOpen] = useState(false);
   return (
     <div className={shell}>
       <p className={head}>
         {t("Zaman çizelgesi")}
-        <Link href={`/world/timeline?book=${bookId}`} target="_blank" rel="noopener noreferrer" className="normal-case tracking-normal text-accent">
-          {t("Aç →")}
-        </Link>
+        {events !== undefined && events.length > 8 && <Grow open={open} onToggle={() => setOpen(!open)} />}
       </p>
       {events === undefined ? null : events.length === 0 ? (
         <p className="text-xs text-muted">{t("Bu yazıya bağlı olay yok.")}</p>
       ) : (
         <ol className="relative flex flex-col gap-2 border-l border-border pl-3">
-          {events.slice(0, 8).map((event) => (
+          {events.slice(0, open ? 200 : 8).map((event) => (
             <li key={event._id} className="relative text-sm leading-snug">
               <span aria-hidden="true" className="absolute -left-[1.06rem] top-1.5 h-2 w-2 rounded-full bg-caramel" />
               <span className="mr-1.5 font-display tabular-nums text-muted">{event.year === null ? "—" : num(event.year)}</span>
@@ -58,19 +69,18 @@ const STATUS_DOT: Record<string, string> = {
 export function PlanCard({ bookId }: { bookId: Id<"books"> }) {
   const { t } = useI18n();
   const cards = useQuery(api.planCards.list, { bookId });
+  const [open, setOpen] = useState(false);
   return (
     <div className={shell}>
       <p className={head}>
         {t("Mantar pano")}
-        <Link href={`/book/${bookId}/board`} target="_blank" rel="noopener noreferrer" className="normal-case tracking-normal text-accent">
-          {t("Aç →")}
-        </Link>
+        {cards != null && cards.length > 10 && <Grow open={open} onToggle={() => setOpen(!open)} />}
       </p>
       {!cards || cards.length === 0 ? (
         <p className="text-xs text-muted">{t("Panoda kart yok.")}</p>
       ) : (
         <ol className="flex flex-col gap-1.5">
-          {cards.slice(0, 10).map((card, i) => (
+          {cards.slice(0, open ? 200 : 10).map((card, i) => (
             <li key={card._id} className="flex items-start gap-2 text-sm leading-snug">
               <span className="w-4 shrink-0 text-right text-[11px] tabular-nums text-muted">{i + 1}</span>
               <span aria-hidden="true" className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${STATUS_DOT[card.status]}`} />
@@ -244,6 +254,54 @@ function localToday() {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 }
 
+// Sets the daily goal right here, instead of sending the writer to their desk.
+function GoalSetter() {
+  const { t } = useI18n();
+  const showToast = useToast();
+  const setGoals = useMutation(api.goals.setGoals);
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState("500");
+  async function save() {
+    const goal = Math.round(Number(value));
+    try {
+      await setGoals({ writingGoal: goal });
+      setEditing(false);
+    } catch (err) {
+      const message = err instanceof Error ? /Uncaught Error: ([^\n]+)/u.exec(err.message)?.[1] : null;
+      showToast(message ? t(message) : t("Kaydedilemedi."));
+    }
+  }
+  if (!editing) {
+    return (
+      <button type="button" onClick={() => setEditing(true)} className="text-accent hover:underline">
+        {t("Günlük hedef koy →")}
+      </button>
+    );
+  }
+  return (
+    <form
+      className="mt-1 flex items-center gap-1.5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
+    >
+      <input
+        autoFocus
+        type="number"
+        min={1}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        aria-label={t("Günlük kelime hedefi")}
+        className="h-7 w-20 rounded-md border border-border bg-background px-2 text-xs tabular-nums outline-none focus:border-accent"
+      />
+      <button type="submit" className={`${buttonPrimary} ${buttonSmall} !h-7 !px-2.5`}>
+        {t("Kaydet")}
+      </button>
+    </form>
+  );
+}
+
 export function GoalCard() {
   const { t, num } = useI18n();
   const today = useMemo(() => localToday(), []);
@@ -266,13 +324,13 @@ export function GoalCard() {
           {num(words)}
           {goal ? <span className="text-sm text-muted"> / {num(goal)}</span> : null}
         </p>
-        <p className="text-xs text-muted">
+        <div className="text-xs text-muted">
           {goal
             ? summary.writingStreak > 0
               ? t("{n} günlük seri", { n: summary.writingStreak })
               : t("kelime")
-            : <Link href="/my-writing" target="_blank" rel="noopener noreferrer" className="text-accent">{t("Günlük hedef koy →")}</Link>}
-        </p>
+            : <GoalSetter />}
+        </div>
       </div>
     </div>
   );
@@ -381,25 +439,24 @@ export function CastCard({ bookId, onOpen }: { bookId: Id<"books">; onOpen: (id:
 // the board; the full one opens from the link.
 export function RelationsCard({ bookId, onOpen }: { bookId: Id<"books">; onOpen: (id: Id<"entities">) => void }) {
   const { t } = useI18n();
+  const [open, setOpen] = useState(false);
   return (
     <div className={shell}>
       <p className={head}>
         {t("İlişki haritası")}
-        <Link href="/world/relations" target="_blank" rel="noopener noreferrer" className="normal-case tracking-normal text-accent">
-          {t("Aç →")}
-        </Link>
+        <Grow open={open} onToggle={() => setOpen(!open)} />
       </p>
       <RelationsGraph
         bookId={bookId}
         onOpen={onOpen}
-        height={220}
+        height={open ? 520 : 220}
         empty={<p className="text-xs text-muted">{t("Karakterler arasında henüz ilişki yok. Bir karakterin sayfasından ekle.")}</p>}
       />
     </div>
   );
 }
 
-function WorldEvents({ worldId, title }: { worldId: Id<"worlds">; title: string }) {
+function WorldEvents({ worldId, title, all }: { worldId: Id<"worlds">; title: string; all: boolean }) {
   const { t, num } = useI18n();
   const events = useQuery(api.events.list, { worldId });
   return (
@@ -409,7 +466,7 @@ function WorldEvents({ worldId, title }: { worldId: Id<"worlds">; title: string 
         <p className="text-xs text-muted">{t("Bu dünyada henüz olay yok.")}</p>
       ) : (
         <ol className="relative flex flex-col gap-2 border-l border-border pl-3">
-          {events.slice(0, 8).map((event) => (
+          {events.slice(0, all ? 200 : 8).map((event) => (
             <li key={event._id} className="relative text-sm leading-snug">
               <span aria-hidden="true" className="absolute -left-[1.06rem] top-1.5 h-2 w-2 rounded-full bg-sapphire" />
               <span className="mr-1.5 font-display tabular-nums text-muted">{event.year === null ? "—" : num(event.year)}</span>
@@ -427,20 +484,19 @@ function WorldEvents({ worldId, title }: { worldId: Id<"worlds">; title: string 
 export function WorldTimelineCard({ bookId }: { bookId: Id<"books"> }) {
   const { t } = useI18n();
   const worlds = useQuery(api.worlds.listForBook, { bookId });
+  const [open, setOpen] = useState(false);
   return (
     <div className={shell}>
       <p className={head}>
         {t("Evren zaman çizelgesi")}
-        <Link href="/world/timeline" target="_blank" rel="noopener noreferrer" className="normal-case tracking-normal text-accent">
-          {t("Aç →")}
-        </Link>
+        {worlds !== undefined && worlds.length > 0 && <Grow open={open} onToggle={() => setOpen(!open)} />}
       </p>
       {worlds === undefined ? null : worlds.length === 0 ? (
         <p className="text-xs text-muted">{t("Bu yazı bir dünyaya bağlı değil. Yazı ayarlarından bir dünya bağla.")}</p>
       ) : (
         <div className="flex flex-col gap-3">
-          {worlds.slice(0, 3).map((world) => (
-            <WorldEvents key={world._id} worldId={world._id} title={world.title} />
+          {worlds.slice(0, open ? 20 : 3).map((world) => (
+            <WorldEvents key={world._id} worldId={world._id} title={world.title} all={open} />
           ))}
         </div>
       )}

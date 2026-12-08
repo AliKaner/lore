@@ -16,6 +16,10 @@ export const PROJECT_STYLE_EN: Record<string, Entry> = {
   "Hazır klasör: karakter, yer, olay…": "Ready-made folder: character, place, event…",
   "Bir tür seç: klasör rengi ve simgesiyle gelir, içine eklediğin belgeler o türün başlıklarıyla açılır.":
     "Pick a kind: the folder comes with a colour and icon, and documents you add open with that kind's headings.",
+  // Widgets grow in place
+  "Genişlet ↓": "Expand ↓",
+  "Daralt ↑": "Collapse ↑",
+  "Günlük kelime hedefi": "Daily word goal",
   // Colours
   "Kehribar": "Amber",
   "Yeşil": "Green",

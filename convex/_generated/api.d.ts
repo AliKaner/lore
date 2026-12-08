@@ -51,6 +51,7 @@ import type * as reading from "../reading.js";
 import type * as replace from "../replace.js";
 import type * as reports from "../reports.js";
 import type * as rooms from "../rooms.js";
+import type * as search from "../search.js";
 import type * as social from "../social.js";
 import type * as stats from "../stats.js";
 import type * as stripeSignature from "../stripeSignature.js";
@@ -117,6 +118,7 @@ declare const fullApi: ApiFromModules<{
   replace: typeof replace;
   reports: typeof reports;
   rooms: typeof rooms;
+  search: typeof search;
   social: typeof social;
   stats: typeof stats;
   stripeSignature: typeof stripeSignature;

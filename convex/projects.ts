@@ -1,0 +1,246 @@
+import { mutation, query, type MutationCtx } from "./lib/functions";
+import { v } from "convex/values";
+import type { Doc, Id } from "./_generated/dataModel";
+import { requireUserId } from "./users";
+import { canWriteBook, optionalUserId, viewableBook } from "./access";
+import { wordsIn } from "./versions";
+
+// A "project" writing is a tree: folders, and documents inside them, in the
+// writer's own order. Documents link to each other with links to `#doc-<id>`;
+// the links are read from the text whenever it is saved, so each document can
+// show what it points at and what points at it.
+
+export const LIMITS = { items: 500, depth: 8, title: 160, content: 400_000 };
+
+const DOC_LINK = /#doc-([A-Za-z0-9;]{4,64})/g;
+
+async function writableProject(ctx: MutationCtx, bookId: Id<"books">) {
+  const userId = await requireUserId(ctx);
+  const book = await ctx.db.get(bookId);
+  if (!book || book.kind !== "project" || !(await canWriteBook(ctx, book, userId))) {
+    throw new Error("Bu projeyi düzenleyemezsin.");
+  }
+  return { userId, book };
+}
+
+async function itemFor(ctx: MutationCtx, itemId: Id<"projectItems">) {
+  const item = await ctx.db.get(itemId);
+  if (!item) throw new Error("Bu öğe bulunamadı.");
+  const { book } = await writableProject(ctx, item.bookId);
+  return { item, book };
+}
+
+function cleanTitle(title: string) {
+  const value = title.trim();
+  if (value.length > LIMITS.title) throw new Error("Ad çok uzun.");
+  return value;
+}
+
+async function itemsOf(ctx: MutationCtx, bookId: Id<"books">) {
+  return await ctx.db.query("projectItems").withIndex("by_book", (q) => q.eq("bookId", bookId)).take(LIMITS.items + 1);
+}
+
+function depthOf(items: Map<Id<"projectItems">, Doc<"projectItems">>, parentId: Id<"projectItems"> | undefined) {
+  let depth = 0;
+  for (let at = parentId; at; at = items.get(at)?.parentId) {
+    depth += 1;
+    if (depth > LIMITS.depth + 1) break;
+  }
+  return depth;
+}
+
+// What the desk shows for a project: how many documents, how many words.
+async function refreshStats(ctx: MutationCtx, bookId: Id<"books">) {
+  const items = await itemsOf(ctx, bookId);
+  const docs = items.filter((item) => item.type === "doc");
+  await ctx.db.patch(bookId, {
+    chapterCount: docs.length,
+    wordCount: docs.reduce((sum, doc) => sum + doc.words, 0),
+    lastEditedAt: Date.now(),
+  });
+}
+
+// The folders and documents, without their text.
+export const tree = query({
+  args: { bookId: v.id("books") },
+  handler: async (ctx, args) => {
+    const book = await viewableBook(ctx, args.bookId, await optionalUserId(ctx));
+    if (!book || book.kind !== "project") return null;
+    const items = await ctx.db.query("projectItems").withIndex("by_book", (q) => q.eq("bookId", args.bookId)).take(LIMITS.items);
+    return items
+      .map((item) => ({ _id: item._id, parentId: item.parentId ?? null, type: item.type, title: item.title, order: item.order, words: item.words }))
+      .sort((a, b) => a.order - b.order);
+  },
+});
+
+// One document with its text, what it links to and what links to it.
+export const get = query({
+  args: { itemId: v.id("projectItems") },
+  handler: async (ctx, args) => {
+    const item = await ctx.db.get(args.itemId);
+    if (!item) return null;
+    const viewerId = await optionalUserId(ctx);
+    const book = await viewableBook(ctx, item.bookId, viewerId);
+    if (!book || book.kind !== "project") return null;
+    const named = async (ids: Id<"projectItems">[]) => {
+      const rows = await Promise.all(ids.map((id) => ctx.db.get(id)));
+      return rows.filter((row): row is Doc<"projectItems"> => row !== null).map((row) => ({ _id: row._id, title: row.title }));
+    };
+    const out = await ctx.db.query("projectLinks").withIndex("by_from", (q) => q.eq("fromId", item._id)).take(100);
+    const into = await ctx.db.query("projectLinks").withIndex("by_to", (q) => q.eq("toId", item._id)).take(100);
+    return {
+      _id: item._id,
+      bookId: item.bookId,
+      type: item.type,
+      title: item.title,
+      content: item.content,
+      words: item.words,
+      canWrite: await canWriteBook(ctx, book, viewerId),
+      links: await named(out.map((link) => link.toId)),
+      backlinks: await named(into.map((link) => link.fromId)),
+    };
+  },
+});
+
+export const create = mutation({
+  args: {
+    bookId: v.id("books"),
+    parentId: v.optional(v.id("projectItems")),
+    type: v.union(v.literal("folder"), v.literal("doc")),
+    title: v.string(),
+  },
+  handler: async (ctx, args) => {
+    await writableProject(ctx, args.bookId);
+    const items = await itemsOf(ctx, args.bookId);
+    if (items.length >= LIMITS.items) throw new Error("Bir projede en fazla 500 öğe olabilir.");
+    const byId = new Map(items.map((item) => [item._id, item]));
+    if (args.parentId) {
+      const parent = byId.get(args.parentId);
+      if (!parent || parent.type !== "folder") throw new Error("Buraya eklenemez.");
+      if (depthOf(byId, args.parentId) >= LIMITS.depth) throw new Error("Klasörler en fazla 8 kat iç içe olabilir.");
+    }
+    const siblings = items.filter((item) => item.parentId === args.parentId);
+    const now = Date.now();
+    const id = await ctx.db.insert("projectItems", {
+      bookId: args.bookId,
+      parentId: args.parentId,
+      type: args.type,
+      title: cleanTitle(args.title),
+      content: "",
+      order: siblings.reduce((max, item) => Math.max(max, item.order), 0) + 1,
+      words: 0,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await refreshStats(ctx, args.bookId);
+    return id;
+  },
+});
+
+export const rename = mutation({
+  args: { itemId: v.id("projectItems"), title: v.string() },
+  handler: async (ctx, args) => {
+    const { item } = await itemFor(ctx, args.itemId);
+    await ctx.db.patch(item._id, { title: cleanTitle(args.title), updatedAt: Date.now() });
+    return null;
+  },
+});
+
+// Saves a document's text and keeps its links up to date.
+export const saveContent = mutation({
+  args: { itemId: v.id("projectItems"), content: v.string() },
+  handler: async (ctx, args) => {
+    const { item } = await itemFor(ctx, args.itemId);
+    if (item.type !== "doc") throw new Error("Klasörün metni olmaz.");
+    if (args.content.length > LIMITS.content) throw new Error("Belge çok uzun.");
+    const words = wordsIn(args.content);
+    await ctx.db.patch(item._id, { content: args.content, words, updatedAt: Date.now() });
+
+    const targets = new Set<Id<"projectItems">>();
+    for (const match of args.content.matchAll(DOC_LINK)) {
+      const id = ctx.db.normalizeId("projectItems", match[1]);
+      if (id && id !== item._id) targets.add(id);
+    }
+    const known = new Set<Id<"projectItems">>();
+    for (const id of targets) {
+      if ((await ctx.db.get(id))?.bookId === item.bookId) known.add(id);
+    }
+    const existing = await ctx.db.query("projectLinks").withIndex("by_from", (q) => q.eq("fromId", item._id)).take(200);
+    for (const link of existing) {
+      if (known.has(link.toId)) known.delete(link.toId);
+      else await ctx.db.delete(link._id);
+    }
+    for (const toId of known) await ctx.db.insert("projectLinks", { bookId: item.bookId, fromId: item._id, toId });
+
+    await refreshStats(ctx, item.bookId);
+    return null;
+  },
+});
+
+// Puts an item in a folder (or at the top), before another item or last.
+export const move = mutation({
+  args: {
+    itemId: v.id("projectItems"),
+    parentId: v.union(v.id("projectItems"), v.null()),
+    beforeId: v.optional(v.id("projectItems")),
+  },
+  handler: async (ctx, args) => {
+    const { item } = await itemFor(ctx, args.itemId);
+    const items = await itemsOf(ctx, item.bookId);
+    const byId = new Map(items.map((row) => [row._id, row]));
+    const parentId = args.parentId ?? undefined;
+    if (parentId) {
+      const parent = byId.get(parentId);
+      if (!parent || parent.type !== "folder") throw new Error("Buraya taşınamaz.");
+      // Not into itself or something inside it.
+      for (let at: Id<"projectItems"> | undefined = parentId; at; at = byId.get(at)?.parentId) {
+        if (at === item._id) throw new Error("Bir klasör kendi içine taşınamaz.");
+      }
+      // The deepest thing inside the moved folder must still fit.
+      const below = (id: Id<"projectItems">): number =>
+        1 + Math.max(0, ...items.filter((row) => row.parentId === id && row.type === "folder").map((row) => below(row._id)));
+      if (depthOf(byId, parentId) + (item.type === "folder" ? below(item._id) : 0) > LIMITS.depth) {
+        throw new Error("Klasörler en fazla 8 kat iç içe olabilir.");
+      }
+    }
+    const siblings = items
+      .filter((row) => row.parentId === parentId && row._id !== item._id)
+      .sort((a, b) => a.order - b.order);
+    const at = args.beforeId ? siblings.findIndex((row) => row._id === args.beforeId) : -1;
+    siblings.splice(at === -1 ? siblings.length : at, 0, item);
+    for (const [index, row] of siblings.entries()) {
+      const patch: Partial<Doc<"projectItems">> = {};
+      if (row.order !== index + 1) patch.order = index + 1;
+      if (row._id === item._id && row.parentId !== parentId) patch.parentId = parentId;
+      if (Object.keys(patch).length > 0) await ctx.db.patch(row._id, patch);
+    }
+    return null;
+  },
+});
+
+// Deletes an item, and everything in it if it is a folder.
+export const remove = mutation({
+  args: { itemId: v.id("projectItems") },
+  handler: async (ctx, args) => {
+    const { item } = await itemFor(ctx, args.itemId);
+    const items = await itemsOf(ctx, item.bookId);
+    const doomed = new Set<Id<"projectItems">>([item._id]);
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const row of items) {
+        if (row.parentId && doomed.has(row.parentId) && !doomed.has(row._id)) {
+          doomed.add(row._id);
+          grew = true;
+        }
+      }
+    }
+    for (const id of doomed) {
+      for (const link of await ctx.db.query("projectLinks").withIndex("by_from", (q) => q.eq("fromId", id)).take(200)) await ctx.db.delete(link._id);
+      for (const link of await ctx.db.query("projectLinks").withIndex("by_to", (q) => q.eq("toId", id)).take(200)) await ctx.db.delete(link._id);
+      await ctx.db.delete(id);
+    }
+    await refreshStats(ctx, item.bookId);
+    return doomed.size;
+  },
+});

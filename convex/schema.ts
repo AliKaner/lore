@@ -95,6 +95,36 @@ export default defineSchema({
     .index("by_classic_author", ["classic.author"])
     .searchIndex("search_title", { searchField: "title", filterFields: ["visibility", "ownerId"] }),
 
+  // The inside of a "project" writing: folders and documents in a tree, kept
+  // in the writer's own order. Documents link to one another with links that
+  // point at `#doc-<id>` (see convex/projects.ts).
+  projectItems: defineTable({
+    bookId: v.id("books"),
+    // The folder it sits in; unset at the top.
+    parentId: v.optional(v.id("projectItems")),
+    type: v.union(v.literal("folder"), v.literal("doc")),
+    title: v.string(),
+    // A document's text, as the editor's JSON. Empty for folders.
+    content: v.string(),
+    order: v.number(),
+    words: v.number(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_book", ["bookId"])
+    .index("by_book_and_parent", ["bookId", "parentId"]),
+
+  // Which document links to which, kept from the links in their text, so a
+  // document can list what points at it.
+  projectLinks: defineTable({
+    bookId: v.id("books"),
+    fromId: v.id("projectItems"),
+    toId: v.id("projectItems"),
+  })
+    .index("by_from", ["fromId"])
+    .index("by_to", ["toId"])
+    .index("by_book", ["bookId"]),
+
   // A larger setting that can contain several books. A writer can have many
   // worlds; books may belong to more than one when they share a setting.
   // Worlds nest: a world can sit inside another (a country inside a

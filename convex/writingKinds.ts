@@ -27,6 +27,7 @@ export const writingKindValidator = v.union(
   v.literal("interview"),
   v.literal("journal"),
   v.literal("diary"),
+  v.literal("project"),
 );
 
 export type WritingKind = Infer<typeof writingKindValidator>;
@@ -44,6 +45,8 @@ const OPEN_TO_BRANCHES: Record<WritingKind, boolean> = {
   interview: false,
   journal: false,
   diary: false,
+  // A folder tree of notes and documents, not a chain of chapters.
+  project: false,
 };
 
 // Books created before writing kinds existed have no `kind`; they are books.

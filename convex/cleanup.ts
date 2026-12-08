@@ -33,6 +33,8 @@ type Sweepable = {
     | "betaReaders"
     | "notes"
     | "challenges"
+    | "projectItems"
+    | "projectLinks"
   >;
 };
 
@@ -220,6 +222,8 @@ export const purgeBook = internalMutation({
     more = (await sweep(ctx, proposals)) || more;
     more = (await sweep(ctx, await ctx.db.query("betaReaders").withIndex("by_book", (q) => q.eq("bookId", bookId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("notes").withIndex("by_book", (q) => q.eq("bookId", bookId)).take(BATCH))) || more;
+    more = (await sweep(ctx, await ctx.db.query("projectItems").withIndex("by_book", (q) => q.eq("bookId", bookId)).take(BATCH))) || more;
+    more = (await sweep(ctx, await ctx.db.query("projectLinks").withIndex("by_book", (q) => q.eq("bookId", bookId)).take(BATCH))) || more;
 
     // The writing's timeline events, with who took part in them.
     const events = await ctx.db

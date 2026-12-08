@@ -32,7 +32,7 @@ export default function ChooseKindPage() {
         <span className="shrink-0 whitespace-nowrap text-sm font-medium text-accent">{kinds.book.firstUnitCta} →</span>
       </NewBookButton>
       <ul data-stagger className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {KIND_ORDER.filter((kind) => kind !== "book").map((kind) => {
+        {KIND_ORDER.filter((kind) => kind !== "book" && kind !== "project").map((kind) => {
           const cfg = kinds[kind];
           return (
             <li key={kind}>
@@ -50,6 +50,16 @@ export default function ChooseKindPage() {
           );
         })}
       </ul>
+      <NewBookButton
+        kind="project"
+        className={`${cardHover} ${groupGap} flex w-full flex-col gap-2 p-7 text-left hover:!border-accent disabled:opacity-60 sm:flex-row sm:items-center sm:gap-6`}
+      >
+        <span className="min-w-0 flex-1">
+          <span className="font-display text-3xl">{kinds.project.label}</span>
+          <span className="mt-1.5 block text-sm leading-relaxed text-muted">{kinds.project.pitch}</span>
+        </span>
+        <span className="shrink-0 whitespace-nowrap text-sm font-medium text-accent">{kinds.project.firstUnitCta} →</span>
+      </NewBookButton>
       <Link
         href="/import"
         className={`${groupGap} lift flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl border border-dashed border-border px-6 py-5 transition-colors hover:border-accent`}

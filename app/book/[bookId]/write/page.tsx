@@ -8,6 +8,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import ChapterForm from "@/components/ChapterForm";
 import SignInPrompt from "@/components/SignInPrompt";
+import ProjectWorkspace from "@/components/ProjectWorkspace";
 import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { buttonLink } from "@/lib/ui";
@@ -24,6 +25,10 @@ export default function NewRootChapterPage({
   const book = useQuery(api.books.get, { bookId });
   const t = useT();
   const cfg = useKindConfig(book);
+
+  if (me && book?.kind === "project") {
+    return <ProjectWorkspace book={book} canWrite={book.ownerId === me._id} />;
+  }
 
   if (me && book) {
     return (

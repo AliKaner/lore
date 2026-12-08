@@ -317,6 +317,8 @@ export type ChapterEditorHandle = {
   goTo: (pos: number) => void;
   // Adds HTML (a poem form's skeleton, a template) at the end of the text.
   insertHtml: (html: string) => void;
+  // The same, where the cursor is (or replacing what is selected).
+  insertAtCursor: (html: string) => void;
   // The text before and after the cursor, for splitting a chapter there.
   splitAtCursor: () => { head: string; tail: string } | null;
 };
@@ -431,6 +433,9 @@ export function ChapterEditor({
       editor?.chain().focus().setTextSelection(pos).scrollIntoView().run(),
     insertHtml: (html: string) => {
       editor?.chain().focus("end").insertContent(html).run();
+    },
+    insertAtCursor: (html: string) => {
+      editor?.chain().focus().insertContent(html).run();
     },
     splitAtCursor: () => {
       if (!editor) return null;

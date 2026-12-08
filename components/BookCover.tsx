@@ -19,6 +19,7 @@ const KIND_MATERIAL: Record<WritingKind, Material> = {
   essay: "paper",
   journal: "paper",
   diary: "paper",
+  project: "cloth",
   column: "newsprint",
   interview: "newsprint",
   lyrics: "poster",

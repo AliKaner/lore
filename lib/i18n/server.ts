@@ -4,6 +4,16 @@ import type { Entry } from "@/lib/translate";
 // an inline error, which translate them).
 export const SERVER: Record<string, Entry> = {
   "Giriş yapmalısın.": "You need to sign in.",
+  // Projects
+  "Bu projeyi düzenleyemezsin.": "You can't edit this project.",
+  "Bu öğe bulunamadı.": "This item wasn't found.",
+  "Bir projede en fazla 500 öğe olabilir.": "A project can hold at most 500 items.",
+  "Buraya eklenemez.": "Nothing can be added here.",
+  "Klasörler en fazla 8 kat iç içe olabilir.": "Folders can nest at most 8 levels deep.",
+  "Klasörün metni olmaz.": "A folder has no text.",
+  "Belge çok uzun.": "That document is too long.",
+  "Buraya taşınamaz.": "It can't be moved here.",
+  "Bir klasör kendi içine taşınamaz.": "A folder can't be moved into itself.",
   // Boards
   "Bu kartı düzenleyemezsin.": "You can't edit this card.",
   "Yazı bulunamadı.": "Writing not found.",

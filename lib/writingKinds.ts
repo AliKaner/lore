@@ -26,6 +26,7 @@ export const KIND_ORDER: WritingKind[] = [
   "interview",
   "journal",
   "diary",
+  "project",
 ];
 
 export const KINDS: Record<WritingKind, KindConfig> = {
@@ -143,6 +144,17 @@ export const KINDS: Record<WritingKind, KindConfig> = {
     continueCta: "Bugünü yaz",
     mapLabel: "Sayfalar",
     datedTitle: true,
+  },
+  project: {
+    label: "Proje",
+    untitled: "Başlıksız proje",
+    pitch: "Sıra yok, ağaç var: klasörler, içlerinde tek tek belgeler ve birbirine bağlanan notlar.",
+    traits: ["İç içe klasörler", "Belgeler birbirine bağlanır", "Sürükleyip yerini değiştir"],
+    unit: "Belge",
+    unitTitlePlaceholder: "Belgenin adı",
+    firstUnitCta: "Projeyi aç",
+    continueCta: "Yeni belge ekle",
+    mapLabel: "Klasörler",
   },
 };
 

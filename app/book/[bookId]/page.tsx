@@ -33,6 +33,7 @@ import { useI18n } from "@/lib/i18n";
 import { AVERAGE_WPM, FLOW_WPM, readingTime } from "@/lib/readingTime";
 import { useCommunityOpen } from "@/lib/community";
 import BookUniverse from "@/components/BookUniverse";
+import ProjectWorkspace from "@/components/ProjectWorkspace";
 
 export default function BookPage({
   params,
@@ -67,6 +68,20 @@ export default function BookPage({
     } catch (err) {
       showToast(toastErrorMessage(err));
     }
+  }
+
+  // A project is a tree of folders and documents, with a workspace of its own.
+  if (book.kind === "project") {
+    return (
+      <>
+        {me?._id === book.ownerId && book.trashedAt !== undefined && (
+          <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-10">
+            <TrashBanner bookId={bookId} trashedAt={book.trashedAt} />
+          </div>
+        )}
+        <ProjectWorkspace book={book} canWrite={book.trashedAt === undefined && (role === "owner" || role === "coauthor")} />
+      </>
+    );
   }
 
   const isOwner = me?._id === book.ownerId;

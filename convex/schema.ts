@@ -40,6 +40,8 @@ export default defineSchema({
     // A copy of the username (which lives in the sign-in component) so the
     // search box can find people by it. Kept by users.mirrorUsername.
     username: v.optional(v.string()),
+    // A made-up account from convex/seed.ts, so it can be taken away again.
+    mock: v.optional(v.boolean()),
   })
     .index("by_classic_author", ["classicAuthor"])
     .searchIndex("search_username", { searchField: "username" }),

@@ -167,8 +167,8 @@ const missing = (texts: Iterable<string>) => [...texts].filter((text) => text.tr
 /* ------------------------------------------------------------------ */
 
 // Backend scripts only an operator runs (importing public-domain classics,
-// granting Plus by hand): their messages never reach a reader.
-const OPERATOR_ONLY = new Set(["convex/admin.ts", "convex/classics.ts"]);
+// granting Plus by hand, filling a database with mock data): their messages never reach a reader.
+const OPERATOR_ONLY = new Set(["convex/admin.ts", "convex/classics.ts", "convex/seed.ts"]);
 
 // Files that carry both languages themselves, or whose Turkish is data and
 // not interface text.

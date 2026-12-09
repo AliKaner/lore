@@ -474,9 +474,11 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
   const [boardsHidden] = useBoardsHidden();
   const beside = viewportWidth >= BOARDS_FROM;
   const boards = me != null && beside && !boardsHidden;
-  // The boards are fixed to the right edge of the window: the page keeps its usual centred box and
-  // only gives up enough of its right side to stay clear of them.
-  const boardsPadding = Math.max(32, (viewportWidth + Math.min(1280, viewportWidth)) / 2 - (viewportWidth - BOARD_WIDTH - 48));
+  // The boards are fixed to the right edge of the window. The page keeps its usual box (at most 80rem)
+  // and sits in the middle of the room left of them, so the empty space is even on both sides.
+  const roomLeft = viewportWidth - BOARD_WIDTH - 32;
+  const boxWidth = Math.min(1280, roomLeft);
+  const boardsStyle = { maxWidth: boxWidth, marginLeft: (roomLeft - boxWidth) / 2, marginRight: 0 };
   const [worldOpen, setWorldOpen] = useState(false);
   const [worldEntity, setWorldEntity] = useState<Id<"entities"> | null>(null);
 
@@ -507,7 +509,7 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
   }
 
   return (
-    <main className={`${pageWide} pb-24 pt-5 sm:pt-6`} style={boards ? { paddingRight: boardsPadding } : undefined}>
+    <main className={`${pageWide} pb-24 pt-5 sm:pt-6`} style={boards ? boardsStyle : undefined}>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em]">

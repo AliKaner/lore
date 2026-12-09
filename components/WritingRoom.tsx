@@ -5,10 +5,12 @@ import { useMutation, useQuery } from "convex/react";
 import Link from "next/link";
 import { GripHorizontal, Globe2, Lock, LogOut, Minus, RotateCcw, Users } from "lucide-react";
 import { api } from "@/convex/_generated/api";
+import RoomAvatar from "@/components/RoomAvatar";
 import RoomChat, { ChatUnread } from "@/components/RoomChat";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
 import { usePopupPosition } from "@/lib/popupPosition";
+import { roomColor } from "@/lib/roomColors";
 import { useDraggable } from "@/lib/useDraggable";
 import { buttonPrimary, buttonSecondary, buttonSmall, iconButton, inputBase } from "@/lib/ui";
 
@@ -325,6 +327,7 @@ export function WritingRoomPanel() {
   if (!room) return null;
 
   const maxDelta = Math.max(1, ...room.members.map((m) => Math.max(0, m.words - m.startWords)));
+  const order = room.members.map((m) => m.userId);
 
   if (hidden) {
     return (
@@ -394,21 +397,25 @@ export function WritingRoomPanel() {
         </button>
       </div>
       <ul className="flex flex-col gap-2">
-        {room.members.map((member, i) => {
+        {room.members.map((member) => {
           const delta = Math.max(0, member.words - member.startWords);
           const idle = now - member.lastSeenAt > IDLE_MS;
+          const color = roomColor(member.userId, order);
           return (
-            <li key={i} className="text-sm">
+            <li key={member.userId} className="text-sm">
               <div className="mb-1 flex items-center justify-between gap-2">
-                <span className={`min-w-0 truncate ${idle ? "text-muted" : ""}`}>
-                  {member.isMe ? t("Sen") : `@${member.username ?? "—"}`}
+                <span className={`flex min-w-0 items-center gap-1.5 ${idle ? "text-muted" : ""}`}>
+                  <RoomAvatar id={member.userId} photo={member.avatarStorageId} color={color} />
+                  <span className="min-w-0 truncate font-medium" style={idle ? undefined : { color }}>
+                    {member.isMe ? t("Sen") : `@${member.username ?? "—"}`}
+                  </span>
                 </span>
                 <span className="shrink-0 text-xs tabular-nums text-muted">{num(delta)}</span>
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-accent-soft/50">
                 <div
-                  className={`h-full rounded-full transition-[width] duration-700 motion-reduce:transition-none ${idle ? "bg-border-hover" : "bg-accent"}`}
-                  style={{ width: `${Math.min(100, (delta / maxDelta) * 100)}%` }}
+                  className={`h-full rounded-full transition-[width] duration-700 motion-reduce:transition-none ${idle ? "bg-border-hover" : ""}`}
+                  style={{ width: `${Math.min(100, (delta / maxDelta) * 100)}%`, ...(idle ? {} : { backgroundColor: color }) }}
                 />
               </div>
             </li>

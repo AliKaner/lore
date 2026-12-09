@@ -5,9 +5,11 @@ import { useMutation, useQuery } from "convex/react";
 import { MessageCircle, Send, Smile } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { ROOM_EMOJI, ROOM_MESSAGE_MAX, messageLength } from "@/convex/roomChat";
+import RoomAvatar from "@/components/RoomAvatar";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { PICKER_EMOJI, chatSeenKey, insertAtCursor, showCounter, unreadCount } from "@/lib/chat";
 import { useI18n } from "@/lib/i18n";
+import { roomColor } from "@/lib/roomColors";
 import { timeAgo, useNow } from "@/lib/useNow";
 import { iconButton, inputBase } from "@/lib/ui";
 
@@ -77,6 +79,7 @@ export default function RoomChat({ code }: { code: string }) {
   const { t, locale } = useI18n();
   const showToast = useToast();
   const messages = useQuery(api.rooms.messages, {});
+  const order = (useQuery(api.rooms.mine, {})?.members ?? []).map((m) => m.userId);
   const sendMessage = useMutation(api.rooms.sendMessage);
   const now = useNow();
   const [seen, markSeen] = useChatSeen(code);
@@ -95,7 +98,19 @@ export default function RoomChat({ code }: { code: string }) {
 
   useEffect(() => {
     const el = list.current;
-    if (open && el && stuck.current) el.scrollTop = el.scrollHeight;
+    if (!open || !el) return;
+    const toEnd = () => {
+      if (stuck.current) el.scrollTop = el.scrollHeight;
+    };
+    toEnd();
+    // Big emoji settle into their final height a moment later (the emoji font
+    // loads after the first paint), so the end is found again once they have.
+    const frame = requestAnimationFrame(toEnd);
+    const later = window.setTimeout(toEnd, 200);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(later);
+    };
   }, [open, messages]);
 
   const unread = unreadCount(messages ?? [], seen);
@@ -173,26 +188,35 @@ export default function RoomChat({ code }: { code: string }) {
               const el = event.currentTarget;
               stuck.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
             }}
-            className="flex max-h-44 min-h-12 flex-col gap-1.5 overflow-y-auto rounded-lg bg-background p-2"
+            className="flex max-h-[min(22rem,45vh)] min-h-12 flex-col gap-1.5 overflow-y-auto rounded-lg bg-background p-2"
           >
             {messages?.length === 0 && <li className="m-auto text-center text-xs text-muted">{t("Henüz mesaj yok; bir merhaba de.")}</li>}
-            {messages?.map((message) => (
-              <li key={message._id} className={`flex flex-col ${message.isMe ? "items-end" : "items-start"}`}>
-                <span className="max-w-full truncate text-[10px] text-muted">
-                  {message.isMe ? "" : `@${message.username ?? "—"} · `}
-                  {timeAgo(message.createdAt, now, locale)}
-                </span>
-                {message.kind === "emoji" ? (
-                  <span className="room-emoji text-3xl leading-tight">{message.body}</span>
-                ) : (
-                  <span
-                    className={`max-w-[90%] whitespace-pre-wrap break-words rounded-2xl px-2.5 py-1 text-sm ${message.isMe ? "bg-accent text-accent-contrast" : "bg-accent-soft/60"}`}
-                  >
-                    {message.body}
+            {messages?.map((message) => {
+              const color = roomColor(message.userId, order);
+              return (
+                <li key={message._id} className={`flex flex-col ${message.isMe ? "items-end" : "items-start"}`}>
+                  <span className="flex max-w-full items-center gap-1 text-[10px] text-muted">
+                    {!message.isMe && <RoomAvatar id={message.userId} photo={message.avatarStorageId} color={color} className="h-4 w-4" />}
+                    {!message.isMe && (
+                      <span className="truncate font-medium" style={{ color }}>
+                        @{message.username ?? "—"}
+                      </span>
+                    )}
+                    <span className="shrink-0">{timeAgo(message.createdAt, now, locale)}</span>
                   </span>
-                )}
-              </li>
-            ))}
+                  {message.kind === "emoji" ? (
+                    <span className="room-emoji py-0.5 text-3xl leading-[1.3]">{message.body}</span>
+                  ) : (
+                    <span
+                      style={message.isMe ? { backgroundColor: color, color: "#fff" } : { backgroundColor: `color-mix(in srgb, ${color} 16%, transparent)`, boxShadow: `inset 3px 0 0 ${color}` }}
+                      className="max-w-[90%] whitespace-pre-wrap break-words rounded-2xl px-2.5 py-1 text-sm"
+                    >
+                      {message.body}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
 
           <div role="group" aria-label={t("Hızlı emoji")} className="mt-1.5 flex flex-wrap gap-0.5">

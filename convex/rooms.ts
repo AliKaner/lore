@@ -334,10 +334,12 @@ export const messages = query({
       .order("desc")
       .take(MESSAGES_SHOWN);
     const names = new Map<Id<"users">, string | null>();
+    const photos = new Map<Id<"users">, Id<"_storage"> | null>();
     for (const message of latest) {
       if (names.has(message.userId)) continue;
       const username: string | null = await ctx.runQuery(components.authUsername.public.getUsername, { userId: message.userId });
       names.set(message.userId, username);
+      photos.set(message.userId, (await ctx.db.get(message.userId))?.avatarStorageId ?? null);
     }
     return latest.reverse().map((message) => ({
       _id: message._id,
@@ -345,7 +347,9 @@ export const messages = query({
       body: message.body,
       createdAt: message.createdAt,
       isMe: message.userId === userId,
+      userId: message.userId,
       username: names.get(message.userId) ?? null,
+      avatarStorageId: photos.get(message.userId) ?? null,
     }));
   },
 });
@@ -373,7 +377,9 @@ export const mine = query({
         });
         return {
           isMe: member.userId === userId,
+          userId: member.userId,
           username,
+          avatarStorageId: (await ctx.db.get(member.userId))?.avatarStorageId ?? null,
           words: member.words,
           startWords: member.startWords,
           lastSeenAt: member.lastSeenAt,

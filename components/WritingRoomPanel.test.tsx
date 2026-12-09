@@ -18,8 +18,8 @@ beforeEach(() => {
   fake.query(api.rooms.mine, {
     code: "ABC",
     members: [
-      { isMe: true, username: "ben", words: 130, startWords: 100, lastSeenAt: now },
-      { isMe: false, username: "ayse", words: 300, startWords: 100, lastSeenAt: now },
+      { isMe: true, userId: "u-ben", avatarStorageId: null, username: "ben", words: 130, startWords: 100, lastSeenAt: now },
+      { isMe: false, userId: "u-ayse", avatarStorageId: null, username: "ayse", words: 300, startWords: 100, lastSeenAt: now },
     ],
   });
   fake.query(api.rooms.messages, []);

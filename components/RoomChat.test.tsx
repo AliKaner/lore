@@ -7,7 +7,7 @@ import { renderApp } from "@/components/testing/render";
 import { ROOM_EMOJI, ROOM_MESSAGE_MAX } from "@/convex/roomChat";
 
 const now = Date.now();
-const message = (id: string, over: Record<string, unknown> = {}) => ({ _id: id, kind: "text", body: "selam", isMe: false, username: "ayse", createdAt: now - 60_000, ...over });
+const message = (id: string, over: Record<string, unknown> = {}) => ({ _id: id, kind: "text", body: "selam", isMe: false, userId: "u-ayse", avatarStorageId: null, username: "ayse", createdAt: now - 60_000, ...over });
 const sent = () => fake.called(api.rooms.sendMessage).map((call) => call.args);
 
 async function openChat(messages: unknown[] = []) {
@@ -17,7 +17,10 @@ async function openChat(messages: unknown[] = []) {
   return view;
 }
 
-beforeEach(() => fake.query(api.rooms.messages, []));
+beforeEach(() => {
+  fake.query(api.rooms.messages, []);
+  fake.query(api.rooms.mine, null);
+});
 
 describe("RoomChat sending", () => {
   test("Enter sends the trimmed text, clears the field, and an empty draft sends nothing", async () => {

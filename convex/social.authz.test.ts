@@ -220,6 +220,11 @@ describe("comments", () => {
     expect(await flags(w.other)).toEqual([false]);
     expect(await flags(w.coauthor)).toEqual([false]);
     expect(await flags(w.anon)).toEqual([false]);
+    const reportFlags = async (who: { t: typeof w.owner.t }) => (await who.t.query(api.social.listComments, { ...target, paginationOpts: page })).page.map((c) => c.canReport);
+    expect(await reportFlags(w.stranger)).toEqual([false]);
+    expect(await reportFlags(w.owner)).toEqual([true]);
+    expect(await reportFlags(w.other)).toEqual([true]);
+    expect(await reportFlags(w.anon)).toEqual([false]);
 
     await w.stranger.t.mutation(api.social.removeComment, { commentId: first });
     const second = await add();

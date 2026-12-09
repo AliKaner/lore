@@ -32,6 +32,8 @@ async function setup(visibility: "public" | "private" = "private") {
   const bookId = await owner.t.mutation(api.books.create, { title: "Kuzey", visibility });
   await owner.t.mutation(api.members.add, { bookId, username: "ada" });
   await owner.t.mutation(api.members.add, { bookId, username: "cem" });
+  await ada.t.mutation(api.members.accept, { bookId });
+  await cem.t.mutation(api.members.accept, { bookId });
   await t.run((ctx) => ctx.db.insert("betaReaders", { bookId, userId: beta.userId, addedAt: Date.now() }));
   const chapter = (authorId: Id<"users">, title: string, content = doc("eski metin"), status: "draft" | "published" = "published") =>
     t.run((ctx) =>

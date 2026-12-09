@@ -98,6 +98,22 @@ describe("book access truth table", () => {
     expect(await w.t.run((ctx) => isBetaReader(ctx, b, w.ids.beta))).toBe(false);
     expect(await w.t.run((ctx) => viewableBook(ctx, b, w.ids.member))).toBeNull();
   });
+
+  test("a pending invitation is not membership; accepted and status-less rows are", async () => {
+    const w = await world();
+    const bookId = await w.seedBook({ visibility: "private" });
+    const row = await w.t.run(async (ctx) => (await ctx.db.query("bookMembers").first())!._id);
+    const probe = () =>
+      w.t.run(async (ctx) => {
+        const book = (await ctx.db.get(bookId))!;
+        return [await isMember(ctx, bookId, w.ids.member), await canWriteBook(ctx, book, w.ids.member), (await viewableBook(ctx, bookId, w.ids.member)) !== null];
+      });
+    expect(await probe()).toEqual([true, true, true]);
+    await w.t.run((ctx) => ctx.db.patch(row, { status: "pending" }));
+    expect(await probe()).toEqual([false, false, false]);
+    await w.t.run((ctx) => ctx.db.patch(row, { status: "accepted" }));
+    expect(await probe()).toEqual([true, true, true]);
+  });
 });
 
 describe("publicBook", () => {

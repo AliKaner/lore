@@ -12,7 +12,7 @@ export default function ReportButton({
   targetType,
   targetId,
 }: {
-  targetType: "book" | "chapter";
+  targetType: "book" | "chapter" | "comment";
   targetId: string;
 }) {
   const createReport = useMutation(api.reports.create);
@@ -30,6 +30,7 @@ export default function ReportButton({
     try {
       await createReport({ targetType, targetId, reason: reason.trim() });
       setSent(true);
+      showToast(t("Bildirildi"), "success");
       setOpen(false);
     } catch (err) {
       showToast(toastErrorMessage(err));

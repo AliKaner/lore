@@ -234,7 +234,7 @@ export default function Header() {
             : "grid-cols-[minmax(0,1fr)_auto]"
         }`}
       >
-        <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-3 justify-self-start">
+        <div className="col-start-1 row-start-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2 justify-self-start">
           <Link href={isAuthenticated ? "/my-writing" : "/"} className="shrink-0 text-2xl">
             <Wordmark />
           </Link>

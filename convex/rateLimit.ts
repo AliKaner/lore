@@ -31,6 +31,9 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
   // both can be used to pester someone, so they're tight.
   reportCreate: { kind: "token bucket", rate: 10, period: HOUR, capacity: 5 },
   memberAdd: { kind: "token bucket", rate: 20, period: HOUR, capacity: 10 },
+  // The same writer inviting the same person again (after a decline or a
+  // cancel): one retry, then a day's wait. Keyed per owner and invitee.
+  memberReinvite: { kind: "token bucket", rate: 1, period: DAY, capacity: 2 },
 
   // Messages to the Booktions team (convex/support.ts).
   supportSend: { kind: "token bucket", rate: 20, period: HOUR, capacity: 8 },

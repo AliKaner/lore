@@ -7,8 +7,8 @@ import { requireUserId } from "./users";
 import type { NotificationKind } from "./notificationKinds";
 
 // What reaches a writer when someone else does something with their work:
-// a branch on their chapter, a comment, a proposed change, being made a
-// co-writer, a new follower, a new chapter by someone they follow.
+// a branch on their chapter, a comment, a proposed change, an invitation to
+// co-write, a new follower, a new chapter by someone they follow.
 
 
 const LIST = 40;
@@ -54,6 +54,16 @@ export async function notify(
   }
   if (unread.length >= MAX_UNREAD) return;
   await ctx.db.insert("notifications", { ...n, read: false, createdAt: Date.now() });
+}
+
+// An invitation answered or cancelled no longer needs its bell entry.
+export async function dropInviteNotes(ctx: MutationCtx, userId: Id<"users">, bookId: Id<"books">) {
+  const rows = await ctx.db
+    .query("notifications")
+    .withIndex("by_user", (q) => q.eq("userId", userId))
+    .order("desc")
+    .take(MAX_UNREAD);
+  for (const row of rows) if (row.kind === "invite" && row.bookId === bookId) await ctx.db.delete(row._id);
 }
 
 // A chapter has just become readable: whoever it continues hears of it, the

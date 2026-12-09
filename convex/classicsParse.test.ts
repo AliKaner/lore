@@ -389,3 +389,16 @@ describe("parseStandardEbooksChapter", () => {
     expect(out.paragraphs[0].content?.[1]).toEqual({ type: "text", text: "she", marks: [{ type: "italic" }] });
   });
 });
+
+describe("tag stripping stays linear", () => {
+  test("a huge run of '<' without a closing '>' is quick in runs and titles", () => {
+    const start = performance.now();
+    inlineRuns("<".repeat(2_000_000));
+    parseStandardEbooksChapter(`<title>${"<".repeat(2_000_000)}</title><body></body>`, "en");
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+
+  test("tags are still removed from titles", () => {
+    expect(parseStandardEbooksChapter("<title>A <i>B</i></title><body></body>", "en").title).toBe("A B");
+  });
+});

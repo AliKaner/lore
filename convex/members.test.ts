@@ -32,6 +32,14 @@ async function setup(visibility: "public" | "private" = "private") {
   return { t, authApi, owner, ada, beta, stranger, bookId, chapterId, rows };
 }
 
+type Client = Awaited<ReturnType<typeof signInAsNewUser>>;
+
+// The owner invites, and the invitee accepts: from then on a co-author.
+async function join(owner: Client, invitee: Client, bookId: Id<"books">, username = "ada") {
+  await owner.t.mutation(api.members.add, { bookId, username });
+  await invitee.t.mutation(api.members.accept, { bookId });
+}
+
 async function namedUser(t: ReturnType<typeof setupTest>["t"], name: string) {
   return await t.run(async (ctx) => {
     const userId = await ctx.db.insert("users", { xp: 0, level: 1 });
@@ -79,20 +87,20 @@ describe("members.add", () => {
     expect(await rows()).toHaveLength(0);
   });
 
-  test("adding again is idempotent: one row and one notification", async () => {
+  test("inviting again while pending is idempotent: one row and one notification", async () => {
     const { owner, ada, bookId, rows } = await setup();
     await owner.t.mutation(api.members.add, { bookId, username: "ada" });
     await owner.t.mutation(api.members.add, { bookId, username: "@ada" });
     expect(await rows()).toHaveLength(1);
     const notes = await ada.t.query(api.notifications.list, {});
-    expect(notes.map((n) => n.kind)).toEqual(["member"]);
+    expect(notes.map((n) => n.kind)).toEqual(["invite"]);
   });
 
-  test("the new co-author is notified, with the owner as the actor", async () => {
+  test("the invitee is notified, with the owner as the actor", async () => {
     const { t, owner, ada, bookId } = await setup();
     await owner.t.mutation(api.members.add, { bookId, username: "ada" });
     const stored = await t.run((ctx) => ctx.db.query("notifications").collect());
-    const member = stored.filter((n) => n.kind === "member");
+    const member = stored.filter((n) => n.kind === "invite");
     expect(member).toHaveLength(1);
     expect(member[0]).toMatchObject({ userId: ada.userId, actorId: owner.userId, bookId, read: false });
   });
@@ -133,7 +141,7 @@ describe("members.add", () => {
 describe("members.remove", () => {
   test("the owner removes a co-author, who loses access and corkboard rights but keeps their chapters", async () => {
     const { t, owner, ada, bookId, chapterId, rows } = await setup();
-    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await join(owner, ada, bookId);
     const theirs = await ada.t.mutation(api.chapters.create, {
       bookId,
       parentChapterId: chapterId,
@@ -156,7 +164,7 @@ describe("members.remove", () => {
   test("a co-author may leave but cannot remove another co-author", async () => {
     const { t, owner, ada, bookId, rows } = await setup();
     const bob = await namedUser(t, "bob");
-    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await join(owner, ada, bookId);
     await owner.t.mutation(api.members.add, { bookId, username: "bob" });
     await expect(ada.t.mutation(api.members.remove, { bookId, userId: bob })).rejects.toThrow();
     expect(await rows()).toHaveLength(2);
@@ -166,7 +174,7 @@ describe("members.remove", () => {
 
   test("strangers, beta readers and signed-out callers cannot remove a co-author", async () => {
     const { t, owner, ada, beta, stranger, bookId, rows } = await setup();
-    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await join(owner, ada, bookId);
     for (const who of [beta, stranger]) {
       await expect(who.t.mutation(api.members.remove, { bookId, userId: ada.userId })).rejects.toThrow();
     }
@@ -176,7 +184,7 @@ describe("members.remove", () => {
 
   test("removing someone who isn't a co-author is a harmless no-op", async () => {
     const { owner, stranger, ada, bookId, rows } = await setup();
-    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await join(owner, ada, bookId);
     await owner.t.mutation(api.members.remove, { bookId, userId: stranger.userId });
     await stranger.t.mutation(api.members.remove, { bookId, userId: stranger.userId });
     expect((await rows()).map((r) => r.userId)).toEqual([ada.userId]);
@@ -190,9 +198,9 @@ describe("members.remove", () => {
 
   test("a removed co-author can be added back", async () => {
     const { owner, ada, bookId, rows } = await setup();
-    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await join(owner, ada, bookId);
     await owner.t.mutation(api.members.remove, { bookId, userId: ada.userId });
-    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await join(owner, ada, bookId);
     expect(await rows()).toHaveLength(1);
     expect(await ada.t.query(api.members.myRole, { bookId })).toBe("coauthor");
   });
@@ -201,12 +209,12 @@ describe("members.remove", () => {
 describe("members.list", () => {
   test("owner and co-authors see the people, owner first; viewerIsOwner is only true for the owner", async () => {
     const { owner, ada, bookId } = await setup();
-    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await join(owner, ada, bookId);
     const forOwner = await owner.t.query(api.members.list, { bookId });
     expect(forOwner?.viewerIsOwner).toBe(true);
     expect(forOwner?.people).toEqual([
-      { userId: owner.userId, username: "sahip", owner: true },
-      { userId: ada.userId, username: "ada", owner: false },
+      { userId: owner.userId, username: "sahip", owner: true, pending: false },
+      { userId: ada.userId, username: "ada", owner: false, pending: false },
     ]);
     const forAda = await ada.t.query(api.members.list, { bookId });
     expect(forAda?.viewerIsOwner).toBe(false);
@@ -223,7 +231,7 @@ describe("members.list", () => {
 
   test("a trashed writing's people are listed to its owner only", async () => {
     const { owner, ada, bookId } = await setup();
-    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await join(owner, ada, bookId);
     await owner.t.mutation(api.books.remove, { bookId });
     expect(await ada.t.query(api.members.list, { bookId })).toBeNull();
     expect((await owner.t.query(api.members.list, { bookId }))?.people).toHaveLength(2);
@@ -239,7 +247,7 @@ describe("members.list", () => {
 describe("members.myRole", () => {
   test("owner, co-author, and nothing for beta reader / stranger / signed-out", async () => {
     const { t, owner, ada, beta, stranger, bookId } = await setup();
-    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await join(owner, ada, bookId);
     expect(await owner.t.query(api.members.myRole, { bookId })).toBe("owner");
     expect(await ada.t.query(api.members.myRole, { bookId })).toBe("coauthor");
     expect(await beta.t.query(api.members.myRole, { bookId })).toBeNull();
@@ -257,7 +265,7 @@ describe("members.myRole", () => {
 describe("members.sharedWithMe", () => {
   test("lists writings I co-write, not ones I own or merely read; signed-out gets nothing", async () => {
     const { t, owner, ada, beta, bookId, chapterId } = await setup();
-    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await join(owner, ada, bookId);
     const [shared] = await ada.t.query(api.members.sharedWithMe, {});
     expect(shared).toMatchObject({
       _id: bookId,
@@ -274,9 +282,9 @@ describe("members.sharedWithMe", () => {
 
   test("trashed and vanished writings drop out of the list; restoring brings them back", async () => {
     const { t, owner, ada, bookId } = await setup();
-    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await join(owner, ada, bookId);
     const second = await owner.t.mutation(api.books.create, { title: "İkinci", visibility: "private", kind: "story" });
-    await owner.t.mutation(api.members.add, { bookId: second, username: "ada" });
+    await join(owner, ada, second);
     const titles = async () => (await ada.t.query(api.members.sharedWithMe, {})).map((b) => b.title).sort();
     expect(await titles()).toEqual(["Kuzey", "İkinci"]);
     expect((await ada.t.query(api.members.sharedWithMe, {})).find((b) => b._id === second)?.kind).toBe("story");
@@ -290,7 +298,7 @@ describe("members.sharedWithMe", () => {
 describe("members.chapterAuthors", () => {
   test("maps each chapter author to a username (null when they have none)", async () => {
     const { t, owner, ada, bookId, chapterId } = await setup("public");
-    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await join(owner, ada, bookId);
     await ada.t.mutation(api.chapters.create, { bookId, parentChapterId: chapterId, title: "Liman", content: "{}", status: "published" });
     const nameless = await t.run((ctx) => ctx.db.insert("users", { xp: 0, level: 1 }));
     await t.run((ctx) =>
@@ -305,7 +313,7 @@ describe("members.chapterAuthors", () => {
 
   test("on a private writing only people who can see it get the names", async () => {
     const { t, owner, ada, beta, stranger, bookId } = await setup("private");
-    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await join(owner, ada, bookId);
     const expected = { [owner.userId]: "sahip" };
     expect(await owner.t.query(api.members.chapterAuthors, { bookId })).toEqual(expected);
     expect(await ada.t.query(api.members.chapterAuthors, { bookId })).toEqual(expected);
@@ -316,9 +324,197 @@ describe("members.chapterAuthors", () => {
 
   test("a trashed writing shows names to its owner only", async () => {
     const { owner, ada, bookId } = await setup("public");
-    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await join(owner, ada, bookId);
     await owner.t.mutation(api.books.remove, { bookId });
     expect(await ada.t.query(api.members.chapterAuthors, { bookId })).toEqual({});
     expect(await owner.t.query(api.members.chapterAuthors, { bookId })).toEqual({ [owner.userId]: "sahip" });
+  });
+});
+
+describe("invitations", () => {
+  test("members.add stores a pending invitation, not a co-authorship", async () => {
+    const { owner, ada, bookId, rows } = await setup();
+    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    expect(await rows()).toMatchObject([{ userId: ada.userId, status: "pending" }]);
+  });
+
+  test("a pending invitee has no rights anywhere: book, chapters, plan cards, board, suggestions, people", async () => {
+    const { owner, ada, bookId, chapterId } = await setup("private");
+    const draft = await owner.t.mutation(api.chapters.create, { bookId, parentChapterId: chapterId, title: "Taslak", content: "{}", status: "draft" });
+    const card = await owner.t.mutation(api.planCards.create, { bookId, title: "Açılış" });
+    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+
+    const matrix = async (who: Client) => ({
+      book: await who.t.query(api.books.get, { bookId }),
+      chapter: await who.t.query(api.chapters.get, { chapterId }),
+      tree: await who.t.query(api.chapters.getTree, { bookId }),
+      cards: await who.t.query(api.planCards.list, { bookId }),
+      people: await who.t.query(api.members.list, { bookId }),
+      role: await who.t.query(api.members.myRole, { bookId }),
+      shared: await who.t.query(api.members.sharedWithMe, {}),
+      authors: await who.t.query(api.members.chapterAuthors, { bookId }),
+      board: await who.t.query(api.boards.list, { bookId }),
+    });
+    expect(await matrix(ada)).toEqual({
+      book: null,
+      chapter: null,
+      tree: [],
+      cards: null,
+      people: null,
+      role: null,
+      shared: [],
+      authors: {},
+      board: [],
+    });
+    await expect(ada.t.mutation(api.chapters.create, { bookId, parentChapterId: chapterId, title: "x", content: "{}", status: "draft" })).rejects.toThrow();
+    await expect(ada.t.mutation(api.planCards.create, { bookId, title: "x" })).rejects.toThrow();
+    await expect(ada.t.mutation(api.planCards.update, { cardId: card, title: "y" })).rejects.toThrow();
+    await expect(ada.t.mutation(api.boards.add, { bookId, side: "left", kind: "note" })).rejects.toThrow();
+    await expect(ada.t.mutation(api.proposals.create, { chapterId, title: "x", content: "{}" })).rejects.toThrow();
+    await expect(ada.t.mutation(api.chapters.update, { chapterId: draft, title: "z" })).rejects.toThrow();
+
+    // The same questions, after accepting.
+    await ada.t.mutation(api.members.accept, { bookId });
+    const after = await matrix(ada);
+    expect(after.book?._id).toBe(bookId);
+    expect(after.chapter?._id).toBe(chapterId);
+    expect(after.cards).toHaveLength(1);
+    expect(after.people?.people.map((p) => p.pending)).toEqual([false, false]);
+    expect(after.role).toBe("coauthor");
+    expect(after.shared.map((b) => b._id)).toEqual([bookId]);
+    await ada.t.mutation(api.planCards.create, { bookId, title: "x" });
+    await ada.t.mutation(api.boards.add, { bookId, side: "left", kind: "note" });
+    await ada.t.mutation(api.chapters.create, { bookId, parentChapterId: chapterId, title: "Liman", content: "{}", status: "published" });
+  });
+
+  test("the invitee sees the invitation until they answer; strangers see none", async () => {
+    const { owner, ada, stranger, bookId } = await setup();
+    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    const [invite] = await ada.t.query(api.members.invitations, {});
+    expect(invite).toMatchObject({ bookId, title: "Kuzey", kind: "book", ownerName: "sahip" });
+    expect(invite.expiresAt - invite.invitedAt).toBe(30 * 24 * 60 * 60 * 1000);
+    expect(await stranger.t.query(api.members.invitations, {})).toEqual([]);
+    await ada.t.mutation(api.members.accept, { bookId });
+    expect(await ada.t.query(api.members.invitations, {})).toEqual([]);
+  });
+
+  test("accept turns it into a co-authorship and clears the bell entry", async () => {
+    const { owner, ada, bookId, rows } = await setup();
+    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await ada.t.mutation(api.members.accept, { bookId });
+    expect(await rows()).toMatchObject([{ userId: ada.userId, status: "accepted" }]);
+    expect(await ada.t.query(api.notifications.list, {})).toEqual([]);
+    expect((await ada.t.query(api.books.get, { bookId }))?._id).toBe(bookId);
+    // Not twice.
+    await expect(ada.t.mutation(api.members.accept, { bookId })).rejects.toThrow();
+  });
+
+  test("decline deletes the row, clears the bell entry and leaves no access", async () => {
+    const { owner, ada, bookId, rows } = await setup();
+    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await ada.t.mutation(api.members.decline, { bookId });
+    expect(await rows()).toHaveLength(0);
+    expect(await ada.t.query(api.notifications.list, {})).toEqual([]);
+    expect(await ada.t.query(api.books.get, { bookId })).toBeNull();
+    await expect(ada.t.mutation(api.members.decline, { bookId })).rejects.toThrow();
+  });
+
+  test("only the invitee answers: the owner, others and signed-out callers cannot accept or decline", async () => {
+    const { t, owner, ada, beta, stranger, bookId, rows } = await setup();
+    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    for (const who of [owner, beta, stranger]) {
+      await expect(who.t.mutation(api.members.accept, { bookId })).rejects.toThrow();
+      await expect(who.t.mutation(api.members.decline, { bookId })).rejects.toThrow();
+    }
+    await expect(t.mutation(api.members.accept, { bookId })).rejects.toThrow();
+    await expect(t.mutation(api.members.decline, { bookId })).rejects.toThrow();
+    expect(await rows()).toMatchObject([{ userId: ada.userId, status: "pending" }]);
+  });
+
+  test("the owner cancels a pending invitation, shown as pending until then; nobody else can", async () => {
+    const { owner, ada, stranger, bookId, rows } = await setup();
+    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    expect((await owner.t.query(api.members.list, { bookId }))?.people).toEqual([
+      { userId: owner.userId, username: "sahip", owner: true, pending: false },
+      { userId: ada.userId, username: "ada", owner: false, pending: true },
+    ]);
+    await expect(stranger.t.mutation(api.members.remove, { bookId, userId: ada.userId })).rejects.toThrow();
+    await owner.t.mutation(api.members.remove, { bookId, userId: ada.userId });
+    expect(await rows()).toHaveLength(0);
+    expect(await ada.t.query(api.notifications.list, {})).toEqual([]);
+    expect(await ada.t.query(api.members.invitations, {})).toEqual([]);
+    await expect(ada.t.mutation(api.members.accept, { bookId })).rejects.toThrow();
+  });
+
+  test("co-authors do not see who is merely invited", async () => {
+    const { t, owner, ada, bookId } = await setup();
+    await namedUser(t, "bob");
+    await join(owner, ada, bookId);
+    await owner.t.mutation(api.members.add, { bookId, username: "bob" });
+    expect((await owner.t.query(api.members.list, { bookId }))?.people).toHaveLength(3);
+    expect((await ada.t.query(api.members.list, { bookId }))?.people.map((p) => p.username)).toEqual(["sahip", "ada"]);
+  });
+
+  test("rows without a status are accepted co-authors, as before invitations", async () => {
+    const { t, owner, ada, bookId } = await setup();
+    await t.run((ctx) => ctx.db.insert("bookMembers", { bookId, userId: ada.userId, addedAt: Date.now() }));
+    expect(await ada.t.query(api.members.myRole, { bookId })).toBe("coauthor");
+    expect((await ada.t.query(api.books.get, { bookId }))?._id).toBe(bookId);
+    expect(await ada.t.query(api.members.invitations, {})).toEqual([]);
+    expect((await ada.t.query(api.members.sharedWithMe, {})).map((b) => b._id)).toEqual([bookId]);
+    expect((await owner.t.query(api.members.list, { bookId }))?.people[1].pending).toBe(false);
+    // Inviting an existing co-author changes nothing.
+    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    expect(await ada.t.query(api.notifications.list, {})).toEqual([]);
+  });
+
+  test("an invitation lapses after 30 days: no rights, not listed, cannot be accepted, and a new one replaces it", async () => {
+    const { owner, ada, bookId, rows } = await setup();
+    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    vi.setSystemTime(Date.now() + 29 * 24 * 60 * 60 * 1000);
+    expect(await ada.t.query(api.members.invitations, {})).toHaveLength(1);
+    vi.setSystemTime(Date.now() + 2 * 24 * 60 * 60 * 1000);
+    expect(await ada.t.query(api.members.invitations, {})).toEqual([]);
+    expect((await owner.t.query(api.members.list, { bookId }))?.people).toHaveLength(1);
+    await expect(ada.t.mutation(api.members.accept, { bookId })).rejects.toThrow();
+    expect(await ada.t.query(api.books.get, { bookId })).toBeNull();
+
+    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    const [row] = await rows();
+    expect(row.status).toBe("pending");
+    expect(row.addedAt).toBeGreaterThan(Date.now() - 1000);
+    expect(await ada.t.query(api.members.invitations, {})).toHaveLength(1);
+  });
+
+  test("lapsed invitations do not take a place among the 20", async () => {
+    const { t, owner, ada, bookId } = await setup();
+    await t.run(async (ctx) => {
+      for (let i = 0; i < 20; i++) {
+        const userId = await ctx.db.insert("users", { xp: 0, level: 1 });
+        await ctx.db.insert("bookMembers", { bookId, userId, addedAt: Date.now() - 31 * 24 * 60 * 60 * 1000, status: "pending" });
+      }
+    });
+    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    expect((await ada.t.query(api.members.invitations, {})).map((i) => i.bookId)).toEqual([bookId]);
+  });
+
+  test("inviting the same person again and again after declines is rate limited (one retry, then a wait)", async () => {
+    const { owner, ada, bookId, rows } = await setup();
+    for (let i = 0; i < 2; i++) {
+      await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+      await ada.t.mutation(api.members.decline, { bookId });
+    }
+    await expect(owner.t.mutation(api.members.add, { bookId, username: "ada" })).rejects.toThrow();
+    expect(await rows()).toHaveLength(0);
+  });
+
+  test("a repeated invitation while unread rings once; after a decline a new one rings again", async () => {
+    const { t, owner, ada, bookId } = await setup();
+    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await ada.t.mutation(api.members.decline, { bookId });
+    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    const stored = await t.run((ctx) => ctx.db.query("notifications").collect());
+    expect(stored.filter((n) => n.kind === "invite")).toHaveLength(1);
   });
 });

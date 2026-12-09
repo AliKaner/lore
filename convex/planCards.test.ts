@@ -25,6 +25,7 @@ async function setup(visibility: "public" | "private" = "private") {
   );
   const bookId = await owner.t.mutation(api.books.create, { title: "Kuzey", visibility });
   await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+  await ada.t.mutation(api.members.accept, { bookId });
   await t.run((ctx) => ctx.db.insert("betaReaders", { bookId, userId: beta.userId, addedAt: Date.now() }));
   const cards = (id: Id<"books"> = bookId) =>
     t.run((ctx) => ctx.db.query("planCards").withIndex("by_book_and_order", (q) => q.eq("bookId", id)).collect());

@@ -17,6 +17,7 @@ type Item = FunctionReturnType<typeof api.notifications.list>[number];
 // Where a notification leads.
 function hrefOf(n: Item) {
   if (n.kind === "support") return "/support";
+  if (n.kind === "invite") return "/my-writing";
   if (n.kind === "follow") return `/profile/${n.actorId}`;
   if (n.chapterId && n.bookId) return `/book/${n.bookId}/chapter/${n.chapterId}`;
   if (n.bookId) return `/book/${n.bookId}`;
@@ -32,6 +33,7 @@ const TONE: Record<Item["kind"], string> = {
   proposalMerged: "bg-[#4f8f6a]",
   proposalClosed: "bg-muted",
   member: "bg-[#c0587a]",
+  invite: "bg-[#c0587a]",
   follow: "bg-[#4f8f6a]",
   note: "bg-caramel",
   betaJoined: "bg-sapphire",
@@ -59,6 +61,8 @@ function useMessage() {
         return t("“{chapter}” için önerini kapattı", { chapter });
       case "member":
         return t("seni “{book}” yazısına ortak yazar olarak ekledi", { book });
+      case "invite":
+        return t("seni “{book}” yazısına ortak yazar olmaya davet etti", { book });
       case "follow":
         return t("seni takip etmeye başladı");
       case "note":

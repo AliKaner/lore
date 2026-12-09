@@ -396,11 +396,15 @@ export default defineSchema({
     .index("by_book_and_order", ["bookId", "order"])
     .index("by_chapter", ["chapterId"]),
 
-  // People who write a writing together with its owner.
+  // People who write a writing together with its owner. A row with no
+  // `status` is an accepted co-author (rows from before invitations); a
+  // "pending" row is an invitation that gives no rights until the invitee
+  // accepts it, and lapses 30 days after `addedAt` (convex/members.ts).
   bookMembers: defineTable({
     bookId: v.id("books"),
     userId: v.id("users"),
     addedAt: v.number(),
+    status: v.optional(v.union(v.literal("pending"), v.literal("accepted"))),
   })
     .index("by_book", ["bookId"])
     .index("by_user", ["userId"])

@@ -222,6 +222,7 @@ export const listComments = query({
         ...comment,
         username: names.get(comment.userId) ?? null,
         canDelete: viewerCanDelete(comment.userId, ownerId, userId),
+        canReport: userId !== null && comment.userId !== userId,
       });
     }
     return { ...result, page };

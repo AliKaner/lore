@@ -34,7 +34,7 @@ export function paragraphs(content: string): string[] {
   } catch {
     return content
       .replace(/<\/(p|h\d|li)>/gi, "\n")
-      .replace(/<[^>]+>/g, "")
+      .replace(/<[^<>]+>/g, "")
       .split("\n")
       .map((p) => p.trim())
       .filter(Boolean);

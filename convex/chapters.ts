@@ -630,14 +630,14 @@ export const myDrafts = query({
 });
 
 // The opening of a chapter as plain text, for lists.
-function firstWords(content: string, max = 140) {
+export function firstWords(content: string, max = 140) {
   let text = "";
   try {
     const walk = (node: { text?: string; content?: unknown[] }): string =>
       (node.text ?? "") + (node.content ?? []).map((child) => walk(child as typeof node)).join(" ");
     text = walk(JSON.parse(content) as { text?: string; content?: unknown[] });
   } catch {
-    text = content.replace(/<[^>]+>/gu, " ");
+    text = content.replace(/<[^<>]+>/gu, " ");
   }
   const flat = text.replace(/\s+/gu, " ").trim();
   return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;

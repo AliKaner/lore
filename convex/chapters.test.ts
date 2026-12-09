@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { describe, expect, test } from "vitest";
 import { api } from "./_generated/api";
+import { firstWords } from "./chapters";
 import { setupTest, signInAsNewUser } from "./testUtils.test";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -288,5 +289,18 @@ describe("chapters - editing, canonical branch, moderation", () => {
     await asOwner.mutation(api.chapters.hideBranch, { chapterId: branchId });
     const hidden = await asFan.query(api.chapters.get, { chapterId: branchId });
     expect(hidden?.status).toBe("draft");
+  });
+});
+
+describe("firstWords on markup that is not JSON", () => {
+  test("strips tags and shortens", () => {
+    expect(firstWords("<p>Bir <b>iki</b></p><p>üç</p>")).toBe("Bir iki üç");
+    expect(firstWords("<p>abcdefghij</p>", 5)).toBe("abcd…");
+  });
+
+  test("a huge run of '<' without a closing '>' stays linear", () => {
+    const start = performance.now();
+    firstWords("<".repeat(2_000_000));
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 });

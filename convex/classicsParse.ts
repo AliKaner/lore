@@ -42,7 +42,7 @@ export function decode(text: string) {
 export function inlineRuns(html: string): TextNode[] {
   const runs: TextNode[] = [];
   let italic = 0;
-  for (const part of html.split(/(<[^>]+>)/u)) {
+  for (const part of html.split(/(<[^<>]+>)/u)) {
     if (!part) continue;
     if (part.startsWith("<")) {
       const tag = /^<\/?\s*([a-z0-9]+)/iu.exec(part)?.[1]?.toLowerCase();
@@ -110,10 +110,10 @@ export type WikiPage = { title: string; author: string | null; year: string | nu
 // license footers are left out).
 export function parseWikisource(html: string, fallbackTitle: string, poetry = false): WikiPage {
   const title = decode(/id="header_title_text">([\s\S]*?)<\/span>/u.exec(html.replace(/&#95;/gu, "_"))?.[1] ?? fallbackTitle)
-    .replace(/<[^>]+>/gu, "")
+    .replace(/<[^<>]+>/gu, "")
     .trim();
   const clean = html.replace(/&#95;/gu, "_");
-  const author = /id="header_author_text"[^>]*>(?:<span[^>]*>)?([\s\S]*?)<\/span>/u.exec(clean)?.[1]?.replace(/<[^>]+>/gu, "").trim() ?? null;
+  const author = /id="header_author_text"[^>]*>(?:<span[^>]*>)?([\s\S]*?)<\/span>/u.exec(clean)?.[1]?.replace(/<[^<>]+>/gu, "").trim() ?? null;
   const year = /<\/span><\/b>\s*(?:&#160;|\s)*\((\d{3,4})\)/u.exec(clean)?.[1] ?? null;
   // Everything after the header box; drop references, tables and boxes.
   const body = clean
@@ -163,7 +163,7 @@ export function standardEbooksChapters(toc: string): string[] {
 
 export function parseStandardEbooksChapter(xhtml: string, lang: "tr" | "en") {
   const raw = /<title>([\s\S]*?)<\/title>/u.exec(xhtml)?.[1] ?? "";
-  const title = decode(raw.replace(/<[^>]+>/gu, "")).trim();
+  const title = decode(raw.replace(/<[^<>]+>/gu, "")).trim();
   const body = /<body[\s\S]*?>([\s\S]*)<\/body>/u.exec(xhtml)?.[1] ?? xhtml;
   // A bare roman numeral reads better as "Chapter IV".
   const named = /^[IVXLCDM]+$/u.test(title) ? `${lang === "tr" ? "Bölüm" : "Chapter"} ${title}` : title;

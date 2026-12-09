@@ -38,3 +38,15 @@ describe("snippetOf", () => {
     expect(snippetOf("Hiçbir şey yok", "xyz")).toEqual([{ text: "Hiçbir şey yok", hit: false }]);
   });
 });
+
+describe("searchTextOf on markup that is not JSON", () => {
+  test("strips tags to spaces", () => {
+    expect(searchTextOf("<p>Bir <b>iki</b></p><p>üç</p>")).toBe("Bir iki üç");
+  });
+
+  test("a huge run of '<' without a closing '>' stays linear", () => {
+    const start = performance.now();
+    searchTextOf("<".repeat(2_000_000));
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+});

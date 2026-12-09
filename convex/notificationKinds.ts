@@ -7,6 +7,10 @@ export const notificationKind = v.union(
   v.literal("proposalMerged"),
   v.literal("proposalClosed"),
   v.literal("member"),
+  // The writing's owner invited you to co-write it; accept or decline in
+  // /my-writing. (`member` is what invitations were before: kept for the
+  // rows already stored.)
+  v.literal("invite"),
   v.literal("follow"),
   v.literal("newChapter"),
   v.literal("note"),

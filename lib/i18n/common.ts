@@ -332,6 +332,7 @@ export const COMMON: Record<string, Entry> = {
   "“{chapter}” için önerini metne ekledi": "merged your proposal into “{chapter}”",
   "“{chapter}” için önerini kapattı": "closed your proposal for “{chapter}”",
   "seni “{book}” yazısına ortak yazar olarak ekledi": "added you as a co-writer on “{book}”",
+  "seni “{book}” yazısına ortak yazar olmaya davet etti": "invited you to co-write “{book}”",
   "seni takip etmeye başladı": "started following you",
   "Bildirimler ({n} yeni)": "Notifications ({n} new)",
   "Bildirimler": "Notifications",

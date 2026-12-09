@@ -233,3 +233,15 @@ describe("changeCount", () => {
     expect(changeCount([[{ text: "a\u00a0b", kind: "added" }]])).toEqual({ added: 2, removed: 0 });
   });
 });
+
+describe("paragraphs of non-JSON markup", () => {
+  test("strips tags and splits on block ends", () => {
+    expect(paragraphs("<p>Bir <b>iki</b></p><h2>üç</h2>")).toEqual(["Bir iki", "üç"]);
+  });
+
+  test("a huge run of '<' without a closing '>' stays linear", () => {
+    const start = performance.now();
+    paragraphs("<".repeat(2_000_000));
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+});

@@ -9,6 +9,7 @@ import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import BookCover from "@/components/BookCover";
 import TrashBookButton from "@/components/TrashBookButton";
+import Invitations from "@/components/Invitations";
 import BookSpine, { spineWidth } from "@/components/BookSpine";
 import SignInPrompt from "@/components/SignInPrompt";
 import EmptyState from "@/components/EmptyState";
@@ -293,6 +294,7 @@ export default function MyWritingsPage() {
         </div>
         {me && <TrashLink />}
       </div>
+      {me && <Invitations />}
 
       {me === undefined ? (
         <Busy label={t("Yükleniyor…")}>

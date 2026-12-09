@@ -9,14 +9,16 @@ export function canViewBook(book: Doc<"books">, viewerId: Id<"users"> | null) {
   return book.visibility === "public" || book.ownerId === viewerId;
 }
 
-// Whether someone writes this writing together with its owner.
+// Whether someone writes this writing together with its owner. An invitation
+// not yet accepted ("pending") gives nothing; rows without a status are
+// co-authors from before invitations existed.
 export async function isMember(ctx: QueryCtx, bookId: Id<"books">, userId: Id<"users"> | null) {
   if (userId === null) return false;
   const row = await ctx.db
     .query("bookMembers")
     .withIndex("by_book_and_user", (q) => q.eq("bookId", bookId).eq("userId", userId))
     .unique();
-  return row !== null;
+  return row !== null && row.status !== "pending";
 }
 
 // The owner and the co-authors may write in a writing.

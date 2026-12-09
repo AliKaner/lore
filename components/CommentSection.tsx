@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ReportButton from "@/components/ReportButton";
 import { useMutation, usePaginatedQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { buttonLink, buttonPrimary, inputBase } from "@/lib/ui";
@@ -81,7 +82,7 @@ export default function CommentSection({
         <ul data-stagger className="flex flex-col gap-4">
           {results.map((comment) => (
             <li key={comment._id} className="group border-b border-border pb-3 text-sm">
-              <div className="mb-1 flex items-center gap-2 text-xs text-muted">
+              <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-muted">
                 <span className="font-medium text-foreground/80">{comment.username ? `@${comment.username}` : t("Silinmiş hesap")}</span>
                 <span>{new Date(comment.createdAt).toLocaleDateString(intlLocale(locale), { day: "numeric", month: "short" })}</span>
                 {comment.canDelete &&
@@ -104,6 +105,11 @@ export default function CommentSection({
                       {t("Sil")}
                     </button>
                   ))}
+                {comment.canReport && (
+                  <span className={comment.canDelete ? "" : "ml-auto"}>
+                    <ReportButton targetType="comment" targetId={comment._id} />
+                  </span>
+                )}
               </div>
               {comment.content}
             </li>

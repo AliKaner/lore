@@ -24,7 +24,10 @@ describe("notifications", () => {
   test("a co-writer's chapter reaches the owner once, a comment reaches the writer, and reading marks them", async () => {
     const { t, owner, ada, bookId, rootId } = await world();
     await owner.t.mutation(api.members.add, { bookId, username: "ada" });
-    expect((await ada.t.query(api.notifications.list, {})).map((n) => n.kind)).toEqual(["member"]);
+    expect((await ada.t.query(api.notifications.list, {})).map((n) => n.kind)).toEqual(["invite"]);
+    await ada.t.mutation(api.members.accept, { bookId });
+    // Answering the invitation clears its bell entry.
+    expect(await ada.t.query(api.notifications.list, {})).toEqual([]);
 
     const draft = await ada.t.mutation(api.chapters.create, { bookId, parentChapterId: rootId, title: "Liman", content: "{}", status: "draft" });
     // A draft is no news.

@@ -31,6 +31,8 @@ describe("co-authors", () => {
     const { owner, ada, stranger, bookId, rootId } = await team();
     expect(await ada.t.query(api.books.get, { bookId })).toBeNull();
     await owner.t.mutation(api.members.add, { bookId, username: "@ada" });
+    expect(await ada.t.query(api.books.get, { bookId })).toBeNull();
+    await ada.t.mutation(api.members.accept, { bookId });
     expect((await ada.t.query(api.books.get, { bookId }))?.title).toBe("Kuzey");
     expect(await ada.t.query(api.members.myRole, { bookId })).toBe("coauthor");
     const next = await ada.t.mutation(api.chapters.create, {
@@ -57,6 +59,7 @@ describe("co-authors", () => {
   test("a suggestion is merged by the author and the old text kept", async () => {
     const { owner, ada, stranger, bookId, rootId } = await team();
     await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await ada.t.mutation(api.members.accept, { bookId });
     await expect(
       stranger.t.mutation(api.proposals.create, { chapterId: rootId, title: "Sis", content: doc("x") }),
     ).rejects.toThrow();
@@ -82,6 +85,7 @@ describe("co-authors", () => {
   test("the corkboard is shared by the authors only", async () => {
     const { owner, ada, stranger, bookId, rootId } = await team();
     await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    await ada.t.mutation(api.members.accept, { bookId });
     const a = await owner.t.mutation(api.planCards.create, { bookId, title: "Açılış" });
     const b = await ada.t.mutation(api.planCards.create, { bookId, title: "Fırtına", chapterId: rootId });
     await ada.t.mutation(api.planCards.move, { cardId: b, beforeId: a });

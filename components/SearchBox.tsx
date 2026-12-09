@@ -99,7 +99,7 @@ export default function SearchBox() {
         onClick={() => setExpanded(true)}
         aria-label={t("Ara")}
         title={`${t("Ara")} (Ctrl/⌘+K)`}
-        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+        className="inline-flex h-9 w-9 shrink-0 max-sm:w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
       >
         <Search aria-hidden="true" className="h-[1.125rem] w-[1.125rem]" />
       </button>
@@ -107,7 +107,7 @@ export default function SearchBox() {
   }
 
   return (
-    <div ref={boxRef} className="relative">
+    <div ref={boxRef} className="relative max-sm:w-full">
       <div className="relative">
         <Search aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
         <input
@@ -128,7 +128,7 @@ export default function SearchBox() {
           placeholder={t("Ara…")}
           aria-label={t("Ara")}
           autoComplete="off"
-          className="h-8 w-44 rounded-full border border-border bg-surface pl-8 pr-3 text-sm outline-none transition-[width,border-color] duration-200 placeholder:text-muted hover:border-border-hover focus:border-accent sm:w-52 sm:focus:w-60 [&::-webkit-search-cancel-button]:hidden"
+          className="h-8 w-44 max-sm:w-full rounded-full border border-border bg-surface pl-8 pr-3 text-sm outline-none transition-[width,border-color] duration-200 placeholder:text-muted hover:border-border-hover focus:border-accent sm:w-52 sm:focus:w-60 [&::-webkit-search-cancel-button]:hidden"
         />
       </div>
       {open && query.length >= MIN && (

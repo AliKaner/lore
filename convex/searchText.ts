@@ -24,7 +24,7 @@ export function searchTextOf(content: string): string {
     };
     walk(JSON.parse(content) as JsonNode);
   } catch {
-    text = content.replace(/<[^>]+>/g, " ");
+    text = content.replace(/<[^<>]+>/g, " ");
   }
   text = text.replace(/\s+/gu, " ").trim().slice(0, MAX_SEARCH_TEXT);
   // Never end on half of a surrogate pair.

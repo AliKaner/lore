@@ -14,7 +14,6 @@ import {
   FolderOpen,
   FolderPlus,
   GripVertical,
-  Network,
   Palette,
   Pencil,
   Sparkles,
@@ -491,15 +490,12 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
   // The address names the open document, so a reload (or a copied address) comes back to it.
   const params = useSearchParams();
   const selected = params.get("doc");
-  const mapping = params.get("view") === "map";
+  // What the side panel shows (the folders or the map), and whether the large map is open beside it.
+  const [sideView, setSideView] = useState<"tree" | "map">("tree");
+  const [bigMap, setBigMap] = useState(false);
   const open = useCallback(
     (id: string | null) => router.replace(id ? `${pathname}?doc=${encodeURIComponent(id)}` : pathname, { scroll: false }),
     [router, pathname],
-  );
-  // The map is a view of the same page: the open document stays chosen under it.
-  const showMap = useCallback(
-    (on: boolean) => router.replace(on ? `${pathname}?${selected ? `doc=${encodeURIComponent(selected)}&` : ""}view=map` : selected ? `${pathname}?doc=${encodeURIComponent(selected)}` : pathname, { scroll: false }),
-    [router, pathname, selected],
   );
   // One that was deleted (here or elsewhere) simply isn't found any more.
   const current = selected ? items.find((item) => item._id === selected && item.type === "doc") : undefined;
@@ -543,15 +539,6 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
           <p className="text-sm tabular-nums text-muted">
             {t("{n} belge", { n: items.filter((item) => item.type === "doc").length })} · {t("{n} kelime", { n: wordCount })}
           </p>
-          <button
-            type="button"
-            onClick={() => showMap(!mapping)}
-            aria-pressed={mapping}
-            title={t("Bağlantı haritası")}
-            className={`${buttonSecondary} !h-8 !px-3 text-xs ${mapping ? "!border-accent !bg-accent-soft/60" : ""}`}
-          >
-            <Network aria-hidden="true" className="h-3.5 w-3.5" /> {t("Harita")}
-          </button>
         </div>
       </div>
 
@@ -572,24 +559,50 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
             setPanel({ width });
             setDragWidth(null);
           }}
+          view={sideView}
+          onView={(next) => {
+            setSideView(next);
+            if (next === "tree") setBigMap(false);
+          }}
+          expanded={bigMap}
+          onExpand={setBigMap}
         >
           {tree === undefined ? (
             <p className="text-sm text-muted">{t("Yükleniyor…")}</p>
           ) : tree === null ? (
             <p className="text-sm text-muted">{t("Bu proje bulunamadı.")}</p>
           ) : (
-            <>
-              <div className="mb-3">
-                <BookTextSearch bookId={book._id} onOpen={(hit) => hit.kind === "doc" && open(hit.projectItemId)} />
-              </div>
-              <ProjectTree bookId={book._id} items={items} selected={selected} canWrite={canWrite} onSelect={open} />
-            </>
+            sideView === "map" ? (
+              <ProjectMap compact items={items} edges={links ?? []} selected={current?._id ?? null} onOpen={open} />
+            ) : (
+              <>
+                <div className="mb-3">
+                  <BookTextSearch bookId={book._id} onOpen={(hit) => hit.kind === "doc" && open(hit.projectItemId)} />
+                </div>
+                <ProjectTree bookId={book._id} items={items} selected={selected} canWrite={canWrite} onSelect={open} />
+              </>
+            )
           )}
         </ProjectFolderPanel>
+        <div className={`relative min-w-0 ${bigMap ? "md:min-h-[34rem]" : ""}`}>
+        {bigMap && panel.open && sideView === "map" && tree && (
+          <div className="absolute inset-0 z-[35] hidden md:block">
+            <div className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-2xl border border-border bg-surface p-5 shadow-[0_20px_50px_-24px_rgba(15,25,57,0.5)]">
+              <ProjectMap
+                items={items}
+                edges={links ?? []}
+                selected={current?._id ?? null}
+                onOpen={(id) => {
+                  setBigMap(false);
+                  open(id);
+                }}
+                onClose={() => setBigMap(false)}
+              />
+            </div>
+          </div>
+        )}
         <section className="min-w-0">
-          {tree === undefined ? null : mapping ? (
-            <ProjectMap items={items} edges={links ?? []} selected={current?._id ?? null} onOpen={open} />
-          ) : current?.record ? (
+          {tree === undefined ? null : current?.record ? (
             <RecordPane
               key={current._id}
               itemId={current._id as Id<"projectItems">}
@@ -624,6 +637,7 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
             </EmptyState>
           )}
         </section>
+        </div>
       </div>
       {me != null && (
         <div className={beside ? undefined : "mt-12 border-t border-border pt-6"}>

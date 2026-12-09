@@ -1,7 +1,7 @@
 "use client";
 
 import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
-import { ArrowLeftRight, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
+import { ArrowLeftRight, Maximize2, Minimize2, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
 const STEP = 16;
@@ -20,6 +20,10 @@ export default function ProjectFolderPanel({
   onSide,
   onResize,
   onResizeEnd,
+  view,
+  onView,
+  expanded,
+  onExpand,
   children,
 }: {
   open: boolean;
@@ -31,6 +35,12 @@ export default function ProjectFolderPanel({
   onSide: (side: "left" | "right") => void;
   onResize: (width: number) => void;
   onResizeEnd: (width: number) => void;
+  // What the panel shows: the folders, or the map of how the documents link.
+  view: "tree" | "map";
+  onView: (view: "tree" | "map") => void;
+  // Whether the large map is open beside the panel, and the button that opens or closes it.
+  expanded: boolean;
+  onExpand: (on: boolean) => void;
   children: ReactNode;
 }) {
   const { t } = useI18n();
@@ -93,8 +103,33 @@ export default function ProjectFolderPanel({
     <aside className={`relative ${sticky} ${order}`} aria-label={t("Klasörler")}>
       <div className="flex flex-col md:max-h-[calc(100dvh-3rem)]">
         <div className="mb-3 flex items-center justify-between gap-2 border-b border-border pb-2">
-          <h2 className="font-display text-lg leading-none">{t("Klasörler")}</h2>
+          <div role="tablist" aria-label={t("Panel görünümü")} className="flex items-baseline gap-3">
+            {(["tree", "map"] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={view === id}
+                onClick={() => onView(id)}
+                className={`font-display leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${view === id ? "text-lg text-foreground" : "text-base text-muted hover:text-foreground"}`}
+              >
+                {id === "tree" ? t("Klasörler") : t("Harita")}
+              </button>
+            ))}
+          </div>
           <div className="flex items-center gap-0.5">
+            {view === "map" && (
+              <button
+                type="button"
+                onClick={() => onExpand(!expanded)}
+                aria-pressed={expanded}
+                title={expanded ? t("Haritayı küçült") : t("Haritayı büyüt")}
+                aria-label={expanded ? t("Haritayı küçült") : t("Haritayı büyüt")}
+                className={`${iconButton} hidden md:inline-flex ${expanded ? "bg-accent-soft/60 text-foreground" : ""}`}
+              >
+                {expanded ? <Minimize2 aria-hidden="true" className="h-4 w-4" /> : <Maximize2 aria-hidden="true" className="h-4 w-4" />}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => onSide(right ? "left" : "right")}

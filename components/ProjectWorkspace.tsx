@@ -53,7 +53,7 @@ const TREE_DEFAULT = 288;
 type TreePanel = { open: boolean; side: "left" | "right"; width: number };
 const TREE_FALLBACK: TreePanel = { open: true, side: "left", width: TREE_DEFAULT };
 const clampTree = (width: number) => Math.min(TREE_MAX, Math.max(TREE_MIN, Math.round(width)));
-function parseTree(raw: string | null): TreePanel {
+export function parseTree(raw: string | null): TreePanel {
   if (!raw) return TREE_FALLBACK;
   try {
     const saved: unknown = JSON.parse(raw);

@@ -20,6 +20,14 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## End-to-end tests
+
+`npm run test:e2e` drives a real Chromium (Playwright) through the app: sign-up, writing and autosave, publishing and the +18 gate, search, projects, writing rooms, the language switch, security headers and account deletion. Specs live in `e2e/`; `playwright.config.ts` starts `npm run dev` (or reuses a server already on port 3000).
+
+- First time: `npx playwright install chromium`.
+- The tests talk to the **dev** Convex deployment from `.env.local` and create real accounts named `e2e-<random>`. They refuse to run unless `CONVEX_DEPLOYMENT` starts with `dev:` and the running server uses that deployment. Every account is deleted again when its test ends, pass or fail.
+- `npx playwright test e2e/room.spec.ts` runs one spec, `--headed` shows the browser, `E2E_RETRIES=1` retries failures. Traces and screenshots of failures land in `test-results/`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

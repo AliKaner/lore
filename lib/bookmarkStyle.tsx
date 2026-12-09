@@ -17,8 +17,11 @@ export const BOOKMARK_LOOK: Record<BookmarkStyle, { Icon: LucideIcon; color: str
 
 const KEY = "booktion:ayrac-stili";
 const listeners = new Set<() => void>();
+// The choice when it could not be saved (blocked or full storage).
+let unsaved: BookmarkStyle | null = null;
 
 function read(): BookmarkStyle {
+  if (unsaved) return unsaved;
   try {
     const value = window.localStorage.getItem(KEY);
     return BOOKMARK_STYLES.find((style) => style === value) ?? DEFAULT_BOOKMARK_STYLE;
@@ -41,8 +44,10 @@ export function useBookmarkStyle(): [BookmarkStyle, (style: BookmarkStyle) => vo
     (next) => {
       try {
         window.localStorage.setItem(KEY, next);
+        unsaved = null;
       } catch {
         // Blocked storage: the choice lasts until the page is closed.
+        unsaved = next;
       }
       listeners.forEach((listener) => listener());
     },

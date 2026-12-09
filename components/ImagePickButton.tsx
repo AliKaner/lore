@@ -70,11 +70,10 @@ export function ImagePickButton({
   children?: ReactNode;
 }) {
   const { uploading, onChange } = useImageUpload(onUploaded);
-  const t = useT();
 
   return (
     <label
-      title={t(label)}
+      title={label}
       className={`inline-flex cursor-pointer items-center gap-1.5 focus-within:ring-2 focus-within:ring-accent ${uploading ? "pointer-events-none opacity-70" : ""} ${className ?? ""}`}
     >
       {uploading ? spinner : cameraIcon}

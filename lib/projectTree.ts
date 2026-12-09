@@ -51,7 +51,9 @@ export function visibleRows(items: TreeItem[], collapsed: ReadonlySet<string>): 
 export function pathOf(items: TreeItem[], id: string): string {
   const byId = new Map(items.map((item) => [item._id, item]));
   const names: string[] = [];
-  for (let at = byId.get(id)?.parentId ?? null; at; at = byId.get(at)?.parentId ?? null) {
+  // `steps` stops a corrupt parent loop from spinning forever.
+  let steps = 0;
+  for (let at = byId.get(id)?.parentId ?? null; at && steps++ < items.length; at = byId.get(at)?.parentId ?? null) {
     names.unshift(byId.get(at)?.title ?? "");
   }
   return names.join(" / ");
@@ -60,7 +62,8 @@ export function pathOf(items: TreeItem[], id: string): string {
 // Whether `id` is `ancestorId` or lies somewhere inside it.
 export function isInside(items: TreeItem[], ancestorId: string, id: string | null): boolean {
   const byId = new Map(items.map((item) => [item._id, item]));
-  for (let at = id; at; at = byId.get(at)?.parentId ?? null) {
+  let steps = 0;
+  for (let at = id; at && steps++ <= items.length; at = byId.get(at)?.parentId ?? null) {
     if (at === ancestorId) return true;
   }
   return false;

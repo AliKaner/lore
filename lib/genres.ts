@@ -8,5 +8,5 @@ export const GENRE_LABELS: Record<Genre, string> = {
   romance: "Romantik",
   mystery: "Gizem",
   horror: "Korku",
-  historical: "Tarihi",
+  historical: "Tarihî",
 };

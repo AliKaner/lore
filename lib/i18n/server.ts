@@ -64,7 +64,6 @@ export const SERVER: Record<string, Entry> = {
   "Bu bağlantı kurulamaz.": "This link can't be made.",
   "Buraya bu tür seçilemez.": "This kind can't be chosen here.",
   "Görsel sınırına ulaştın; yenisi için birini kaldır.": "You've reached the picture limit; remove one to add another.",
-  "Bu karakteri düzenleyemezsin.": "You can't edit this character.",
   // Goals
   "Bu hedef izin verilen aralığın dışında.": "This goal is outside the allowed range.",
   "Geçersiz saat dilimi.": "Invalid time zone.",
@@ -108,6 +107,5 @@ export const SERVER: Record<string, Entry> = {
   "Bu görsel sana ait değil.": "That picture isn't yours.",
   "Görsel bulunamadı; tekrar yüklemeyi dene.": "The picture wasn't found; try uploading it again.",
   "Yalnızca PNG, JPEG, WebP, GIF ve AVIF görseller yüklenebilir.": "Only PNG, JPEG, WebP, GIF and AVIF pictures can be uploaded.",
-  "Görsel 10 MB'tan büyük olamaz.": "The image can't be larger than 10 MB.",
   "Tamamlanmamış çok fazla yüklemen var; birazdan tekrar dene.": "You have too many unfinished uploads, try again in a bit.",
 };

@@ -53,3 +53,90 @@ describe("constants", () => {
     expect(chatSeenKey("ABC234")).not.toBe(chatSeenKey("XYZ789"));
   });
 });
+
+import { messageLength } from "@/convex/roomChat";
+
+describe("chat: limits", () => {
+  test("the counter starts before the limit, and the picker emoji are each one character", () => {
+    expect(COUNTER_FROM).toBeGreaterThan(0);
+    expect(COUNTER_FROM).toBeLessThan(ROOM_MESSAGE_MAX);
+    for (const emoji of ["😀", "👍"]) expect(messageLength(emoji)).toBe(1);
+  });
+
+  test("showCounter is false for nothing and true at and past the limit", () => {
+    expect(showCounter("")).toBe(false);
+    expect(showCounter("a".repeat(ROOM_MESSAGE_MAX))).toBe(true);
+    expect(showCounter("a".repeat(ROOM_MESSAGE_MAX + 50))).toBe(true);
+  });
+
+  test("showCounter counts Turkish letters one each, whatever their UTF-16 size", () => {
+    expect(showCounter("ğ".repeat(COUNTER_FROM - 1))).toBe(false);
+    expect(showCounter("İ".repeat(COUNTER_FROM))).toBe(true);
+  });
+});
+
+describe("insertAtCursor: boundaries", () => {
+  test("filling the message exactly to the limit is allowed; one more is not", () => {
+    const base = "a".repeat(ROOM_MESSAGE_MAX - 1);
+    expect(messageLength(insertAtCursor(base, "😀", base.length, base.length).text)).toBe(ROOM_MESSAGE_MAX);
+    const full = "a".repeat(ROOM_MESSAGE_MAX);
+    expect(insertAtCursor(full, "😀", 0, 0).text).toBe(full);
+  });
+
+  test("a full message can still swap a selection for an emoji", () => {
+    const full = "a".repeat(ROOM_MESSAGE_MAX);
+    const out = insertAtCursor(full, "😀", 10, 12);
+    expect(messageLength(out.text)).toBe(ROOM_MESSAGE_MAX - 1);
+    expect(out.caret).toBe(12);
+  });
+
+  test("at the start, at the end and in an empty text", () => {
+    expect(insertAtCursor("abc", "🔥", 0, 0)).toEqual({ text: "🔥abc", caret: 2 });
+    expect(insertAtCursor("abc", "🔥", 3, 3)).toEqual({ text: "abc🔥", caret: 5 });
+    expect(insertAtCursor("", "🔥", 0, 0)).toEqual({ text: "🔥", caret: 2 });
+  });
+
+  test("the caret lands right after the inserted text, in UTF-16 units the input understands", () => {
+    for (const emoji of PICKER_EMOJI) {
+      const out = insertAtCursor("ab", emoji, 1, 1);
+      expect(out.text.slice(out.caret)).toBe("b");
+      expect(out.text.slice(1, out.caret)).toBe(emoji);
+    }
+  });
+
+  test("Turkish text around the caret is kept intact", () => {
+    expect(insertAtCursor("İğdır ışık", "🌙", 5, 6)).toEqual({ text: "İğdır🌙ışık", caret: 7 });
+  });
+});
+
+describe("unreadCount (more)", () => {
+  test("messages from other people at exactly the seen time are read", () => {
+    expect(unreadCount([{ isMe: false, createdAt: 50 }], 50)).toBe(0);
+    expect(unreadCount([{ isMe: false, createdAt: 51 }], 50)).toBe(1);
+  });
+
+  test("one's own messages never count, and the order of the list does not matter", () => {
+    const mine = Array.from({ length: 5 }, (_, i) => ({ isMe: true, createdAt: 100 + i }));
+    expect(unreadCount(mine, 0)).toBe(0);
+    const mixed = [{ isMe: false, createdAt: 5 }, { isMe: true, createdAt: 9 }, { isMe: false, createdAt: 3 }];
+    expect(unreadCount(mixed, 0)).toBe(unreadCount([...mixed].reverse(), 0));
+  });
+
+  test("only falls as the seen time grows", () => {
+    const msgs = Array.from({ length: 20 }, (_, i) => ({ isMe: i % 3 === 0, createdAt: i * 10 }));
+    let last = Infinity;
+    for (let seen = 0; seen <= 200; seen += 7) {
+      const n = unreadCount(msgs, seen);
+      expect(n).toBeLessThanOrEqual(last);
+      last = n;
+    }
+  });
+});
+
+describe("chatSeenKey", () => {
+  test("keeps each room's code apart, case included, and is stable", () => {
+    expect(chatSeenKey("abc")).not.toBe(chatSeenKey("ABC"));
+    expect(chatSeenKey("ABC234")).toBe(chatSeenKey("ABC234"));
+    expect(chatSeenKey("")).not.toBe(chatSeenKey("x"));
+  });
+});

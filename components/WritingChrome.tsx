@@ -138,7 +138,7 @@ export function PublishPrivateDialog({
         className="menu-pop relative w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-[0_30px_80px_-30px_rgba(15,25,57,0.6)] sm:p-7"
       >
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-caramel">
-          {kindLabel} · gizli
+          {kindLabel} · {t("gizli")}
         </p>
         <h2 id="publish-private-title" className="mt-2 font-display text-[1.75rem] leading-tight">
           {t("Yazın şu an gizli")}

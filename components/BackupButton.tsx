@@ -31,6 +31,7 @@ export default function BackupButton() {
       setState({ kind: "busy", done: 0, total: books.length });
       const { zipSync, strToU8 } = await import("fflate");
       const files: Record<string, Uint8Array> = {};
+      const folder = `booktions-${t("yedek")}`;
       const used = new Set<string>();
       for (const [i, book] of books.entries()) {
         const data = await convex.query(api.exports.bookForExport, { bookId: book._id });
@@ -38,13 +39,13 @@ export default function BackupButton() {
           let name = slugify(data.book.title);
           while (used.has(name)) name += "-2";
           used.add(name);
-          files[`booktions-yedek/${name}.md`] = strToU8(toMarkdown(data, { scope: "all", includeNotes: true }));
+          files[`${folder}/${name}.md`] = strToU8(toMarkdown(data, { scope: "all", includeNotes: true }));
         }
         setState({ kind: "busy", done: i + 1, total: books.length });
       }
       const stamp = new Date().toISOString().slice(0, 10);
       const zipped = zipSync(files, { level: 6 });
-      download(new Blob([zipped as BlobPart], { type: "application/zip" }), `booktions-yedek-${stamp}.zip`);
+      download(new Blob([zipped as BlobPart], { type: "application/zip" }), `${folder}-${stamp}.zip`);
       setState({ kind: "idle" });
     } catch {
       setState({ kind: "error" });

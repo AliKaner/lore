@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 import { BRAND, Diamond, OG_SIZE, garamond } from "@/lib/og";
 import { bookForShare } from "@/lib/shareMeta";
+import { getT } from "@/lib/serverI18n";
+import { intlLocale } from "@/lib/translate";
 
 export const alt = "Booktions'ta bir yazı";
 export const size = OG_SIZE;
@@ -9,11 +11,12 @@ export const contentType = "image/png";
 // The card a shared writing (and its chapters) shows: title, kind, author.
 export default async function Image({ params }: { params: Promise<{ bookId: string }> }) {
   const { bookId } = await params;
-  const book = await bookForShare(bookId);
-  const title = book?.title ?? "Booktions";
-  const kind = book?.kind ?? "Her yazıya kendi masası";
+  const [book, { t, locale }] = await Promise.all([bookForShare(bookId), getT()]);
+  // A +18 writing's generic card is catalog text; any other title is the author's own.
+  const title = book ? (book.adult ? t(book.title) : book.title) : "Booktions";
+  const kind = t(book?.kind ?? "Her yazıya kendi masası");
   const author = book?.author ? `@${book.author}` : "";
-  const font = await garamond(`${title}${kind}${author}Booktions'ta oku`);
+  const font = await garamond(`${title}${kind}${author}Booktions`);
   const titleSize = title.length > 60 ? 64 : title.length > 32 ? 84 : 108;
 
   return new ImageResponse(
@@ -44,7 +47,7 @@ export default async function Image({ params }: { params: Promise<{ bookId: stri
         >
           <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28, letterSpacing: 5, color: "#9a6a22" }}>
             <div style={{ width: 40, height: 2, background: BRAND.caramel }} />
-            {kind.toLocaleUpperCase("tr-TR")}
+            {kind.toLocaleUpperCase(intlLocale(locale))}
           </div>
           <div style={{ display: "flex", fontSize: titleSize, lineHeight: 1.05, letterSpacing: -1 }}>{title}</div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontSize: 32 }}>

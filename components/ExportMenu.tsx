@@ -103,7 +103,7 @@ export default function ExportMenu({ bookId }: { bookId: Id<"books"> }) {
       </button>
       {open && (
         <>
-          <button type="button" aria-label="Kapat" className="fixed inset-0 z-40 cursor-default" onClick={() => setOpen(false)} />
+          <button type="button" aria-label={t("Kapat")} className="fixed inset-0 z-40 cursor-default" onClick={() => setOpen(false)} />
           <div className="menu-pop absolute left-0 top-10 z-50 w-[min(20rem,calc(100vw-2rem))] origin-top-left rounded-2xl border border-border bg-surface p-2 shadow-[0_24px_60px_-28px_rgba(15,25,57,0.45)]">
             <Row badge="docx" title={`${t("Word belgesi")} / Docs`} detail={t("Editöre, yayınevine göndermek için")} busy={busy === "docx"} onClick={() => void run("docx")} />
             <Row

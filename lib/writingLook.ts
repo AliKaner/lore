@@ -68,11 +68,16 @@ function clean(input: Partial<WritingLook>): WritingLook {
   };
 }
 
-function read(): WritingLook {
-  let raw: string | null = null;
+function stored(): string | null {
   try {
-    raw = window.localStorage.getItem(KEY);
-  } catch {}
+    return window.localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+function read(): WritingLook {
+  const raw = stored();
   if (cached && cached.raw === raw) return cached.value;
   let value = LOOK_DEFAULTS;
   try {
@@ -92,11 +97,12 @@ export function useWritingLook() {
     () => LOOK_DEFAULTS,
   );
   function write(next: WritingLook) {
-    const raw = JSON.stringify(next);
     try {
-      window.localStorage.setItem(KEY, raw);
+      window.localStorage.setItem(KEY, JSON.stringify(next));
     } catch {}
-    cached = { raw, value: next };
+    // Cached against what storage really holds now: when saving failed (blocked
+    // or full) the choice still stands until the storage changes.
+    cached = { raw: stored(), value: next };
     for (const listener of listeners) listener();
   }
   const change = (patch: Partial<WritingLook>) => write(clean({ ...read(), ...patch }));

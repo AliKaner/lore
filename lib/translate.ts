@@ -24,8 +24,11 @@ function bareMessage(text: string) {
 }
 
 export function translate(locale: Locale, text: string, vars?: Vars): string {
-  if (locale === "tr") return fill(text, vars);
-  const entry = EN[text] ?? EN[bareMessage(text)];
+  // Turkish is the source text, but a wrapped server error still shows only its own message.
+  if (locale === "tr") return fill(bareMessage(text), vars);
+  // Own keys only: "constructor" or "toString" must not read the prototype.
+  const own = (key: string) => (Object.hasOwn(EN, key) ? EN[key] : undefined);
+  const entry = own(text) ?? own(bareMessage(text));
   if (entry === undefined) {
     return fill(bareMessage(text), vars);
   }

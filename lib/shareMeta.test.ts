@@ -99,3 +99,96 @@ describe("link previews", () => {
     expect(performance.now() - started).toBeLessThan(1000);
   });
 });
+
+describe("link previews: chapter excerpt", () => {
+  const docOf = (...blocks: unknown[]) => JSON.stringify({ type: "doc", content: blocks });
+  const para = (...runs: string[]) => ({ type: "paragraph", content: runs.map((text) => ({ type: "text", text })) });
+  const excerptOf = async (content: string) => {
+    backend({ b1: book() }, { c1: chapter({ content }) });
+    return (await chapterForShare("c1"))?.excerpt;
+  };
+
+  test("paragraphs are separated by a space and whitespace is collapsed", async () => {
+    expect(await excerptOf(docOf(para("Birinci   satır\n"), para("ikinci")))).toBe("Birinci satır ikinci");
+  });
+
+  test("formatted runs inside one paragraph do not split a word", async () => {
+    expect(await excerptOf(docOf(para("mer", "haba", " dünya")))).toBe("merhaba dünya");
+  });
+
+  test("text that is long is cut to 180 characters ending in an ellipsis, never more", async () => {
+    const long = await excerptOf(docOf(para("a".repeat(500))));
+    expect(long).toBe(`${"a".repeat(179)}…`);
+    expect(await excerptOf(docOf(para("a".repeat(180))))).toBe("a".repeat(180));
+    expect((await excerptOf(docOf(para("a".repeat(181)))))?.length).toBe(180);
+  });
+
+  test("the cut never leaves half an emoji, and does not end in a space before the ellipsis", async () => {
+    for (const lead of ["a".repeat(178), "a".repeat(177)]) {
+      const cut = (await excerptOf(docOf(para(`${lead}😀😀😀`))))!;
+      expect(cut.endsWith("…")).toBe(true);
+      expect(cut.isWellFormed()).toBe(true);
+    }
+    const spaced = (await excerptOf(docOf(para(`${"a".repeat(178)} bbbbbbbb`))))!;
+    expect(spaced).toBe(`${"a".repeat(178)}…`);
+  });
+
+  test("old HTML content loses its tags; unclosed or odd markup is harmless", async () => {
+    expect(await excerptOf("<p>Merhaba <b>dünya</b></p><p>iki</p>")).toBe("Merhaba dünya iki");
+    expect(await excerptOf("<p>açık etiket")).toBe("açık etiket");
+  });
+
+  test("plain text that is also valid JSON is kept as text", async () => {
+    expect(await excerptOf("1984")).toBe("1984");
+    expect(await excerptOf("null")).toBe("null");
+  });
+
+  test("an empty chapter gives an empty excerpt", async () => {
+    expect(await excerptOf("")).toBe("");
+    expect(await excerptOf(docOf())).toBe("");
+  });
+
+  test("Turkish text is passed through unchanged", async () => {
+    expect(await excerptOf(docOf(para("İğdır'da şöyle çığlık ışığı")))).toBe("İğdır'da şöyle çığlık ışığı");
+  });
+});
+
+describe("link previews: failures and kinds", () => {
+  test("a book that does not exist, or a failing backend, has no preview", async () => {
+    backend({}, {});
+    expect(await bookForShare("nope")).toBeNull();
+    expect(await chapterForShare("nope")).toBeNull();
+    fetchQuery.mockRejectedValue(new Error("down"));
+    expect(await bookForShare("b1")).toBeNull();
+    expect(await chapterForShare("c1")).toBeNull();
+  });
+
+  test("a writing whose author cannot be looked up still gets a card, without the author", async () => {
+    fetchQuery.mockImplementation(async (_ref, args) => {
+      if (args.userId) throw new Error("gone");
+      return book();
+    });
+    expect(await bookForShare("b1")).toMatchObject({ title: "Gizli Başlık", author: null, adult: false });
+  });
+
+  test("a missing description is null, and a missing kind is a book", async () => {
+    backend({ b1: book({ description: undefined, kind: undefined }) }, {});
+    const share = await bookForShare("b1");
+    expect(share?.description).toBeNull();
+    const asBook = share?.kind;
+    backend({ b1: book({ kind: "book" }) }, {});
+    expect((await bookForShare("b1"))?.kind).toBe(asBook);
+  });
+
+  test("adult is decided by 'adult' or 'smut' being exactly true; a false flag stays open", async () => {
+    backend({ b1: book({ adult: false, smut: false }) }, {});
+    expect((await bookForShare("b1"))?.adult).toBe(false);
+    backend({ b1: book({ adult: false, smut: true }) }, {});
+    expect((await bookForShare("b1"))?.adult).toBe(true);
+  });
+
+  test("a chapter of a private writing has no preview even when the chapter is published", async () => {
+    backend({ b1: book({ visibility: "unlisted" }) }, { c1: chapter() });
+    expect(await chapterForShare("c1")).toBeNull();
+  });
+});

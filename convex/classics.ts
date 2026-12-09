@@ -60,12 +60,12 @@ async function authorAccount(ctx: MutationCtx, author: string): Promise<Id<"user
   });
   const handle = authorHandle(author);
   for (let n = 0; n < 20; n++) {
-    try {
-      await ctx.runMutation(components.authUsername.public.setUsername, { userId, username: n === 0 ? handle : `${handle}${n + 1}` });
-      break;
-    } catch {
-      // Taken; try the next.
-    }
+    // A taken (or refused) name comes back as `success: false`, not as an error.
+    const result = await ctx.runMutation(components.authUsername.public.setUsername, {
+      userId,
+      username: n === 0 ? handle : `${handle}${n + 1}`,
+    });
+    if (result.success) break;
   }
   return userId;
 }

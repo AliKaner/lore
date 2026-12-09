@@ -1,4 +1,5 @@
 import type { Entry } from "@/lib/translate";
+import { one } from "@/lib/i18n/plural";
 
 export const SUPPORT: Record<string, Entry> = {
   // Server errors
@@ -32,7 +33,7 @@ export const SUPPORT: Record<string, Entry> = {
   // Admin inbox
   "Yönetim": "Admin",
   "Destek kutusu": "Support inbox",
-  "{count} okunmamış mesaj": "{count} unread messages",
+  "{count} okunmamış mesaj": (v) => `${v.count} unread ${one(v.count) ? "message" : "messages"}`,
   "Okunmamış mesaj yok.": "No unread messages.",
   "Açık konuşmalar": "Open conversations",
   "Kapatılanlar": "Closed",

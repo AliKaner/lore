@@ -123,7 +123,7 @@ export const THEME_BOOT_SCRIPT = `(function(){try{var ids=${JSON.stringify(
   Object.fromEntries(THEMES.map((t) => [t.id, t.scheme])),
 )};var fonts=${JSON.stringify(
   Object.fromEntries(THEMES.map((t) => [t.id, fontPair(t)])),
-)};var id=null;try{id=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})}catch(e){}if(!ids[id])id=${JSON.stringify(
+)};var id=null;try{id=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})}catch(e){}if(!Object.prototype.hasOwnProperty.call(ids,id))id=${JSON.stringify(
   DEFAULT_THEME,
 )};var r=document.documentElement;var s=ids[id];if(s==="system")s=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(id!==${JSON.stringify(
   DEFAULT_THEME,

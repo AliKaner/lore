@@ -19,12 +19,22 @@ const KEEP = 6;
 
 export type OfflineCopy = { chapter: Doc<"chapters">; book: Doc<"books">; savedAt: number };
 
+// The keys the index lists; a damaged index counts as empty, so the next save repairs it.
+function knownKeys(index: string): string[] {
+  try {
+    const list: unknown = JSON.parse(window.localStorage.getItem(index) ?? "[]");
+    return Array.isArray(list) ? list.filter((key): key is string => typeof key === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 export function saveOfflineCopy(userId: string, chapter: Doc<"chapters">, book: Doc<"books">) {
   try {
     const key = `${PREFIX}${userId}:${chapter._id}`;
     const index = INDEX + userId;
     window.localStorage.setItem(key, JSON.stringify({ chapter, book, savedAt: Date.now() } satisfies OfflineCopy));
-    const list: string[] = JSON.parse(window.localStorage.getItem(index) ?? "[]");
+    const list = knownKeys(index);
     const next = [key, ...list.filter((k) => k !== key)];
     for (const old of next.slice(KEEP)) window.localStorage.removeItem(old);
     window.localStorage.setItem(index, JSON.stringify(next.slice(0, KEEP)));

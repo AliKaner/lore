@@ -165,7 +165,7 @@ export async function toEpub(data: ExportData, scope: Scope, fallbackLang: "tr" 
 
   chaptersIn(data, scope).forEach((chapter, i) => {
     const file = `chapter-${String(i + 1).padStart(3, "0")}.xhtml`;
-    const heading = chapterHeading(chapter);
+    const heading = chapterHeading(chapter, lang);
     const body = `<section epub:type="chapter">\n<h2>${xml(heading)}</h2>\n${blocks(parse(chapter.content).content)}</section>`;
     files[`OEBPS/${file}`] = strToU8(page(lang, heading, body));
     manifest.push(`<item id="c${i + 1}" href="${file}" media-type="application/xhtml+xml"/>`);

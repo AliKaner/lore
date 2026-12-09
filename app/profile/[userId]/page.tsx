@@ -167,7 +167,7 @@ export default function ProfilePage({
         {isOwnProfile && (
           <div className="absolute right-4 top-4 flex flex-col items-end gap-3 sm:right-6 sm:flex-row sm:items-center">
             <ImagePickButton
-              label="Duvar kağıdını değiştir"
+              label={t("Duvar kağıdını değiştir")}
               onUploaded={(id) => void handleSetWallpaper(id)}
               className="rounded-full bg-ink/55 px-3.5 py-2 text-xs font-medium text-on-ink backdrop-blur transition-colors hover:bg-ink/75"
             >
@@ -192,7 +192,7 @@ export default function ProfilePage({
             {isOwnProfile && (
               <>
                 <ImagePickButton
-                  label="Profil fotoğrafı"
+                  label={t("Profil fotoğrafı")}
                   onUploaded={(id) => void handleSetAvatar(id)}
                   className="absolute -bottom-1.5 -right-1.5 h-9 w-9 justify-center rounded-full bg-accent text-accent-contrast shadow-sm ring-2 ring-background transition-colors hover:bg-accent-hover"
                 />

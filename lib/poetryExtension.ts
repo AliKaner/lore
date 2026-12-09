@@ -126,9 +126,19 @@ export const PoemBlock = TiptapNode.create({
           const from = $from.depth === 0 ? $from.pos : $from.before(1);
           const to = $to.depth === 0 ? $to.pos : $to.after(1);
           const lines: PMNode[] = [];
+          let stanzaBefore = false;
           state.doc.nodesBetween(from, to, (node) => {
             if (!node.isTextblock) return true;
-            lines.push(...paragraphsOf(node, state.schema));
+            const own = paragraphsOf(node, state.schema);
+            // A paragraph with line breaks is a stanza (as proseOf writes
+            // them): a blank line keeps it apart from the one before or after.
+            const stanza = own.length > 1;
+            const last = lines[lines.length - 1];
+            if (last && last.content.size > 0 && own[0].content.size > 0 && (stanza || stanzaBefore)) {
+              lines.push(state.schema.nodes.paragraph.create());
+            }
+            lines.push(...own);
+            stanzaBefore = stanza;
             return false;
           });
           if (lines.length === 0) return false;

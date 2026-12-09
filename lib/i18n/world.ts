@@ -1,4 +1,5 @@
 import type { Entry } from "@/lib/translate";
+import { count } from "@/lib/i18n/plural";
 
 export const WORLD: Record<string, Entry> = {
   "{name} bağlantısını kaldır": "Remove link to {name}",
@@ -19,8 +20,6 @@ export const WORLD: Record<string, Entry> = {
   "Ölüm tarihi": "Date of death",
   "Ay Takvimi 372": "Moon Calendar 372",
   "Büyüt": "Enlarge",
-  "Kaldır": "Remove",
-  "Değiştir": "Change",
   "Sürükle bırak ya da tıkla · en fazla 10 MB": "Drag and drop or click · up to 10 MB",
   "Görsel ekle": "Add a picture",
   "AI ile görsel üret": "Generate picture with AI",
@@ -76,10 +75,8 @@ export const WORLD: Record<string, Entry> = {
   "Ne ekliyorsun?": "What are you adding?",
   "Oluştur ve doldur": "Create and fill in",
   "Karakterler, yerler ve fazlası": "Characters, places and more",
-  "Hikâyelerindeki her adın kendi sayfası: kim kimin çocuğu, hangi krallığa bağlı, haritası, silahı. Bir kere oluştur, istediğin yazıda kullan.": "Every name in your stories gets its own page: whose child they are, which kingdom they serve, its map, their weapon. Create it once, use it in any writing.",
   "+ Yeni ekle": "+ Add new",
   "Türler": "Kinds",
-  "Tümü": "All",
   "Ada göre ara": "Search by name",
   "Cinsiyete göre": "By gender",
   "Her cinsiyet": "Any gender",
@@ -153,7 +150,7 @@ export const WORLD: Record<string, Entry> = {
   "+ Dünya oluştur": "+ Create world",
   "Oluştur": "Create",
   "Henüz bir dünya oluşturmadın.": "You haven't created a world yet.",
-  "{books} kitap · {entities} kayıt": "{books} books · {entities} entries",
+  "{books} kitap · {entities} kayıt": (v) => `${count(v.books, "book")} · ${count(v.entities, "entry", "entries")}`,
   "Bağlı dünyalar": "Linked worlds",
   "{title} dünyasından çıkar": "Remove from {title}",
   "Dünyaya bağla": "Link to a world",

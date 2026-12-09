@@ -49,3 +49,73 @@ describe("toHits", () => {
     expect(hits[1]).toMatchObject({ snippet: [], adult: true });
   });
 });
+
+describe("pickTop (invariants)", () => {
+  const groups: SearchHit["group"][] = ["user", "book", "text", "world", "entity"];
+  // A deterministic spread of crowds: how many rows each group has.
+  const crowds = [[0, 0, 0, 0, 0], [9, 0, 0, 0, 0], [1, 1, 1, 1, 1], [3, 0, 4, 0, 2], [0, 0, 0, 0, 7], [5, 5, 5, 5, 5]];
+  const build = (sizes: number[]) => sizes.flatMap((n, g) => Array.from({ length: n }, (_, i) => hit(groups[g], `${groups[g]}${i}`)));
+
+  test("never more than asked, never invents or repeats rows, keeps the original order", () => {
+    for (const sizes of crowds) {
+      const hits = build(sizes);
+      for (const count of [0, 1, 2, 5, 100]) {
+        const top = pickTop(hits, count);
+        const total = sizes.reduce((a, b) => a + b, 0);
+        expect(top).toHaveLength(Math.min(count, total));
+        expect(new Set(top).size).toBe(top.length);
+        const positions = top.map((h) => hits.indexOf(h));
+        expect(positions).toEqual([...positions].sort((a, b) => a - b));
+      }
+    }
+  });
+
+  test("a crowd of one kind cannot push another kind out while there is room", () => {
+    const top = pickTop(build([9, 1, 0, 0, 1]), 3);
+    expect(top.map((h) => h.group).sort()).toEqual(["book", "entity", "user"]);
+  });
+
+  test("a count of zero or below picks nothing", () => {
+    expect(pickTop(build([2, 2, 2, 2, 2]), 0)).toEqual([]);
+    expect(pickTop(build([2, 2, 2, 2, 2]), -3)).toEqual([]);
+  });
+});
+
+describe("toHits (rows)", () => {
+  const empty = { users: [], books: [], worlds: [], entities: [] };
+
+  test("rows come in the order people, writings, texts, worlds, entries", () => {
+    const hits = toHits(
+      {
+        users: [{ _id: "u" as never, username: "ada", avatarStorageId: null }],
+        books: [{ _id: "b" as never, title: "K", kind: "book", visibility: "public", mine: false, author: "ada" }],
+        worlds: [{ _id: "w" as never, title: "D" }],
+        entities: [{ _id: "e" as never, name: "Ay", kind: "character" }],
+      },
+      [{ kind: "chapter", chapterId: "c" as never, bookId: "b" as never, bookTitle: "K", chapterTitle: "L", snippet: [], mine: false, adult: false }],
+    );
+    expect(hits.map((h) => h.group)).toEqual(["user", "book", "text", "world", "entity"]);
+  });
+
+  test("another writer's writing names its author; one's own does not; only private is locked", () => {
+    const hits = toHits({
+      ...empty,
+      books: [
+        { _id: "a" as never, title: "A", kind: "book", visibility: "public", mine: false, author: "ada" },
+        { _id: "b" as never, title: "B", kind: "book", visibility: "public", mine: true, author: "ben" },
+        { _id: "c" as never, title: "C", kind: "book", visibility: "private", mine: false, author: "cem" },
+      ],
+    });
+    expect(hits.map((h) => h.note)).toEqual(["ada", null, "cem"]);
+    expect(hits.map((h) => h.locked)).toEqual([false, false, true]);
+  });
+
+  test("nothing in, nothing out; the texts default to none", () => {
+    expect(toHits(empty)).toEqual([]);
+  });
+
+  test("a title with Turkish and markup characters is carried through untouched", () => {
+    const [hit] = toHits({ ...empty, worlds: [{ _id: "w" as never, title: "İğdır <b>&ı" }] });
+    expect(hit.title).toBe("İğdır <b>&ı");
+  });
+});

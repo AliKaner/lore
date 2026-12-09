@@ -100,6 +100,7 @@ const briefValidator = v.object({
   summary: v.union(v.string(), v.null()),
   coverUrl: v.union(v.string(), v.null()),
   updatedAt: v.number(),
+  fields: v.record(v.string(), v.string()),
 });
 
 // What a list or a chip needs.

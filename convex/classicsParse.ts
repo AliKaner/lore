@@ -26,10 +26,15 @@ const ENTITIES: Record<string, string> = {
   rdquo: "”",
 };
 
+// A numeric reference beyond Unicode is left as it is (fromCodePoint would throw).
+function codePoint(n: number, whole: string) {
+  return Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : whole;
+}
+
 export function decode(text: string) {
   return text
-    .replace(/&#x([0-9a-f]+);/giu, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/gu, (_, dec: string) => String.fromCodePoint(Number(dec)))
+    .replace(/&#x([0-9a-f]+);/giu, (whole, hex: string) => codePoint(parseInt(hex, 16), whole))
+    .replace(/&#(\d+);/gu, (whole, dec: string) => codePoint(Number(dec), whole))
     .replace(/&([a-z]+);/giu, (whole, name: string) => ENTITIES[name.toLowerCase()] ?? whole);
 }
 
@@ -41,7 +46,7 @@ export function inlineRuns(html: string): TextNode[] {
     if (!part) continue;
     if (part.startsWith("<")) {
       const tag = /^<\/?\s*([a-z0-9]+)/iu.exec(part)?.[1]?.toLowerCase();
-      if (tag === "i" || tag === "em") italic += part.startsWith("</") ? -1 : 1;
+      if (tag === "i" || tag === "em") italic = Math.max(0, italic + (part.startsWith("</") ? -1 : 1));
       continue;
     }
     const text = decode(part).replace(/[\s ]+/gu, " ");

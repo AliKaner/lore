@@ -32,11 +32,16 @@ const KEY = "booktion:editoryal";
 const listeners = new Set<() => void>();
 let cached: { raw: string | null; value: EditorialSettings } | null = null;
 
-function read(): EditorialSettings {
-  let raw: string | null = null;
+function stored(): string | null {
   try {
-    raw = window.localStorage.getItem(KEY);
-  } catch {}
+    return window.localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+function read(): EditorialSettings {
+  const raw = stored();
   if (cached?.raw === raw) return cached.value;
   let value = EDITORIAL_DEFAULTS;
   try {
@@ -69,7 +74,9 @@ export function useEditorialSettings() {
     try {
       window.localStorage.setItem(KEY, JSON.stringify(next));
     } catch {}
-    cached = { raw: JSON.stringify(next), value: next };
+    // Cached against what storage really holds now: when saving failed (blocked
+    // or full) the choice still stands until the storage changes.
+    cached = { raw: stored(), value: next };
     for (const listener of listeners) listener();
   }
   return [settings, change] as const;

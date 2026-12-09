@@ -8,10 +8,13 @@ export type TextInsights = {
 function plainText(content: string) {
   try {
     const doc = JSON.parse(content) as { content?: unknown[] };
+    // Plain text that happens to be valid JSON ("1984", "null") is still plain text.
+    if (!doc || typeof doc !== "object") return content;
     const visit = (node: unknown): string => {
       if (!node || typeof node !== "object") return "";
       const value = node as { text?: unknown; content?: unknown[]; type?: unknown };
       if (typeof value.text === "string") return value.text;
+      if (value.type === "hardBreak") return "\n";
       const body = value.content?.map(visit).join("") ?? "";
       return value.type === "paragraph" || value.type === "heading" ? `${body}\n` : body;
     };

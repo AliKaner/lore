@@ -1,6 +1,8 @@
 import type { FunctionReturnType } from "convex/server";
 import type { api } from "@/convex/_generated/api";
 import { KINDS } from "@/lib/writingKinds";
+import type { Locale } from "@/lib/locale";
+import { translate } from "@/lib/translate";
 
 // Turning a writing into files the writer owns: Markdown (also the backup
 // format) and Word. PDF goes through the print page instead.
@@ -14,13 +16,22 @@ export type Node = { type?: string; text?: string; marks?: Mark[]; attrs?: Recor
 
 export function parse(content: string): Node {
   try {
-    return JSON.parse(content) as Node;
+    const parsed: unknown = JSON.parse(content);
+    // "null", "42" or a bare string is valid JSON but no document: treat it as old text.
+    if (parsed === null || typeof parsed !== "object") throw new Error("not a document");
+    return parsed as Node;
   } catch {
     // Old chapters stored as HTML: keep the words, one paragraph per block.
     const paragraphs = content
       .replace(/<\/(p|h\d|li|blockquote)>/gi, "\n")
       .replace(/<br\s*\/?>/gi, "\n")
       .replace(/<[^<>]+>/g, "")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;|&apos;/gi, "'")
+      .replace(/&amp;/gi, "&")
       .split("\n")
       .map((line) => line.trim())
       .filter(Boolean);
@@ -73,13 +84,21 @@ export function slugify(text: string) {
     .replace(/[^\w\s-]/g, "")
     .trim()
     .replace(/[\s_-]+/g, "-")
-    .slice(0, 60);
+    .replace(/^-+/, "")
+    .slice(0, 60)
+    .replace(/-+$/, "");
   return slug || "yazi";
 }
 
-export function chapterHeading(chapter: ExportChapter) {
-  const branch = chapter.onMainLine ? "" : "Dal · ";
-  const draft = chapter.status === "draft" ? " (taslak)" : "";
+// The language an export is written in: the book's own (older writings that
+// never set one are Turkish, as the interface was).
+export function exportLocale(data: ExportData): Locale {
+  return data.book.language === "en" ? "en" : "tr";
+}
+
+export function chapterHeading(chapter: ExportChapter, locale: Locale = "tr") {
+  const branch = chapter.onMainLine ? "" : `${translate(locale, "Dal")} · `;
+  const draft = chapter.status === "draft" ? ` (${translate(locale, "taslak")})` : "";
   return `${branch}${chapter.title}${draft}`;
 }
 
@@ -159,16 +178,17 @@ export function toMarkdown(
   data: ExportData,
   { scope, includeNotes }: { scope: Scope; includeNotes: boolean },
 ) {
+  const locale = exportLocale(data);
   const out: string[] = [`# ${mdTitle(data.book.title)}`, ""];
-  const kind = KINDS[data.book.kind]?.label;
-  if (kind) out.push(`_${kind}_`, "");
+  const kindLabel = KINDS[data.book.kind]?.label;
+  if (kindLabel) out.push(`_${translate(locale, kindLabel)}_`, "");
   if (data.book.description) out.push(data.book.description, "");
   for (const chapter of chaptersIn(data, scope)) {
     const notes: string[] | null = includeNotes ? [] : null;
-    out.push(`## ${mdTitle(chapterHeading(chapter))}`, "");
+    out.push(`## ${mdTitle(chapterHeading(chapter, locale))}`, "");
     out.push(...mdBlocks(parse(chapter.content).content, notes));
     if (notes && notes.length > 0) {
-      notes.forEach((note, i) => out.push(`[^${i + 1}]: Not: ${note}`));
+      notes.forEach((note, i) => out.push(`[^${i + 1}]: ${translate(locale, "Not: {note}", { note })}`));
       out.push("");
     }
   }
@@ -248,7 +268,9 @@ export async function toDocx(data: ExportData, scope: Scope): Promise<Blob> {
     return out;
   };
 
-  const kind = KINDS[data.book.kind]?.label;
+  const locale = exportLocale(data);
+  const kindLabel = KINDS[data.book.kind]?.label;
+  const kind = kindLabel ? translate(locale, kindLabel) : undefined;
   const titlePage = [
     new Paragraph({ text: "", spacing: { before: 2400 } }),
     new Paragraph({ heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER, children: [new TextRun(data.book.title)] }),
@@ -265,7 +287,7 @@ export async function toDocx(data: ExportData, scope: Scope): Promise<Blob> {
       heading: HeadingLevel.HEADING_1,
       pageBreakBefore: true,
       spacing: { after: 360 },
-      children: [new TextRun(chapterHeading(chapter))],
+      children: [new TextRun(chapterHeading(chapter, locale))],
     }),
     ...blocks(parse(chapter.content).content),
   ]);

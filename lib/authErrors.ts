@@ -25,5 +25,5 @@ type AuthError = { error: string; minimumLength?: number; maximumLength?: number
 // The message and the values to fill in; pass both to `t()`.
 export function authErrorMessage(error: AuthError | undefined | null): [string, { n: number }] {
   if (!error) return [AUTH_FALLBACK, { n: 0 }];
-  return [AUTH_MESSAGES[error.error] ?? AUTH_FALLBACK, { n: error.minimumLength ?? error.maximumLength ?? 0 }];
+  return [Object.hasOwn(AUTH_MESSAGES, error.error) ? AUTH_MESSAGES[error.error] : AUTH_FALLBACK, { n: error.minimumLength ?? error.maximumLength ?? 0 }];
 }

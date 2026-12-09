@@ -364,7 +364,7 @@ export default function ChapterPage({
       {chapter.status === "published" && <Proposals bookId={bookId} chapterId={chapterId} />}
 
       {/* Turning the page */}
-      <nav aria-label="Bölümler arasında" className="mt-12 grid gap-3 sm:mt-16 sm:grid-cols-2">
+      <nav aria-label={t("Bölümler arasında")} className="mt-12 grid gap-3 sm:mt-16 sm:grid-cols-2">
         {prevHref && parent ? (
           <Link
             href={prevHref}

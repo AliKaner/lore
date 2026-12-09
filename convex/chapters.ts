@@ -83,8 +83,8 @@ async function assertCanBranch(
   parent: Doc<"chapters"> | null,
 ) {
   if (book.ownerId === userId) return;
-  // Co-authors write in it as its owner does.
-  if (await isMember(ctx, book._id, userId)) return;
+  // Co-authors write in it as its owner does, but not while it is in the trash.
+  if (book.trashedAt === undefined && (await isMember(ctx, book._id, userId))) return;
   if (!isOpenToBranches(book)) {
     throw new Error("Bu yazıya yalnızca yazarı ekleme yapabilir.");
   }
@@ -471,7 +471,8 @@ export const splitAt = mutation({
     }
     const chapter = await ctx.db.get(args.chapterId);
     if (!chapter || chapter.authorId !== userId) throw new Error("Bu bölümü yalnızca yazarı bölebilir.");
-    assertChapterSize(args.tailTitle, undefined);
+    assertChapterSize(args.tailTitle, args.tail);
+    assertChapterSize(undefined, args.head);
     const headWords = wordsIn(args.head);
     const tailWords = wordsIn(args.tail);
     if (headWords === 0 || tailWords === 0) throw new Error("Bölünecek bir yer seç: imleç metnin başında ya da sonunda.");

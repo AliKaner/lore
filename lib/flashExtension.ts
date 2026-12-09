@@ -17,13 +17,17 @@ const FLASH_MS = 4500;
 export const FlashChanges = Extension.create({
   name: "flashChanges",
   addCommands() {
+    // One fade per editor: a newer flash restarts it, so it isn't cut short
+    // by the timer of an earlier one.
+    let fade = 0;
     return {
       flashRanges:
         (ranges) =>
         ({ tr, dispatch, editor }) => {
           if (dispatch) {
             tr.setMeta(flashKey, ranges);
-            window.setTimeout(() => {
+            window.clearTimeout(fade);
+            fade = window.setTimeout(() => {
               if (!editor.isDestroyed) editor.view.dispatch(editor.state.tr.setMeta(flashKey, []));
             }, FLASH_MS);
           }

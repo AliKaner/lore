@@ -18,12 +18,12 @@ export function rhymesFor(lang: Lang, word: string, words: Iterable<string>, lim
   const tail = sounding.slice(-2);
   const found: string[] = [];
   for (const candidate of words) {
+    if (found.length >= limit) break;
     if (candidate === base || candidate.length < 3 || !heard(lang, candidate).endsWith(tail)) continue;
     // A suggestion has to rhyme, not just share a suffix or the whole word.
     const rhyme = rhymeOf(lang, base, candidate);
     if (!rhyme || !strong(rhyme) || rhyme.kind === "redif") continue;
     found.push(candidate);
-    if (found.length >= limit) break;
   }
   return found;
 }

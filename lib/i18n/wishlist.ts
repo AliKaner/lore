@@ -59,7 +59,6 @@ export const WISHLIST: Record<string, Entry> = {
   "Bugün çok fazla istek paylaştın, yarın tekrar dene.": "You've posted a lot of requests today, try again tomorrow.",
   "İstek bulunamadı.": "Request not found.",
   "Tamamlanan ya da reddedilen isteklere oy verilemez.": "Completed or declined requests can't be voted on.",
-  "Yorum en fazla 2000 karakter olabilir.": "A comment can be at most 2000 characters.",
   "Çok hızlı yorum yazıyorsun, birazdan tekrar dene.": "You're commenting too fast, try again in a moment.",
   "Bu yorumu yalnızca yazarı ya da bir yönetici silebilir.": "Only its author or an admin can delete this comment.",
   "Bu isteği yalnızca yazarı ya da bir yönetici silebilir.": "Only its author or an admin can delete this request.",

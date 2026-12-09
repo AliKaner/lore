@@ -9,15 +9,17 @@ import { dropRecordItems, retitleRecordItems } from "./projectRecords";
 
 const LIMITS = { title: 160, description: 4000, dateLabel: 80, entities: 30, events: 1000 };
 
-function clean(text: string | undefined, max: number, what: string) {
+const TOO_LONG = { title: "Başlık çok uzun.", description: "Açıklama çok uzun.", dateLabel: "Tarih çok uzun." } as const;
+
+function clean(text: string | undefined, field: keyof typeof TOO_LONG) {
   if (text === undefined) return undefined;
   const trimmed = text.trim();
-  if (trimmed.length > max) throw new Error(`${what} çok uzun.`);
+  if (trimmed.length > LIMITS[field]) throw new Error(TOO_LONG[field]);
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
 export function cleanEventTitle(title: string) {
-  const value = clean(title, LIMITS.title, "Başlık");
+  const value = clean(title, "title");
   if (!value) throw new Error("Olaya bir ad ver.");
   return value;
 }
@@ -193,9 +195,9 @@ export async function createEvent(ctx: MutationCtx, userId: Id<"users">, args: N
   const eventId = await ctx.db.insert("events", {
     creatorId: userId,
     title,
-    description: clean(args.description, LIMITS.description, "Açıklama"),
+    description: clean(args.description, "description"),
     year: cleanYear(args.year) ?? undefined,
-    dateLabel: clean(args.dateLabel, LIMITS.dateLabel, "Tarih"),
+    dateLabel: clean(args.dateLabel, "dateLabel"),
     worldId: args.worldId,
     bookId: args.bookId,
     chapterId: args.chapterId,
@@ -236,8 +238,8 @@ export const update = mutation({
     const { userId, event } = await ownEvent(ctx, args.eventId);
     const patch: Partial<Doc<"events">> = {};
     if (args.title !== undefined) patch.title = cleanEventTitle(args.title);
-    if (args.description !== undefined) patch.description = clean(args.description, LIMITS.description, "Açıklama");
-    if (args.dateLabel !== undefined) patch.dateLabel = clean(args.dateLabel, LIMITS.dateLabel, "Tarih");
+    if (args.description !== undefined) patch.description = clean(args.description, "description");
+    if (args.dateLabel !== undefined) patch.dateLabel = clean(args.dateLabel, "dateLabel");
     const year = cleanYear(args.year);
     if (year !== undefined) patch.year = year ?? undefined;
     const worldId = args.worldId === undefined ? event.worldId : (args.worldId ?? undefined);
@@ -270,10 +272,16 @@ export const move = mutation({
     const i = ordered.findIndex((e) => e._id === event._id);
     const j = args.direction === "up" ? i - 1 : i + 1;
     if (i < 0 || j < 0 || j >= ordered.length) return null;
-    const other = ordered[j];
-    const a = event.order === other.order ? other.order + (args.direction === "up" ? -1 : 1) : other.order;
-    await ctx.db.patch(other._id, { order: event.order });
-    await ctx.db.patch(event._id, { order: a });
+    // Swap the two places in the sequence, then hand the same order values
+    // back out. Events made in the same millisecond share a value, so push
+    // any that would tie one step past the one before.
+    const slots = ordered.map((e) => e.order);
+    [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
+    let previous = Number.NEGATIVE_INFINITY;
+    for (const [k, e] of ordered.entries()) {
+      previous = Math.max(slots[k], previous + 1);
+      if (e.order !== previous) await ctx.db.patch(e._id, { order: previous });
+    }
     return null;
   },
 });

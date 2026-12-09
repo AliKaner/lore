@@ -80,7 +80,8 @@ export function toStored(text: string, entities: Mentionable[]): string {
 export function activeMention(text: string, caret: number): { at: number; query: string } | null {
   const from = Math.max(0, caret - 60);
   const at = text.lastIndexOf("@", caret - 1);
-  if (at < from) return null;
+  // A negative fromIndex searches from 0, so the caret before an "@" must be ruled out here.
+  if (at < from || at >= caret) return null;
   const before = at > 0 ? text[at - 1] : "";
   if (before && WORD.test(before)) return null;
   const query = text.slice(at + 1, caret);

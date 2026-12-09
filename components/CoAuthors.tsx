@@ -73,7 +73,7 @@ export default function CoAuthors({ bookId }: { bookId: Id<"books"> }) {
               await add({ bookId, username: name });
               setName("");
             } catch (err) {
-              setError(t(errorText(err)));
+              setError(errorText(err));
             } finally {
               setBusy(false);
             }
@@ -94,7 +94,7 @@ export default function CoAuthors({ bookId }: { bookId: Id<"books"> }) {
           </button>
         </form>
       )}
-      {error && <p className="mt-2 text-sm text-red-700 dark:text-red-300">{error}</p>}
+      {error && <p className="mt-2 text-sm text-red-700 dark:text-red-300">{t(error)}</p>}
     </section>
   );
 }

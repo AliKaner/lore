@@ -20,14 +20,18 @@ export type Parsed = { title: string | null; blocks: Block[] };
 
 // ---------- small helpers ----------
 
+// A numeric reference outside Unicode (or a surrogate) is kept as written rather than throwing.
+const fromRef = (whole: string, code: number) =>
+  Number.isInteger(code) && code >= 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : whole;
+
 const decode = (s: string) =>
   s
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (whole, n) => fromRef(whole, Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (whole, n) => fromRef(whole, parseInt(n, 16)))
     .replace(/&amp;/g, "&");
 
 export function textOf(block: Block): string {
@@ -121,10 +125,11 @@ export function parseDocx(data: ArrayBuffer | Uint8Array): Parsed {
       if (on(rPr, "u")) marks.push({ type: "underline" });
       if (on(rPr, "strike")) marks.push({ type: "strike" });
       for (const piece of run.matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:tab\/>|<w:br(?:\s[^>]*)?\/>|<w:noBreakHyphen\/>/g)) {
-        if (piece[0].startsWith("<w:t")) inlines.push({ type: "text", text: decode(piece[1]), ...(marks.length ? { marks: [...marks] } : {}) });
-        else if (piece[0].startsWith("<w:tab")) inlines.push({ type: "text", text: " " });
+        if (piece[0].startsWith("<w:tab")) inlines.push({ type: "text", text: " " });
         else if (piece[0].startsWith("<w:noBreak")) inlines.push({ type: "text", text: "-" });
-        else if (!piece[0].includes('w:type="page"')) inlines.push({ type: "hardBreak" });
+        else if (piece[0].startsWith("<w:br")) {
+          if (!piece[0].includes('w:type="page"')) inlines.push({ type: "hardBreak" });
+        } else inlines.push({ type: "text", text: decode(piece[1]), ...(marks.length ? { marks: [...marks] } : {}) });
       }
     }
     const text = inlines.map((i) => (i.type === "text" ? i.text : "")).join("").trim();
@@ -159,14 +164,15 @@ export function parseDocx(data: ArrayBuffer | Uint8Array): Parsed {
 
 function inlineMarkdown(text: string): Inline[] {
   const out: Inline[] = [];
-  // **bold**, __bold__, *italic*, _italic_, ~~strike~~ — one level of nesting.
-  const re = /(\*\*|__)(.+?)\1|(\*|_)(?!\s)(.+?)(?<!\s)\3|~~(.+?)~~/gu;
+  // ***both***, **bold**, __bold__, *italic*, _italic_, ~~strike~~ — one level of nesting.
+  const re = /(\*\*\*|___)(.+?)\1|(\*\*|__)(.+?)\3|(\*|_)(?!\s)(.+?)(?<!\s)\5|~~(.+?)~~/gu;
   let at = 0;
   for (const m of text.matchAll(re)) {
     if (m.index! > at) out.push({ type: "text", text: text.slice(at, m.index) });
-    if (m[2] !== undefined) out.push(...inlineMarkdown(m[2]).map((n) => addMark(n, "bold")));
-    else if (m[4] !== undefined) out.push(...inlineMarkdown(m[4]).map((n) => addMark(n, "italic")));
-    else if (m[5] !== undefined) out.push(...inlineMarkdown(m[5]).map((n) => addMark(n, "strike")));
+    if (m[2] !== undefined) out.push(...inlineMarkdown(m[2]).map((n) => addMark(addMark(n, "italic"), "bold")));
+    else if (m[4] !== undefined) out.push(...inlineMarkdown(m[4]).map((n) => addMark(n, "bold")));
+    else if (m[6] !== undefined) out.push(...inlineMarkdown(m[6]).map((n) => addMark(n, "italic")));
+    else if (m[7] !== undefined) out.push(...inlineMarkdown(m[7]).map((n) => addMark(n, "strike")));
     at = m.index! + m[0].length;
   }
   if (at < text.length) out.push({ type: "text", text: text.slice(at) });
@@ -233,7 +239,8 @@ export function parseMarkdown(source: string): Parsed {
       blocks.push({ type: "bulletList", content: items });
       continue;
     }
-    const chunk: string[] = [];
+    // The first row is always taken: a "# " row with no heading text is no heading and no stop.
+    const chunk: string[] = [rows[i++]];
     while (i < rows.length && rows[i].trim() && !/^(#{1,6})\s/.test(rows[i]) && !/^\s*>/.test(rows[i])) chunk.push(rows[i++]);
     blocks.push(para(lines(chunk)));
   }

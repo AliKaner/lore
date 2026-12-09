@@ -5,22 +5,15 @@ import type { Entry } from "@/lib/translate";
 // through useHelpGuide's localizeHelp, a dynamic call), so lib/i18n.test.ts
 // checks this content the same way it checks KINDS and ENTITY_KINDS.
 export const HELP_EN: Record<string, Entry> = {
-  // ---------- Categories ----------
-  "Yazma": "Writing",
   "Birlikte yazma": "Writing together",
   "Dünya kurgusu": "Worldbuilding",
-  "Okuma": "Reading",
   "Keşif ve sosyal": "Discover & social",
   "Hesap ve yönetim": "Account & management",
-
-  // ---------- Writing ----------
-  "Yeni bir yazı başlat": "Start a new writing",
   "Üst menüden “Yeni yazı”ya tıkla; kitap, öykü, şiir, şarkı sözü, deneme, köşe yazısı, röportaj, jurnal veya günlük türlerinden birini ve dilini seç.":
     "Click “New writing” in the top menu; pick a kind — book, story, poetry, lyrics, essay, column, interview, journal or diary — and its language.",
   "Bölüm yaz, otomatik kaydet": "Write a chapter, saved automatically",
   "Yazı ekranında yazdıkça bölüm kendiliğinden kaydedilir; başlıktaki nokta anlık durumu gösterir (düzenleniyor, kaydedildi).":
     "A chapter saves itself as you type on the writing screen; the dot in the header shows its live status (editing, saved).",
-  "Yazma modları": "Writing modes",
   "Araç çubuğundaki modlar menüsünden Zen (sade), Arcade (puanlı, oyunlaştırılmış) ya da Editoryal (dergi tipografisi, özelleştirilebilir font) moduna geç.":
     "Switch to Zen (plain), Arcade (scored, gamified) or Editorial (magazine typography, customizable font) from the modes menu in the toolbar.",
   "Düzyazının içine şiir yaz": "Write a poem inside prose",
@@ -46,10 +39,8 @@ export const HELP_EN: Record<string, Entry> = {
   "Yazma odası aç ya da katıl": "Open or join a writing room",
   "Üst menüdeki “Oda” ikonuna tıkla; yeni bir oda kur, ya da bir kodla katıl. Bir odada en fazla 5 kişi aynı anda, sessizce birlikte yazar.":
     "Click the “Room” icon in the top menu; start a new room, or join one with a code. Up to 5 people write together, silently, in one room at a time.",
-  "Rastgele bir masaya otur": "Sit at a random table",
   "/rooms sayfasındaki “Rastgele bir masaya otur” butonu seni şifresiz ve dolu olmayan ilk odaya direkt oturtur.":
     "The “Sit at a random table” button on /rooms seats you straight in the first passwordless, not-yet-full room.",
-  "Ortak yazar ekle": "Add a co-author",
   "Kitabın ayarlarından (dişli ikonu) bir ortak yazar davet et; ikiniz de aynı kitabı birlikte yazabilirsiniz.":
     "Invite a co-author from the book's settings (the gear icon); the two of you can then write the same book together.",
   "Okur dalı öner": "Propose a reader branch",

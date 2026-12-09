@@ -17,8 +17,6 @@ export const CHAPTERS: Record<string, Entry> = {
   "Gizlediğin dallar": "Branches you hid",
   "Yazarları bunları yeniden yayımlayamaz; yeniden açarsan taslak olarak geri döner.": "Their authors can't publish these again; if you reopen one, it goes back to being a draft.",
   "Başlıksız": "Untitled",
-  "Bilinmeyen yazar": "Unknown writer",
-  "Yeniden aç": "Reopen",
   "Dal yeniden açıldı.": "Branch reopened.",
   "Bu dosya tek seferde alınamayacak kadar büyük: en fazla 200 bölüm ve 5 milyon karakter. Daha az bölüme ayır ya da dosyayı böl.": "This file is too big to bring in at once: at most 200 chapters and 5 million characters. Split it into fewer chapters or cut the file.",
   "Metnin bu cihazda saklanıyor.": "Your text is kept on this device.",

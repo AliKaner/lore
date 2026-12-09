@@ -1,4 +1,5 @@
 import type { Entry } from "@/lib/translate";
+import { count } from "@/lib/i18n/plural";
 
 // Colours, icons and kinds of project folders (lib/projectStyle.ts).
 export const PROJECT_STYLE_EN: Record<string, Entry> = {
@@ -37,10 +38,8 @@ export const PROJECT_STYLE_EN: Record<string, Entry> = {
   "Tıkla: aç": "Click to open",
   "Bu kayıt burada açılamıyor.": "This entry can't be opened here.",
   "Geri: {title}": "Back to {title}",
-  // Map and folders column
-  "Harita": "Map",
   "Bağlantı haritası": "Link map",
-  "{n} bağlantı": "{n} links",
+  "{n} bağlantı": (v) => `${count(v.n, "link")}`,
   "Sadece bağlı olanlar": "Linked ones only",
   "Henüz belge yok.": "No documents yet.",
   "Henüz bağlantı yok. Bir belgede [[ yaz ya da bağlantı düğmesini kullan; bağlananlar burada çizilir.":

@@ -15,7 +15,7 @@ import EmptyState from "@/components/EmptyState";
 import { buttonPrimary, buttonSecondary, buttonSmall, groupGap, inputBase, pageWide, pageY, sectionGap } from "@/lib/ui";
 import { useWritingKinds } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
-import type { KindConfig } from "@/lib/writingKinds";
+import { KINDS, type KindConfig } from "@/lib/writingKinds";
 import { GoalsCard } from "@/components/Goals";
 import Drafts from "@/components/Drafts";
 import { NewBadgeToaster } from "@/components/Badges";
@@ -92,14 +92,23 @@ function readHref(book: DeskBook) {
   return book.rootChapterId ? `/book/${book._id}/chapter/${book.rootChapterId}` : null;
 }
 
-function stats(book: DeskBook, cfg: KindConfig, { t, num, lower, locale }: I18n) {
+// "3 bölüm" / "3 chapters": the count with its kind's own unit, spelled out
+// per unit so English gets each plural right (not just "+s").
+const UNIT_COUNT: Record<string, string> = {
+  Bölüm: "{n} bölüm",
+  Şiir: "{n} şiir",
+  Şarkı: "{n} şarkı",
+  Yazı: "{n} yazı",
+  Röportaj: "{n} röportaj",
+  Sayfa: "{n} sayfa",
+  Belge: "{n} belge",
+};
+
+function stats(book: DeskBook, { t, num }: I18n) {
   const parts: string[] = [];
   const chapters = book.chapterCount ?? 0;
-  if (chapters > 0) {
-    // "3 bölüm" / "3 chapters".
-    const unit = lower(cfg.unit);
-    parts.push(`${chapters} ${locale === "en" && chapters !== 1 ? `${unit}s` : unit}`);
-  }
+  const count = UNIT_COUNT[KINDS[book.kind ?? "book"].unit];
+  if (chapters > 0 && count) parts.push(t(count, { n: num(chapters) }));
   parts.push(t("{n} kelime", { n: num(book.wordCount ?? 0) }));
   return parts.join(" · ");
 }
@@ -172,7 +181,7 @@ function ContinueCard({ book, now }: { book: DeskBook; now: number }) {
           <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
             <span>{cfg.label}</span>
             <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{stats(book, cfg, i18n)}</span>
+            <span className="tabular-nums">{stats(book, i18n)}</span>
             {book.lastEditedAt && now > 0 && (
               <>
                 <span aria-hidden="true">·</span>
@@ -244,7 +253,7 @@ function DeskRow({ book, now }: { book: DeskBook; now: number }) {
       <Link href={`/book/${book._id}`} className="mt-0.5 line-clamp-2 block font-display text-lg leading-snug hover:text-accent">
         {book.title}
       </Link>
-      <p className="mt-1 text-xs tabular-nums text-muted">{stats(book, cfg, i18n)}</p>
+      <p className="mt-1 text-xs tabular-nums text-muted">{stats(book, i18n)}</p>
       <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
         {book.lastEditedAt && now > 0 && <span>{timeAgo(book.lastEditedAt, now, locale)}</span>}
         <Visibility book={book} />

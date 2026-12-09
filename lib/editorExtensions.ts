@@ -324,6 +324,8 @@ export function sentenceRangeAt(
   let start = from - base;
   let end = to - base;
   while (start > 0 && !/[.!?…\n]/u.test(text[start - 1])) start--;
+  // A closing quote or bracket straight after the mark belongs to the previous sentence.
+  if (start > 0) while (start < from - base && /["'»”’)]/u.test(text[start])) start++;
   while (start < text.length && /\s/u.test(text[start])) start++;
   while (end < text.length && !/[.!?…\n]/u.test(text[end])) end++;
   while (end < text.length && /[.!?…"'»”’)]/u.test(text[end])) end++;

@@ -14,7 +14,7 @@ import { AdultBlur, ContentBadges } from "@/components/AdultGate";
 import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, cardHover, cardList, pageStandard, pageY, pillActive, pillInactive, rowScroll, rowWrap } from "@/lib/ui";
 import { KIND_ORDER } from "@/lib/writingKinds";
 import { useKindConfig, useWritingKinds } from "@/lib/localized";
-import { useT } from "@/lib/i18n";
+import { useI18n, useT } from "@/lib/i18n";
 
 function TagSearch({ value, onChange }: { value: string; onChange: (next: string) => void }) {
   const t = useT();
@@ -112,7 +112,7 @@ function KindFilter({
 }
 
 function BookCard({ book }: { book: Doc<"books"> }) {
-  const t = useT();
+  const { t, num } = useI18n();
   const cfg = useKindConfig(book);
   return (
     <li className={cardHover}>
@@ -141,7 +141,7 @@ function BookCard({ book }: { book: Doc<"books"> }) {
             </AdultBlur>
           )}
           <p className="text-muted text-xs mt-2">
-            {book.likeCount} beğeni · {book.shareCount} paylaşım
+            {t("{n} beğeni", { n: num(book.likeCount) })} · {t("{n} paylaşım", { n: num(book.shareCount) })}
           </p>
         </div>
       </Link>

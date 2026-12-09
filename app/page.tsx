@@ -657,7 +657,7 @@ const faqs: { q: string; a: string; only?: "open" | "closed" }[] = [
   },
   {
     q: "Başka yazarların yazılarını nerede bulurum?",
-    a: "Şimdilik bir yazıyı yalnızca yazarının paylaştığı bağlantıyla okuyabilirsin. Keşfet, beğeniler, yorumlar ve okur dalları Booktions'ta 100 yazı olduğunda açılacak.",
+    a: "Şimdilik bir yazıyı yalnızca yazarının paylaştığı bağlantıyla okuyabilirsin. Keşfet, beğeniler, yorumlar ve okur dalları Booktions'ta {n} yazı olduğunda açılacak.",
     only: "closed",
   },
   {
@@ -1100,7 +1100,7 @@ export default async function Landing() {
                       +
                     </span>
                   </summary>
-                  <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-muted">{t(faq.a)}</p>
+                  <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-muted">{t(faq.a, { n: community.threshold })}</p>
                 </details>
               ))}
             </div>

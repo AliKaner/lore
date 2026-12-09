@@ -45,6 +45,7 @@ type Sweepable = {
     | "bookmarks"
     | "worldEntities"
     | "roomMessages"
+    | "userTitles"
   >;
 };
 
@@ -395,6 +396,7 @@ export const purgeUserExtras = internalMutation({
     more = (await sweep(ctx, await ctx.db.query("reports").withIndex("by_reporter", (q) => q.eq("reporterId", userId)).take(BATCH))) || more;
     // What they did to other people's notifications.
     more = (await sweep(ctx, await ctx.db.query("notifications").withIndex("by_actor", (q) => q.eq("actorId", userId)).take(BATCH))) || more;
+    more = (await sweep(ctx, await ctx.db.query("userTitles").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
 
     // Their seat in a writing room; an empty room goes too.
     const seats = await ctx.db.query("roomMembers").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH);

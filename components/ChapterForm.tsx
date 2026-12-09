@@ -872,7 +872,7 @@ export default function ChapterForm({
                   }
                 }}
                 placeholder={cfg.unitTitlePlaceholder}
-                aria-label="Başlık"
+                aria-label={t("Başlık")}
                 className={`chapter-title block w-full resize-none overflow-hidden border-none bg-transparent p-0 font-display font-medium leading-[1.12] text-foreground outline-none [field-sizing:content] placeholder:text-muted/45 ${
                   paper ? "text-[2.1em]" : "mt-3 text-[2.4rem] sm:text-[3.1rem]"
                 }`}

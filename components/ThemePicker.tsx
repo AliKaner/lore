@@ -237,7 +237,7 @@ export function ThemeGrid() {
     return () => window.clearTimeout(id);
   }, [cheering]);
   return (
-    <div role="radiogroup" aria-label="Renk teması" data-stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <div role="radiogroup" aria-label={t("Renk teması")} data-stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {THEMES.map((option) => (
         <button
           key={option.id}

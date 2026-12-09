@@ -33,7 +33,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { PROJECT_COLORS, PROJECT_ICONS, PROJECT_PRESETS, recordOfPreset, type ProjectColor, type ProjectIcon, type ProjectPreset } from "@/convex/projectStyle";
+import { PROJECT_COLORS, PROJECT_ICONS, PROJECT_PRESETS, isProjectColor, isProjectIcon, recordOfPreset, type ProjectColor, type ProjectIcon, type ProjectPreset } from "@/convex/projectStyle";
 import type { TreeItem } from "@/lib/projectTree";
 
 // The colours folders and documents can wear. `hex` is the icon's colour (it
@@ -89,11 +89,11 @@ export { PROJECT_COLORS, PROJECT_ICONS, PROJECT_PRESETS };
 export const RECORD_KINDS = PROJECT_PRESETS.flatMap((preset) => recordOfPreset(preset) ?? []);
 
 export function colorHex(color: string | null | undefined): string | null {
-  return color && color in COLOR_INFO ? COLOR_INFO[color as ProjectColor].hex : null;
+  return color && isProjectColor(color) ? COLOR_INFO[color].hex : null;
 }
 
 export function iconFor(icon: string | null | undefined): LucideIcon | null {
-  return icon && icon in ICON_COMPONENTS ? ICON_COMPONENTS[icon as ProjectIcon] : null;
+  return icon && isProjectIcon(icon) ? ICON_COMPONENTS[icon] : null;
 }
 
 // What a folder kind is: its name, a line about it and how it starts out. A
@@ -201,7 +201,8 @@ export function templateHtml(preset: ProjectPreset, translate: (key: string) => 
 // nearest one above it that has one.
 export function presetOf(items: TreeItem[], folderId: string | null): ProjectPreset | null {
   const byId = new Map(items.map((item) => [item._id, item]));
-  for (let at = folderId; at; at = byId.get(at)?.parentId ?? null) {
+  let steps = 0;
+  for (let at = folderId; at && steps++ <= items.length; at = byId.get(at)?.parentId ?? null) {
     const preset = byId.get(at)?.preset;
     if (isPreset(preset)) return preset;
   }

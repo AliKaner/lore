@@ -56,11 +56,16 @@ function normalize(value: WritingModes): WritingModes {
   return value;
 }
 
-function read(): WritingModes {
-  let raw: string | null = null;
+function stored(): string | null {
   try {
-    raw = window.localStorage.getItem(KEY);
-  } catch {}
+    return window.localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+function read(): WritingModes {
+  const raw = stored();
   if (cached && cached.raw === raw) return cached.value;
   let value = DEFAULTS;
   try {
@@ -85,7 +90,9 @@ export function useWritingModes() {
     try {
       window.localStorage.setItem(KEY, JSON.stringify(next));
     } catch {}
-    cached = { raw: JSON.stringify(next), value: next };
+    // Cached against what storage really holds now: when saving failed (blocked
+    // or full) the choice still stands until the storage changes.
+    cached = { raw: stored(), value: next };
     for (const listener of listeners) listener();
   }
   return [modes, change] as const;

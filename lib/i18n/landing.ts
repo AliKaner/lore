@@ -14,7 +14,6 @@ export const LANDING: Record<string, Entry> = {
   "Dönüş": "Return",
   "Kayıp Tekne": "The Lost Boat",
   "Fırtına": "Storm",
-  "Mektup": "The Letter",
   "Ada": "Island",
   "Booktions arayüzü: solda bir kitabın dallanan bölüm haritası, sağda bir okurun açtığı 'Kayıp Tekne' dalının okuma ekranı":
     "The Booktions interface: on the left, a book's branching chapter map; on the right, the reading view of 'The Lost Boat', a branch opened by a reader",
@@ -151,7 +150,6 @@ export const LANDING: Record<string, Entry> = {
   // Pricing
   "Okumak ücretsiz.": "Reading is free.",
   "Yazmak da.": "So is writing.",
-  "Daha büyük evrenler kuranlar için Premium yolda.": "Premium is on its way for those building bigger worlds.",
   "Ücretsiz": "Free",
   "Dokuz yazı türünün hepsi": "All nine kinds of writing",
   "Sınırsız okuma, beğeni ve yorum": "Unlimited reading, likes and comments",
@@ -160,13 +158,6 @@ export const LANDING: Record<string, Entry> = {
   "Karakter ve mekân paketleri": "Character and place packages",
   "Bağlantıyla paylaşma": "Sharing by link",
   "Yakında": "Soon",
-  "Yazar evi": "Writer's house",
-  "Sınırsız karakter ve mekân kütüphanesi": "An unlimited library of characters and places",
-  "Kitapların için okur istatistikleri": "Reader statistics for your books",
-  "Özel kapak ve sayfa temaları": "Custom cover and page themes",
-  "Yeni özelliklere erken erişim": "Early access to new features",
-  "Fiyat lansmanda açıklanacak. Bugün açtığın hesap aynen devam eder.":
-    "Pricing will be announced at launch. The account you open today carries on as it is.",
   // FAQ
   "Sık sorulanlar": "Frequently asked",
   "Merak edilenler": "Questions",
@@ -174,8 +165,8 @@ export const LANDING: Record<string, Entry> = {
   "Hayır. Paylaşılan her yazı ücretsiz okunur; okumak için hesap bile gerekmez. Yazmak için giriş yapman yeterli.":
     "No. Every shared writing is free to read; you don't even need an account to read. To write, you just sign in.",
   "Başka yazarların yazılarını nerede bulurum?": "Where do I find other writers' work?",
-  "Şimdilik bir yazıyı yalnızca yazarının paylaştığı bağlantıyla okuyabilirsin. Keşfet, beğeniler, yorumlar ve okur dalları Booktions'ta 100 yazı olduğunda açılacak.":
-    "For now you can read a writing only through the link its author shares. Discover, likes, comments and reader branches open once Booktions has 100 writings.",
+  "Şimdilik bir yazıyı yalnızca yazarının paylaştığı bağlantıyla okuyabilirsin. Keşfet, beğeniler, yorumlar ve okur dalları Booktions'ta {n} yazı olduğunda açılacak.":
+    "For now you can read a writing only through the link its author shares. Discover, likes, comments and reader branches open once Booktions has {n} writings.",
   "Başkası kitabımdan dal açabilir mi?": "Can someone else branch from my book?",
   "Herkese açık kitap, öykü ve şiirlerde, yayınlanmış bir bölümden herkes kendi dalını açabilir — bu Booktions'ın kalbi. Ana hattı yalnızca sen belirlersin; uygunsuz bir dalı gizleyebilir, bildirimleri moderasyon ekranından yönetebilirsin.":
     "In open books, stories and poems, anyone can branch from a published chapter — that's the heart of Booktions. Only you set the main line; you can hide an unsuitable branch and handle reports in moderation.",
@@ -210,7 +201,6 @@ export const LANDING: Record<string, Entry> = {
   "Yazma odası: üç yazarın ilerleme çubuğu ve kelime sayısı; kimse birbirinin metnini görmüyor":
     "A writing room: three writers' progress bars and word counts; nobody sees anyone else's text",
   "Kimse kimsenin yazdığını görmez; yalnızca ilerleme paylaşılır.": "Nobody sees what anyone else writes; only the progress is shared.",
-  "Birlikte yazanlar için": "For writing together",
   "Aynı anda yaz,": "Write at the same time,",
   "kimse metnini görmesin.": "let nobody see your text.",
   "Bir oda aç, kodunu arkadaşlarına gönder; en fazla beş kişi aynı anda yazar. Kimse kimsenin kelimesini okumaz — yalnızca ne kadar yazdığınız, yan yana, canlı olarak görünür.":
@@ -226,7 +216,6 @@ export const LANDING: Record<string, Entry> = {
   "Pano ve harita": "Boards and maps",
   "Not, yapılacaklar, zaman çizelgesi, bölüm haritası ve kaynak bağlantıların bir kenarda dursun.":
     "Keep notes, a to-do list, a timeline, a branch map and research links right beside you.",
-  "Beta okurlar": "Beta readers",
   "Yayınlamadan önce güvendiğin okurlara göster; önerdikleri değişikliği görüp birleştir.":
     "Show it to readers you trust before publishing; review their suggested changes and merge them.",
   "Dışa ve içe aktar": "Export and import",
@@ -239,7 +228,6 @@ export const LANDING: Record<string, Entry> = {
   // World feature row
   "Evren: üç karakter arasındaki ilişkiler ve kitabın zaman çizelgesinden üç olay":
     "World: the relations between three characters and three events from the book's timeline",
-  "Evren": "World",
   "Toplu yazım": "Collective writing",
   "Hiçbir hikâye tek bir sonla bitmek zorunda değil.": "No story has to end with just one ending.",
   "Bir bölümü bitirdiğinde orada durmaz; istersen devamını sen yaz, istersen okurlarına bırak. Aynı bölümden onlarca farklı yön çıkabilir — hepsi yan yana durur.":

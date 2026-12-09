@@ -20,8 +20,11 @@ export const MARK_LOOK: Record<MarkColor, { label: string; color: string; paper:
 const KEY = "booktion:isaret-rengi";
 const DEFAULT_COLOR: MarkColor = "caramel";
 const listeners = new Set<() => void>();
+// The choice when it could not be saved (blocked or full storage).
+let unsaved: MarkColor | null = null;
 
 function read(): MarkColor {
+  if (unsaved) return unsaved;
   try {
     const value = window.localStorage.getItem(KEY);
     return MARK_COLORS.find((color) => color === value) ?? DEFAULT_COLOR;
@@ -44,8 +47,10 @@ export function useMarkColor(): [MarkColor, (color: MarkColor) => void] {
     (next) => {
       try {
         window.localStorage.setItem(KEY, next);
+        unsaved = null;
       } catch {
         // Blocked storage: the choice lasts until the page is closed.
+        unsaved = next;
       }
       listeners.forEach((listener) => listener());
     },

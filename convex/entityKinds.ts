@@ -526,7 +526,7 @@ const LEGACY_SLUGS: Record<string, EntityKind> = {
 
 export function kindFromSlug(slug: string | null | undefined): EntityKind | null {
   if (!slug) return null;
-  return ENTITY_KIND_ORDER.find((kind) => ENTITY_KINDS[kind].slug === slug) ?? LEGACY_SLUGS[slug] ?? null;
+  return ENTITY_KIND_ORDER.find((kind) => ENTITY_KINDS[kind].slug === slug) ?? (Object.hasOwn(LEGACY_SLUGS, slug) ? LEGACY_SLUGS[slug] : null);
 }
 
 export function fieldsOf(kind: EntityKind): EntityField[] {

@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { X } from "lucide-react";
 import { recordIcon } from "@/components/ProjectIcon";
 import { useI18n } from "@/lib/i18n";
 import { colorHex } from "@/lib/projectStyle";
@@ -22,21 +21,19 @@ function tintOf(items: Map<string, TreeItem>, id: string): string {
 
 // How the project's documents link to each other: dots for documents, arrows for
 // links. Click a dot to open that document; the map stays on this page. The compact
-// one fits the folders panel; the large one is drawn beside it, with a close button.
+// one fits the folders panel; the large one is the same panel made wider.
 export default function ProjectMap({
   items,
   edges,
   selected,
   onOpen,
   compact = false,
-  onClose,
 }: {
   items: TreeItem[];
   edges: MapEdge[];
   selected: string | null;
   onOpen: (id: string) => void;
   compact?: boolean;
-  onClose?: () => void;
 }) {
   const { t, num } = useI18n();
   const byId = useMemo(() => new Map(items.map((item) => [item._id, item])), [items]);
@@ -80,17 +77,6 @@ export default function ProjectMap({
               {t("Sadece bağlı olanlar")}
             </label>
           )}
-          {onClose && (
-            <button
-              type="button"
-              onClick={onClose}
-              title={t("Kapat")}
-              aria-label={t("Kapat")}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
-            >
-              <X aria-hidden="true" className="h-4 w-4" />
-            </button>
-          )}
         </div>
       </div>
 
@@ -101,7 +87,7 @@ export default function ProjectMap({
       )}
 
       <div className={`overflow-auto rounded-2xl border border-border bg-surface ${compact ? "mt-3" : "mt-4"}`}>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Bağlantı haritası")} className={`block h-auto w-full ${compact ? "" : "min-w-[34rem]"}`}>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Bağlantı haritası")} className="block h-auto w-full">
           <defs>
             <marker id="map-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M0 0 L10 5 L0 10 z" fill="currentColor" />

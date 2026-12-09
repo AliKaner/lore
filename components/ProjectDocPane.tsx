@@ -542,6 +542,7 @@ export default function DocPane({
             setNotesOpen(false);
             setWorldOpen(false);
           }}
+          data-scroll-lock
           className="fixed inset-0 z-40 cursor-default bg-ink/10 backdrop-blur-[1px]"
         />
       )}

@@ -480,6 +480,7 @@ function Board({
   bookId,
   width,
   edge,
+  dock,
   onOpenEntity,
   onHide,
   dragging,
@@ -497,6 +498,7 @@ function Board({
   width: number;
   // The gap between the window's edge and the board.
   edge: number;
+  dock: Side;
   onOpenEntity: (id: Id<"entities">) => void;
   onHide: () => void;
   dragging: Id<"boardItems"> | null;
@@ -514,13 +516,13 @@ function Board({
   const studioCard = cards.find((card) => card._id === studioForId) ?? null;
   return (
     <aside
-      aria-label={side === "left" ? t("Sol pano") : t("Sağ pano")}
+      aria-label={dock !== side ? t("Pano") : side === "left" ? t("Sol pano") : t("Sağ pano")}
       className={inline ? "flex w-full flex-col gap-3" : "fixed bottom-4 top-[4.75rem] z-30 flex flex-col gap-3"}
-      style={inline ? undefined : { width, [side]: edge }}
+      style={inline ? undefined : { width, [dock]: edge }}
     >
       <div className="flex items-center justify-between px-1">
         <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
-          {side === "left" ? t("Sol pano") : t("Sağ pano")}
+          {dock !== side ? t("Pano") : side === "left" ? t("Sol pano") : t("Sağ pano")}
         </p>
         <button type="button" onClick={onHide} className="link-draw text-[11px] text-muted transition-colors hover:text-foreground">
           {t("Panoları gizle")}
@@ -621,6 +623,7 @@ export default function SideBoards({
   inline = false,
   placement = "edges",
   offset,
+  dock,
 }: {
   bookId: Id<"books">;
   contentWidth: number;
@@ -638,6 +641,9 @@ export default function SideBoards({
   placement?: "paper" | "edges";
   // How far from the window's edge a board stands, when the page works that out itself.
   offset?: number;
+  // Which window edge the board stands at, when that is not the side its cards belong to
+  // (a project puts its board where the folders are not).
+  dock?: Side;
 }) {
   const [hidden, setHidden] = useBoardsHidden();
   const t = useT();
@@ -677,6 +683,7 @@ export default function SideBoards({
           bookId={bookId}
           width={width}
           edge={edge}
+          dock={dock ?? side}
           cards={cards.filter((card) => card.side === side)}
           allCards={cards}
           onOpenEntity={onOpenEntity}

@@ -143,7 +143,7 @@ export default function StoryOverview({
   }
 
   return (
-    <div className="fixed inset-0 z-[55] flex justify-end bg-ink/20 backdrop-blur-[2px]" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div data-scroll-lock className="fixed inset-0 z-[55] flex justify-end bg-ink/20 backdrop-blur-[2px]" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <aside className="h-full w-[min(27rem,calc(100vw-1rem))] overflow-y-auto border-l border-border bg-surface p-5 shadow-[-24px_0_60px_-35px_rgba(15,25,57,0.6)]" role="dialog" aria-label={t("Hikâye özeti ve adımları")}>
         <header className="flex items-start justify-between gap-4">
           <div>

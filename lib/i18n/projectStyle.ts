@@ -40,6 +40,7 @@ export const PROJECT_STYLE_EN: Record<string, Entry> = {
   "Geri: {title}": "Back to {title}",
   "Bağlantı haritası": "Link map",
   "Panel görünümü": "Panel view",
+  "Pano": "Board",
   "Haritayı büyüt": "Enlarge the map",
   "Haritayı küçült": "Shrink the map",
   "{n} bağlantı": (v) => `${count(v.n, "link")}`,

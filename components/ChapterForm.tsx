@@ -1018,7 +1018,7 @@ export default function ChapterForm({
         }}
       />
       {isOwner && (book?.kind === "diary" || book?.kind === "journal") && workDiaryOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-ink/20 p-3 backdrop-blur-sm sm:p-8">
+        <div data-scroll-lock className="fixed inset-0 z-50 overflow-y-auto bg-ink/20 p-3 backdrop-blur-sm sm:p-8">
           <div className="mx-auto max-w-3xl">
             <div className="mb-3 flex justify-end">
               <button type="button" onClick={() => setWorkDiaryOpen(false)} className={`${buttonSecondary} ${buttonSmall} shadow-lg`}>
@@ -1039,6 +1039,7 @@ export default function ChapterForm({
             setWorldOpen(false);
             setWorkDiaryOpen(false);
           }}
+          data-scroll-lock
           className="fixed inset-0 z-40 cursor-default bg-ink/10 backdrop-blur-[1px]"
         />
       )}

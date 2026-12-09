@@ -66,14 +66,6 @@ export default function SpeedReader({
     return () => window.clearTimeout(timer);
   }, [playing, index, wpm, words, last]);
 
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, []);
-
   function toggle() {
     if (finished) {
       setIndex(0);

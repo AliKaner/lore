@@ -1520,6 +1520,13 @@ h1, h2, h3 {
 }
 /* While the owl travels between pages, the next page's logo keeps its slot
    empty; the travelling owl lands in it. */
+/* A dialog is open: the page behind it stays where it is (components/ScrollLock.tsx).
+   The gutter stays reserved so nothing shifts sideways when the scrollbar goes. */
+html[data-scroll-locked] {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
 html[data-owl-transit] [data-owl-slot] > * {
   opacity: 0 !important;
 }

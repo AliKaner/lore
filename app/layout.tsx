@@ -11,6 +11,7 @@ import { WritingRoomPanel } from "@/components/WritingRoom";
 import OfflineNotice from "@/components/OfflineNotice";
 import ServiceWorker from "@/components/ServiceWorker";
 import ToastProvider from "@/components/Toaster";
+import ScrollLock from "@/components/ScrollLock";
 import { ThemeSync } from "@/components/ThemePicker";
 import { THEME_BOOT_SCRIPT } from "@/lib/themes";
 import { cookies, headers } from "next/headers";
@@ -109,6 +110,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <ToastProvider>
                 <OwlTransitionProvider>
                   <ThemeSync />
+                  <ScrollLock />
                   <ImageFade />
                   <Header />
                   <div className="flex-1 overflow-x-clip">{children}</div>

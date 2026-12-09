@@ -464,13 +464,17 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
   const links = useQuery(api.projects.links, { bookId: book._id });
   const [panel, setPanel] = useTreePanel();
   const [dragWidth, setDragWidth] = useState<number | null>(null);
-  const treeWidth = dragWidth ?? panel.width;
+  // The map made large is this panel made wider; the document stays beside it.
+  const [sideView, setSideView] = useState<"tree" | "map">("tree");
+  const [bigMap, setBigMap] = useState(false);
+  const viewportWidth = useViewportWidth();
+  const mapWide = bigMap && sideView === "map";
+  const treeWidth = dragWidth ?? (mapWide ? Math.max(panel.width, Math.min(760, Math.round(viewportWidth * 0.45))) : panel.width);
   const treeCols = panel.open
     ? panel.side === "left" ? `${treeWidth}px minmax(0,1fr)` : `minmax(0,1fr) ${treeWidth}px`
     : panel.side === "left" ? "2.5rem minmax(0,1fr)" : "minmax(0,1fr) 2.5rem";
   const me = useQuery(api.users.me);
   const isOwner = me != null && book.ownerId === me._id;
-  const viewportWidth = useViewportWidth();
   const [boardsHidden] = useBoardsHidden();
   const beside = viewportWidth >= BOARDS_FROM;
   const boards = me != null && beside && !boardsHidden;
@@ -482,7 +486,9 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
   const roomLeft = viewportWidth - BOARD_WIDTH - 32;
   const boxWidth = hugging ? Math.min(1280, roomLeft) : roomLeft;
   const boxLeft = hugging ? Math.max(0, (viewportWidth - boxWidth - 16 - BOARD_WIDTH) / 2) : 0;
-  const boardsStyle = { maxWidth: boxWidth, marginLeft: boxLeft, marginRight: 0 };
+  // The board stands at the window edge the folders are not at: the folders on the right send it left.
+  const boardDock = panel.side === "right" ? "left" : "right";
+  const boardsStyle = { maxWidth: boxWidth, marginLeft: boardDock === "left" ? boxLeft + BOARD_WIDTH + (hugging ? 16 : 32) : boxLeft, marginRight: 0 };
   const boardEdge = hugging ? boxLeft : 16;
   const [worldOpen, setWorldOpen] = useState(false);
   const [worldEntity, setWorldEntity] = useState<Id<"entities"> | null>(null);
@@ -490,9 +496,6 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
   // The address names the open document, so a reload (or a copied address) comes back to it.
   const params = useSearchParams();
   const selected = params.get("doc");
-  // What the side panel shows (the folders or the map), and whether the large map is open beside it.
-  const [sideView, setSideView] = useState<"tree" | "map">("tree");
-  const [bigMap, setBigMap] = useState(false);
   const open = useCallback(
     (id: string | null) => router.replace(id ? `${pathname}?doc=${encodeURIComponent(id)}` : pathname, { scroll: false }),
     [router, pathname],
@@ -551,7 +554,7 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
           side={panel.side}
           width={treeWidth}
           min={TREE_MIN}
-          max={TREE_MAX}
+          max={Math.max(TREE_MAX, treeWidth)}
           onOpen={(next) => setPanel({ open: next })}
           onSide={(side) => setPanel({ side })}
           onResize={setDragWidth}
@@ -573,7 +576,7 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
             <p className="text-sm text-muted">{t("Bu proje bulunamadı.")}</p>
           ) : (
             sideView === "map" ? (
-              <ProjectMap compact items={items} edges={links ?? []} selected={current?._id ?? null} onOpen={open} />
+              <ProjectMap compact={!mapWide} items={items} edges={links ?? []} selected={current?._id ?? null} onOpen={open} />
             ) : (
               <>
                 <div className="mb-3">
@@ -584,23 +587,6 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
             )
           )}
         </ProjectFolderPanel>
-        <div className={`relative min-w-0 ${bigMap ? "md:min-h-[34rem]" : ""}`}>
-        {bigMap && panel.open && sideView === "map" && tree && (
-          <div className="absolute inset-0 z-[35] hidden md:block">
-            <div className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-2xl border border-border bg-surface p-5 shadow-[0_20px_50px_-24px_rgba(15,25,57,0.5)]">
-              <ProjectMap
-                items={items}
-                edges={links ?? []}
-                selected={current?._id ?? null}
-                onOpen={(id) => {
-                  setBigMap(false);
-                  open(id);
-                }}
-                onClose={() => setBigMap(false)}
-              />
-            </div>
-          </div>
-        )}
         <section className="min-w-0">
           {tree === undefined ? null : current?.record ? (
             <RecordPane
@@ -637,7 +623,6 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
             </EmptyState>
           )}
         </section>
-        </div>
       </div>
       {me != null && (
         <div className={beside ? undefined : "mt-12 border-t border-border pt-6"}>
@@ -646,6 +631,7 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
           contentWidth={0}
           viewportWidth={viewportWidth}
           sides={["right"]}
+          dock={boardDock}
           reserved={BOARD_WIDTH}
           offset={boardEdge}
           inline={!beside}

@@ -102,8 +102,8 @@ export default function ProjectFolderPanel({
   return (
     <aside className={`relative ${sticky} ${order}`} aria-label={t("Klasörler")}>
       <div className="flex flex-col md:max-h-[calc(100dvh-3rem)]">
-        <div className="mb-3 flex items-center justify-between gap-2 border-b border-border pb-2">
-          <div role="tablist" aria-label={t("Panel görünümü")} className="flex items-baseline gap-3">
+        <div className="mb-3 flex items-center justify-between gap-2 border-b border-border pb-2.5">
+          <div role="tablist" aria-label={t("Panel görünümü")} className="flex items-center gap-0.5 rounded-lg bg-accent-soft/50 p-0.5">
             {(["tree", "map"] as const).map((id) => (
               <button
                 key={id}
@@ -111,7 +111,7 @@ export default function ProjectFolderPanel({
                 role="tab"
                 aria-selected={view === id}
                 onClick={() => onView(id)}
-                className={`font-display leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${view === id ? "text-lg text-foreground" : "text-base text-muted hover:text-foreground"}`}
+                className={`h-7 rounded-md px-2.5 text-sm transition-[background-color,color,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${view === id ? "bg-surface font-medium text-foreground shadow-sm" : "text-muted hover:text-foreground"}`}
               >
                 {id === "tree" ? t("Klasörler") : t("Harita")}
               </button>

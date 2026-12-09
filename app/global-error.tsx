@@ -29,6 +29,8 @@ export default function GlobalError({ retry }: { retry: () => void }) {
               {text.retry}
             </button>{" "}
             <button
+              // A full reload on purpose: this boundary replaces the whole app, so the router may be what broke.
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination
               onClick={() => window.location.assign("/")}
               style={{ marginLeft: 12, padding: 0, border: 0, background: "none", color: "inherit", fontSize: 16, textDecoration: "underline", cursor: "pointer" }}
             >

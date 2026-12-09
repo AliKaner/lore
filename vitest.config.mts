@@ -14,6 +14,7 @@ export default defineConfig({
         test: {
           name: "node",
           environment: "edge-runtime",
+          setupFiles: ["./lib/nodeTestSetup.ts"],
           include: ["**/*.test.ts"],
           server: { deps: { inline: ["convex-test"] } },
           env: { CONVEX_CLOUD_URL: "https://test.convex.cloud" },

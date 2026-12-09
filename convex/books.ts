@@ -5,7 +5,7 @@ import { paginationOptsValidator } from "convex/server";
 import { internal } from "./_generated/api";
 import { deleteOwnedBlob } from "./uploads";
 import { requireUserId } from "./users";
-import { isMember, optionalUserId, publicBook, viewableBook } from "./access";
+import { optionalUserId, publicBook, viewableBook } from "./access";
 import { bookLanguageValidator, genreValidator, writingKindValidator } from "./writingKinds";
 import { rateLimiter } from "./rateLimit";
 import { ensureBookWorld, followBookTitle } from "./worldLinks";

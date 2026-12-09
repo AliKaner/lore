@@ -48,7 +48,7 @@ function forViewer(chapter: Doc<"chapters">, viewerId: Id<"users"> | null) {
 export type ChapterSummary = Omit<Doc<"chapters">, "content" | "searchText"> & { words: number };
 
 export function chapterSummary(chapter: Doc<"chapters">): ChapterSummary {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+   
   const { content, searchText, ...rest } = chapter;
   return { ...rest, words: chapter.words ?? wordsIn(content) };
 }

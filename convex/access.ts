@@ -46,7 +46,7 @@ export async function viewableBook(
 // fields. `betaToken` is the beta-reader invitation secret — only
 // `beta.panel` hands it out, and only to the owner.
 export function publicBook(book: Doc<"books">) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+   
   const { betaToken, trashedVisibility, ...rest } = book;
   return rest;
 }

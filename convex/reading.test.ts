@@ -42,7 +42,7 @@ describe("reading progress", () => {
 
   test("level increases once XP crosses the next 100-point threshold", async () => {
     const { t, authApi } = setupTest(modules);
-    const { t: asReader, userId } = await signInAsNewUser(t, authApi);
+    const { t: asReader } = await signInAsNewUser(t, authApi);
 
     for (let i = 0; i < 10; i++) {
       const { chapterId } = await createPublicBookWithChapter(

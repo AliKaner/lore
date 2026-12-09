@@ -27,13 +27,14 @@ import ExportMenu from "@/components/ExportMenu";
 import CoAuthors from "@/components/CoAuthors";
 import WorkDiaryPanel from "@/components/WorkDiaryPanel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
-import { buttonPrimary, rowWrap, sectionGap } from "@/lib/ui";
+import { buttonPrimary, pageWide, pageY, rowWrap, sectionGap } from "@/lib/ui";
 import { useKindConfig } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
 import { AVERAGE_WPM, FLOW_WPM, readingTime } from "@/lib/readingTime";
 import { useCommunityOpen } from "@/lib/community";
 import BookUniverse from "@/components/BookUniverse";
 import ProjectWorkspace from "@/components/ProjectWorkspace";
+import BookTextSearch from "@/components/BookTextSearch";
 
 export default function BookPage({
   params,
@@ -53,10 +54,10 @@ export default function BookPage({
   const cfg = useKindConfig(book);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const reads = useQuery(api.reading.readInBook, { bookId });
-  if (book === undefined) return <PageLoading variant="book" />;
+  if (book === undefined) return <PageLoading width="wide" variant="book" />;
   if (book === null) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-10">
+      <main className={`${pageWide} ${pageY}`}>
         <NotFoundState />
       </main>
     );
@@ -75,7 +76,7 @@ export default function BookPage({
     return (
       <>
         {me?._id === book.ownerId && book.trashedAt !== undefined && (
-          <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-10">
+          <div className={`${pageWide} pt-8`}>
             <TrashBanner bookId={bookId} trashedAt={book.trashedAt} />
           </div>
         )}
@@ -115,7 +116,7 @@ export default function BookPage({
 
   return (
     <AdultGate adult={book.adult === true} exempt={isOwner}>
-    <main className="book-opening mx-auto max-w-6xl px-4 pb-24 pt-8 sm:px-6 lg:px-10">
+    <main className={`book-opening ${pageWide} pb-24 pt-8`}>
       {isOwner && book.trashedAt !== undefined && <TrashBanner bookId={bookId} trashedAt={book.trashedAt} />}
       {/* The book itself: cover, name, who wrote it, how long, read it. */}
       <section className="relative grid gap-8 sm:grid-cols-[13rem_1fr] sm:gap-12">
@@ -261,6 +262,11 @@ export default function BookPage({
 
           <section>
             <h2 className="mb-4 font-display text-2xl">{hasBranches ? cfg.mapLabel : t("İçindekiler")}</h2>
+            {chapters !== undefined && chapters.length > 0 && (
+              <div className="mb-5">
+                <BookTextSearch bookId={bookId} />
+              </div>
+            )}
             {chapters === undefined ? <Loading /> : <ChapterTree
                 chapters={chapters}
                 bookId={bookId}

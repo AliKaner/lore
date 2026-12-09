@@ -9,7 +9,7 @@ import NotFoundState from "@/components/NotFoundState";
 import PlusBadge from "@/components/PlusBadge";
 import { Busy, ListSkeleton } from "@/components/Skeleton";
 import { useI18n } from "@/lib/i18n";
-import { pillActive, pillInactive, row } from "@/lib/ui";
+import { pageStandard, pageY, pillActive, pillInactive, row } from "@/lib/ui";
 import { timeAgo, useNow } from "@/lib/useNow";
 
 export default function AdminSupportPage() {
@@ -23,7 +23,7 @@ export default function AdminSupportPage() {
   if (isAdmin === false) return <NotFoundState />;
   if (isAdmin === undefined || inbox === undefined) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+      <main className={`${pageStandard} ${pageY}`}>
         <Busy label={t("Yükleniyor…")}>
           <ListSkeleton rows={4} />
         </Busy>
@@ -32,7 +32,7 @@ export default function AdminSupportPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className={`${pageStandard} ${pageY}`}>
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-caramel">{t("Yönetim")}</p>
       <h1 className="mt-2 font-display text-5xl tracking-tight">{t("Destek kutusu")}</h1>
       <p className="mt-3 text-muted">

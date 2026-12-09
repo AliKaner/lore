@@ -15,6 +15,7 @@ import {
   valueKeysOf,
 } from "@/convex/entityKinds";
 import LinkPicker from "@/components/entity/LinkPicker";
+import AiPortraitButton from "@/components/entity/AiPortraitButton";
 import MentionText from "@/components/entity/MentionText";
 import FamilyTree from "@/components/entity/FamilyTree";
 import RelationsGraph from "@/components/entity/RelationsGraph";
@@ -324,6 +325,10 @@ function Gallery({
           )}
         </ul>
       )}
+
+      <div className="mt-3">
+        <AiPortraitButton />
+      </div>
     </div>
   );
 }

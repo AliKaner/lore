@@ -22,11 +22,11 @@ import WritingSprint from "@/components/WritingSprint";
 import { useBookNames } from "@/lib/bookNames";
 import type { DocRef } from "@/components/DocLinkMenu";
 import { editorialFont, useEditorialSettings } from "@/lib/editorial";
+import { hrefOfEntity, rememberOrigin, setChipInfo, targetOfEntity, targetOfLink, type ChipInfo, type LinkTarget } from "@/lib/docLink";
 import { useI18n } from "@/lib/i18n";
 import type { NoteEntry } from "@/lib/editorExtensions";
 import { MM, usePaperChoice } from "@/lib/paper";
-import { colorHex, iconFor } from "@/lib/projectStyle";
-import ProjectIcon from "@/components/ProjectIcon";
+import ProjectIcon, { recordIcon } from "@/components/ProjectIcon";
 import { pathOf, type TreeItem } from "@/lib/projectTree";
 import { iconButton, inputBase } from "@/lib/ui";
 import { isPlusSound, useWritingModes } from "@/lib/writingModes";
@@ -68,28 +68,60 @@ export function LinkPicker({ items, currentId, onPick, onClose }: { items: TreeI
             className={inputBase}
           />
           <ul className="mt-3 max-h-72 overflow-y-auto">
-            {docs.map((item) => {
-              const Icon = iconFor(item.icon);
-              return (
-                <li key={item._id}>
-                  <button type="button" onClick={() => onPick(item)} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-accent-soft/60">
-                    {Icon ? (
-                      <Icon aria-hidden="true" className="h-4 w-4 shrink-0" style={{ color: colorHex(item.color) ?? undefined }} />
-                    ) : (
-                      <Link2 aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" style={{ color: colorHex(item.color) ?? undefined }} />
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{item.title}</span>
-                      {pathOf(items, item._id) && <span className="block truncate text-xs text-muted">{pathOf(items, item._id)}</span>}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
+            {docs.map((item) => (
+              <li key={item._id}>
+                <button type="button" onClick={() => onPick(item)} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-accent-soft/60">
+                  <ProjectIcon icon={item.icon} color={item.color} fallback={item.record ? recordIcon(item.record) : Link2} className="h-4 w-4 shrink-0 text-muted" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">{item.title}</span>
+                    {pathOf(items, item._id) && <span className="block truncate text-xs text-muted">{pathOf(items, item._id)}</span>}
+                  </span>
+                </button>
+              </li>
+            ))}
             {docs.length === 0 && <li className="px-2.5 py-3 text-sm text-muted">{t("Bağlanacak başka belge yok.")}</li>}
           </ul>
         </div>
       </div>
+    </div>
+  );
+}
+
+// ---------- what a document links to, and what links to it ----------
+
+const linkChip = "inline-flex max-w-full items-center gap-1.5 truncate rounded-lg border border-border bg-surface px-2.5 py-1 text-sm transition-colors hover:border-accent hover:text-accent";
+
+export function DocLinks({ doc, onOpen }: { doc: { links: { _id: string; title: string }[]; backlinks: { _id: string; title: string }[] }; onOpen: (id: string) => void }) {
+  const { t } = useI18n();
+  if (doc.links.length === 0 && doc.backlinks.length === 0) return null;
+  return (
+    <div className="mx-auto mt-10 grid max-w-[42rem] gap-6 border-t border-border pt-6 sm:grid-cols-2">
+      <section>
+        <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("Bağlandığı belgeler")}</h3>
+        <ul className="mt-2 flex flex-wrap gap-2">
+          {doc.links.map((link) => (
+            <li key={link._id} className="max-w-full">
+              <button type="button" onClick={() => onOpen(link._id)} className={linkChip}>
+                <Link2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{link.title}</span>
+              </button>
+            </li>
+          ))}
+          {doc.links.length === 0 && <li className="text-sm text-muted">—</li>}
+        </ul>
+      </section>
+      <section>
+        <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("Bu belgeye bağlananlar")}</h3>
+        <ul className="mt-2 flex flex-wrap gap-2">
+          {doc.backlinks.map((link) => (
+            <li key={link._id} className="max-w-full">
+              <button type="button" onClick={() => onOpen(link._id)} className={linkChip}>
+                <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{link.title}</span>
+              </button>
+            </li>
+          ))}
+          {doc.backlinks.length === 0 && <li className="text-sm text-muted">—</li>}
+        </ul>
+      </section>
     </div>
   );
 }
@@ -140,6 +172,28 @@ export default function DocPane({
   const [look, changeLook, resetLook] = useWritingLook();
   const [editorial] = useEditorialSettings();
   const lookApplies = !paper && !modes.editorial;
+
+  // What a chip stands for (its kind's icon, an entity's current name).
+  useEffect(() => {
+    const info = new Map<string, ChipInfo>();
+    for (const item of items) if (item.record) info.set(`#doc-${item._id}`, { kind: item.record });
+    for (const name of names) if (name.id) info.set(`#entity-${name.id}`, { kind: name.kind, title: name.name });
+    setChipInfo(info);
+    return () => setChipInfo(null);
+  }, [items, names]);
+
+  // A highlighted name opens its entry: the project's document for it, or the world panel (the owner's).
+  // While writing that takes Ctrl/⌘ + click, as a plain click puts the cursor.
+  const canWrite = doc?.canWrite === true;
+  const linkedNames = useMemo(
+    () =>
+      names.map((name) => {
+        if (!name.id || !(isOwner || targetOfEntity(name.id, items).type === "item")) return name;
+        const hint = canWrite ? t("Ctrl/⌘ + tık: aç") : t("Tıkla: aç");
+        return { ...name, openable: true, detail: name.detail ? `${name.detail} · ${hint}` : hint };
+      }),
+    [names, items, isOwner, canWrite, t],
+  );
 
   // The sheet is as wide as the room beside the folders allows.
   const paneRef = useRef<HTMLDivElement>(null);
@@ -256,27 +310,58 @@ export default function DocPane({
   if (doc === undefined) return <p className="py-10 text-sm text-muted">{t("Yükleniyor…")}</p>;
   if (doc === null) return <p className="py-10 text-sm text-muted">{t("Bu belge bulunamadı.")}</p>;
 
-  const known = new Set(items.map((item) => item._id));
   const docRefs: DocRef[] = items
     .filter((item) => item.type === "doc" && item._id !== itemId)
-    .map((item) => ({ id: item._id, title: item.title || t("Başlıksız belge"), path: pathOf(items, item._id) || undefined }));
-  // A link in the text jumps to its document; one whose document is gone says so.
+    .map((item) => ({ id: item._id, title: item.title || t("Başlıksız belge"), path: pathOf(items, item._id) || undefined, kind: item.record ?? undefined }));
+  const mentionRefs: DocRef[] = names.flatMap((name) =>
+    name.id ? [{ id: name.id, title: name.name, path: name.detail, kind: name.kind, href: hrefOfEntity(name.id, items) }] : [],
+  );
+
+  // Goes to what a link or a name points at: the project's document for it, else the
+  // world panel. The document it leaves is kept, so a record can offer the way back.
+  function goTo(target: LinkTarget) {
+    if (target.type === "item") {
+      rememberOrigin({ from: itemId, title: doc?.title || t("Başlıksız belge"), to: target.id });
+      onOpen(target.id);
+    } else if (isOwner) {
+      setWorldEntity(target.id as Id<"entities">);
+      setWorldOpen(true);
+    } else {
+      showToast(t("Bu kayıt burada açılamıyor."));
+    }
+  }
+
+  // A chip (or link) in the text opens its target; one whose document is gone says so.
+  function openChip(chip: Element, anchor: boolean, event: React.SyntheticEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    const target = targetOfLink(chip.getAttribute(anchor ? "href" : "data-doc-link") ?? "", items);
+    if (target) goTo(target);
+    else showToast(t("Bu bağlantının gittiği belge silinmiş."));
+  }
+
   // The × on a chip takes the link out instead, and is the editor's to handle.
   function followLink(event: React.MouseEvent) {
     const target = event.target as HTMLElement;
     if (target.closest?.("[data-doc-link-x]")) return;
     const chip = target.closest?.("[data-doc-link]");
-    const anchor = chip ?? target.closest?.("a[href^='#doc-']");
-    if (!anchor) return;
+    if (chip) return openChip(chip, false, event);
+    const anchor = target.closest?.("a[href^='#doc-']");
+    if (anchor) return openChip(anchor, true, event);
+    const name = target.closest<HTMLElement>("[data-entity-id][data-openable]");
+    if (!name?.dataset.entityId || (canWrite && !(event.ctrlKey || event.metaKey))) return;
     event.preventDefault();
     event.stopPropagation();
-    const id = (anchor.getAttribute(chip ? "data-doc-link" : "href") ?? "").slice(5);
-    if (known.has(id)) onOpen(id);
-    else showToast(t("Bu bağlantının gittiği belge silinmiş."));
+    goTo(targetOfEntity(name.dataset.entityId, items));
+  }
+
+  // A chip you have tabbed to opens with Enter.
+  function followKey(event: React.KeyboardEvent) {
+    const chip = (event.target as HTMLElement).closest?.("[data-doc-link]");
+    if (chip && event.key === "Enter") openChip(chip, false, event);
   }
 
   const where = pathOf(items, doc._id);
-  const chip = "inline-flex max-w-full items-center gap-1.5 truncate rounded-lg border border-border bg-surface px-2.5 py-1 text-sm transition-colors hover:border-accent hover:text-accent";
   const dot = status === "error" ? "bg-red-500" : status === "saving" ? "bg-sapphire animate-pulse" : "bg-[#4f9d69]";
   const drawerOpen = notesOpen || worldOpen;
 
@@ -328,7 +413,7 @@ export default function DocPane({
         </div>
       </div>
 
-      <div ref={paneRef} data-writing-canvas onClickCapture={followLink} className="overflow-x-clip [&_a[href^='#doc-']]:cursor-pointer [&_a[href^='#doc-']]:text-accent [&_a[href^='#doc-']]:underline [&_a[href^='#doc-']]:decoration-dotted [&_a[href^='#doc-']]:underline-offset-4">
+      <div ref={paneRef} data-writing-canvas onClickCapture={followLink} onKeyDownCapture={followKey} className="overflow-x-clip [&_a[href^='#doc-']]:cursor-pointer [&_a[href^='#doc-']]:text-accent [&_a[href^='#doc-']]:underline [&_a[href^='#doc-']]:decoration-dotted [&_a[href^='#doc-']]:underline-offset-4">
         <div className={paper ? "mx-auto" : `mx-auto ${modes.zen ? "max-w-[36rem]" : lookApplies ? "max-w-[var(--look-width)]" : "max-w-[42rem]"}`} style={paper ? { width: sheetWidth * scale, height: sheetHeight ? sheetHeight * scale : undefined } : undefined}>
           <div
             ref={sheetRef}
@@ -410,16 +495,17 @@ export default function DocPane({
                   onWordCount={handleWordCount}
                   onCursorRect={updateArcadePosition}
                   onNotesChange={setNotes}
-                  names={names}
+                  names={linkedNames}
                   onAddName={isOwner ? addName : undefined}
                   placeholder={t("Yazmaya başla…")}
                   pageView={pageView}
                   modes={playedModes}
                   lang={book.language ?? locale}
                   docs={docRefs}
+                  mentions={mentionRefs}
                 />
               ) : (
-                <ChapterReader content={doc.content} />
+                <ChapterReader content={doc.content} names={linkedNames} />
               )}
             </div>
             {paper && (
@@ -436,36 +522,7 @@ export default function DocPane({
         </div>
       </div>
 
-      {(doc.links.length > 0 || doc.backlinks.length > 0) && (
-        <div className="mx-auto mt-10 grid max-w-[42rem] gap-6 border-t border-border pt-6 sm:grid-cols-2">
-          <section>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("Bağlandığı belgeler")}</h3>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {doc.links.map((link) => (
-                <li key={link._id} className="max-w-full">
-                  <button type="button" onClick={() => onOpen(link._id)} className={chip}>
-                    <Link2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{link.title}</span>
-                  </button>
-                </li>
-              ))}
-              {doc.links.length === 0 && <li className="text-sm text-muted">—</li>}
-            </ul>
-          </section>
-          <section>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("Bu belgeye bağlananlar")}</h3>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {doc.backlinks.map((link) => (
-                <li key={link._id} className="max-w-full">
-                  <button type="button" onClick={() => onOpen(link._id)} className={chip}>
-                    <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{link.title}</span>
-                  </button>
-                </li>
-              ))}
-              {doc.backlinks.length === 0 && <li className="text-sm text-muted">—</li>}
-            </ul>
-          </section>
-        </div>
-      )}
+      <DocLinks doc={doc} onOpen={(id) => goTo({ type: "item", id })} />
 
       <NotesDrawer
         notes={notes}

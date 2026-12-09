@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Globe } from "lucide-react";
+import SoonBadge from "@/components/SoonBadge";
 import { LOCALE_COOKIE, type Locale } from "@/lib/locale";
 import { intlLocale, translate, type Entry, type Vars } from "@/lib/translate";
 
@@ -78,7 +79,7 @@ const LANGUAGES: { code: string; name: string; ready: boolean }[] = [
 // code that opens a small list of full names. Languages still being translated
 // are listed, dimmed, and can't be chosen.
 export function LanguageSwitch({ className = "" }: { className?: string }) {
-  const { locale, setLocale, t } = useI18n();
+  const { locale, setLocale } = useI18n();
   const [open, setOpen] = useState(false);
   const [placement, setPlacement] = useState({ up: false, end: true });
   const root = useRef<HTMLDivElement>(null);
@@ -131,7 +132,7 @@ export function LanguageSwitch({ className = "" }: { className?: string }) {
           {LANGUAGES.map((language) => {
             const selected = language.code === locale;
             return (
-              <li key={language.code} role="presentation">
+              <li key={language.code} role="presentation" className="relative">
                 <button
                   type="button"
                   role="option"
@@ -151,11 +152,7 @@ export function LanguageSwitch({ className = "" }: { className?: string }) {
                 >
                   <span className="min-w-0 flex-1 truncate">{language.name}</span>
                   {selected && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" />}
-                  {!language.ready && (
-                    <span className="shrink-0 rounded-full bg-accent-soft/60 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted">
-                      {t("yakında")}
-                    </span>
-                  )}
+                  {!language.ready && <SoonBadge className="!-right-0 !-top-1.5" />}
                 </button>
               </li>
             );

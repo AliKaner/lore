@@ -6,7 +6,7 @@ import { use, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { buttonPrimary, buttonSecondary, buttonSmall, inputBase, pillInactive } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, buttonSmall, inputBase, pageWide, pageY, pillInactive } from "@/lib/ui";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
 import { ENTITY_KIND_ORDER, type EntityKind } from "@/convex/entityKinds";
@@ -36,8 +36,8 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
   const [newName, setNewName] = useState("");
   const [childName, setChildName] = useState("");
 
-  if (world === undefined) return <main className="mx-auto max-w-5xl px-4 py-10 text-muted">{t("Yükleniyor…")}</main>;
-  if (world === null) return <main className="mx-auto max-w-5xl px-4 py-10"><p>{t("Dünya bulunamadı")}</p></main>;
+  if (world === undefined) return <main className={`${pageWide} ${pageY} text-muted`}>{t("Yükleniyor…")}</main>;
+  if (world === null) return <main className={`${pageWide} ${pageY}`}><p>{t("Dünya bulunamadı")}</p></main>;
 
   const linkedBookIds = new Set(world.books.map((book) => book._id));
   const linkedEntityIds = new Set(world.entities.map((entity) => entity._id));
@@ -76,7 +76,7 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className={`${pageWide} ${pageY}`}>
       <div className="flex items-center justify-between gap-3">
         <Link href="/worlds" className="link-draw min-w-0 truncate text-sm text-muted hover:text-foreground">← {t("Dünyaların")}</Link>
         <Link href={`/world/timeline?world=${worldId}`} className={`${buttonSecondary} ${buttonSmall}`}>{t("Bu dünyanın zaman çizelgesi")}</Link>

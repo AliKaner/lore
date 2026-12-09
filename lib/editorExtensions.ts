@@ -68,6 +68,8 @@ export type NameEntry = {
   detail?: string;
   // The entity behind the name, so the reader can show its card.
   id?: string;
+  // Whether a click opens the entry (a project's names do), so the text can show it.
+  openable?: boolean;
 };
 
 export const readingAidsKey = new PluginKey<DecorationSet>("readingAids");
@@ -150,6 +152,7 @@ function buildDecorations(doc: PMNode, names: NameEntry[], bionic: boolean) {
                 class: `name-mark name-${markStyleOf(entry.kind)}`,
                 title: entry.detail ? `${entry.name} — ${entry.detail}` : entry.name,
                 ...(entry.id ? { "data-entity-id": entry.id } : {}),
+                ...(entry.openable ? { "data-openable": "" } : {}),
               }),
             );
           }

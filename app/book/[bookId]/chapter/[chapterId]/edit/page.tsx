@@ -12,7 +12,7 @@ import Loading from "@/components/Loading";
 import DeleteButton from "@/components/DeleteButton";
 import EmptyState from "@/components/EmptyState";
 import NotFoundState from "@/components/NotFoundState";
-import { buttonLink, buttonPrimary } from "@/lib/ui";
+import { buttonLink, buttonPrimary, pageNarrow, pageY } from "@/lib/ui";
 import { useT } from "@/lib/i18n";
 import { useOnline } from "@/lib/useOnline";
 import { readOfflineCopy, saveOfflineCopy } from "@/lib/offlineCopies";
@@ -44,7 +44,7 @@ export default function EditChapterPage({
 
   if (authLoading) {
     return (
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+      <main className={`${pageNarrow} ${pageY}`}>
         {backLink}
         <div className="mt-6">
           <Loading />
@@ -55,7 +55,7 @@ export default function EditChapterPage({
 
   if (!isAuthenticated) {
     return (
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+      <main className={`${pageNarrow} ${pageY}`}>
         {backLink}
         <SignInPrompt title={t("Bu bölümü düzenlemek için giriş yap")} />
       </main>
@@ -78,7 +78,7 @@ export default function EditChapterPage({
       );
     }
     return (
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+      <main className={`${pageNarrow} ${pageY}`}>
         {backLink}
         <div className="mt-6">
           <Loading />
@@ -89,7 +89,7 @@ export default function EditChapterPage({
 
   if (me === null) {
     return (
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+      <main className={`${pageNarrow} ${pageY}`}>
         {backLink}
         <SignInPrompt title={t("Bu bölümü düzenlemek için giriş yap")} />
       </main>
@@ -98,7 +98,7 @@ export default function EditChapterPage({
 
   if (chapter === null) {
     return (
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+      <main className={`${pageNarrow} ${pageY}`}>
         <NotFoundState title={t("Bu bölüm bulunamadı")} />
       </main>
     );
@@ -106,7 +106,7 @@ export default function EditChapterPage({
 
   if (book === null) {
     return (
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+      <main className={`${pageNarrow} ${pageY}`}>
         <NotFoundState title={t("Bu yazı bulunamadı")} />
       </main>
     );
@@ -114,7 +114,7 @@ export default function EditChapterPage({
 
   if (chapter.bookId !== book._id) {
     return (
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+      <main className={`${pageNarrow} ${pageY}`}>
         <NotFoundState title={t("Bu bölüm bu yazıya ait değil")} />
       </main>
     );
@@ -122,7 +122,7 @@ export default function EditChapterPage({
 
   if (chapter.authorId !== me._id) {
     return (
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+      <main className={`${pageNarrow} ${pageY}`}>
         {backLink}
         <EmptyState
           art="locked"

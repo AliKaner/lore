@@ -11,7 +11,7 @@ import { ChapterEditor } from "@/components/Editor";
 import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { errorText } from "@/components/entity/shared";
-import { buttonPrimary, inputBase } from "@/lib/ui";
+import { buttonPrimary, inputBase, pageNarrow, pageY } from "@/lib/ui";
 import { useWritingModes } from "@/lib/writingModes";
 import { useI18n } from "@/lib/i18n";
 
@@ -36,14 +36,26 @@ export default function ProposePage({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (chapter === undefined || book === undefined || access === undefined) return <Loading />;
-  if (!chapter || !book || !access?.canPropose) return <NotFoundState title={t("Bu bölüme öneri yapamazsın")} />;
+  if (chapter === undefined || book === undefined || access === undefined) {
+    return (
+      <main className={`${pageNarrow} ${pageY}`}>
+        <Loading />
+      </main>
+    );
+  }
+  if (!chapter || !book || !access?.canPropose) {
+    return (
+      <main className={`${pageNarrow} ${pageY}`}>
+        <NotFoundState title={t("Bu bölüme öneri yapamazsın")} />
+      </main>
+    );
+  }
 
   const back = `/book/${bookId}/chapter/${chapterId}`;
   const changed = (content ?? chapter.content) !== chapter.content || (title ?? chapter.title) !== chapter.title;
 
   return (
-    <main className="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+    <main className={`${pageNarrow} ${pageY}`}>
       <Link href={back} className="link-draw inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Bölüme dön")}
       </Link>

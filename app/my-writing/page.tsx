@@ -12,7 +12,7 @@ import TrashBookButton from "@/components/TrashBookButton";
 import BookSpine, { spineWidth } from "@/components/BookSpine";
 import SignInPrompt from "@/components/SignInPrompt";
 import EmptyState from "@/components/EmptyState";
-import { buttonPrimary, buttonSecondary, buttonSmall, inputBase, sectionGap, groupGap } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, buttonSmall, groupGap, inputBase, pageWide, pageY, sectionGap } from "@/lib/ui";
 import { useWritingKinds } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
 import type { KindConfig } from "@/lib/writingKinds";
@@ -267,7 +267,7 @@ export default function MyWritingsPage() {
   const shownRest = rest.filter((book) => book.title.toLocaleLowerCase().includes(bookFilter.trim().toLocaleLowerCase()));
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
+    <main className={`${pageWide} ${pageY}`}>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div>
           {me && (

@@ -11,7 +11,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { KindGlyph, errorText, eyebrow, type Chip } from "@/components/entity/shared";
 import Loading from "@/components/Loading";
 import { useToast } from "@/components/Toaster";
-import { buttonLink, buttonPrimary, buttonQuiet, iconButton, inputBase } from "@/lib/ui";
+import { buttonLink, buttonPrimary, buttonQuiet, iconButton, inputBase, pageStandard, pageY } from "@/lib/ui";
 import { useI18n } from "@/lib/i18n";
 import { useEntityKinds } from "@/lib/localized";
 
@@ -320,7 +320,7 @@ function TimelinePage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className={`${pageStandard} ${pageY}`}>
       <Link href="/world" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Evren")}
       </Link>

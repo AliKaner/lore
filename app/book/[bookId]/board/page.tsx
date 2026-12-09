@@ -11,7 +11,7 @@ import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { useToast } from "@/components/Toaster";
 import { errorText } from "@/components/entity/shared";
-import { buttonPrimary, buttonSecondary, inputBase, pillBase, pillInactive, rowWrap } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, inputBase, pageWide, pageY, pillBase, pillInactive, rowWrap } from "@/lib/ui";
 import { useI18n } from "@/lib/i18n";
 
 type Card = NonNullable<FunctionReturnType<typeof api.planCards.list>>[number];
@@ -166,8 +166,20 @@ export default function BoardPage({ params }: { params: Promise<{ bookId: Id<"bo
   const [over, setOver] = useState<Id<"planCards"> | "end" | null>(null);
   const [newTitle, setNewTitle] = useState("");
 
-  if (book === undefined || cards === undefined) return <Loading />;
-  if (book === null || cards === null) return <NotFoundState />;
+  if (book === undefined || cards === undefined) {
+    return (
+      <main className={`${pageWide} ${pageY}`}>
+        <Loading />
+      </main>
+    );
+  }
+  if (book === null || cards === null) {
+    return (
+      <main className={`${pageWide} ${pageY}`}>
+        <NotFoundState />
+      </main>
+    );
+  }
 
   const openCard = cards.find((c) => c._id === open) ?? null;
   const drop = (beforeId?: Id<"planCards">) => {
@@ -181,8 +193,8 @@ export default function BoardPage({ params }: { params: Promise<{ bookId: Id<"bo
   };
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(#c9a77a22_1px,transparent_1px)] [background-size:14px_14px] px-4 pb-20 pt-8 sm:px-8">
-      <div className="mx-auto max-w-6xl">
+    <main className="min-h-screen bg-[radial-gradient(#c9a77a22_1px,transparent_1px)] [background-size:14px_14px]">
+      <div className={`${pageWide} ${pageY}`}>
         <Link href={`/book/${bookId}`} className="link-draw inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
           <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {book.title}
         </Link>

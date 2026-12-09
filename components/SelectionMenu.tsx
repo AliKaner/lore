@@ -191,6 +191,7 @@ export default function SelectionMenu({
       italic: e.isActive("italic"),
       heading: e.isActive("heading", { level: 2 }),
       quote: e.isActive("blockquote"),
+      poem: e.isActive("poem"),
     }),
   });
 
@@ -414,12 +415,15 @@ export default function SelectionMenu({
     !/[,;:.!?…]/u.test(text.trim().replace(/[,;:.!?…'’]+\S*$/u, ""));
   const canName = Boolean(onAddName) && looksLikeName && !known;
 
-  function format(kind: "bold" | "italic" | "heading" | "quote") {
+  function format(kind: "bold" | "italic" | "heading" | "quote" | "poem") {
     const chain = editor.chain().focus().setTextSelection(menu!.range);
     if (kind === "bold") chain.toggleBold().run();
     else if (kind === "italic") chain.toggleItalic().run();
     else if (kind === "heading") chain.toggleHeading({ level: 2 }).run();
-    else chain.toggleBlockquote().run();
+    else if (kind === "poem") {
+      chain.togglePoem().run();
+      return close();
+    } else chain.toggleBlockquote().run();
     // Block changes move text around; re-anchor to where it is now.
     if (kind === "heading" || kind === "quote") {
       const { from, to } = editor.state.selection;
@@ -503,6 +507,9 @@ export default function SelectionMenu({
             </MenuButton>
             <MenuButton index={i++} label={t("Alıntı")} active={active.quote} onClick={() => format("quote")}>
               <span className="font-display text-lg leading-none">“</span>
+            </MenuButton>
+            <MenuButton index={i++} label={t("Şiir bloğu")} active={active.poem} onClick={() => format("poem")}>
+              <span className="font-display text-[15px] leading-none">{t("Dize")}</span>
             </MenuButton>
             <Divider index={i++} />
             <MenuButton index={i++} label={inNote ? t("Notu düzenle") : t("Not ekle")} active={inNote} onClick={() => enter("note", menu)}>

@@ -1,11 +1,12 @@
-import type { SearchResults } from "@/convex/search";
+import type { SearchResults, TextHit } from "@/convex/search";
+import type { SnippetPart } from "@/convex/searchText";
 import { ENTITY_KINDS } from "@/convex/entityKinds";
 import { KINDS } from "@/lib/writingKinds";
 
 // The search answer as one flat list of rows the box and the page draw, in
-// the order people, writings, worlds, entries.
+// the order people, writings, texts, worlds, entries.
 
-export type SearchGroup = "user" | "book" | "world" | "entity";
+export type SearchGroup = "user" | "book" | "text" | "world" | "entity";
 
 export type SearchHit = {
   group: SearchGroup;
@@ -17,11 +18,15 @@ export type SearchHit = {
   note: string | null;
   avatarStorageId?: SearchResults["users"][number]["avatarStorageId"];
   locked?: boolean;
+  // Text rows: the words around the match (empty for a +18 writing the viewer
+  // did not write) and whether the writing is +18, so the row can be blurred.
+  snippet?: SnippetPart[];
+  adult?: boolean;
 };
 
-export const GROUP_ORDER: SearchGroup[] = ["user", "book", "world", "entity"];
+export const GROUP_ORDER: SearchGroup[] = ["user", "book", "text", "world", "entity"];
 
-export function toHits(results: SearchResults): SearchHit[] {
+export function toHits(results: SearchResults, texts: TextHit[] = []): SearchHit[] {
   return [
     ...results.users.map((user): SearchHit => ({
       group: "user",
@@ -40,6 +45,16 @@ export function toHits(results: SearchResults): SearchHit[] {
       label: KINDS[book.kind].label,
       note: book.mine ? null : book.author,
       locked: book.visibility === "private",
+    })),
+    ...texts.map((hit): SearchHit => ({
+      group: "text",
+      id: hit.kind === "chapter" ? hit.chapterId : hit.projectItemId,
+      href: hit.kind === "chapter" ? `/book/${hit.bookId}/chapter/${hit.chapterId}` : `/book/${hit.bookId}?doc=${hit.projectItemId}`,
+      title: hit.chapterTitle,
+      label: null,
+      note: hit.bookTitle,
+      snippet: hit.snippet,
+      adult: hit.adult,
     })),
     ...results.worlds.map((world): SearchHit => ({
       group: "world",

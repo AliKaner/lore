@@ -12,7 +12,9 @@ import { Focus, Placeholder } from "@tiptap/extensions";
 import { keyKind, playKey, preloadSound } from "@/lib/typingSounds";
 import { loadWords, type Lang } from "@/lib/completion";
 import { SpellCheck } from "@/lib/spellExtension";
-import { PoetryAid } from "@/lib/poetryExtension";
+import { PoemBlock, PoetryAid } from "@/lib/poetryExtension";
+import { EditablePoemBlock } from "@/components/PoemBlockView";
+import type { PoemFormId } from "@/lib/poemForms";
 import { LyricsMarks } from "@/lib/lyrics";
 import { DocLink } from "@/lib/docLink";
 import DocLinkMenu, { type DocRef } from "@/components/DocLinkMenu";
@@ -298,7 +300,7 @@ export function ChapterReader({
   const editor = useEditor({
     editable: false,
     immediatelyRender: false,
-    extensions: [StarterKit, DocLink, AuthorNoteHidden, ReadingAids, ...(lyrics ? [LyricsMarks.configure({ reading: true })] : [])],
+    extensions: [StarterKit, PoemBlock, DocLink, AuthorNoteHidden, ReadingAids, ...(lyrics ? [LyricsMarks.configure({ reading: true })] : [])],
     content: parseContent(content),
   });
   useReadingAids(editor, names, bionic);
@@ -319,6 +321,10 @@ export type ChapterEditorHandle = {
   goTo: (pos: number) => void;
   // Adds HTML (a poem form's skeleton, a template) at the end of the text.
   insertHtml: (html: string) => void;
+  // A poem block (empty, with the form's syllable target) under the paragraph the cursor is in.
+  insertPoem: (form: PoemFormId | null) => void;
+  // Wraps the paragraphs around the selection into a poem, or takes the poem the cursor is in back to prose.
+  togglePoem: () => void;
   // The same, where the cursor is (or replacing what is selected).
   insertAtCursor: (html: string) => void;
   // A link chip to another project document, where the cursor is.
@@ -340,9 +346,12 @@ export function ChapterEditor({
   modes,
   lang,
   poetry,
-  meter,
+  form,
+  scheme,
+  onReady,
   lyrics = false,
   docs,
+  mentions,
   ref,
 }: {
   content: string;
@@ -356,14 +365,21 @@ export function ChapterEditor({
   pageView?: PageView;
   modes?: WritingModes;
   lang?: Lang;
-  // A poem: show syllables, rhymes and stanza schemes.
+  // A poem all through (poetry and lyrics): syllables, rhymes and stanza
+  // schemes beside every line. In other writings only poem blocks get them.
   poetry?: boolean;
-  // The syllables per line a poem form asks for (see PoetrySettings.meter).
-  meter?: number[] | null;
+  // What the text outside poem blocks is held to: a form's syllables per
+  // line and a rhyme scheme (see PoetrySettings).
+  form?: PoemFormId | null;
+  scheme?: string | null;
+  // The editor, once it exists (rhyme suggestions work on it).
+  onReady?: (editor: Editor | null) => void;
   // Song lyrics: chords and section labels marked.
   lyrics?: boolean;
   // A project's other documents: typing [[ offers them as links.
   docs?: DocRef[];
+  // The world's entries of that project: typing @ offers them as links.
+  mentions?: DocRef[];
   ref?: Ref<ChapterEditorHandle>;
 }) {
   const menuRef = useRef<SelectionMenuHandle>(null);
@@ -371,6 +387,7 @@ export function ChapterEditor({
     immediatelyRender: false,
     extensions: [
       StarterKit,
+      EditablePoemBlock,
       DocLink,
       AuthorNote,
       ReadingAids,
@@ -413,8 +430,11 @@ export function ChapterEditor({
   useSpellCheck(editor, lang, modes?.spell ?? false, names);
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
-    editor.commands.setPoetryAid({ enabled: !!poetry && (modes?.poetry ?? true), lang: lang ?? "tr", meter: meter ?? null });
-  }, [editor, poetry, modes?.poetry, lang, meter]);
+    editor.commands.setPoetryAid({ enabled: modes?.poetry ?? true, lang: lang ?? "tr", whole: !!poetry, form: form ?? null, scheme: scheme ?? null });
+  }, [editor, poetry, modes?.poetry, lang, form, scheme]);
+  useEffect(() => {
+    onReady?.(editor);
+  }, [editor, onReady]);
 
   useEffect(() => {
     return () => editor?.destroy();
@@ -439,6 +459,12 @@ export function ChapterEditor({
     focusStart: () => editor?.chain().focus("start").run(),
     goTo: (pos: number) =>
       editor?.chain().focus().setTextSelection(pos).scrollIntoView().run(),
+    insertPoem: (form: PoemFormId | null) => {
+      editor?.chain().focus().insertPoem({ form }).run();
+    },
+    togglePoem: () => {
+      editor?.chain().focus().togglePoem().run();
+    },
     insertHtml: (html: string) => {
       editor?.chain().focus("end").insertContent(html).run();
     },
@@ -470,7 +496,7 @@ export function ChapterEditor({
   return (
     <>
       <EditorContent editor={editor} className={`${writingProse} ${modes?.focus ? "focus-mode" : ""}`} />
-      {docs && <DocLinkMenu editor={editor} docs={docs} />}
+      {docs && <DocLinkMenu editor={editor} docs={docs} mentions={mentions} />}
       <SelectionMenu ref={menuRef} editor={editor} names={names} onAddName={onAddName} />
       {lang && modes?.spell && <SpellMenu editor={editor} lang={lang} />}
       {lang && modes?.spell && <SpellFixAll editor={editor} lang={lang} />}

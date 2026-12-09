@@ -2,6 +2,7 @@ import { mutation, query } from "./lib/functions";
 import { v } from "convex/values";
 import { requireUserId } from "./users";
 import { canViewChapter, optionalUserId } from "./access";
+import { markColorValidator } from "./markColors";
 
 // A reader's own sticky notes on a passage: a colour, a short name, and
 // optionally a few words — capped per reader across every writing, since
@@ -11,7 +12,6 @@ const MAX_ANCHOR = 400;
 const MAX_NAME = 60;
 const MAX_BODY = 600;
 const MAX_PER_USER = 40;
-const colorValidator = v.union(v.literal("caramel"), v.literal("sapphire"), v.literal("rose"), v.literal("sage"));
 
 export const forChapter = query({
   args: { chapterId: v.id("chapters") },
@@ -32,7 +32,7 @@ export const add = mutation({
     chapterId: v.id("chapters"),
     quote: v.string(),
     before: v.string(),
-    color: colorValidator,
+    color: markColorValidator,
     name: v.string(),
     body: v.optional(v.string()),
   },

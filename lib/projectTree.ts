@@ -1,3 +1,5 @@
+import type { ProjectRecord } from "@/convex/projectStyle";
+
 // The shape of a project's folders and documents on the screen: who is in
 // which folder, what is showing, and where a dragged item would land.
 
@@ -12,6 +14,11 @@ export type TreeItem = {
   color?: string | null;
   icon?: string | null;
   preset?: string | null;
+  // What a document is when it is a real record (a character, an event…)
+  // rather than text.
+  record?: ProjectRecord | null;
+  // The entity of the writing's world it stands for, when it is one.
+  entityId?: string | null;
 };
 
 export type Row = { item: TreeItem; depth: number };

@@ -6,6 +6,7 @@ import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import { BadgeShelf, ChallengeCard } from "@/components/Badges";
 import { useI18n } from "@/lib/i18n";
+import { pageWide, pageY } from "@/lib/ui";
 
 // Your badges and this month's challenge, in one place.
 export default function BadgesPage() {
@@ -13,14 +14,14 @@ export default function BadgesPage() {
   const { t } = useI18n();
   if (me === undefined) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-10">
+      <main className={`${pageWide} ${pageY}`}>
         <Loading />
       </main>
     );
   }
   if (me === null) return <SignInPrompt />;
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
+    <main className={`${pageWide} ${pageY}`}>
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">{t("Yazılarım")}</p>
       <h1 className="mt-2 font-display text-5xl tracking-tight">{t("Rozetlerin")}</h1>
       <p className="mt-3 max-w-xl text-muted">{t("Yazdıkça, okundukça ve evrenini kurdukça kazanırsın. Kazandıkların profilinde görünür.")}</p>

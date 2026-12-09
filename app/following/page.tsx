@@ -8,7 +8,7 @@ import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import { AVERAGE_WPM, readingTime } from "@/lib/readingTime";
 import { useI18n } from "@/lib/i18n";
-import { buttonSecondary, buttonSmall, groupGap } from "@/lib/ui";
+import { buttonSecondary, buttonSmall, groupGap, pageWide, pageY } from "@/lib/ui";
 import { timeAgo, useNow } from "@/lib/useNow";
 
 // New chapters by the writers I follow, newest first, with who I follow
@@ -21,7 +21,7 @@ export default function FollowingPage() {
 
   if (feed === undefined) {
     return (
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-10">
+      <main className={`${pageWide} ${pageY}`}>
         <Loading />
       </main>
     );
@@ -29,7 +29,7 @@ export default function FollowingPage() {
   if (feed === null) return <SignInPrompt />;
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
+    <main className={`${pageWide} ${pageY}`}>
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">{t("Takip")}</p>
       <h1 className="mt-2 font-display text-5xl tracking-tight">{t("Takip ettiklerin")}</h1>
       <p className="mt-3 max-w-xl text-muted">

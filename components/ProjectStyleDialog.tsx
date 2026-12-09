@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Check, FileText, Folder, X } from "lucide-react";
-import ProjectIcon from "@/components/ProjectIcon";
+import ProjectIcon, { recordIcon, useRecordInfo } from "@/components/ProjectIcon";
 import { useI18n } from "@/lib/i18n";
 import { COLOR_INFO, ICON_COMPONENTS, PRESET_INFO, PROJECT_COLORS, PROJECT_ICONS, PROJECT_PRESETS, colorHex } from "@/lib/projectStyle";
 import type { ProjectPreset } from "@/convex/projectStyle";
@@ -41,21 +41,23 @@ const label = "text-xs font-semibold uppercase tracking-[0.12em] text-muted";
 // Colour, icon and (for a folder) kind of one item. Every click applies at once.
 export function StyleDialog({ item, onStyle, onClose }: { item: TreeItem; onStyle: (patch: StylePatch) => void; onClose: () => void }) {
   const { t } = useI18n();
+  const recordInfo = useRecordInfo();
   const isFolder = item.type === "folder";
   const tint = colorHex(item.color);
   return (
     <Shell title={isFolder ? t("Klasörü özelleştir") : t("Belgeyi özelleştir")} onClose={onClose}>
       <div className="flex items-center gap-3 rounded-xl border border-border bg-background px-4 py-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: tint ? `${tint}22` : undefined, color: tint ?? undefined }}>
-          <ProjectIcon icon={item.icon} color={item.color} fallback={isFolder ? Folder : FileText} className="h-5 w-5" />
+          <ProjectIcon icon={item.icon} color={item.color} fallback={isFolder ? Folder : item.record ? recordIcon(item.record) : FileText} className="h-5 w-5" />
         </span>
-        <span className="min-w-0 truncate font-medium">{item.title}</span>
+        <span className="min-w-0 flex-1 truncate font-medium">{item.title}</span>
+        {item.record && <span className="shrink-0 rounded-full bg-accent-soft/70 px-2 py-0.5 text-xs text-muted">{recordInfo(item.record).label}</span>}
       </div>
 
       {isFolder && (
         <section className="mt-5">
           <h3 className={label}>{t("Klasör türü")}</h3>
-          <p className="mt-1 text-xs text-muted">{t("Bu klasöre eklediğin yeni belgeler türün başlıklarıyla açılır.")}</p>
+          <p className="mt-1 text-xs text-muted">{t("Bu klasöre eklediğin yeni belgeler o türden gerçek kayıt olur (araştırma ve fikirlerde türün başlıklarıyla açılan metin).")}</p>
           <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
             <li>
               <button
@@ -165,7 +167,7 @@ export function PresetDialog({ onPick, onClose }: { onPick: (preset: ProjectPres
   const { t } = useI18n();
   return (
     <Shell title={t("Hazır klasör")} onClose={onClose}>
-      <p className="text-sm text-muted">{t("Bir tür seç: klasör rengi ve simgesiyle gelir, içine eklediğin belgeler o türün başlıklarıyla açılır.")}</p>
+      <p className="text-sm text-muted">{t("Bir tür seç: klasör rengi ve simgesiyle gelir; içine eklediğin belgeler o türden gerçek kayıt olur (araştırma ve fikirlerde türün başlıklarıyla açılan metin).")}</p>
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
         {PROJECT_PRESETS.map((id) => {
           const info = PRESET_INFO[id];

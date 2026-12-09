@@ -5,13 +5,13 @@ import NewBookButton from "@/components/NewBookButton";
 import { KIND_ORDER } from "@/lib/writingKinds";
 import { useWritingKinds } from "@/lib/localized";
 import { useT } from "@/lib/i18n";
-import { cardHover, groupGap, pageShell } from "@/lib/ui";
+import { cardHover, groupGap, pageStandard, pageY } from "@/lib/ui";
 
 export default function ChooseKindPage() {
   const t = useT();
   const kinds = useWritingKinds();
   return (
-    <main className={`${pageShell} py-10 sm:py-14`}>
+    <main className={`${pageStandard} ${pageY}`}>
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">
         {t("Yeni yazı")}
       </p>

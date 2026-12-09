@@ -79,7 +79,7 @@ export function ShelfSkeleton({ count = 8 }: { count?: number }) {
 // A reading page: a title and paragraphs.
 export function ReadingSkeleton() {
   return (
-    <div className="mx-auto max-w-2xl">
+    <div>
       <Skeleton className="h-3 w-28" />
       <Skeleton className="mt-4 h-10 w-2/3" />
       <div className="mt-10 flex flex-col gap-6">

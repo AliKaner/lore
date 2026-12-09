@@ -1,8 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { fontById, isFontId, type FontId } from "@/lib/fonts";
 
-export type EditorialFont = "literata" | "garamond" | "serif" | "mono";
+export type EditorialFont = FontId;
 export type ChapterBreak = "page" | "flow";
 
 export type EditorialSettings = {
@@ -27,13 +28,6 @@ export const EDITORIAL_DEFAULTS: EditorialSettings = {
   closingOrnament: true,
 };
 
-export const EDITORIAL_FONTS: { id: EditorialFont; label: string; css: string }[] = [
-  { id: "literata", label: "Literata", css: "var(--font-literata), Georgia, serif" },
-  { id: "garamond", label: "Garamond", css: "var(--font-garamond), Garamond, Georgia, serif" },
-  { id: "serif", label: "Klasik serif", css: "Georgia, 'Times New Roman', serif" },
-  { id: "mono", label: "Daktilo", css: "ui-monospace, 'Courier New', monospace" },
-];
-
 const KEY = "booktion:editoryal";
 const listeners = new Set<() => void>();
 let cached: { raw: string | null; value: EditorialSettings } | null = null;
@@ -46,7 +40,16 @@ function read(): EditorialSettings {
   if (cached?.raw === raw) return cached.value;
   let value = EDITORIAL_DEFAULTS;
   try {
-    if (raw) value = { ...EDITORIAL_DEFAULTS, ...(JSON.parse(raw) as Partial<EditorialSettings>) };
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<EditorialSettings>;
+      value = {
+        ...EDITORIAL_DEFAULTS,
+        ...saved,
+        // A face that is no longer offered gives way to the default.
+        bodyFont: isFontId(saved.bodyFont) ? saved.bodyFont : EDITORIAL_DEFAULTS.bodyFont,
+        titleFont: isFontId(saved.titleFont) ? saved.titleFont : EDITORIAL_DEFAULTS.titleFont,
+      };
+    }
   } catch {}
   cached = { raw, value };
   return value;
@@ -73,5 +76,5 @@ export function useEditorialSettings() {
 }
 
 export function editorialFont(id: EditorialFont) {
-  return EDITORIAL_FONTS.find((font) => font.id === id)?.css ?? EDITORIAL_FONTS[0].css;
+  return fontById(id).css;
 }

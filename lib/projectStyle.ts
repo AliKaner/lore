@@ -33,7 +33,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { PROJECT_COLORS, PROJECT_ICONS, PROJECT_PRESETS, type ProjectColor, type ProjectIcon, type ProjectPreset } from "@/convex/projectStyle";
+import { PROJECT_COLORS, PROJECT_ICONS, PROJECT_PRESETS, recordOfPreset, type ProjectColor, type ProjectIcon, type ProjectPreset } from "@/convex/projectStyle";
 import type { TreeItem } from "@/lib/projectTree";
 
 // The colours folders and documents can wear. `hex` is the icon's colour (it
@@ -85,6 +85,9 @@ export const ICON_COMPONENTS: Record<ProjectIcon, LucideIcon> = {
 
 export { PROJECT_COLORS, PROJECT_ICONS, PROJECT_PRESETS };
 
+// The kinds of record a document can be, in the order they are offered.
+export const RECORD_KINDS = PROJECT_PRESETS.flatMap((preset) => recordOfPreset(preset) ?? []);
+
 export function colorHex(color: string | null | undefined): string | null {
   return color && color in COLOR_INFO ? COLOR_INFO[color as ProjectColor].hex : null;
 }
@@ -93,10 +96,11 @@ export function iconFor(icon: string | null | undefined): LucideIcon | null {
   return icon && icon in ICON_COMPONENTS ? ICON_COMPONENTS[icon as ProjectIcon] : null;
 }
 
-// What a folder kind is: its name, a line about it, how it starts out, and the
-// headings a new document in it begins with. Wording is t() keys (English in
-// lib/i18n/kinds.ts).
-export type PresetInfo = { label: string; hint: string; icon: ProjectIcon; color: ProjectColor; headings: string[] };
+// What a folder kind is: its name, a line about it and how it starts out. A
+// kind whose documents are real records (see recordOfPreset) is just that;
+// the others also give the headings a new text document begins with. Wording
+// is t() keys (English in lib/i18n/kinds.ts and lib/i18n/projectStyle.ts).
+export type PresetInfo = { label: string; hint: string; icon: ProjectIcon; color: ProjectColor; headings?: string[] };
 
 export const PRESET_INFO: Record<ProjectPreset, PresetInfo> = {
   character: {
@@ -104,35 +108,66 @@ export const PRESET_INFO: Record<ProjectPreset, PresetInfo> = {
     hint: "Her karakter için bir sayfa: kimlik, görünüş, geçmiş",
     icon: "user",
     color: "rose",
-    headings: ["Kimlik", "Görünüş", "Kişilik", "Arka plan", "İlişkiler"],
   },
   place: {
     label: "Yerler",
     hint: "Şehirler, evler, ülkeler: atmosfer ve tarih",
     icon: "pin",
     color: "teal",
-    headings: ["Genel bakış", "Atmosfer", "Önemli yerler", "Kimler yaşıyor", "Tarihçe"],
   },
   event: {
     label: "Olaylar",
     hint: "Hikâyede olan biten: ne, ne zaman, kimlerle",
     icon: "flag",
     color: "amber",
-    headings: ["Ne oldu", "Ne zaman", "Kimler vardı", "Sonuçları"],
   },
   item: {
     label: "Eşyalar",
     hint: "Silahlar, nesneler, kalıntılar: ne işe yarar, nereden geldi",
     icon: "gem",
     color: "violet",
-    headings: ["Görünüş", "Ne işe yarar", "Kökeni", "Şimdi kimde"],
   },
   faction: {
     label: "Topluluklar",
     hint: "Krallıklar, loncalar, aileler: amaç, üyeler, dostlar ve düşmanlar",
     icon: "shield",
     color: "sky",
-    headings: ["Amaç", "Üyeler", "Güç ve kaynaklar", "Dostlar ve düşmanlar"],
+  },
+  creature: {
+    label: "Yaratıklar",
+    hint: "Canavarlar ve hayvanlar: gücü, yaşam alanı, düşürdüğü ganimet",
+    icon: "skull",
+    color: "lime",
+  },
+  quest: {
+    label: "Macera görevleri",
+    hint: "Görevler: amaç, veren kişi, ödül ve adımlar",
+    icon: "compass",
+    color: "amber",
+  },
+  country: {
+    label: "Ülkeler",
+    hint: "Krallıklar ve devletler: yönetim, harita, halk",
+    icon: "crown",
+    color: "teal",
+  },
+  race: {
+    label: "Irklar",
+    hint: "Halklar ve türler: yetenekleri, kültürü, tarihi",
+    icon: "users",
+    color: "violet",
+  },
+  building: {
+    label: "Yapılar",
+    hint: "Kaleler, tapınaklar, evler: yapan, sahibi, planı",
+    icon: "castle",
+    color: "slate",
+  },
+  weapon: {
+    label: "Silahlar",
+    hint: "Kılıçlar, yaylar, asalar: gücü ve geçmişi",
+    icon: "swords",
+    color: "rose",
   },
   lore: {
     label: "Araştırma",
@@ -159,7 +194,7 @@ const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "
 // The text a new document starts with: the kind's headings, each with an empty
 // line under it to write in. `translate` is t().
 export function templateHtml(preset: ProjectPreset, translate: (key: string) => string): string {
-  return PRESET_INFO[preset].headings.map((heading) => `<h2>${escapeHtml(translate(heading))}</h2><p></p>`).join("");
+  return (PRESET_INFO[preset].headings ?? []).map((heading) => `<h2>${escapeHtml(translate(heading))}</h2><p></p>`).join("");
 }
 
 // The kind a new document in this folder takes after: the folder's own, or the

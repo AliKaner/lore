@@ -11,7 +11,7 @@ import EmptyState from "@/components/EmptyState";
 import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import { useToast } from "@/components/Toaster";
-import { buttonLink, buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, inputBase, pillActive, pillInactive } from "@/lib/ui";
+import { buttonLink, buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, inputBase, pageWide, pageY, pillActive, pillInactive } from "@/lib/ui";
 import { parseHeightMeters } from "@/lib/entityHeight";
 import { useT } from "@/lib/i18n";
 import { useEntityKinds } from "@/lib/localized";
@@ -127,7 +127,7 @@ function Universe() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className={`${pageWide} ${pageY}`}>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className={`${eyebrow} text-caramel`}>{t("Kayıtların")}</p>

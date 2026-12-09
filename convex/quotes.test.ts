@@ -77,4 +77,54 @@ describe("quotes", () => {
     expect(await stranger.t.query(api.quotes.popularForChapter, { chapterId: privateChapterId })).toEqual([]);
     expect(await owner.t.query(api.quotes.popularForChapter, { chapterId: privateChapterId })).toHaveLength(1);
   });
+
+  test("an underline keeps the colour it was made in; older ones read as sapphire; only its owner recolours or removes it", async () => {
+    const { t, authApi } = setupTest(modules);
+    const owner = await signInAsNewUser(t, authApi);
+    const reader = await signInAsNewUser(t, authApi);
+    const other = await signInAsNewUser(t, authApi);
+
+    const bookId = await owner.t.mutation(api.books.create, { title: "Masal", visibility: "public" });
+    const chapterId = await owner.t.mutation(api.chapters.create, {
+      bookId,
+      title: "Bir",
+      content: doc("Rüzgâr pencereden içeri girdi ve mumu söndürdü."),
+      status: "published",
+    });
+
+    const rose = await reader.t.mutation(api.quotes.add, { chapterId, quote: "pencereden içeri", before: "Rüzgâr", color: "rose" });
+    await reader.t.mutation(api.quotes.add, { chapterId, quote: "mumu söndürdü", before: "" });
+
+    const kept = await reader.t.query(api.quotes.forChapter, { chapterId });
+    expect(kept.find((q) => q._id === rose)?.color).toBe("rose");
+    const listed = await reader.t.query(api.quotes.mine, {});
+    expect(listed.find((q) => q.quote === "pencereden içeri")?.color).toBe("rose");
+    expect(listed.find((q) => q.quote === "mumu söndürdü")?.color).toBe("sapphire");
+
+    await reader.t.mutation(api.quotes.recolor, { quoteId: rose, color: "sage" });
+    expect((await reader.t.query(api.quotes.forChapter, { chapterId })).find((q) => q._id === rose)?.color).toBe("sage");
+
+    await expect(other.t.mutation(api.quotes.recolor, { quoteId: rose, color: "caramel" })).rejects.toThrow("Bu alıntıyı değiştiremezsin.");
+    await expect(other.t.mutation(api.quotes.remove, { quoteId: rose })).rejects.toThrow("Bu alıntıyı silemezsin.");
+    await expect(reader.t.mutation(api.quotes.add, { chapterId, quote: "pencereden içeri", before: "Rüzgâr" })).rejects.toThrow(
+      "Bu satırın altı zaten çizili.",
+    );
+  });
+
+  test("an underline that was removed can be made again (undo)", async () => {
+    const { t, authApi } = setupTest(modules);
+    const owner = await signInAsNewUser(t, authApi);
+    const bookId = await owner.t.mutation(api.books.create, { title: "Masal", visibility: "public" });
+    const chapterId = await owner.t.mutation(api.chapters.create, {
+      bookId,
+      title: "Bir",
+      content: doc("Gün batarken kapıyı açtı."),
+      status: "published",
+    });
+    const id = await owner.t.mutation(api.quotes.add, { chapterId, quote: "Gün batarken", before: "", color: "caramel" });
+    await owner.t.mutation(api.quotes.remove, { quoteId: id });
+    expect(await owner.t.query(api.quotes.forChapter, { chapterId })).toHaveLength(0);
+    await owner.t.mutation(api.quotes.add, { chapterId, quote: "Gün batarken", before: "", color: "caramel" });
+    expect(await owner.t.query(api.quotes.forChapter, { chapterId })).toHaveLength(1);
+  });
 });

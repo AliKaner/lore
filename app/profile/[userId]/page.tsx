@@ -20,7 +20,7 @@ import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { levelInfo } from "@/lib/levels";
 import { USER_TITLE_INFO } from "@/lib/userTitles";
 import { useCommunityOpen } from "@/lib/community";
-import { buttonPrimary, buttonQuiet, buttonSmall, card, groupGap, inputBase } from "@/lib/ui";
+import { buttonPrimary, buttonQuiet, buttonSmall, card, groupGap, inputBase, pageWide, pageY } from "@/lib/ui";
 import { useI18n, useT } from "@/lib/i18n";
 
 // Another reader's underlines — read-only here; a visitor manages their own
@@ -99,14 +99,14 @@ export default function ProfilePage({
 
   if (profile === undefined) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className={`${pageWide} ${pageY}`}>
         <Loading />
       </main>
     );
   }
   if (profile === null) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className={`${pageWide} ${pageY}`}>
         <NotFoundState title={t("Bu yazar bulunamadı")} />
       </main>
     );
@@ -169,7 +169,7 @@ export default function ProfilePage({
         )}
       </div>
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className={pageWide}>
         <div className="flex flex-wrap items-start gap-x-5 gap-y-3 sm:gap-x-6">
           <div className="relative -mt-12 h-24 w-24 shrink-0 sm:-mt-16 sm:h-32 sm:w-32">
             <div className="h-full w-full overflow-hidden rounded-2xl border-4 border-background bg-surface">

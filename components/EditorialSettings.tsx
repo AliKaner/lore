@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { EDITORIAL_FONTS, useEditorialSettings, type ChapterBreak, type EditorialFont } from "@/lib/editorial";
+import { useEditorialSettings, type ChapterBreak } from "@/lib/editorial";
+import FontSelect from "@/components/FontSelect";
 import { usePopupPosition } from "@/lib/popupPosition";
 import { useT } from "@/lib/i18n";
 import { iconButton } from "@/lib/ui";
+
+const selectClass = "w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent";
 
 export default function EditorialSettings() {
   const [open, setOpen] = useState(false);
@@ -52,15 +55,11 @@ export default function EditorialSettings() {
           <div className="grid grid-cols-2 gap-x-3 gap-y-4">
             <label className="text-xs text-muted">
               {t("Metin fontu")}
-              <select value={settings.bodyFont} onChange={(event) => change({ bodyFont: event.target.value as EditorialFont })} className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent">
-                {EDITORIAL_FONTS.map((font) => <option key={font.id} value={font.id}>{t(font.label)}</option>)}
-              </select>
+              <FontSelect value={settings.bodyFont} onChange={(bodyFont) => change({ bodyFont })} ariaLabel={t("Metin fontu")} className={`mt-1.5 ${selectClass}`} />
             </label>
             <label className="text-xs text-muted">
               {t("Bölüm başlığı fontu")}
-              <select value={settings.titleFont} onChange={(event) => change({ titleFont: event.target.value as EditorialFont })} className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent">
-                {EDITORIAL_FONTS.map((font) => <option key={font.id} value={font.id}>{t(font.label)}</option>)}
-              </select>
+              <FontSelect forTitle value={settings.titleFont} onChange={(titleFont) => change({ titleFont })} ariaLabel={t("Bölüm başlığı fontu")} className={`mt-1.5 ${selectClass}`} />
             </label>
             <label className="text-xs text-muted">
               {t("Yazı boyu")} · {settings.fontSize} pt
@@ -76,7 +75,7 @@ export default function EditorialSettings() {
             </label>
             <label className="text-xs text-muted">
               {t("Bölüm geçişi")}
-              <select value={settings.chapterBreak} onChange={(event) => change({ chapterBreak: event.target.value as ChapterBreak })} className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent">
+              <select value={settings.chapterBreak} onChange={(event) => change({ chapterBreak: event.target.value as ChapterBreak })} className={`mt-1.5 ${selectClass}`}>
                 <option value="page">{t("Yeni sayfadan başla")}</option>
                 <option value="flow">{t("Akışta devam et")}</option>
               </select>

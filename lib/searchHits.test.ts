@@ -31,4 +31,21 @@ describe("toHits", () => {
     expect(hits[1].locked).toBe(true);
     expect(hits[1].note).toBeNull();
   });
+
+  test("text rows link to the chapter, or to the project with the document open, and carry their snippet", () => {
+    const snippet = [{ text: "fener", hit: true }];
+    const hits = toHits(
+      { users: [], books: [], worlds: [], entities: [] },
+      [
+        { kind: "chapter", chapterId: "c" as never, bookId: "b" as never, bookTitle: "Kitap", chapterTitle: "Liman", snippet, mine: false, adult: false },
+        { kind: "doc", projectItemId: "d" as never, bookId: "p" as never, bookTitle: "Proje", chapterTitle: "Not", snippet: [], mine: true, adult: true },
+      ],
+    );
+    expect(hits.map((h) => [h.group, h.href, h.title, h.note])).toEqual([
+      ["text", "/book/b/chapter/c", "Liman", "Kitap"],
+      ["text", "/book/p?doc=d", "Not", "Proje"],
+    ]);
+    expect(hits[0].snippet).toBe(snippet);
+    expect(hits[1]).toMatchObject({ snippet: [], adult: true });
+  });
 });

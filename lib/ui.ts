@@ -72,6 +72,20 @@ export const rowWrap = "flex flex-wrap items-center gap-x-2.5 gap-y-2.5";
 export const rowScroll = "flex items-center gap-2.5 overflow-x-auto [scrollbar-width:none] [&>*]:shrink-0";
 
 // ----- Page rhythm -----
-export const pageShell = "mx-auto w-full max-w-5xl px-4 sm:px-6";
+// Three page widths, and no others, so the content column holds still from
+// page to page. All three share one side padding, and the header and footer
+// use pageWide for their inner row, so their edges meet the widest content.
+//   pageNarrow    42rem  one thing to read or fill in: a chapter, a form,
+//                        account, support, legal text.
+//   pageStandard  56rem  a list or a feed: discover, search, library, rooms.
+//   pageWide      80rem  a dashboard or a grid: my writing, a book, a world.
+//                        The header's tabs need this much room.
+// A page's loading, empty and not-found states use the same token as the page
+// itself, so nothing jumps when its data arrives.
+export const pageNarrow = "mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8";
+export const pageStandard = "mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8";
+export const pageWide = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
+// The usual space above and below a page's content.
+export const pageY = "py-10 sm:py-14";
 export const sectionGap = "mt-12 sm:mt-16";
 export const groupGap = "mt-6 sm:mt-8";

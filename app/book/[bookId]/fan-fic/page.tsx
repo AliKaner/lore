@@ -11,7 +11,7 @@ import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { laneColor } from "@/components/ChapterTree";
 import { useI18n } from "@/lib/i18n";
-import { buttonSecondary } from "@/lib/ui";
+import { buttonSecondary, pageStandard, pageY } from "@/lib/ui";
 
 type Chapter = Doc<"chapters">;
 // A branch: the chapters written one after another from where it left the
@@ -32,14 +32,14 @@ export default function FanFicPage({ params }: { params: Promise<{ bookId: Id<"b
 
   if (book === undefined || chapters === undefined) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <main className={`${pageStandard} ${pageY}`}>
         <Loading />
       </main>
     );
   }
   if (book === null) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <main className={`${pageStandard} ${pageY}`}>
         <NotFoundState />
       </main>
     );
@@ -117,7 +117,7 @@ export default function FanFicPage({ params }: { params: Promise<{ bookId: Id<"b
   );
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
+    <main className={`${pageStandard} ${pageY}`}>
       <Link href={`/book/${bookId}`} className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="h-4 w-4" />
         {book.title}

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { strFromU8, unzipSync } from "fflate";
-import { slugify, toDocx, toMarkdown, type ExportData } from "./exportFormats";
+import { poemStanzas, slugify, toDocx, toMarkdown, type ExportData, type Node } from "./exportFormats";
 
 const chapter = (
   title: string,
@@ -84,6 +84,41 @@ describe("markdown export", () => {
     expect(md).toContain("tekne dönmedi[^1]");
     expect(md).toContain("[^1]: Not: tekne batmadı");
     expect(md).toContain("## Dal · Başka yol (taslak)");
+  });
+});
+
+describe("a poem block", () => {
+  const line = (text: string): Node => ({ type: "paragraph", content: text ? [{ type: "text", text }] : undefined });
+  const poem: Node = {
+    type: "poem",
+    content: [line("Bir kara gece"), line("Yine bir hece"), line(""), line("Gönlüm yine yandı"), line("Ateşe kandı")],
+  };
+
+  test("is stanzas of lines", () => {
+    const stanzas = poemStanzas(poem);
+    expect(stanzas).toHaveLength(2);
+    expect(stanzas[0].map((n) => n.type)).toEqual(["text", "hardBreak", "text"]);
+    expect(stanzas[1].filter((n) => n.type === "hardBreak")).toHaveLength(1);
+    // A hard break inside a paragraph is a line end too; blank lines never end a stanza with a break.
+    const broken: Node = { type: "poem", content: [{ type: "paragraph", content: [{ type: "text", text: "bir" }, { type: "hardBreak" }, { type: "text", text: "iki" }] }, line("   "), line("üç")] };
+    expect(poemStanzas(broken).map((s) => s.map((n) => n.type))).toEqual([["text", "hardBreak", "text"], ["text"]]);
+  });
+
+  test("keeps its lines and stanzas in Markdown", () => {
+    const book = { ...data, chapters: [chapter("Şiir", { type: "doc", content: [line("Önce"), poem, line("Sonra")] })] };
+    const md = toMarkdown(book, { scope: "main", includeNotes: false });
+    expect(md).toContain("Bir kara gece  \nYine bir hece\n\nGönlüm yine yandı  \nAteşe kandı\n");
+    expect(md.indexOf("Önce")).toBeLessThan(md.indexOf("Bir kara gece"));
+    expect(md.indexOf("Ateşe kandı")).toBeLessThan(md.indexOf("Sonra"));
+  });
+
+  test("is in the Word file too", async () => {
+    const book = { ...data, chapters: [chapter("Şiir", { type: "doc", content: [poem] })] };
+    const files = unzipSync(new Uint8Array(await (await toDocx(book, "main")).arrayBuffer()));
+    const xml = strFromU8(files["word/document.xml"]);
+    expect(xml).toContain("Bir kara gece");
+    expect(xml).toContain("Ateşe kandı");
+    expect(xml).toContain("<w:br/>");
   });
 });
 

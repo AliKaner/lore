@@ -12,7 +12,7 @@ import SignInPrompt from "@/components/SignInPrompt";
 import Loading from "@/components/Loading";
 import EmptyState from "@/components/EmptyState";
 import NotFoundState from "@/components/NotFoundState";
-import { buttonLink, buttonPrimary } from "@/lib/ui";
+import { buttonLink, buttonPrimary, pageNarrow, pageY } from "@/lib/ui";
 import { useKindConfig } from "@/lib/localized";
 import { useT } from "@/lib/i18n";
 
@@ -48,7 +48,7 @@ export default function NewBranchChapterPage({
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+    <main className={`${pageNarrow} ${pageY}`}>
       <Link href={`/book/${bookId}/chapter/${chapterId}`} className={`${buttonLink} link-draw inline-flex items-center gap-1.5`}>
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Geri dön")}
       </Link>

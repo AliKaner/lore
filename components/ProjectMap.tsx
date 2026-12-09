@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { recordIcon } from "@/components/ProjectIcon";
 import { useI18n } from "@/lib/i18n";
 import { colorHex } from "@/lib/projectStyle";
 import { layoutMap, neighboursOf, type MapEdge } from "@/lib/projectMap";
@@ -115,6 +116,7 @@ export default function ProjectMap({
             const r = radius(doc.words);
             const dim = focus !== null && doc._id !== focus && !near?.has(doc._id);
             const title = doc.title || t("Başlıksız belge");
+            const Icon = doc.record ? recordIcon(doc.record) : null;
             return (
               <g
                 key={doc._id}
@@ -139,6 +141,7 @@ export default function ProjectMap({
                   stroke={doc._id === selected ? "var(--foreground)" : "var(--surface)"}
                   strokeWidth={doc._id === selected ? 3 : 2}
                 />
+                {Icon && <Icon aria-hidden="true" x={sx(p.x) - r * 0.6} y={sy(p.y) - r * 0.6} width={r * 1.2} height={r * 1.2} stroke="#fff" pointerEvents="none" />}
                 <text x={sx(p.x)} y={sy(p.y) + r + 22} textAnchor="middle" fontSize="19" fill="var(--foreground)" style={{ paintOrder: "stroke", stroke: "var(--surface)", strokeWidth: 3 }}>
                   {title.length > 22 ? `${title.slice(0, 21)}…` : title}
                 </text>

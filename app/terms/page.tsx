@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
+import { pageNarrow, pageY } from "@/lib/ui";
 
 const UPDATED = { tr: "30 Kasım 2026", en: "30 November 2026" };
 
@@ -130,7 +131,7 @@ export default function TermsPage() {
   const { locale } = useI18n();
   const text = TEXT[locale];
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
+    <main className={`${pageNarrow} ${pageY}`}>
       <Link href="/" className="link-draw inline-block text-sm text-muted transition-colors hover:text-foreground">
         ← Booktions
       </Link>

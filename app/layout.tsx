@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { SITE_NAME, SITE_TEXT, SITE_URL } from "@/lib/site";
 import { Suspense, type ReactNode } from "react";
-import { EB_Garamond, Literata } from "next/font/google";
+import { fontVariables } from "./fonts";
 import { ConvexAuthNextjsServerProvider } from "@/lib/convexAuth";
 import ImageFade from "@/components/ImageFade";
 import Header from "@/components/Header";
@@ -17,19 +17,6 @@ import { cookies } from "next/headers";
 import { I18nProvider } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, type Locale } from "@/lib/locale";
 import "./globals.css";
-
-const garamond = EB_Garamond({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-garamond",
-});
-const literata = Literata({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-literata",
-});
 
 // The reader's language: their choice (a cookie), else English.
 async function currentLocale(): Promise<Locale> {
@@ -101,7 +88,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html
       lang={locale}
-      className={`${garamond.variable} ${literata.variable} h-full`}
+      className={`${fontVariables} h-full`}
       // The boot script sets the theme attributes before React hydrates.
       suppressHydrationWarning
     >

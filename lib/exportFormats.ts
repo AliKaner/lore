@@ -31,6 +31,35 @@ export function parse(content: string): Node {
   }
 }
 
+// A poem block as stanzas: each paragraph is a line (a hard break inside
+// one parts lines too) and an empty line parts the stanzas. A stanza is
+// its lines as inline content with a hard break between them, so it
+// exports like a paragraph that keeps its line ends.
+export function poemStanzas(poem: Node): Node[][] {
+  const stanzas: Node[][] = [];
+  let stanza: Node[] = [];
+  const flush = () => {
+    if (stanza.length > 0) stanzas.push(stanza);
+    stanza = [];
+  };
+  const take = (line: Node[]) => {
+    if (line.every((node) => node.type === "text" && !(node.text ?? "").trim())) flush();
+    else stanza.push(...(stanza.length > 0 ? [{ type: "hardBreak" }] : []), ...line);
+  };
+  for (const block of poem.content ?? []) {
+    let line: Node[] = [];
+    for (const child of block.content ?? []) {
+      if (child.type === "hardBreak") {
+        take(line);
+        line = [];
+      } else line.push(child);
+    }
+    take(line);
+  }
+  flush();
+  return stanzas;
+}
+
 export function chaptersIn(data: ExportData, scope: Scope) {
   return scope === "main" ? data.chapters.filter((c) => c.onMainLine) : data.chapters;
 }
@@ -90,6 +119,9 @@ function mdBlocks(nodes: Node[] | undefined, notes: string[] | null, indent = ""
         break;
       case "heading":
         lines.push(`${"#".repeat(Math.min(6, Number(node.attrs?.level ?? 2) + 1))} ${mdInline(node.content, notes)}`, "");
+        break;
+      case "poem":
+        for (const stanza of poemStanzas(node)) lines.push(indent + mdInline(stanza, notes), "");
         break;
       case "blockquote":
         for (const line of mdBlocks(node.content, notes)) lines.push(line ? `> ${line}` : ">");
@@ -175,6 +207,11 @@ export async function toDocx(data: ExportData, scope: Scope): Promise<Blob> {
           break;
         case "heading":
           out.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: runs(node.content) }));
+          break;
+        case "poem":
+          for (const stanza of poemStanzas(node)) {
+            out.push(new Paragraph({ children: runs(stanza, quote), indent: { left: 720 }, spacing: { after: 240, line: 340 } }));
+          }
           break;
         case "blockquote":
           out.push(...blocks(node.content, true));

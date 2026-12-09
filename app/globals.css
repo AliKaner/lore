@@ -564,11 +564,28 @@ body {
   background-color: color-mix(in srgb, var(--caramel) 55%, transparent);
 }
 
-/* A reader's own underline, kept as a saved quote (see ReaderTools). A
-   different hue from the note highlight above so the two never blend
-   together for a writer who is also reading their own book. */
-::highlight(booktions-quote) {
-  text-decoration: underline 2px color-mix(in srgb, var(--sapphire) 75%, transparent);
+/* A reader's own underline, kept as a saved quote (see ReaderTools): a
+   thick line in the colour they picked over a faint tint of it, so it holds
+   in light and dark alike. The caramel line uses the theme's strong caramel
+   (the plain one is too pale on a light page). */
+::highlight(booktions-quote-caramel) {
+  background-color: color-mix(in srgb, var(--caramel) 18%, transparent);
+  text-decoration: underline 3px color-mix(in srgb, var(--caramel-strong) 95%, transparent);
+  text-underline-offset: 3px;
+}
+::highlight(booktions-quote-sapphire) {
+  background-color: color-mix(in srgb, var(--sapphire) 14%, transparent);
+  text-decoration: underline 3px color-mix(in srgb, var(--sapphire) 95%, transparent);
+  text-underline-offset: 3px;
+}
+::highlight(booktions-quote-rose) {
+  background-color: rgba(217, 102, 127, 0.16);
+  text-decoration: underline 3px #d9667f;
+  text-underline-offset: 3px;
+}
+::highlight(booktions-quote-sage) {
+  background-color: rgba(111, 156, 125, 0.18);
+  text-decoration: underline 3px #6f9c7d;
   text-underline-offset: 3px;
 }
 /* Lines other readers underlined, never attributed to anyone — a quieter,
@@ -577,18 +594,30 @@ body {
   text-decoration: underline dotted 2px color-mix(in srgb, var(--foreground) 40%, transparent);
   text-underline-offset: 3px;
 }
-/* A reader's own post-it, tinted by the colour they picked for it. */
+/* A reader's own post-it: the words marked over like with a highlighter, in
+   the colour they picked for it — a strong tint, no line, so it never reads
+   as an underline. */
 ::highlight(booktions-postit-caramel) {
-  background-color: color-mix(in srgb, var(--caramel) 32%, transparent);
+  background-color: color-mix(in srgb, var(--caramel) 55%, transparent);
 }
 ::highlight(booktions-postit-sapphire) {
-  background-color: color-mix(in srgb, var(--sapphire) 28%, transparent);
+  background-color: color-mix(in srgb, var(--sapphire) 45%, transparent);
 }
 ::highlight(booktions-postit-rose) {
-  background-color: rgba(217, 102, 127, 0.3);
+  background-color: rgba(217, 102, 127, 0.5);
 }
 ::highlight(booktions-postit-sage) {
-  background-color: rgba(111, 156, 125, 0.3);
+  background-color: rgba(111, 156, 125, 0.5);
+}
+/* The post-it whose pin (or words) the reader is pointing at. */
+::highlight(booktions-postit-active) {
+  background-color: color-mix(in srgb, var(--foreground) 24%, transparent);
+  text-decoration: underline 2px var(--foreground);
+  text-underline-offset: 3px;
+}
+/* The words just underlined or given a post-it, for a moment. */
+::highlight(booktions-flash) {
+  background-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 h1, h2, h3 {
@@ -888,6 +917,11 @@ h1, h2, h3 {
 .name-mark:hover {
   background-color: var(--caramel-soft);
 }
+/* A name that opens its entry on a click in a read-only text (see ProjectDocPane);
+   while writing it takes Ctrl/⌘ + click, so the I-beam stays. */
+.reading-surface .name-mark[data-openable] {
+  cursor: pointer;
+}
 
 /* The author's private notes, like a highlighter in the margin. */
 /* A link to another project document, inside the text. */
@@ -911,6 +945,9 @@ h1, h2, h3 {
 .doc-link:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .doc-link.ProseMirror-selectednode { outline: 2px solid var(--accent); outline-offset: 1px; }
 .doc-link-title { overflow: hidden; text-overflow: ellipsis; }
+.doc-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.doc-link-icon { display: inline-flex; flex-shrink: 0; font-size: 0.95em; }
+.doc-link-icon:empty { display: none; }
 .doc-link-gone { color: var(--muted); border-style: dashed; background: transparent; text-decoration: line-through; }
 .doc-link-x {
   display: inline-flex;
@@ -999,6 +1036,60 @@ h1, h2, h3 {
 .poem-reading .ProseMirror p {
   margin-bottom: 1.5em;
   line-height: 1.95;
+}
+
+/* A poem block: verse set apart in any writing. Each paragraph is a line
+   and an empty one parts the stanzas, so paragraphs lose their prose
+   spacing and indent. While writing, a small bar above it (form, rhyme
+   scheme, rhyme suggestions) shows when the caret or the pointer is in it. */
+.poem-block {
+  position: relative;
+  margin: 2em 0 1.7em;
+  padding-left: 1.4em;
+  border-left: 3px solid color-mix(in srgb, var(--caramel) 60%, transparent);
+  font-family: var(--font-display);
+  font-size: 1.06em;
+  line-height: 1.75;
+}
+.poem-block p {
+  margin: 0 !important;
+  text-indent: 0 !important;
+  text-align: left !important;
+}
+.writing-surface .poem-bar {
+  position: absolute;
+  top: -2.1rem;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  font-family: var(--font-sans);
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.writing-surface .poem-block:hover .poem-bar,
+.writing-surface .node-poem.has-focus .poem-bar,
+.writing-surface .poem-block:focus-within .poem-bar {
+  opacity: 1;
+  pointer-events: auto;
+}
+.writing-surface .poem-total {
+  margin-top: 0.7em;
+  font-family: var(--font-sans);
+  font-size: 0.6em;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  user-select: none;
+}
+.writing-surface .poem-meta b.poem-miss {
+  background: color-mix(in srgb, var(--caramel) 38%, transparent);
+  color: var(--caramel-strong);
+}
+.pagination-measuring .poem-total {
+  display: none;
 }
 
 /* Song lyrics. Writing: chords are small tags in the line, section labels
@@ -1185,16 +1276,23 @@ h1, h2, h3 {
 .editorial-mode .writing-surface .ProseMirror h2,
 .editorial-mode .writing-surface .ProseMirror h3 {
   font-family: var(--editorial-title-font, var(--font-garamond)), Garamond, Georgia, serif;
+  font-synthesis-weight: none;
   font-size: var(--editorial-title-size, 2.25em);
 }
-.editorial-mode .title-input {
+.editorial-mode :is(.title-input, .chapter-title) {
   font-family: var(--editorial-title-font, var(--font-garamond)), Garamond, Georgia, serif;
+  font-synthesis-weight: none;
 }
 
 .print-book .editorial-copy .ProseMirror {
   font-family: var(--editorial-body-font, var(--font-literata)), Georgia, serif;
   font-size: var(--editorial-font-size, 11pt);
   line-height: var(--editorial-line-height, 1.75);
+}
+
+/* A face with a single weight (a script, a blackletter) is not smeared bolder. */
+.print-book :is(h1, h2) {
+  font-synthesis-weight: none;
 }
 
 /* The PDF export: book margins, a page per chapter, no screen chrome. */

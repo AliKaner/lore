@@ -1,4 +1,4 @@
-import { chapterHeading, chaptersIn, parse, type ExportData, type Node, type Scope } from "@/lib/exportFormats";
+import { chapterHeading, chaptersIn, parse, poemStanzas, type ExportData, type Node, type Scope } from "@/lib/exportFormats";
 
 // An EPUB 3 e-book (with an EPUB 2 table of contents for older readers):
 // the cover if there is one, a title page, one file per chapter. Opens in
@@ -37,6 +37,9 @@ function blocks(nodes: Node[] | undefined): string {
         break;
       case "heading":
         out += `<h3>${inline(node.content)}</h3>\n`;
+        break;
+      case "poem":
+        out += `<div class="poem">${poemStanzas(node).map((stanza) => `<p>${inline(stanza)}</p>`).join("")}</div>\n`;
         break;
       case "blockquote":
         out += `<blockquote>${blocks(node.content)}</blockquote>\n`;
@@ -78,6 +81,8 @@ h3 { font-size: 1.15em; margin: 1.6em 0 0.6em; }
 p { margin: 0; text-indent: 1.4em; text-align: justify; }
 h2 + p, h3 + p, hr + p, blockquote p { text-indent: 0; }
 blockquote { margin: 1em 1.5em; font-style: italic; }
+.poem { margin: 1.2em 0; }
+.poem p { margin: 0 0 1em 1.4em; text-indent: 0; text-align: left; }
 hr { border: 0; margin: 1.5em 0; text-align: center; }
 .title-page { text-align: center; }
 .author { text-align: center; font-style: italic; margin-top: 0.5em; text-indent: 0; }

@@ -9,6 +9,7 @@ import { KINDS } from "@/lib/writingKinds";
 import { THEMES } from "@/lib/themes";
 import { PAPERS } from "@/lib/paper";
 import { SOUNDS } from "@/lib/writingModes";
+import { FONT_GROUPS } from "@/lib/fonts";
 import { AUTH_MESSAGES, AUTH_FALLBACK } from "@/lib/authErrors";
 import { HELP_CATEGORIES } from "@/lib/helpGuide";
 
@@ -90,6 +91,7 @@ describe("English", () => {
     collect(THEMES);
     collect(PAPERS.map((p) => ({ note: p.note })));
     collect(SOUNDS);
+    collect(FONT_GROUPS);
     collect(AUTH_MESSAGES);
     labels.push(AUTH_FALLBACK);
     collect(HELP_CATEGORIES);

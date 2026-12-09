@@ -9,7 +9,7 @@ import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import { TrashActions } from "@/components/TrashBanner";
 import { intlLocale, useI18n } from "@/lib/i18n";
-import { groupGap } from "@/lib/ui";
+import { groupGap, pageStandard, pageY } from "@/lib/ui";
 
 // Deleted writings, kept for 30 days: restore one, or delete it for good.
 export default function TrashPage() {
@@ -21,7 +21,7 @@ export default function TrashPage() {
   if (me === null) return <SignInPrompt title={t("Çöp kutusunu görmek için giriş yap")} />;
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className={`${pageStandard} ${pageY}`}>
       <Link href="/my-writing" className="link-draw inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Yazılarım")}
       </Link>

@@ -4,6 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { canWriteBook, optionalUserId } from "./access";
 import { requireUserId } from "./users";
 import { snapshotBeforeChange, wordsIn } from "./versions";
+import { searchTextOf } from "./searchText";
 import { recordDeskChange } from "./desk";
 import { recordWriting } from "./goals";
 
@@ -159,7 +160,7 @@ async function change(
   await snapshotBeforeChange(ctx, chapter, { content }, true);
   const before = chapter.words ?? wordsIn(chapter.content);
   const after = wordsIn(content);
-  await ctx.db.patch(chapter._id, { content, words: after, updatedAt: Date.now() });
+  await ctx.db.patch(chapter._id, { content, searchText: searchTextOf(content), words: after, updatedAt: Date.now() });
   await recordDeskChange(ctx, chapter.bookId, chapter, { words: after - before, chapters: 0, touched: false });
   await recordWriting(ctx, userId, after - before);
 }

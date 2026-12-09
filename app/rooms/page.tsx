@@ -9,7 +9,7 @@ import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
-import { buttonPrimary, buttonSecondary, buttonSmall, inputBase } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, buttonSmall, inputBase, pageStandard, pageY } from "@/lib/ui";
 
 const DESK_SIZE = 120;
 const SEAT_SIZE = 34;
@@ -188,7 +188,7 @@ export default function PublicRoomsPage() {
   while (rooms !== undefined && slots.length < MIN_DESKS) slots.push({ roomId: null, hasPassword: false, members: [] });
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className={`${pageStandard} ${pageY}`}>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-4">
         <div>
           <h1 className="mb-1 font-display text-2xl">{t("Herkese açık odalar")}</h1>

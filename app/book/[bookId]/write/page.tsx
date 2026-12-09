@@ -1,19 +1,25 @@
 "use client";
 
-import { use } from "react";
+import { use, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useQuery } from "convex/react";
 import { ArrowLeft } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import ChapterForm from "@/components/ChapterForm";
 import SignInPrompt from "@/components/SignInPrompt";
-import ProjectWorkspace from "@/components/ProjectWorkspace";
 import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
-import { buttonLink } from "@/lib/ui";
+import { buttonLink, pageNarrow, pageY } from "@/lib/ui";
 import { useKindConfig } from "@/lib/localized";
 import { useT } from "@/lib/i18n";
+
+function RedirectTo({ href }: { href: string }) {
+  const router = useRouter();
+  useEffect(() => router.replace(href), [router, href]);
+  return <Loading />;
+}
 
 export default function NewRootChapterPage({
   params,
@@ -27,7 +33,8 @@ export default function NewRootChapterPage({
   const cfg = useKindConfig(book);
 
   if (me && book?.kind === "project") {
-    return <ProjectWorkspace book={book} canWrite={book.ownerId === me._id} />;
+    // The project lives on the book page, with the site's header and footer.
+    return <RedirectTo href={`/book/${bookId}`} />;
   }
 
   if (me && book) {
@@ -43,7 +50,7 @@ export default function NewRootChapterPage({
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+    <main className={`${pageNarrow} ${pageY}`}>
       <Link href={`/book/${bookId}`} className={`${buttonLink} link-draw inline-flex items-center gap-1.5`}>
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Yazıya dön")}
       </Link>

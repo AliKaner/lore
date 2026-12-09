@@ -13,7 +13,7 @@ import { Busy, ListSkeleton } from "@/components/Skeleton";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { THEMES, isPremiumTheme } from "@/lib/themes";
 import { SOUNDS } from "@/lib/writingModes";
-import { buttonPrimary, card, sectionGap } from "@/lib/ui";
+import { buttonPrimary, card, pageWide, pageY, sectionGap } from "@/lib/ui";
 import { useI18n } from "@/lib/i18n";
 
 type Interval = "month" | "year";
@@ -82,7 +82,7 @@ function Membership() {
   const plusSounds = SOUNDS.filter((sound) => sound.plus);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-20 pt-10 sm:px-6 sm:pb-24 sm:pt-14">
+    <main className={`${pageWide} ${pageY}`}>
       <section className="text-center">
         <PlusSeal className="mx-auto h-24 w-24 drop-shadow-[0_14px_24px_rgba(143,98,32,0.35)]" />
         <p className="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-caramel">{t("Booktions Plus")}</p>

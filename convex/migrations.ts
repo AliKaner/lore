@@ -2,6 +2,7 @@ import { internalMutation } from "./lib/functions";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { wordsIn } from "./versions";
+import { searchTextOf } from "./searchText";
 import { ensureBookWorld } from "./worldLinks";
 
 // One-off: fill in the desk numbers (words, chapter count, last edit) for
@@ -111,5 +112,49 @@ export const backfillBookKinds = internalMutation({
       await ctx.scheduler.runAfter(0, internal.migrations.backfillBookKinds, {});
     }
     return patched;
+  },
+});
+
+// One-off: fill in the searchable words of chapters and project documents
+// written before searching inside texts existed. Run with
+// `npx convex run migrations:backfillSearchText`; it pages through every
+// chapter, then every project document, and reschedules itself. Pages are
+// small because a text can be large. Safe to run twice.
+export const backfillSearchText = internalMutation({
+  args: {
+    stage: v.optional(v.union(v.literal("chapters"), v.literal("projectItems"))),
+    cursor: v.optional(v.union(v.string(), v.null())),
+  },
+  handler: async (ctx, args) => {
+    const stage = args.stage ?? "chapters";
+    const paging = { cursor: args.cursor ?? null, numItems: 10, maximumBytesRead: 4_000_000 };
+    let done: boolean;
+    let next: string;
+    let seen: number;
+    if (stage === "chapters") {
+      const page = await ctx.db.query("chapters").paginate(paging);
+      for (const chapter of page.page) {
+        if (chapter.searchText === undefined) await ctx.db.patch(chapter._id, { searchText: searchTextOf(chapter.content) });
+      }
+      done = page.isDone;
+      next = page.continueCursor;
+      seen = page.page.length;
+    } else {
+      const page = await ctx.db.query("projectItems").paginate(paging);
+      for (const item of page.page) {
+        if (item.searchText === undefined && item.content !== "") {
+          await ctx.db.patch(item._id, { searchText: searchTextOf(item.content) });
+        }
+      }
+      done = page.isDone;
+      next = page.continueCursor;
+      seen = page.page.length;
+    }
+    if (!done) {
+      await ctx.scheduler.runAfter(0, internal.migrations.backfillSearchText, { stage, cursor: next });
+    } else if (stage === "chapters") {
+      await ctx.scheduler.runAfter(0, internal.migrations.backfillSearchText, { stage: "projectItems", cursor: null });
+    }
+    return seen;
   },
 });

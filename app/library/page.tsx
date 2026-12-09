@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { levelInfo } from "@/lib/levels";
-import { card, cardList } from "@/lib/ui";
+import { card, cardList, pageStandard, pageY } from "@/lib/ui";
 import SignInPrompt from "@/components/SignInPrompt";
 import Loading from "@/components/Loading";
 import { useT } from "@/lib/i18n";
@@ -15,7 +15,7 @@ export default function LibraryPage() {
   const t = useT();
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className={`${pageStandard} ${pageY}`}>
       <h1 className="mb-2 text-2xl font-semibold">{t("Kütüphanem")}</h1>
 
       {me === undefined ? (

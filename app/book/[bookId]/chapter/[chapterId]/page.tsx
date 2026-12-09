@@ -15,6 +15,9 @@ import SpeedReader from "@/components/SpeedReader";
 import { useBookNames } from "@/lib/bookNames";
 import { flowWords, type NameEntry } from "@/lib/editorExtensions";
 import { readPref, writePref } from "@/lib/readingPrefs";
+import FontSelect from "@/components/FontSelect";
+import { fontById } from "@/lib/fonts";
+import { LOOK_DEFAULTS, useWritingLook } from "@/lib/writingLook";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -29,7 +32,7 @@ import DeleteButton from "@/components/DeleteButton";
 import { PublishDraftButton, useWhen } from "@/components/Drafts";
 import NotFoundState from "@/components/NotFoundState";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
-import { buttonLink, buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, iconButton, pillInactive, rowWrap } from "@/lib/ui";
+import { buttonLink, buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, iconButton, pageNarrow, pageY, pillInactive, rowWrap } from "@/lib/ui";
 import { isOpenToBranches } from "@/convex/writingKinds";
 import { useKindConfig } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
@@ -64,6 +67,8 @@ export default function ChapterPage({
   const { t, num, locale } = useI18n();
   const [scrollProgress, setScrollProgress] = useState(0);
   const when = useWhen();
+  const [look, changeLook] = useWritingLook();
+  const readingFont = fontById(look.font);
   const readerRef = useRef<HTMLDivElement>(null);
   const localizedCfg = useKindConfig(book);
   const content = chapter?.content ?? "";
@@ -124,10 +129,10 @@ export default function ChapterPage({
     }
   }, [chapter?.status, me, chapterId, markRead]);
 
-  if (chapter === undefined) return <PageLoading variant="reading" />;
+  if (chapter === undefined) return <PageLoading width="narrow" variant="reading" />;
   if (chapter === null) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className={`${pageNarrow} ${pageY}`}>
         <NotFoundState title={t("Bu bölüm bulunamadı")} />
       </main>
     );
@@ -156,7 +161,7 @@ export default function ChapterPage({
 
   return (
     <AdultGate adult={book?.adult === true} exempt={ownsBook || isAuthor}>
-    <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+    <main className={`${pageNarrow} ${pageY}`}>
       <Link href={`/book/${bookId}`} className="link-draw inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {cfg.mapLabel}
       </Link>
@@ -226,6 +231,13 @@ export default function ChapterPage({
               </button>
             ))}
           </div>
+          <FontSelect
+            preview={false}
+            value={look.font}
+            onChange={(font) => changeLook({ font })}
+            ariaLabel={t("Yazı tipi")}
+            className="max-w-[10.5rem] rounded-full border border-border bg-background px-3 py-1.5 text-xs text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent"
+          />
           <button
             onClick={() => setFlowOpen(true)}
             disabled={words.length === 0}
@@ -260,6 +272,7 @@ export default function ChapterPage({
       <div
         ref={readerRef}
         className={`relative ${book?.kind === "poetry" ? "poem-reading" : ""} ${book?.kind === "lyrics" ? "poem-reading lyrics-reading" : ""}`}
+        style={look.font === LOOK_DEFAULTS.font ? undefined : { fontFamily: readingFont.css, fontSize: `${readingFont.scale}em` }}
       >
         <ChapterReader
           key={chapterId}
@@ -270,7 +283,7 @@ export default function ChapterPage({
         />
         {showNames && <MarginCards container={readerRef} bookId={bookId} />}
         <NoteLayer container={readerRef} chapterId={chapterId} />
-        <ReaderTools container={readerRef} chapterId={chapterId} />
+        <ReaderTools container={readerRef} chapterId={chapterId} title={chapter.title} />
       </div>
       <NotesList container={readerRef} chapterId={chapterId} />
       <section className="mt-12 rounded-2xl border border-accent/25 bg-accent-soft/35 p-6 text-center sm:mt-16">

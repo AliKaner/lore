@@ -64,7 +64,7 @@ export function NoteLayer({ container, chapterId }: { container: RefObject<HTMLE
         head.setEnd(range.startContainer, range.startOffset);
         const rect = range.getBoundingClientRect();
         const base = box.getBoundingClientRect();
-        setPick({ quote, before: head.toString().slice(-60), top: rect.top - base.top, left: rect.left - base.left + rect.width / 2 });
+        setPick({ quote, before: head.toString().slice(-60), top: rect.bottom - base.top, left: rect.left - base.left + rect.width / 2 });
         setWriting(false);
       }, 0);
     };
@@ -148,12 +148,12 @@ export function NoteLayer({ container, chapterId }: { container: RefObject<HTMLE
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => setWriting(true)}
-          className="inline-flex animate-[pop_0.18s_ease-out] -translate-x-1/2 -translate-y-[calc(100%+8px)] items-center gap-1.5 whitespace-nowrap rounded-xl bg-ink px-3.5 py-2 text-xs font-medium text-on-ink shadow-lg"
+          className="inline-flex animate-[pop_0.18s_ease-out] -translate-x-1/2 translate-y-2 items-center gap-1.5 whitespace-nowrap rounded-xl bg-ink px-3.5 py-2 text-xs font-medium text-on-ink shadow-lg"
         >
           <PencilLine aria-hidden="true" className="h-3 w-3" /> {t("Not ekle")}
         </button>
       ) : (
-        <div className="menu-pop w-[min(20rem,80vw)] -translate-x-1/2 -translate-y-[calc(100%+8px)] rounded-2xl border border-border bg-surface p-4 shadow-[0_20px_50px_-24px_rgba(15,25,57,0.6)]">
+        <div className="menu-pop w-[min(20rem,80vw)] -translate-x-1/2 translate-y-2 rounded-2xl border border-border bg-surface p-4 shadow-[0_20px_50px_-24px_rgba(15,25,57,0.6)]">
           <p className="line-clamp-2 border-l-2 border-caramel pl-2 text-xs italic text-muted">{pick.quote}</p>
           <textarea
             autoFocus

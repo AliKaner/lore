@@ -2,6 +2,7 @@
 
 import NotFoundState from "@/components/NotFoundState";
 import { useT } from "@/lib/i18n";
+import { pageNarrow, pageY } from "@/lib/ui";
 
 // A address that leads nowhere (a mistyped link, a page that was removed).
 // Missing writings and chapters use NotFoundState directly, inside their
@@ -9,7 +10,7 @@ import { useT } from "@/lib/i18n";
 export default function NotFound() {
   const t = useT();
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
+    <main className={`${pageNarrow} ${pageY}`}>
       <NotFoundState title={t("Bu sayfa bulunamadı")} />
     </main>
   );

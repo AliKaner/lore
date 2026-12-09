@@ -9,7 +9,7 @@ Booktions is free to start; a Premium plan is planned. Sign-in is a username and
 - Write in a calm, distraction-free editor with autosave, version history and private author notes.
 - Choose a page view (A5, B5, A4, B4, A3, B3) where one screen page equals one printed page.
 - Use typewriter mode, focus mode and optional typing sounds.
-- Build a "World" (Evren): characters (age, parents, siblings worked out from parents, physical traits, pictures), places, countries and kingdoms (government, population, map), races, groups, buildings, weapons and items, all linked to each other. Names are highlighted in the text.
+- Build a "World" (Evren): characters (age, parents, siblings worked out from parents, physical traits, pictures), places, countries and kingdoms (government, population, map), races, groups, buildings, weapons, items, creatures (stats, habitat, loot) and quests (giver, reward, steps), all linked to each other. Names are highlighted in the text. In a project, characters, places, events and the rest are made right from the folders and edited with the same forms.
 - Keep side boards next to the page with notes, checklists, pinned characters and pictures.
 - Set daily writing (words) and reading (minutes) goals with streaks.
 - Export to Word (.docx), PDF and Markdown, and back up everything as a zip.

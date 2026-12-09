@@ -10,7 +10,7 @@ import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
-import { buttonPrimary } from "@/lib/ui";
+import { buttonPrimary, pageNarrow, pageY } from "@/lib/ui";
 
 // The beta reader invitation: whose writing, and a button to come in.
 export default function BetaInvitationPage({ params }: { params: Promise<{ token: string }> }) {
@@ -24,14 +24,14 @@ export default function BetaInvitationPage({ params }: { params: Promise<{ token
 
   if (invite === undefined) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-14">
+      <main className={`${pageNarrow} ${pageY}`}>
         <Loading />
       </main>
     );
   }
   if (invite === null) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-14">
+      <main className={`${pageNarrow} ${pageY}`}>
         <NotFoundState title={t("Bu davet bağlantısı artık geçerli değil")} />
       </main>
     );
@@ -49,7 +49,7 @@ export default function BetaInvitationPage({ params }: { params: Promise<{ token
   }
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col items-center px-4 py-14 text-center">
+    <main className={`${pageNarrow} ${pageY} flex flex-col items-center text-center`}>
       <BookCover storageId={invite.coverStorageId ?? undefined} title={invite.title} kind={invite.kind} className="aspect-[2/3] w-36 rounded-md shadow-[0_24px_50px_-24px_rgba(15,25,57,0.6)]" />
       <p className="mt-8 text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">{t("Beta okuma daveti")}</p>
       <h1 className="mt-2 font-display text-4xl leading-tight">{invite.title}</h1>

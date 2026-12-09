@@ -13,6 +13,8 @@ export const entityKindValidator = v.union(
   v.literal("building"),
   v.literal("weapon"),
   v.literal("item"),
+  v.literal("creature"),
+  v.literal("quest"),
 );
 
 export type EntityKind = Infer<typeof entityKindValidator>;
@@ -91,6 +93,7 @@ export const ENTITY_KINDS: Record<EntityKind, EntityKindConfig> = {
         title: "Kimlik",
         fields: [
           { key: "lifespan", label: "Yaşı", type: "lifespan" },
+          text("deathYear", "Ölüm tarihi", "Ay Takvimi 372"),
           text("gender", "Cinsiyeti", undefined, ["Kadın", "Erkek"]),
           text("title", "Unvanı / lakabı", "Kuzeyin Kurdu"),
           text("role", "Mesleği / rolü", "Harita ustası"),
@@ -390,6 +393,110 @@ export const ENTITY_KINDS: Record<EntityKind, EntityKindConfig> = {
       },
     ],
   },
+  creature: {
+    label: "Yaratık",
+    plural: "Yaratıklar",
+    slug: "creature",
+    glyph: "☠",
+    namePlaceholder: "Yaratığın adı",
+    summaryPlaceholder: "Tek cümlede nasıl bir yaratık?",
+    sections: [
+      {
+        title: "Genel",
+        fields: [
+          text("type", "Türü", "Ejderha", ["Hayvan", "Canavar", "Ölümsüz", "Ejderha", "Şeytan", "Dev", "Peri", "Bitki", "Yapay"]),
+          text("size", "Boyutu", "Büyük", ["Minik", "Küçük", "Orta", "Büyük", "Dev", "Kocaman"]),
+          {
+            key: "habitat",
+            label: "Yaşam alanı",
+            type: "link",
+            kinds: ["place", "country"],
+            multiple: true,
+            reverse: "Burada yaşayan yaratıklar",
+          },
+        ],
+      },
+      {
+        title: "Savaş değerleri",
+        fields: [
+          text("challenge", "Zorluk derecesi", "5"),
+          text("hp", "Can puanı", "85 (10d10 + 30)"),
+          text("armor", "Zırhı", "16"),
+          text("speed", "Hızı", "9 m, uçarken 18 m"),
+          longText("attacks", "Saldırıları ve yetenekleri"),
+        ],
+      },
+      {
+        title: "Davranışı ve ganimeti",
+        fields: [
+          longText("behaviour", "Davranışı"),
+          {
+            key: "loot",
+            label: "Düşürdüğü eşyalar",
+            type: "link",
+            kinds: ["item", "weapon"],
+            multiple: true,
+            reverse: "Düşüren yaratıklar",
+          },
+          longText("description", "Açıklaması"),
+        ],
+      },
+    ],
+  },
+  quest: {
+    label: "Macera görevi",
+    plural: "Macera görevleri",
+    slug: "quest",
+    glyph: "✎",
+    namePlaceholder: "Görevin adı",
+    summaryPlaceholder: "Tek cümlede ne yapılacak?",
+    sections: [
+      {
+        title: "Amaç ve durum",
+        fields: [
+          text("status", "Durumu", "Başlanmadı", ["Başlanmadı", "Sürüyor", "Tamamlandı", "Başarısız"]),
+          text("difficulty", "Zorluğu", "Orta", ["Kolay", "Orta", "Zor", "Ölümcül"]),
+          longText("objective", "Hedefi"),
+          { key: "giver", label: "Görevi veren", type: "link", kinds: ["character"], reverse: "Verdiği görevler" },
+          {
+            key: "location",
+            label: "Nerede",
+            type: "link",
+            kinds: ["place", "building", "country"],
+            reverse: "Buradaki görevler",
+          },
+        ],
+      },
+      {
+        title: "Ödülü",
+        fields: [
+          text("reward", "Ödülü", "500 altın"),
+          {
+            key: "rewardItems",
+            label: "Ödül eşyaları",
+            type: "link",
+            kinds: ["item", "weapon"],
+            multiple: true,
+            reverse: "Ödül olduğu görevler",
+          },
+        ],
+      },
+      {
+        title: "Gidişatı",
+        fields: [
+          longText("steps", "Adımlar ve notlar"),
+          {
+            key: "creatures",
+            label: "İlgili yaratıklar",
+            type: "link",
+            kinds: ["creature"],
+            multiple: true,
+            reverse: "Görevleri",
+          },
+        ],
+      },
+    ],
+  },
 };
 
 export const ENTITY_KIND_ORDER: EntityKind[] = [
@@ -401,6 +508,8 @@ export const ENTITY_KIND_ORDER: EntityKind[] = [
   "building",
   "weapon",
   "item",
+  "creature",
+  "quest",
 ];
 
 // Slugs used in links before URLs were in English; old bookmarks still work.
@@ -450,7 +559,7 @@ export function valueKeysOf(kind: EntityKind): Map<string, "text" | "longtext"> 
 
 // Where a name is highlighted in the text, grouped by look.
 export function markStyleOf(kind: EntityKind): "character" | "place" | "thing" {
-  if (kind === "character") return "character";
+  if (kind === "character" || kind === "creature") return "character";
   if (kind === "place" || kind === "country" || kind === "building") return "place";
   return "thing";
 }

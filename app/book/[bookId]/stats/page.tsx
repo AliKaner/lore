@@ -8,7 +8,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { intlLocale, useI18n } from "@/lib/i18n";
-import { sectionGap } from "@/lib/ui";
+import { pageStandard, pageY, sectionGap } from "@/lib/ui";
 
 const DAYS = 30;
 
@@ -39,7 +39,7 @@ export default function BookStatsPage({ params }: { params: Promise<{ bookId: st
 
   if (stats === undefined) {
     return (
-      <main className="mx-auto max-w-4xl px-4 pb-16 pt-10 sm:px-6">
+      <main className={`${pageStandard} ${pageY}`}>
         <Loading />
       </main>
     );
@@ -71,7 +71,7 @@ export default function BookStatsPage({ params }: { params: Promise<{ bookId: st
   ];
 
   return (
-    <main className="mx-auto max-w-4xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
+    <main className={`${pageStandard} ${pageY}`}>
       <Link href={`/book/${bookId}`} className="link-draw text-sm text-muted transition-colors hover:text-foreground">
         ← {stats.bookTitle}
       </Link>

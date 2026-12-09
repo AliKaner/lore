@@ -73,4 +73,15 @@ describe("epub", () => {
     expect(first).not.toContain("gizli not");
     expect(strFromU8(files["OEBPS/nav.xhtml"])).toContain("İçindekiler");
   });
+
+  test("a poem block keeps its lines and stanzas", async () => {
+    const line = (text: string) => ({ type: "paragraph", content: text ? [{ type: "text", text }] : undefined });
+    const poem = { type: "poem", content: [line("Bir kara gece"), line("Yine bir hece"), line(""), line("Gönlüm yine yandı")] };
+    const book = { ...data, chapters: [{ ...data.chapters[0], content: JSON.stringify({ type: "doc", content: [line("Önce"), poem] }) }] };
+    const files = unzipSync(new Uint8Array(await (await toEpub(book, "main", "tr")).arrayBuffer()));
+    expect(strFromU8(files["OEBPS/chapter-001.xhtml"])).toContain(
+      `<div class="poem"><p>Bir kara gece<br/>Yine bir hece</p><p>Gönlüm yine yandı</p></div>`,
+    );
+    expect(strFromU8(files["OEBPS/style.css"])).toContain(".poem p");
+  });
 });

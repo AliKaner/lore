@@ -23,6 +23,9 @@ export const HELP_EN: Record<string, Entry> = {
   "Yazma modları": "Writing modes",
   "Araç çubuğundaki modlar menüsünden Zen (sade), Arcade (puanlı, oyunlaştırılmış) ya da Editoryal (dergi tipografisi, özelleştirilebilir font) moduna geç.":
     "Switch to Zen (plain), Arcade (scored, gamified) or Editorial (magazine typography, customizable font) from the modes menu in the toolbar.",
+  "Düzyazının içine şiir yaz": "Write a poem inside prose",
+  "Araç çubuğundaki tüy ikonundan bir biçim seçip şiir bloğu aç ya da metni seçip “Dize”ye bas. Blokta her satır bir dize, boş satır kıtadır; hece, uyak ve uyak düzeni yalnızca bloğun içinde görünür. Art arda üç Enter bloktan çıkarır.":
+    "Pick a form from the feather icon in the toolbar to open a poem block, or select text and press “Verse”. In the block each line is a verse line and an empty line is a stanza break; syllables, rhymes and the rhyme scheme show only inside the block. Three Enters in a row leave it.",
   "Renk teması seç": "Pick a colour theme",
   "Üst menüdeki renk ikonuna tıkla, beğendiğin paleti seç; “booktion” teması varsayılan olup sistemin açık/koyu moduna otomatik uyar.":
     "Click the colour icon in the toolbar and pick a palette; the default “booktion” theme follows your system's light/dark setting automatically.",
@@ -58,8 +61,8 @@ export const HELP_EN: Record<string, Entry> = {
 
   // ---------- Worldbuilding ----------
   "Varlık oluştur": "Create an entity",
-  "“Evren” sayfasından ya da kitabın evren sekmesinden karakter, mekân, ülke, ırk, grup, bina, silah veya eşya ekle.":
-    "Add a character, place, country, race, group, building, weapon or item from the “World” page or the book's world tab.",
+  "“Evren” sayfasından ya da kitabın evren sekmesinden karakter, mekân, ülke, ırk, grup, bina, silah, eşya, yaratık veya macera görevi ekle.":
+    "Add a character, place, country, race, group, building, weapon, item, creature or quest from the “World” page or the book's world tab.",
   "İlişki kur": "Build a relation",
   "Bir varlığın sayfasında “İlişki ekle”ye tıkla, başka bir varlığa bağlantı (örn. “Babası”, “Eşi”) tanımla.":
     "On an entity's page, click “Add relation” and link it to another entity (e.g. “Father”, “Spouse”).",

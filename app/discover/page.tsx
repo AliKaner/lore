@@ -11,7 +11,7 @@ import type { WritingKind } from "@/convex/writingKinds";
 import BookCover from "@/components/BookCover";
 import Loading from "@/components/Loading";
 import { ContentBadges } from "@/components/AdultGate";
-import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, cardHover, cardList, pillActive, pillInactive, rowScroll, rowWrap } from "@/lib/ui";
+import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, cardHover, cardList, pageStandard, pageY, pillActive, pillInactive, rowScroll, rowWrap } from "@/lib/ui";
 import { KIND_ORDER } from "@/lib/writingKinds";
 import { useKindConfig, useWritingKinds } from "@/lib/localized";
 import { useT } from "@/lib/i18n";
@@ -157,10 +157,10 @@ export default function Home() {
   const tagResults = useQuery(api.bookTags.searchPublic, community?.open && tag ? { tag } : "skip");
   const t = useT();
 
-  if (community === undefined) return <PageLoading variant="shelf" />;
+  if (community === undefined) return <PageLoading width="standard" variant="shelf" />;
   if (!community.open) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-16 sm:px-6">
+      <main className={`${pageStandard} ${pageY}`}>
         <h1 className="text-3xl font-semibold">{t("Keşfet yakında açılıyor")}</h1>
         <p className="mt-3 text-muted">
           {t("Keşfet, beğeniler, yorumlar ve okur dalları Booktions'ta {n} yazı olduğunda açılacak. O zamana kadar bir yazı yalnızca yazarının paylaştığı bağlantıyla okunur.", { n: community.threshold })}
@@ -176,7 +176,7 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className={`${pageStandard} ${pageY}`}>
       <h1 className="mb-2 text-2xl font-semibold">{t("Keşfet")}</h1>
       <p className="mb-8 text-sm text-muted">
         {t("Herkese açık kitaplar, öyküler, şiirler, köşe yazıları ve röportajlar. Oku, beğen, yorum yap — kurmacada istediğin yerden kendi dalını yaz.")}

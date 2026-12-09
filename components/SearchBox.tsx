@@ -16,9 +16,10 @@ import { pickTop, toHits } from "@/lib/searchHits";
 const ROOM = 5;
 const MIN = 2;
 
-// The search pill in the header: one box for writers, writings, worlds and
-// world entries. Results show as you type (a moment after you stop); Enter
-// opens the full results page, or the highlighted result if you moved to one.
+// The search pill in the header: one box for writers, writings, worlds, world
+// entries and the words inside texts. Results show as you type (a moment
+// after you stop); Enter opens the full results page, or the highlighted
+// result if you moved to one.
 // Ctrl/⌘+K jumps into it.
 export default function SearchBox() {
   const t = useT();
@@ -32,9 +33,11 @@ export default function SearchBox() {
 
   const query = text.trim();
   const settled = useDebounce(query, 300);
-  const results = useQuery(api.search.all, open && settled.length >= MIN ? { text: settled, limit: ROOM } : "skip");
-  const hits = results ? pickTop(toHits(results), ROOM) : [];
-  const waiting = query.length >= MIN && (settled !== query || results === undefined);
+  const searching = open && settled.length >= MIN;
+  const results = useQuery(api.search.all, searching ? { text: settled, limit: ROOM } : "skip");
+  const texts = useQuery(api.search.texts, searching ? { text: settled, limit: ROOM } : "skip");
+  const hits = results && texts ? pickTop(toHits(results, texts), ROOM) : [];
+  const waiting = query.length >= MIN && (settled !== query || results === undefined || texts === undefined);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -104,7 +107,7 @@ export default function SearchBox() {
           placeholder={t("Ara…")}
           aria-label={t("Ara")}
           autoComplete="off"
-          className="h-8 w-28 rounded-full border border-border bg-surface pl-8 pr-3 text-sm outline-none transition-[width,border-color] duration-200 placeholder:text-muted hover:border-border-hover focus:w-44 focus:border-accent sm:w-40 sm:focus:w-60 [&::-webkit-search-cancel-button]:hidden"
+          className="h-8 w-28 rounded-full border border-border bg-surface pl-8 pr-3 text-sm outline-none transition-[width,border-color] duration-200 placeholder:text-muted hover:border-border-hover focus:w-44 focus:border-accent sm:w-32 sm:focus:w-60 [&::-webkit-search-cancel-button]:hidden"
         />
       </div>
       {open && query.length >= MIN && (

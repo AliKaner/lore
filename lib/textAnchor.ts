@@ -6,9 +6,14 @@ export function surface(container: HTMLElement | null) {
   return container?.querySelector<HTMLElement>(".ProseMirror") ?? null;
 }
 
-// The text nodes of the page and, for each non-space character, where it is:
-// quotes are matched ignoring spaces and line breaks.
-export function textMap(root: HTMLElement) {
+// The text of the page without spaces, and for each of its characters where
+// it is: quotes are matched ignoring spaces and line breaks.
+export interface TextMap {
+  flat: string;
+  at: { node: Text; offset: number }[];
+}
+
+export function textMap(root: HTMLElement): TextMap {
   const nodes: Text[] = [];
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n as Text);
@@ -27,20 +32,23 @@ export function textMap(root: HTMLElement) {
 
 export const squash = (s: string) => s.replace(/\s+/gu, "");
 
-// Where a quote's words are: the occurrence whose preceding text matches what
-// was before them when it was anchored, else the first.
-export function locate(map: ReturnType<typeof textMap>, anchor: { quote: string; before: string }) {
-  const q = squash(anchor.quote);
-  if (!q) return null;
-  const before = squash(anchor.before);
+// Which occurrence of a squashed quote in the squashed text an anchor means:
+// the one whose preceding text matches what was before the words when it was
+// anchored, else the first. -1 when the words are not there at all.
+export function pickOccurrence(flat: string, quote: string, before: string) {
+  if (!quote) return -1;
   let best = -1;
-  for (let i = map.flat.indexOf(q); i >= 0; i = map.flat.indexOf(q, i + 1)) {
+  for (let i = flat.indexOf(quote); i >= 0; i = flat.indexOf(quote, i + 1)) {
     if (best < 0) best = i;
-    if (before && map.flat.slice(Math.max(0, i - before.length), i) === before) {
-      best = i;
-      break;
-    }
+    if (before && flat.slice(Math.max(0, i - before.length), i) === before) return i;
   }
+  return best;
+}
+
+// Where a quote's words are on the page.
+export function locate(map: TextMap, anchor: { quote: string; before: string }) {
+  const q = squash(anchor.quote);
+  const best = pickOccurrence(map.flat, q, squash(anchor.before));
   if (best < 0) return null;
   const start = map.at[best];
   const end = map.at[best + q.length - 1];
@@ -105,4 +113,27 @@ export function lineRangeAtY(root: HTMLElement, y: number): Range | null {
   range.setStart(start.startContainer, start.startOffset);
   range.setEnd(end.startContainer, end.startOffset);
   return range.collapsed ? null : range;
+}
+
+// The longest quote a note, underline or post-it keeps (the server cuts it
+// there), so a longer selection cannot be anchored whole.
+export const MAX_ANCHOR_CHARS = 400;
+
+// The most specific of `marks` (the shortest words) lying under the point
+// (x, y) of the viewport, if any: what a click or a hover on tinted words means.
+export function markAtPoint<T extends { range: Range }>(marks: T[], x: number, y: number): T | null {
+  let hit: T | null = null;
+  let hitSize = Infinity;
+  for (const mark of marks) {
+    const under = Array.from(mark.range.getClientRects()).some(
+      (r) => x >= r.left - 1 && x <= r.right + 1 && y >= r.top && y <= r.bottom,
+    );
+    if (!under) continue;
+    const size = mark.range.toString().length;
+    if (size < hitSize) {
+      hit = mark;
+      hitSize = size;
+    }
+  }
+  return hit;
 }

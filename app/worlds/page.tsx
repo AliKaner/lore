@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { buttonPrimary, buttonQuiet, cardHover } from "@/lib/ui";
+import { buttonPrimary, buttonQuiet, cardHover, pageWide, pageY } from "@/lib/ui";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import SignInPrompt from "@/components/SignInPrompt";
 import { useI18n } from "@/lib/i18n";
@@ -36,7 +36,7 @@ export default function WorldsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className={`${pageWide} ${pageY}`}>
       <Link href="/world" className="link-draw text-sm text-muted hover:text-foreground">← {t("Karakterler")}</Link>
       <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>

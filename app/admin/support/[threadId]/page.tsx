@@ -11,7 +11,7 @@ import { Busy, ListSkeleton } from "@/components/Skeleton";
 import SupportThread from "@/components/SupportThread";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
-import { buttonSecondary, buttonSmall } from "@/lib/ui";
+import { buttonSecondary, buttonSmall, pageNarrow, pageY } from "@/lib/ui";
 
 export default function AdminSupportThreadPage({ params }: { params: Promise<{ threadId: Id<"supportThreads"> }> }) {
   const { threadId } = use(params);
@@ -31,7 +31,7 @@ export default function AdminSupportThreadPage({ params }: { params: Promise<{ t
   if (isAdmin === false || data === null) return <NotFoundState />;
   if (isAdmin === undefined || data === undefined) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
+      <main className={`${pageNarrow} ${pageY}`}>
         <Busy label={t("Yükleniyor…")}>
           <ListSkeleton rows={3} />
         </Busy>
@@ -49,7 +49,7 @@ export default function AdminSupportThreadPage({ params }: { params: Promise<{ t
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className={`${pageNarrow} ${pageY}`}>
       <Link href="/admin/support" className="link-draw text-sm text-muted hover:text-foreground">← {t("Destek kutusu")}</Link>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <h1 className="flex items-center gap-2 font-display text-4xl tracking-tight">

@@ -7,6 +7,7 @@ import { requireUserId } from "./users";
 import { canViewChapter, canWriteBook, optionalUserId } from "./access";
 import { withoutAuthorNotes } from "./chapters";
 import { snapshotBeforeChange, wordsIn } from "./versions";
+import { searchTextOf } from "./searchText";
 import { recordDeskChange } from "./desk";
 
 // Suggested changes to a chapter, like pull requests: a co-author (or the
@@ -133,6 +134,7 @@ export const merge = mutation({
     await ctx.db.patch(chapter._id, {
       title: proposal.title,
       content: proposal.content,
+      searchText: searchTextOf(proposal.content),
       words: after,
       updatedAt: Date.now(),
     });

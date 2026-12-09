@@ -12,26 +12,11 @@ import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { timeAgo, useNow } from "@/lib/useNow";
 import { useI18n } from "@/lib/i18n";
 import { Trash2 } from "lucide-react";
-import { groupGap, iconButton } from "@/lib/ui";
+import { groupGap, iconButton, pageStandard, pageY } from "@/lib/ui";
+import { MARK_LOOK } from "@/lib/markColors";
 
 type Quote = FunctionReturnType<typeof api.quotes.mine>[number];
 type Postit = FunctionReturnType<typeof api.postits.mine>[number];
-
-const COLOR_DOT: Record<Postit["color"], string> = {
-  caramel: "bg-caramel",
-  sapphire: "bg-sapphire",
-  rose: "bg-[#d9667f]",
-  sage: "bg-[#6f9c7d]",
-};
-
-// A post-it is paper in its own colour, tinted from the page so it reads in
-// light and dark alike.
-const COLOR_PAPER: Record<Postit["color"], string> = {
-  caramel: "border-caramel/50 bg-[color-mix(in_srgb,var(--caramel)_22%,var(--surface))]",
-  sapphire: "border-sapphire/40 bg-[color-mix(in_srgb,var(--sapphire)_16%,var(--surface))]",
-  rose: "border-[#d9667f]/45 bg-[color-mix(in_srgb,#d9667f_20%,var(--surface))]",
-  sage: "border-[#6f9c7d]/50 bg-[color-mix(in_srgb,#6f9c7d_22%,var(--surface))]",
-};
 
 function Source({ item, locale, now }: { item: { bookId: string; chapterId: string; bookTitle: string | null; chapterTitle: string | null; createdAt: number }; locale: ReturnType<typeof useI18n>["locale"]; now: number }) {
   const { t } = useI18n();
@@ -56,7 +41,9 @@ function QuoteRow({ quote, now }: { quote: Quote; now: number }) {
   const { t, locale } = useI18n();
   return (
     <li className="group lift relative rounded-2xl border border-border bg-surface px-4 py-3.5">
-      <p className="whitespace-pre-line border-l-2 border-sapphire pl-3 font-display text-lg italic leading-snug">“{quote.quote}”</p>
+      <p className="whitespace-pre-line border-l-[3px] pl-3 font-display text-lg italic leading-snug" style={{ borderColor: MARK_LOOK[quote.color].color }}>
+        “{quote.quote}”
+      </p>
       <Source item={quote} locale={locale} now={now} />
       <button
         type="button"
@@ -75,9 +62,9 @@ function PostitRow({ postit, now }: { postit: Postit; now: number }) {
   const showToast = useToast();
   const { t, locale } = useI18n();
   return (
-    <li className={`group lift relative rounded-xl border px-5 py-4 shadow-[0_6px_16px_-10px_rgba(15,25,57,0.35)] ${COLOR_PAPER[postit.color]}`}>
+    <li className={`group lift relative rounded-xl border px-5 py-4 shadow-[0_6px_16px_-10px_rgba(15,25,57,0.35)] ${MARK_LOOK[postit.color].paper}`}>
       <p className="flex items-center gap-2.5 pr-8 font-display text-xl leading-snug">
-        <span aria-hidden="true" className={`h-3 w-3 shrink-0 rounded-full ${COLOR_DOT[postit.color]}`} />
+        <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: MARK_LOOK[postit.color].color }} />
         {postit.name}
       </p>
       {postit.body && <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed text-foreground">{postit.body}</p>}
@@ -104,7 +91,7 @@ export default function MyQuotesPage() {
   const { t, num } = useI18n();
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className={`${pageStandard} ${pageY}`}>
       <h1 className="font-display text-5xl tracking-tight">{t("Alıntılarım")}</h1>
       <p className="mt-3 max-w-xl text-muted">
         {t("Okurken altını çizdiğin satırlar ve bıraktığın postitler, hep burada.")}
@@ -144,7 +131,7 @@ export default function MyQuotesPage() {
               <Loading />
             ) : quotes.length === 0 ? (
               <p className={`${groupGap} menu-pop rounded-2xl border border-dashed border-border px-6 py-12 text-center text-muted`}>
-                {t("Henüz bir şey altını çizmedin. Okurken sağdaki çizgiyi kullan.")}
+                {t("Henüz bir şey altını çizmedin. Okurken bir yeri seç, çıkan araç çubuğundan altını çiz.")}
               </p>
             ) : (
               <ul data-stagger className="mt-6 flex flex-col gap-3">
@@ -157,7 +144,7 @@ export default function MyQuotesPage() {
             <Loading />
           ) : postits.length === 0 ? (
             <p className={`${groupGap} menu-pop rounded-2xl border border-dashed border-border px-6 py-12 text-center text-muted`}>
-              {t("Henüz bir postitin yok. Okurken sağdaki çizgiyi kullan.")}
+              {t("Henüz bir postitin yok. Okurken bir yeri seç, çıkan araç çubuğundan post-it bırak.")}
             </p>
           ) : (
             <>

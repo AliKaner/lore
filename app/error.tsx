@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import EmptyState from "@/components/EmptyState";
 import NotFoundState from "@/components/NotFoundState";
 import { Busy, ListSkeleton } from "@/components/Skeleton";
-import { buttonPrimary } from "@/lib/ui";
+import { buttonPrimary, pageNarrow, pageY } from "@/lib/ui";
 import { useT } from "@/lib/i18n";
 
 // The error page is for a real failure on our side. Everything else that
@@ -63,7 +63,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   // The quiet cases show the page as still loading.
   if (kind === "signed-out" || retrying) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className={`${pageNarrow} ${pageY}`}>
         <Busy label={t("Yükleniyor…")}>
           <ListSkeleton rows={3} />
         </Busy>
@@ -73,7 +73,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
 
   if (kind === "bad-link") {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className={`${pageNarrow} ${pageY}`}>
         <NotFoundState title={t("Bu bağlantı bir yere çıkmıyor")} />
       </main>
     );
@@ -82,7 +82,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   const connection = kind === "connection";
   const digest = error instanceof Error ? (error as Error & { digest?: string }).digest : undefined;
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
+    <main className={`${pageNarrow} ${pageY}`}>
       <EmptyState
         art="lost"
         eyebrow={connection ? t("Bağlantı sorunu") : t("Sunucu hatası · 500")}

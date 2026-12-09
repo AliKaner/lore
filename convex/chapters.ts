@@ -5,6 +5,7 @@ import { requireUserId } from "./users";
 import { isOpenToBranches } from "./writingKinds";
 import { canViewChapter, isMember, optionalUserId, viewableBook } from "./access";
 import { snapshotBeforeChange, wordsIn } from "./versions";
+import { searchTextOf } from "./searchText";
 import { recordDeskChange } from "./desk";
 import { recordWriting } from "./goals";
 import { announceChapter } from "./notifications";
@@ -100,6 +101,7 @@ export const create = mutation({
       authorId: userId,
       title: args.title,
       content: args.content,
+      searchText: searchTextOf(args.content),
       order: siblings.length,
       isCanonical: siblings.length === 0,
       status: args.status,
@@ -206,6 +208,8 @@ export const update = mutation({
     const after = patch.content !== undefined ? wordsIn(patch.content) : before;
     await ctx.db.patch(chapterId, {
       ...patch,
+      // Only a changed text pays for new search words.
+      ...(patch.content !== undefined && patch.content !== chapter.content ? { searchText: searchTextOf(patch.content) } : {}),
       words: after,
       ...(textChanged ? { updatedAt: Date.now() } : {}),
     });
@@ -342,7 +346,7 @@ export const splitAt = mutation({
     await snapshotBeforeChange(ctx, chapter, { content: args.head, status: "published" });
     const before = chapter.words ?? wordsIn(chapter.content);
     const now = Date.now();
-    await ctx.db.patch(chapter._id, { content: args.head, words: headWords, updatedAt: now });
+    await ctx.db.patch(chapter._id, { content: args.head, searchText: searchTextOf(args.head), words: headWords, updatedAt: now });
 
     const children = await ctx.db
       .query("chapters")
@@ -354,6 +358,7 @@ export const splitAt = mutation({
       authorId: userId,
       title: args.tailTitle.trim() || chapter.title,
       content: args.tail,
+      searchText: searchTextOf(args.tail),
       order: 0,
       isCanonical: true,
       status: chapter.status,

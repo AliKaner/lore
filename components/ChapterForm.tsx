@@ -23,6 +23,8 @@ import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
 import type { WritingKind } from "@/convex/writingKinds";
 import { ChapterEditor, type ChapterEditorHandle, type PageView } from "@/components/Editor";
+import type { Editor } from "@tiptap/react";
+import RhymeMenu from "@/components/RhymeMenu";
 import PaperPicker from "@/components/PaperPicker";
 import SideBoards from "@/components/SideBoards";
 import WritingModeMenu from "@/components/WritingModeMenu";
@@ -266,13 +268,15 @@ export default function ChapterForm({
   const splitChapter = useMutation(api.chapters.splitAt);
   const editorRef = useRef<ChapterEditorHandle>(null);
   const [poemForm, setPoemForm] = useState<PoemForm>(FREE_FORM);
+  const [poemScheme, setPoemScheme] = useState<string | null>(null);
+  const [poemEditor, setPoemEditor] = useState<Editor | null>(null);
   const [split, setSplit] = useState<SplitLayout>(readSplit);
   function chooseSplit(next: SplitLayout) {
     setSplit(next);
     writeSplit(next);
   }
   const poemLang = (book?.language ?? locale) === "en" ? "en" : "tr";
-  const poemMeter = useMemo(() => (kind === "poetry" ? poemForm.meter(poemLang) : null), [kind, poemForm, poemLang]);
+  const verse = kind === "poetry" || kind === "lyrics";
 
   // While the writer types, the top bar steps back; moving the mouse brings
   // it back.
@@ -597,11 +601,30 @@ export default function ChapterForm({
           {kind === "poetry" && (
             <PoemFormMenu
               form={poemForm}
-              lang={(book?.language ?? locale) === "en" ? "en" : "tr"}
-              onChoose={setPoemForm}
-              onAddStanza={() => editorRef.current?.insertHtml(stanzaHtml(poemForm))}
+              scheme={poemScheme}
+              lang={poemLang}
+              title={t("Şiir biçimi")}
+              hint={t("Biçim seçince her dizenin hece hedefi izlenir; tutmayan dizeler “7/8” gibi gösterilir.")}
+              onForm={setPoemForm}
+              onScheme={setPoemScheme}
+              actions={
+                poemForm.id === "free"
+                  ? []
+                  : [{ label: t("+ Bir {n} dizelik kıta ekle", { n: poemForm.lines }), run: () => editorRef.current?.insertHtml(stanzaHtml(poemForm)) }]
+              }
             />
           )}
+          {!verse && (
+            <PoemFormMenu
+              form={null}
+              lang={poemLang}
+              title={t("Şiir ekle")}
+              hint={t("Bir biçim seç; imlecin altına bir şiir bloğu açılır. Blokta her satır bir dize, boş satır kıta ayırır; düzyazıya dönmek için art arda üç Enter bas.")}
+              onForm={(form) => editorRef.current?.insertPoem(form.id === "free" ? null : form.id)}
+              actions={[{ label: t("Seçili paragrafları şiir bloğu yap"), run: () => editorRef.current?.togglePoem() }]}
+            />
+          )}
+          {verse && poemEditor && <RhymeMenu editor={poemEditor} lang={poemLang} />}
           {isOwner && book && (
             <button
               type="button"
@@ -815,7 +838,7 @@ export default function ChapterForm({
                 }}
                 placeholder={cfg.unitTitlePlaceholder}
                 aria-label="Başlık"
-                className={`block w-full resize-none overflow-hidden border-none bg-transparent p-0 font-display font-medium leading-[1.12] text-foreground outline-none [field-sizing:content] placeholder:text-muted/45 ${
+                className={`chapter-title block w-full resize-none overflow-hidden border-none bg-transparent p-0 font-display font-medium leading-[1.12] text-foreground outline-none [field-sizing:content] placeholder:text-muted/45 ${
                   paper ? "text-[2.1em]" : "mt-3 text-[2.4rem] sm:text-[3.1rem]"
                 }`}
               />
@@ -856,8 +879,10 @@ export default function ChapterForm({
                 pageView={pageView}
                 modes={playedModes}
                 lang={book?.language ?? locale}
-                poetry={kind === "poetry" || kind === "lyrics"}
-                meter={poemMeter}
+                poetry={verse}
+                form={kind === "poetry" ? poemForm.id : null}
+                scheme={kind === "poetry" ? poemScheme : null}
+                onReady={setPoemEditor}
                 lyrics={kind === "lyrics"}
               />
             </div>

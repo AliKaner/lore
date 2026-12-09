@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
@@ -16,8 +16,6 @@ import {
   GripVertical,
   Network,
   Palette,
-  PanelLeftClose,
-  PanelLeftOpen,
   Pencil,
   Sparkles,
   Trash2,
@@ -30,11 +28,16 @@ import { setDocTitles } from "@/lib/docLink";
 import EntityDrawer from "@/components/entity/EntityDrawer";
 import SideBoards, { useBoardsHidden } from "@/components/SideBoards";
 import { PresetDialog, StyleDialog, type StylePatch } from "@/components/ProjectStyleDialog";
+import { useRecordInfo } from "@/components/ProjectIcon";
+import { RecordGlyph, RecordMenu, RecordNameForm } from "@/components/ProjectRecordMenu";
+import RecordPane from "@/components/ProjectRecordPane";
+import ProjectFolderPanel from "@/components/ProjectFolderPanel";
+import BookTextSearch from "@/components/BookTextSearch";
 import EmptyState from "@/components/EmptyState";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
 import { PRESET_INFO, colorHex, iconFor, presetOf, templateHtml } from "@/lib/projectStyle";
-import type { ProjectPreset } from "@/convex/projectStyle";
+import { recordOfPreset, type ProjectPreset, type ProjectRecord } from "@/convex/projectStyle";
 import { landing, visibleRows, zoneOf, type Landing, type TreeItem, type Zone } from "@/lib/projectTree";
 import { buttonPrimary, buttonSecondary } from "@/lib/ui";
 
@@ -42,32 +45,57 @@ const BOARD_WIDTH = 288;
 // The widgets sit in a column of their own from this width up.
 const BOARDS_FROM = 1280;
 
-// Whether the folders column is open, kept on this device.
-const TREE_KEY = "booktion:proje-klasorler";
+// The folders panel (open, dock side, width), kept on this device.
+const TREE_KEY = "booktion:proje:klasorler";
+const TREE_MIN = 224;
+const TREE_MAX = 448;
+const TREE_DEFAULT = 288;
+type TreePanel = { open: boolean; side: "left" | "right"; width: number };
+const TREE_FALLBACK: TreePanel = { open: true, side: "left", width: TREE_DEFAULT };
+const clampTree = (width: number) => Math.min(TREE_MAX, Math.max(TREE_MIN, Math.round(width)));
+function parseTree(raw: string | null): TreePanel {
+  if (!raw) return TREE_FALLBACK;
+  try {
+    const saved: unknown = JSON.parse(raw);
+    if (typeof saved !== "object" || saved === null) return TREE_FALLBACK;
+    const { open, side, width } = saved as Record<string, unknown>;
+    return {
+      open: typeof open === "boolean" ? open : true,
+      side: side === "right" ? "right" : "left",
+      width: typeof width === "number" && Number.isFinite(width) ? clampTree(width) : TREE_DEFAULT,
+    };
+  } catch {
+    return TREE_FALLBACK;
+  }
+}
 const treeListeners = new Set<() => void>();
-function useTreeOpen() {
-  const open = useSyncExternalStore(
+function readTreeRaw() {
+  try {
+    return window.localStorage.getItem(TREE_KEY);
+  } catch {
+    return null;
+  }
+}
+function useTreePanel() {
+  const raw = useSyncExternalStore(
     (listener) => {
       treeListeners.add(listener);
       return () => treeListeners.delete(listener);
     },
-    () => {
-      try {
-        return window.localStorage.getItem(TREE_KEY) !== "kapali";
-      } catch {
-        return true;
-      }
-    },
-    () => true,
+    readTreeRaw,
+    () => null,
   );
-  function set(next: boolean) {
-    try {
-      if (next) window.localStorage.removeItem(TREE_KEY);
-      else window.localStorage.setItem(TREE_KEY, "kapali");
-    } catch {}
-    for (const listener of treeListeners) listener();
-  }
-  return [open, set] as const;
+  const panel = useMemo(() => parseTree(raw), [raw]);
+  const set = useCallback(
+    (patch: Partial<TreePanel>) => {
+      try {
+        window.localStorage.setItem(TREE_KEY, JSON.stringify({ ...parseTree(readTreeRaw()), ...patch }));
+      } catch {}
+      for (const listener of treeListeners) listener();
+    },
+    [],
+  );
+  return [panel, set] as const;
 }
 
 function subscribeResize(onChange: () => void) {
@@ -109,6 +137,8 @@ function ProjectTree({
   const [confirming, setConfirming] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [mark, setMark] = useState<DropMark | null>(null);
+  const [naming, setNaming] = useState<{ record: ProjectRecord; parentId: string | null } | null>(null);
+  const recordInfo = useRecordInfo();
   const rows = useMemo(() => visibleRows(items, collapsed), [items, collapsed]);
   const byId = useMemo(() => new Map(items.map((item) => [item._id, item])), [items]);
 
@@ -119,10 +149,35 @@ function ProjectTree({
     return current.type === "folder" ? current._id : current.parentId;
   }
 
-  // A document in a character folder (or any kind) starts with that kind's headings.
-  async function add(type: "folder" | "doc", parentId: string | null = homeFolder(), preset?: ProjectPreset) {
+  // Asks for the name of a new record; it goes in `parentId` (a folder, or the top).
+  function startNaming(record: ProjectRecord, parentId: string | null) {
+    if (parentId) setCollapsed((current) => new Set([...current].filter((folder) => folder !== parentId)));
+    setNaming({ record, parentId });
+  }
+
+  async function addRecord(record: ProjectRecord, parentId: string | null, name: string) {
     try {
-      const kind = type === "doc" ? presetOf(items, parentId) : null;
+      const id = await create({ bookId, parentId: (parentId ?? undefined) as Id<"projectItems"> | undefined, type: "doc", title: name, record });
+      setNaming(null);
+      onSelect(id);
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    }
+  }
+
+  const nameForm = (indent: string) =>
+    naming && <RecordNameForm record={naming.record} indent={indent} onSubmit={(name) => addRecord(naming.record, naming.parentId, name)} onCancel={() => setNaming(null)} />;
+
+  // A document in a folder of a record kind is that record (it only asks for a
+  // name); in a research or ideas folder it starts with that kind's headings.
+  async function add(type: "folder" | "doc", parentId: string | null = homeFolder(), preset?: ProjectPreset) {
+    const kind = type === "doc" ? presetOf(items, parentId) : null;
+    const record = kind ? recordOfPreset(kind) : null;
+    if (record) {
+      startNaming(record, parentId);
+      return;
+    }
+    try {
       const info = preset ? PRESET_INFO[preset] : null;
       const id = await create({
         bookId,
@@ -195,24 +250,28 @@ function ProjectTree({
   return (
     <div className="flex min-h-0 flex-col">
       {canWrite && (
-        <div className="mb-3 flex items-center gap-2">
-          <button type="button" onClick={() => void add("doc")} className={`${buttonSecondary} !h-8 flex-1 !px-3 text-xs`}>
-            <FilePlus2 aria-hidden="true" className="h-3.5 w-3.5" /> {t("Belge")}
-          </button>
-          <button type="button" onClick={() => void add("folder")} className={`${buttonSecondary} !h-8 flex-1 !px-3 text-xs`}>
-            <FolderPlus aria-hidden="true" className="h-3.5 w-3.5" /> {t("Klasör")}
-          </button>
-          <button
-            type="button"
-            onClick={() => setPresetOpen(true)}
-            title={t("Hazır klasör: karakter, yer, olay…")}
-            aria-label={t("Hazır klasör: karakter, yer, olay…")}
-            className={`${buttonSecondary} !h-8 shrink-0 !px-2.5`}
-          >
-            <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
-          </button>
+        <div className="mb-3 flex flex-col gap-2">
+          <RecordMenu onPick={(record) => startNaming(record, homeFolder())} />
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => void add("doc")} className={`${buttonSecondary} !h-8 flex-1 !px-3 text-xs`}>
+              <FilePlus2 aria-hidden="true" className="h-3.5 w-3.5" /> {t("Belge")}
+            </button>
+            <button type="button" onClick={() => void add("folder")} className={`${buttonSecondary} !h-8 flex-1 !px-3 text-xs`}>
+              <FolderPlus aria-hidden="true" className="h-3.5 w-3.5" /> {t("Klasör")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPresetOpen(true)}
+              title={t("Hazır klasör: karakter, yer, olay…")}
+              aria-label={t("Hazır klasör: karakter, yer, olay…")}
+              className={`${buttonSecondary} !h-8 shrink-0 !px-2.5`}
+            >
+              <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       )}
+      {naming?.parentId === null && nameForm("0.25rem")}
       <ul
         role="tree"
         aria-label={t("Klasörler")}
@@ -317,12 +376,17 @@ function ProjectTree({
                   >
                     {Custom ? (
                       <Custom aria-hidden="true" className={iconClass} style={{ color: tint ?? undefined }} />
+                    ) : item.record ? (
+                      <RecordGlyph record={item.record} />
                     ) : isFolder ? (
                       open ? <FolderOpen aria-hidden="true" className={`${iconClass} text-caramel`} style={{ color: tint ?? undefined }} /> : <Folder aria-hidden="true" className={`${iconClass} text-caramel`} style={{ color: tint ?? undefined }} />
                     ) : (
                       <FileText aria-hidden="true" className={`${iconClass} text-muted`} style={{ color: tint ?? undefined }} />
                     )}
                     <span className={`truncate ${active ? "font-medium text-foreground" : ""}`}>{item.title || t("Başlıksız belge")}</span>
+                    {item.record && (
+                      <span className="shrink-0 rounded-full bg-accent-soft/70 px-1.5 text-[10px] leading-4 text-muted group-focus-within/row:hidden group-hover/row:hidden [@media(hover:none)]:hidden">{recordInfo(item.record).label}</span>
+                    )}
                   </button>
                 )}
                 {canWrite && renaming !== item._id && (
@@ -345,7 +409,7 @@ function ProjectTree({
                     </button>
                     <button
                       type="button"
-                      title={isFolder && !empty ? t("Klasörü ve içindekileri sil") : t("Sil")}
+                      title={isFolder && !empty ? t("Klasörü ve içindekileri sil") : item.record ? t("Sil: kayıt da silinir") : t("Sil")}
                       aria-label={t("Sil")}
                       onClick={() => void confirmRemove(item)}
                       className={`${small} ${confirming === item._id ? "!bg-red-700 !text-white" : "hover:!text-red-700"}`}
@@ -355,11 +419,12 @@ function ProjectTree({
                   </span>
                 )}
               </div>
-              {open && empty && (
+              {open && empty && naming?.parentId !== item._id && (
                 <p style={{ paddingLeft: `${1.9 + (depth + 1) * 1.1}rem` }} className="py-1 text-xs text-muted">
                   {t("Boş klasör")}
                 </p>
               )}
+              {naming?.parentId === item._id && nameForm(`${1.9 + (depth + 1) * 1.1}rem`)}
             </li>
           );
         })}
@@ -397,7 +462,12 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
     return () => setDocTitles(null);
   }, [tree]);
   const links = useQuery(api.projects.links, { bookId: book._id });
-  const [treeOpen, setTreeOpen] = useTreeOpen();
+  const [panel, setPanel] = useTreePanel();
+  const [dragWidth, setDragWidth] = useState<number | null>(null);
+  const treeWidth = dragWidth ?? panel.width;
+  const treeCols = panel.open
+    ? panel.side === "left" ? `${treeWidth}px minmax(0,1fr)` : `minmax(0,1fr) ${treeWidth}px`
+    : panel.side === "left" ? "2.5rem minmax(0,1fr)" : "minmax(0,1fr) 2.5rem";
   const me = useQuery(api.users.me);
   const isOwner = me != null && book.ownerId === me._id;
   const viewportWidth = useViewportWidth();
@@ -434,7 +504,7 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
   }
 
   return (
-    <main className={`w-full max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:px-10 ${boards ? "ml-auto" : "mx-auto"}`} style={boards ? { maxWidth: Math.min(1280, viewportWidth - BOARD_WIDTH - 32), marginRight: BOARD_WIDTH + 32 } : undefined}>
+    <main className={`w-full max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:px-8 ${boards ? "ml-auto" : "mx-auto"}`} style={boards ? { maxWidth: Math.min(1280, viewportWidth - BOARD_WIDTH - 32), marginRight: BOARD_WIDTH + 32 } : undefined}>
       <Link href="/my-writing" className="link-draw inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Yazılarım")}
       </Link>
@@ -461,15 +531,6 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
           </p>
           <button
             type="button"
-            onClick={() => setTreeOpen(!treeOpen)}
-            aria-pressed={treeOpen}
-            title={treeOpen ? t("Klasörleri gizle") : t("Klasörleri göster")}
-            className={`${buttonSecondary} !h-8 !px-3 text-xs`}
-          >
-            {treeOpen ? <PanelLeftClose aria-hidden="true" className="h-3.5 w-3.5" /> : <PanelLeftOpen aria-hidden="true" className="h-3.5 w-3.5" />} {t("Klasörler")}
-          </button>
-          <button
-            type="button"
             onClick={() => showMap(!mapping)}
             aria-pressed={mapping}
             title={t("Bağlantı haritası")}
@@ -480,19 +541,52 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
         </div>
       </div>
 
-      <div className={`mt-8 grid gap-8 ${treeOpen ? "md:grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[19rem_minmax(0,1fr)]" : ""}`}>
-        {treeOpen && <aside className="md:sticky md:top-6 md:max-h-[calc(100dvh-3rem)] md:self-start md:overflow-y-auto">
+      <div
+        style={{ "--tree-cols": treeCols } as CSSProperties}
+        className={`mt-8 grid gap-8 md:[grid-template-columns:var(--tree-cols)] ${dragWidth === null ? "md:transition-[grid-template-columns] md:duration-200 motion-reduce:transition-none" : ""}`}
+      >
+        <ProjectFolderPanel
+          open={panel.open}
+          side={panel.side}
+          width={treeWidth}
+          min={TREE_MIN}
+          max={TREE_MAX}
+          onOpen={(next) => setPanel({ open: next })}
+          onSide={(side) => setPanel({ side })}
+          onResize={setDragWidth}
+          onResizeEnd={(width) => {
+            setPanel({ width });
+            setDragWidth(null);
+          }}
+        >
           {tree === undefined ? (
             <p className="text-sm text-muted">{t("Yükleniyor…")}</p>
           ) : tree === null ? (
             <p className="text-sm text-muted">{t("Bu proje bulunamadı.")}</p>
           ) : (
-            <ProjectTree bookId={book._id} items={items} selected={selected} canWrite={canWrite} onSelect={open} />
+            <>
+              <div className="mb-3">
+                <BookTextSearch bookId={book._id} onOpen={(hit) => hit.kind === "doc" && open(hit.projectItemId)} />
+              </div>
+              <ProjectTree bookId={book._id} items={items} selected={selected} canWrite={canWrite} onSelect={open} />
+            </>
           )}
-        </aside>}
+        </ProjectFolderPanel>
         <section className="min-w-0">
           {tree === undefined ? null : mapping ? (
             <ProjectMap items={items} edges={links ?? []} selected={current?._id ?? null} onOpen={open} />
+          ) : current?.record ? (
+            <RecordPane
+              key={current._id}
+              itemId={current._id as Id<"projectItems">}
+              bookId={book._id}
+              items={items}
+              onOpen={open}
+              onOpenEntity={(id) => {
+                setWorldEntity(id);
+                setWorldOpen(true);
+              }}
+            />
           ) : current ? (
             <DocPane key={current._id} itemId={current._id as Id<"projectItems">} book={book} items={items} onOpen={open} />
           ) : items.length === 0 ? (

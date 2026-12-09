@@ -5,6 +5,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { requireUserId } from "./users";
 import { optionalUserId, viewableBook } from "./access";
 import { linkEntityToBookWorlds } from "./worldLinks";
+import { dropRecordItems, retitleRecordItems } from "./projectRecords";
 import {
   ENTITY_KINDS,
   LIMITS,
@@ -48,7 +49,7 @@ async function checkWorldBook(ctx: MutationCtx, worldId: Id<"worlds"> | undefine
   if (!link) throw new Error("Bu kitap dünyaya bağlı değil.");
 }
 
-function cleanName(name: string) {
+export function cleanName(name: string) {
   const trimmed = name.trim().replace(/\s+/gu, " ");
   if (trimmed.length === 0) throw new Error("Bir ad yazmalısın.");
   if (trimmed.length > LIMITS.name) throw new Error("Ad çok uzun.");
@@ -311,6 +312,36 @@ export const get = query({
 
 /* ---------- Mutations ---------- */
 
+type NewEntity = {
+  kind: EntityKind;
+  name: string;
+  summary?: string;
+  bookId?: Id<"books">;
+  worldId?: Id<"worlds">;
+};
+
+// Made while writing it becomes part of that writing (and of its worlds).
+export async function createEntity(ctx: MutationCtx, userId: Id<"users">, args: NewEntity) {
+  if (args.bookId !== undefined) await ownBook(ctx, args.bookId, userId);
+  if (args.worldId !== undefined) await ownWorld(ctx, args.worldId, userId);
+  await checkWorldBook(ctx, args.worldId, args.bookId);
+  const now = Date.now();
+  const entityId = await ctx.db.insert("entities", {
+    kind: args.kind,
+    name: cleanName(args.name),
+    summary: args.summary === undefined ? undefined : cleanSummary(args.summary),
+    fields: {},
+    custom: [],
+    images: [],
+    creatorId: userId,
+    createdAt: now,
+    updatedAt: now,
+  });
+  if (args.bookId !== undefined) await attach(ctx, args.bookId, entityId);
+  if (args.worldId !== undefined) await attachWorldLink(ctx, args.worldId, entityId);
+  return entityId;
+}
+
 export const create = mutation({
   args: {
     kind: entityKindValidator,
@@ -320,27 +351,7 @@ export const create = mutation({
     bookId: v.optional(v.id("books")),
     worldId: v.optional(v.id("worlds")),
   },
-  handler: async (ctx, args) => {
-    const userId = await requireUserId(ctx);
-    if (args.bookId !== undefined) await ownBook(ctx, args.bookId, userId);
-    if (args.worldId !== undefined) await ownWorld(ctx, args.worldId, userId);
-    await checkWorldBook(ctx, args.worldId, args.bookId);
-    const now = Date.now();
-    const entityId = await ctx.db.insert("entities", {
-      kind: args.kind,
-      name: cleanName(args.name),
-      summary: args.summary === undefined ? undefined : cleanSummary(args.summary),
-      fields: {},
-      custom: [],
-      images: [],
-      creatorId: userId,
-      createdAt: now,
-      updatedAt: now,
-    });
-    if (args.bookId !== undefined) await attach(ctx, args.bookId, entityId);
-    if (args.worldId !== undefined) await attachWorldLink(ctx, args.worldId, entityId);
-    return entityId;
-  },
+  handler: async (ctx, args) => await createEntity(ctx, await requireUserId(ctx), args),
 });
 
 // Saves what changed. A field set to "" is cleared.
@@ -380,6 +391,8 @@ export const update = mutation({
       });
     }
     await ctx.db.patch(entity._id, patch);
+    // A project document stands for the entity under its name.
+    if (patch.name !== undefined) await retitleRecordItems(ctx, { entityId: entity._id }, patch.name);
     return null;
   },
 });
@@ -483,19 +496,27 @@ export const attachToBook = mutation({
   },
 });
 
+// Takes an entity out of a writing.
+export async function detachEntity(ctx: MutationCtx, bookId: Id<"books">, entityId: Id<"entities">) {
+  const link = await ctx.db
+    .query("bookEntities")
+    .withIndex("by_book_and_entity", (q) => q.eq("bookId", bookId).eq("entityId", entityId))
+    .unique();
+  if (link) await ctx.db.delete(link._id);
+}
+
 export const detachFromBook = mutation({
   args: { bookId: v.id("books"), entityId: v.id("entities") },
   handler: async (ctx, args) => {
     const { userId } = await ownEntity(ctx, args.entityId);
     await ownBook(ctx, args.bookId, userId);
-    const link = await ctx.db
-      .query("bookEntities")
-      .withIndex("by_book_and_entity", (q) => q.eq("bookId", args.bookId).eq("entityId", args.entityId))
-      .unique();
-    if (link) await ctx.db.delete(link._id);
+    await detachEntity(ctx, args.bookId, args.entityId);
+    // A project document standing for it goes too.
+    await dropRecordItems(ctx, { entityId: args.entityId }, args.bookId);
     return null;
   },
 });
+
 export const attachToWorld = mutation({
   args: { worldId: v.id("worlds"), entityId: v.id("entities") },
   returns: v.null(),
@@ -522,17 +543,22 @@ export const detachFromWorld = mutation({
   },
 });
 
-// Deletes an entity with its pictures; its links and writings are swept after.
+// An entity with its pictures; its links and writings are swept after.
+export async function deleteEntity(ctx: MutationCtx, entity: Doc<"entities">) {
+  for (const image of entity.images) await ctx.storage.delete(image.storageId);
+  await ctx.db.delete(entity._id);
+  await ctx.scheduler.runAfter(0, internal.cleanup.purgeTarget, {
+    targetType: "entity",
+    targetId: entity._id,
+  });
+}
+
 export const remove = mutation({
   args: { entityId: v.id("entities") },
   handler: async (ctx, args) => {
     const { entity } = await ownEntity(ctx, args.entityId);
-    for (const image of entity.images) await ctx.storage.delete(image.storageId);
-    await ctx.db.delete(entity._id);
-    await ctx.scheduler.runAfter(0, internal.cleanup.purgeTarget, {
-      targetType: "entity",
-      targetId: entity._id,
-    });
+    await dropRecordItems(ctx, { entityId: entity._id });
+    await deleteEntity(ctx, entity);
     return null;
   },
 });

@@ -6,7 +6,7 @@ import { use, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { buttonDanger, buttonPrimary, buttonQuiet, buttonSmall, inputBase, pageShell, sectionGap } from "@/lib/ui";
+import { buttonDanger, buttonPrimary, buttonQuiet, buttonSmall, inputBase, pageStandard, pageY, sectionGap } from "@/lib/ui";
 import EmptyState from "@/components/EmptyState";
 import { Busy, Skeleton, SkeletonLines } from "@/components/Skeleton";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
@@ -35,7 +35,7 @@ export default function WishPostPage({ params }: { params: Promise<{ postId: Id<
 
   if (found === undefined) {
     return (
-      <main className={`${pageShell} max-w-3xl py-10 sm:py-14`}>
+      <main className={`${pageStandard} ${pageY}`}>
         <Busy label={t("Yükleniyor…")}>
           <Skeleton className="h-4 w-40" />
           <div className="mt-6 flex gap-4">
@@ -51,7 +51,7 @@ export default function WishPostPage({ params }: { params: Promise<{ postId: Id<
   }
   if (found === null) {
     return (
-      <main className={`${pageShell} max-w-3xl py-10 sm:py-14`}>
+      <main className={`${pageStandard} ${pageY}`}>
         {backLink}
         <EmptyState art="lost" title={t("Bu istek bulunamadı")} actions={<Link href="/wishlist" className={buttonPrimary}>{t("İstek listesine dön")}</Link>}>
           {t("Silinmiş ya da hiç var olmamış olabilir.")}
@@ -96,7 +96,7 @@ export default function WishPostPage({ params }: { params: Promise<{ postId: Id<
   }
 
   return (
-    <main className={`${pageShell} max-w-3xl py-10 sm:py-14`}>
+    <main className={`${pageStandard} ${pageY}`}>
       {backLink}
 
       <article className="mt-6 flex gap-4 sm:gap-6">

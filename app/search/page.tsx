@@ -11,6 +11,7 @@ import { GROUP_TITLE, HitMark, HitText } from "@/components/SearchRow";
 import { useI18n } from "@/lib/i18n";
 import { useDebounce } from "@/lib/useDebounce";
 import { GROUP_ORDER, toHits } from "@/lib/searchHits";
+import { pageStandard, pageY } from "@/lib/ui";
 
 const MIN = 2;
 const PER_GROUP = 20;
@@ -34,6 +35,7 @@ function SearchResults() {
   const query = text.trim();
   const settled = useDebounce(query, 300);
   const results = useQuery(api.search.all, settled.length >= MIN ? { text: settled, limit: PER_GROUP } : "skip");
+  const texts = useQuery(api.search.texts, settled.length >= MIN ? { text: settled, limit: PER_GROUP } : "skip");
 
   // Keep the address in step with what was searched, so the page can be shared and reloaded.
   useEffect(() => {
@@ -42,11 +44,11 @@ function SearchResults() {
     router.replace(settled ? `/search?q=${encodeURIComponent(settled)}` : "/search");
   }, [settled, router]);
 
-  const hits = results ? toHits(results) : [];
-  const searching = query.length >= MIN && (settled !== query || results === undefined);
+  const hits = results && texts ? toHits(results, texts) : [];
+  const searching = query.length >= MIN && (settled !== query || results === undefined || texts === undefined);
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className={`${pageStandard} ${pageY}`}>
       <h1 className="font-display text-3xl sm:text-4xl">{t("Ara")}</h1>
       <form
         className="relative mt-6"
@@ -63,7 +65,7 @@ function SearchResults() {
           type="search"
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder={t("Yazar, yazı ya da dünya ara…")}
+          placeholder={t("Yazar, yazı, dünya ya da metin ara…")}
           aria-label={t("Ara")}
           autoFocus
           autoComplete="off"

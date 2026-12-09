@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "convex/react";
-import { Building2, Dna, Flag, MapPin, Package, Sword, User, Users, X } from "lucide-react";
+import { Building2, Dna, Flag, MapPin, Package, ScrollText, Skull, Sword, User, Users, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { markStyleOf, type EntityKind } from "@/convex/entityKinds";
@@ -22,6 +22,8 @@ export const KIND_ICON: Record<EntityKind, typeof User> = {
   building: Building2,
   weapon: Sword,
   item: Package,
+  creature: Skull,
+  quest: ScrollText,
 };
 
 // A kind's icon in a small tinted diamond: caramel for people, sapphire for

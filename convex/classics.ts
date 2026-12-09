@@ -5,6 +5,7 @@ import type { Id } from "./_generated/dataModel";
 import { bookLanguageValidator, writingKindValidator } from "./writingKinds";
 import { recordDeskChange } from "./desk";
 import { wordsIn } from "./versions";
+import { searchTextOf } from "./searchText";
 import {
   parseStandardEbooksChapter,
   parseWikisource,
@@ -117,6 +118,7 @@ export const addChapter = internalMutation({
       authorId: book.ownerId,
       title: args.title,
       content: args.content,
+      searchText: searchTextOf(args.content),
       order: 0,
       isCanonical: true,
       status: "published",

@@ -8,6 +8,7 @@ import SignInPrompt from "@/components/SignInPrompt";
 import SupportThread from "@/components/SupportThread";
 import { Busy, ListSkeleton } from "@/components/Skeleton";
 import { useI18n } from "@/lib/i18n";
+import { pageNarrow, pageY } from "@/lib/ui";
 
 export default function SupportPage() {
   const { t } = useI18n();
@@ -25,7 +26,7 @@ export default function SupportPage() {
   if (me === null) return <SignInPrompt title={t("Ekibe yazmak için giriş yap")} />;
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className={`${pageNarrow} ${pageY}`}>
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-caramel">{t("Destek")}</p>
       <h1 className="mt-2 font-display text-5xl tracking-tight">{t("Booktions ekibine yaz")}</h1>
       <p className="mt-3 text-muted">{t("Bir sorun mu yaşıyorsun, bir fikrin mi var? Mesajını doğrudan ekip okur ve burada yanıtlar.")}</p>

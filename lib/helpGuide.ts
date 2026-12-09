@@ -38,6 +38,11 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         how: "Araç çubuğundaki modlar menüsünden Zen (sade), Arcade (puanlı, oyunlaştırılmış) ya da Editoryal (dergi tipografisi, özelleştirilebilir font) moduna geç.",
       },
       {
+        id: "poem-block",
+        title: "Düzyazının içine şiir yaz",
+        how: "Araç çubuğundaki tüy ikonundan bir biçim seçip şiir bloğu aç ya da metni seçip “Dize”ye bas. Blokta her satır bir dize, boş satır kıtadır; hece, uyak ve uyak düzeni yalnızca bloğun içinde görünür. Art arda üç Enter bloktan çıkarır.",
+      },
+      {
         id: "theme",
         title: "Renk teması seç",
         how: "Üst menüdeki renk ikonuna tıkla, beğendiğin paleti seç; “booktion” teması varsayılan olup sistemin açık/koyu moduna otomatik uyar.",
@@ -105,7 +110,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         id: "entities",
         href: "/world",
         title: "Varlık oluştur",
-        how: "“Evren” sayfasından ya da kitabın evren sekmesinden karakter, mekân, ülke, ırk, grup, bina, silah veya eşya ekle.",
+        how: "“Evren” sayfasından ya da kitabın evren sekmesinden karakter, mekân, ülke, ırk, grup, bina, silah, eşya, yaratık veya macera görevi ekle.",
       },
       {
         id: "relations",

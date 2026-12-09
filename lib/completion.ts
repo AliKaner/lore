@@ -60,6 +60,9 @@ export function loadWords(lang: Lang): Promise<WordIndex | null> {
 
 export const loadedWords = (lang: Lang) => ready.get(lang) ?? null;
 
+// The whole list once loaded, most frequent first (a Set keeps the order).
+export const knownWords = (lang: Lang): ReadonlySet<string> | null => common.get(lang) ?? null;
+
 // The writer's own vocabulary: names first, then words of five or more
 // letters they've used at least twice, most used first.
 export function personalWords(lang: Lang, text: string, names: string[]): string[] {

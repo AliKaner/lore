@@ -2,6 +2,7 @@ import { mutation, query } from "./lib/functions";
 import { v } from "convex/values";
 import { requireUserId } from "./users";
 import { canViewChapter, optionalUserId } from "./access";
+import { LEGACY_QUOTE_COLOR, markColorValidator } from "./markColors";
 
 // A reader's saved excerpts ("Alıntılarım"): underlining a line while
 // reading keeps it here, and the underline reappears next time. There is
@@ -27,7 +28,7 @@ export const forChapter = query({
 });
 
 export const add = mutation({
-  args: { chapterId: v.id("chapters"), quote: v.string(), before: v.string() },
+  args: { chapterId: v.id("chapters"), quote: v.string(), before: v.string(), color: v.optional(markColorValidator) },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
     const chapter = await ctx.db.get(args.chapterId);
@@ -48,6 +49,7 @@ export const add = mutation({
       userId,
       quote,
       before,
+      color: args.color,
       createdAt: Date.now(),
     });
   },
@@ -60,6 +62,17 @@ export const remove = mutation({
     const row = await ctx.db.get(args.quoteId);
     if (!row || row.userId !== userId) throw new Error("Bu alıntıyı silemezsin.");
     await ctx.db.delete(args.quoteId);
+    return null;
+  },
+});
+
+export const recolor = mutation({
+  args: { quoteId: v.id("quotes"), color: markColorValidator },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const row = await ctx.db.get(args.quoteId);
+    if (!row || row.userId !== userId) throw new Error("Bu alıntıyı değiştiremezsin.");
+    await ctx.db.patch(args.quoteId, { color: args.color });
     return null;
   },
 });
@@ -81,6 +94,7 @@ export const mine = query({
         return {
           _id: row._id,
           quote: row.quote,
+          color: row.color ?? LEGACY_QUOTE_COLOR,
           createdAt: row.createdAt,
           bookId: row.bookId,
           chapterId: row.chapterId,

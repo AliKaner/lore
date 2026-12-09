@@ -2,13 +2,22 @@
 
 import { Busy, BookPageSkeleton, ListSkeleton, ReadingSkeleton, ShelfSkeleton } from "@/components/Skeleton";
 import { useT } from "@/lib/i18n";
+import { pageNarrow, pageStandard, pageWide, pageY } from "@/lib/ui";
+
+const widths = { narrow: pageNarrow, standard: pageStandard, wide: pageWide };
 
 // What a route shows while its page is on the way: a skeleton the shape of
-// the page, so nothing jumps when the real one arrives.
-export default function PageLoading({ variant = "list" }: { variant?: "list" | "book" | "reading" | "shelf" }) {
+// the page, in the page's own width, so nothing jumps when the real one arrives.
+export default function PageLoading({
+  width,
+  variant = "list",
+}: {
+  width: keyof typeof widths;
+  variant?: "list" | "book" | "reading" | "shelf";
+}) {
   const t = useT();
   return (
-    <main className={`mx-auto px-4 py-10 sm:px-6 ${variant === "reading" ? "max-w-3xl" : "max-w-5xl"}`}>
+    <main className={`${widths[width]} ${pageY}`}>
       <Busy label={t("Yükleniyor…")}>
         {variant === "book" && <BookPageSkeleton />}
         {variant === "reading" && <ReadingSkeleton />}

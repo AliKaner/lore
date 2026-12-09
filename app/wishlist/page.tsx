@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { buttonPrimary, cardHover, groupGap, pageShell } from "@/lib/ui";
+import { buttonPrimary, cardHover, groupGap, pageStandard, pageY } from "@/lib/ui";
 import EmptyState from "@/components/EmptyState";
 import { Busy, Skeleton } from "@/components/Skeleton";
 import WishPostForm from "@/components/WishPostForm";
@@ -41,7 +41,7 @@ export default function WishlistPage() {
   });
 
   return (
-    <main className={`${pageShell} max-w-4xl py-6 sm:py-8`}>
+    <main className={`${pageStandard} ${pageY}`}>
       <section className="relative overflow-hidden rounded-2xl border border-border bg-surface px-5 py-5 sm:px-7 sm:py-6">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,transparent,var(--caramel),transparent)] opacity-70" />
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-caramel-strong">{t("İstek listesi")}</p>

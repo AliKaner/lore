@@ -2,6 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { api } from "./_generated/api";
 import { setupTest, signInAsNewUser } from "./testUtils.test";
+import { ENTITY_KIND_ORDER } from "./entityKinds";
 
 const modules = import.meta.glob("./**/*.ts");
 
@@ -133,5 +134,155 @@ describe("projects", () => {
     const { t: asOwner } = await signInAsNewUser(t, authApi);
     const book = await asOwner.mutation(api.books.create, { title: "Kitap", visibility: "private" });
     await expect(asOwner.mutation(api.projects.create, { bookId: book, type: "doc", title: "x" })).rejects.toThrow();
+  });
+});
+
+describe("project documents that are records", () => {
+  test("a character preset makes a real character, part of the book and its world", async () => {
+    const { t, asOwner, bookId } = await setup();
+    const folder = await asOwner.mutation(api.projects.create, { bookId, type: "folder", title: "Karakterler", preset: "character" });
+    const item = await asOwner.mutation(api.projects.create, { bookId, parentId: folder, type: "doc", title: "  Selin   Aras ", record: "character" });
+
+    const row = (await asOwner.query(api.projects.tree, { bookId }))!.find((i) => i._id === item);
+    expect([row?.title, row?.record, row?.type, row?.words]).toEqual(["Selin Aras", "character", "doc", 0]);
+
+    const named = await asOwner.query(api.entities.listForBook, { bookId });
+    expect(named.map((e) => [e.kind, e.name])).toEqual([["character", "Selin Aras"]]);
+    const doc = await asOwner.query(api.projects.get, { itemId: item });
+    expect(doc).toMatchObject({ record: "character", entityId: named[0]._id, recordEditable: true, event: null, canWrite: true });
+    expect((await t.run((ctx) => ctx.db.query("worldEntities").collect())).map((link) => link.entityId)).toEqual([named[0]._id]);
+    // It counts as a document of the project.
+    expect((await t.run((ctx) => ctx.db.get(bookId)))?.chapterCount).toBe(1);
+
+    // The form is the entity's own; the page holds no text.
+    await asOwner.mutation(api.entities.update, { entityId: named[0]._id, fields: { role: "Harita ustası" } });
+    await expect(asOwner.mutation(api.projects.saveContent, { itemId: item, content: text("bir iki") })).rejects.toThrow();
+  });
+
+  test("every kind of the world can be a document, and so can an event", async () => {
+    const { asOwner, bookId } = await setup();
+    for (const kind of ENTITY_KIND_ORDER) {
+      await asOwner.mutation(api.projects.create, { bookId, type: "doc", title: `Bir ${kind}`, record: kind });
+    }
+    const named = await asOwner.query(api.entities.listForBook, { bookId });
+    expect(named.map((e) => e.kind).sort()).toEqual([...ENTITY_KIND_ORDER].sort());
+    expect(named).toHaveLength(new Set(named.map((e) => e._id)).size);
+  });
+
+  test("an event preset makes an event of the book's timeline", async () => {
+    const { asOwner, bookId } = await setup();
+    const item = await asOwner.mutation(api.projects.create, { bookId, type: "doc", title: "Kuzey Limanı yandı", record: "event" });
+    const doc = await asOwner.query(api.projects.get, { itemId: item });
+    expect(doc).toMatchObject({ record: "event", entityId: null, recordEditable: true, event: { title: "Kuzey Limanı yandı", year: null } });
+    const events = await asOwner.query(api.events.list, { bookId });
+    expect(events.map((e) => [e.title, e.bookId])).toEqual([["Kuzey Limanı yandı", bookId]]);
+
+    await asOwner.mutation(api.events.update, { eventId: doc!.event!._id, year: 318, dateLabel: "İlkbahar", description: "Liman gece yandı." });
+    expect((await asOwner.query(api.projects.get, { itemId: item }))?.event).toMatchObject({ year: 318, dateLabel: "İlkbahar", description: "Liman gece yandı." });
+  });
+
+  test("renaming the document, the entity or the event renames the others", async () => {
+    const { asOwner, bookId } = await setup();
+    const person = await asOwner.mutation(api.projects.create, { bookId, type: "doc", title: "Selin", record: "character" });
+    const battle = await asOwner.mutation(api.projects.create, { bookId, type: "doc", title: "Savaş", record: "event" });
+    const entityId = (await asOwner.query(api.projects.get, { itemId: person }))!.entityId!;
+    const eventId = (await asOwner.query(api.projects.get, { itemId: battle }))!.event!._id;
+    const titleOf = async (id: typeof person) => (await asOwner.query(api.projects.tree, { bookId }))!.find((i) => i._id === id)?.title;
+
+    await asOwner.mutation(api.projects.rename, { itemId: person, title: " Selin  Aras " });
+    expect((await asOwner.query(api.entities.get, { entityId }))?.name).toBe("Selin Aras");
+    // The tree names the entity a document stands for, so a text can find the page of a character.
+    expect((await asOwner.query(api.projects.tree, { bookId }))!.map((i) => [i._id, i.entityId])).toEqual(expect.arrayContaining([[person, entityId], [battle, null]]));
+    expect(await titleOf(person)).toBe("Selin Aras");
+    await asOwner.mutation(api.projects.rename, { itemId: battle, title: "Büyük savaş" });
+    expect((await asOwner.query(api.events.list, { bookId })).map((e) => e.title)).toEqual(["Büyük savaş"]);
+
+    // Edited in the entity's own form (or on the timeline), the document follows.
+    await asOwner.mutation(api.entities.update, { entityId, name: "Selin Kara" });
+    expect(await titleOf(person)).toBe("Selin Kara");
+    await asOwner.mutation(api.events.update, { eventId, title: "Savaşın sonu" });
+    expect(await titleOf(battle)).toBe("Savaşın sonu");
+
+    // A record needs a name.
+    await expect(asOwner.mutation(api.projects.rename, { itemId: person, title: "   " })).rejects.toThrow();
+    await expect(asOwner.mutation(api.projects.rename, { itemId: battle, title: "" })).rejects.toThrow();
+    expect(await titleOf(person)).toBe("Selin Kara");
+  });
+
+  test("deleting a document deletes its record; a record another writing uses only leaves this one", async () => {
+    const { t, asOwner, bookId } = await setup();
+    const folder = await asOwner.mutation(api.projects.create, { bookId, type: "folder", title: "Hepsi" });
+    const alone = await asOwner.mutation(api.projects.create, { bookId, parentId: folder, type: "doc", title: "Yalnız", record: "character" });
+    const shared = await asOwner.mutation(api.projects.create, { bookId, type: "doc", title: "Ortak", record: "place" });
+    await asOwner.mutation(api.projects.create, { bookId, parentId: folder, type: "doc", title: "Olay", record: "event" });
+    const aloneId = (await asOwner.query(api.projects.get, { itemId: alone }))!.entityId!;
+    const sharedId = (await asOwner.query(api.projects.get, { itemId: shared }))!.entityId!;
+    const other = await asOwner.mutation(api.books.create, { title: "Öteki", visibility: "private" });
+    await asOwner.mutation(api.entities.attachToBook, { bookId: other, entityId: sharedId });
+
+    // The folder takes the records inside it.
+    expect(await asOwner.mutation(api.projects.remove, { itemId: folder })).toBe(3);
+    expect(await t.run((ctx) => ctx.db.get(aloneId))).toBeNull();
+    expect(await asOwner.query(api.events.list, { bookId })).toEqual([]);
+
+    await asOwner.mutation(api.projects.remove, { itemId: shared });
+    expect(await t.run((ctx) => ctx.db.get(sharedId))).not.toBeNull();
+    expect(await asOwner.query(api.entities.listForBook, { bookId })).toEqual([]);
+    expect((await asOwner.query(api.entities.listForBook, { bookId: other })).map((e) => e._id)).toEqual([sharedId]);
+    expect(await asOwner.query(api.projects.tree, { bookId })).toEqual([]);
+    expect((await t.run((ctx) => ctx.db.get(bookId)))?.chapterCount).toBe(0);
+  });
+
+  test("a record deleted or taken out of the book takes its document with it", async () => {
+    const { t, asOwner, bookId } = await setup();
+    const a = await asOwner.mutation(api.projects.create, { bookId, type: "doc", title: "A", record: "character" });
+    const b = await asOwner.mutation(api.projects.create, { bookId, type: "doc", title: "B", record: "creature" });
+    const c = await asOwner.mutation(api.projects.create, { bookId, type: "doc", title: "C", record: "event" });
+    const text1 = await asOwner.mutation(api.projects.create, { bookId, type: "doc", title: "Not" });
+    await asOwner.mutation(api.projects.saveContent, { itemId: text1, content: linkTo(a, "A") });
+    const entityOf = async (id: typeof a) => (await asOwner.query(api.projects.get, { itemId: id }))!.entityId!;
+
+    await asOwner.mutation(api.entities.remove, { entityId: await entityOf(a) });
+    expect((await asOwner.query(api.projects.tree, { bookId }))!.map((i) => i._id).sort()).toEqual([b, c, text1].sort());
+    // The link to it went too.
+    expect((await asOwner.query(api.projects.get, { itemId: text1 }))?.links).toEqual([]);
+
+    await asOwner.mutation(api.entities.detachFromBook, { bookId, entityId: await entityOf(b) });
+    expect((await asOwner.query(api.projects.tree, { bookId }))!.map((i) => i._id).sort()).toEqual([c, text1].sort());
+
+    const eventId = (await asOwner.query(api.projects.get, { itemId: c }))!.event!._id;
+    await asOwner.mutation(api.events.remove, { eventId });
+    expect((await asOwner.query(api.projects.tree, { bookId }))!.map((i) => i._id)).toEqual([text1]);
+    expect((await asOwner.query(api.projects.get, { itemId: text1 }))?.record).toBeNull();
+    expect((await asOwner.query(api.projects.get, { itemId: text1 }))?.event).toBeNull();
+    expect((await t.run((ctx) => ctx.db.get(bookId)))?.chapterCount).toBe(1);
+  });
+
+  test("only the owner makes or changes records; text kinds stay text", async () => {
+    const { t, authApi, asOwner, bookId } = await setup();
+    const item = await asOwner.mutation(api.projects.create, { bookId, type: "doc", title: "Selin", record: "character" });
+    const { t: asStranger } = await signInAsNewUser(t, authApi);
+    await expect(asStranger.mutation(api.projects.create, { bookId, type: "doc", title: "x", record: "character" })).rejects.toThrow();
+    await expect(asStranger.mutation(api.projects.create, { bookId, type: "doc", title: "x", record: "event" })).rejects.toThrow();
+    await expect(asStranger.mutation(api.projects.rename, { itemId: item, title: "Ele geçirildi" })).rejects.toThrow();
+    await expect(asStranger.mutation(api.projects.remove, { itemId: item })).rejects.toThrow();
+    // A folder is never a record, and a record needs a name.
+    await expect(asOwner.mutation(api.projects.create, { bookId, type: "folder", title: "x", record: "character" })).rejects.toThrow();
+    await expect(asOwner.mutation(api.projects.create, { bookId, type: "doc", title: "  ", record: "character" })).rejects.toThrow();
+    expect((await asOwner.query(api.entities.listForBook, { bookId })).map((e) => e.name)).toEqual(["Selin"]);
+
+    // Seen from outside it is read-only.
+    const publicBook = await asOwner.mutation(api.books.create, { title: "Açık", kind: "project", visibility: "public" });
+    const shown = await asOwner.mutation(api.projects.create, { bookId: publicBook, type: "doc", title: "Aras", record: "character" });
+    expect(await asStranger.query(api.projects.get, { itemId: shown })).toMatchObject({ record: "character", recordEditable: false, canWrite: false });
+  });
+
+  test("research and idea folders still make text documents", async () => {
+    const { asOwner, bookId } = await setup();
+    const folder = await asOwner.mutation(api.projects.create, { bookId, type: "folder", title: "Araştırma", preset: "lore" });
+    const doc = await asOwner.mutation(api.projects.create, { bookId, parentId: folder, type: "doc", title: "Kaynak", content: text("bir iki üç") });
+    await asOwner.mutation(api.projects.saveContent, { itemId: doc, content: text("bir iki üç dört") });
+    expect(await asOwner.query(api.projects.get, { itemId: doc })).toMatchObject({ record: null, entityId: null, event: null, words: 4, recordEditable: false });
+    expect(await asOwner.query(api.entities.listForBook, { bookId })).toEqual([]);
   });
 });

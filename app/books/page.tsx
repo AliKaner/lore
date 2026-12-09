@@ -8,7 +8,7 @@ import { api } from "@/convex/_generated/api";
 import BookCover from "@/components/BookCover";
 import { useI18n } from "@/lib/i18n";
 import { AVERAGE_WPM, FLOW_WPM, readingTime } from "@/lib/readingTime";
-import { groupGap, pageShell, pillActive, pillInactive, rowScroll, sectionGap } from "@/lib/ui";
+import { groupGap, pageStandard, pageY, pillActive, pillInactive, rowScroll, sectionGap } from "@/lib/ui";
 
 type Category = "all" | "classics" | "book" | "story";
 
@@ -31,7 +31,7 @@ export default function BooksPage() {
   );
 
   return (
-    <main className={`${pageShell} py-10 sm:py-14`}>
+    <main className={`${pageStandard} ${pageY}`}>
       <h1 className="font-display text-5xl leading-tight sm:text-6xl">{t("Kitaplar")}</h1>
       <p className="mt-3 max-w-2xl text-[17px] text-muted">
         {t("Bölüm bölüm oku; istediğin bölümden kendi dalını aç ve hikâyeyi sen devam ettir.")}

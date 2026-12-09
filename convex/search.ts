@@ -1,10 +1,11 @@
 import { query } from "./lib/functions";
 import { v } from "convex/values";
 import { components } from "./_generated/api";
-import type { Id } from "./_generated/dataModel";
-import { optionalUserId } from "./access";
+import type { Doc, Id } from "./_generated/dataModel";
+import { canViewChapter, canWriteBook, optionalUserId, viewableBook } from "./access";
 import type { EntityKind } from "./entityKinds";
 import type { WritingKind } from "./writingKinds";
+import { snippetOf, type SnippetPart } from "./searchText";
 
 // One search over everything a person can reach: other writers, writings
 // (public ones and their own), and, for the signed-in writer, their own
@@ -98,5 +99,131 @@ export const all = query({
     const entities = entityRows.map((entity) => ({ _id: entity._id, name: entity.name, kind: entity.kind }));
 
     return { users, books, worlds, entities };
+  },
+});
+
+export type TextHit = {
+  bookId: Id<"books">;
+  bookTitle: string;
+  // The chapter's or document's title.
+  chapterTitle: string;
+  // The words around the first match, cut so the matches can be marked; empty
+  // for a +18 writing the viewer may not read the text of.
+  snippet: SnippetPart[];
+  mine: boolean;
+  adult: boolean;
+} & ({ kind: "chapter"; chapterId: Id<"chapters"> } | { kind: "doc"; projectItemId: Id<"projectItems"> });
+
+// Most of the viewer's own projects looked into by a search over everything.
+const OWN_PROJECTS = 8;
+
+// Words and phrases inside texts: chapters and project documents, only those
+// the viewer may read (a chapter the way the app shows it: published in a
+// readable writing, or the viewer's own). With `bookId`, inside that writing
+// alone. A +18 writing's text is not shown to anyone who didn't write it
+// (the row stays, so the page can blur it).
+export const texts = query({
+  args: { text: v.string(), bookId: v.optional(v.id("books")), limit: v.optional(v.number()) },
+  handler: async (ctx, args): Promise<TextHit[]> => {
+    const text = args.text.trim().slice(0, MAX_QUERY);
+    if (text.length < MIN_QUERY) return [];
+    const limit = Math.min(Math.max(Math.floor(args.limit ?? DEFAULT_LIMIT), 1), MAX_LIMIT);
+    const viewerId = await optionalUserId(ctx);
+    const scope = args.bookId;
+
+    const books = new Map<Id<"books">, Doc<"books"> | null>();
+    const bookOf = async (bookId: Id<"books">) => {
+      if (!books.has(bookId)) books.set(bookId, await ctx.db.get(bookId));
+      return books.get(bookId) ?? null;
+    };
+    const scoped = scope === undefined ? null : await viewableBook(ctx, scope, viewerId);
+    if (scope !== undefined && scoped === null) return [];
+
+    const chapterHits: TextHit[] = [];
+    if (scoped === null || scoped.kind !== "project") {
+      // Their own texts (drafts too) first, then everyone's published ones.
+      const own =
+        viewerId === null
+          ? []
+          : await ctx.db
+              .query("chapters")
+              .withSearchIndex("search_text", (q) => {
+                const search = q.search("searchText", text).eq("authorId", viewerId);
+                return scope === undefined ? search : search.eq("bookId", scope);
+              })
+              .take(limit * 3);
+      const open = await ctx.db
+        .query("chapters")
+        .withSearchIndex("search_text", (q) => {
+          const search = q.search("searchText", text).eq("status", "published");
+          return scope === undefined ? search : search.eq("bookId", scope);
+        })
+        .take(limit * 3);
+      const seen = new Set<Id<"chapters">>();
+      for (const chapter of [...own, ...open]) {
+        if (chapterHits.length >= limit) break;
+        if (seen.has(chapter._id)) continue;
+        seen.add(chapter._id);
+        if (!(await canViewChapter(ctx, chapter, viewerId))) continue;
+        const book = await bookOf(chapter.bookId);
+        if (book === null || (scope === undefined && book.trashedAt !== undefined)) continue;
+        const adult = book.adult === true;
+        const writer = book.ownerId === viewerId || chapter.authorId === viewerId;
+        chapterHits.push({
+          kind: "chapter",
+          chapterId: chapter._id,
+          bookId: book._id,
+          bookTitle: book.title,
+          chapterTitle: chapter.title,
+          snippet: adult && !writer ? [] : snippetOf(chapter.searchText ?? "", text),
+          mine: chapter.authorId === viewerId,
+          adult,
+        });
+      }
+    }
+
+    // A project's documents: inside one project, or, over everything, in the
+    // viewer's own recent projects.
+    const docHits: TextHit[] = [];
+    let projects: Doc<"books">[] = [];
+    if (scoped !== null) {
+      if (scoped.kind === "project") projects = [scoped];
+    } else if (viewerId !== null) {
+      const recent = await ctx.db
+        .query("books")
+        .withIndex("by_owner_and_edited", (q) => q.eq("ownerId", viewerId))
+        .order("desc")
+        .take(60);
+      projects = recent.filter((book) => book.kind === "project" && book.trashedAt === undefined).slice(0, OWN_PROJECTS);
+    }
+    for (const book of projects) {
+      const items = await ctx.db
+        .query("projectItems")
+        .withSearchIndex("search_text", (q) => q.search("searchText", text).eq("bookId", book._id))
+        .take(limit);
+      const adult = book.adult === true;
+      const writer = adult ? await canWriteBook(ctx, book, viewerId) : true;
+      for (const item of items) {
+        if (docHits.length >= limit) break;
+        docHits.push({
+          kind: "doc",
+          projectItemId: item._id,
+          bookId: book._id,
+          bookTitle: book.title,
+          chapterTitle: item.title,
+          snippet: adult && !writer ? [] : snippetOf(item.searchText ?? "", text),
+          mine: book.ownerId === viewerId,
+          adult,
+        });
+      }
+    }
+
+    // One of each in turn, so neither crowds the other out.
+    const hits: TextHit[] = [];
+    for (let i = 0; hits.length < limit && (i < chapterHits.length || i < docHits.length); i++) {
+      if (i < chapterHits.length) hits.push(chapterHits[i]);
+      if (i < docHits.length && hits.length < limit) hits.push(docHits[i]);
+    }
+    return hits;
   },
 });

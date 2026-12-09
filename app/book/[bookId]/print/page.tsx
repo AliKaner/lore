@@ -13,7 +13,7 @@ import NotFoundState from "@/components/NotFoundState";
 import { chaptersIn } from "@/lib/exportFormats";
 import { useWritingKinds } from "@/lib/localized";
 import { useT } from "@/lib/i18n";
-import { buttonPrimary, buttonSmall } from "@/lib/ui";
+import { buttonPrimary, buttonSmall, pageNarrow, pageY } from "@/lib/ui";
 import { editorialFont, useEditorialSettings } from "@/lib/editorial";
 import { usePaperChoice } from "@/lib/paper";
 
@@ -41,14 +41,14 @@ export default function PrintPage({ params }: { params: Promise<{ bookId: Id<"bo
 
   if (data === undefined) {
     return (
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-10">
+      <main className={`${pageNarrow} ${pageY}`}>
         <Loading />
       </main>
     );
   }
   if (data === null) {
     return (
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-10">
+      <main className={`${pageNarrow} ${pageY}`}>
         <NotFoundState />
       </main>
     );

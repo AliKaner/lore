@@ -3,8 +3,8 @@
 import SegmentTrack from "@/components/SegmentTrack";
 import { useEffect, useRef, useState } from "react";
 import { Type } from "lucide-react";
+import FontSelect from "@/components/FontSelect";
 import {
-  LOOK_FONTS,
   LOOK_LEADINGS,
   LOOK_SIZE,
   LOOK_WIDTHS,
@@ -109,18 +109,14 @@ export default function WritingLookMenu({
           )}
 
           <p className={label}>{t("Yazı tipi")}</p>
-          <select
-            value={look.font}
-            onChange={(event) => onChange({ font: event.target.value as WritingLook["font"] })}
-            aria-label={t("Yazı tipi")}
-            className="mb-4 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent"
-          >
-            {LOOK_FONTS.map((font) => (
-              <option key={font.id} value={font.id}>
-                {t(font.label)}
-              </option>
-            ))}
-          </select>
+          <div className="mb-4">
+            <FontSelect
+              value={look.font}
+              onChange={(font) => onChange({ font })}
+              ariaLabel={t("Yazı tipi")}
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent"
+            />
+          </div>
 
           <label className="mb-4 block">
             <span className="flex items-baseline justify-between">

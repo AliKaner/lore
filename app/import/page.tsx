@@ -15,7 +15,7 @@ import type { BookLanguage } from "@/convex/writingKinds";
 import { KIND_ORDER } from "@/lib/writingKinds";
 import { useWritingKinds } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
-import { buttonPrimary, buttonSecondary, buttonSmall, groupGap, inputBase } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, buttonSmall, groupGap, inputBase, pageStandard, pageY } from "@/lib/ui";
 
 const MAX_CONTENT = 900_000;
 
@@ -100,7 +100,7 @@ export default function ImportPage() {
 
   if (me === undefined) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <main className={`${pageStandard} ${pageY}`}>
         <Loading />
       </main>
     );
@@ -116,7 +116,7 @@ export default function ImportPage() {
   ];
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className={`${pageStandard} ${pageY}`}>
       <Link href="/new" className="link-draw text-sm text-muted hover:text-foreground">
         ← {t("Yeni yazı")}
       </Link>

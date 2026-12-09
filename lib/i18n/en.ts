@@ -2,6 +2,7 @@ import type { Entry } from "@/lib/translate";
 import { COMMON } from "@/lib/i18n/common";
 import { LANDING } from "@/lib/i18n/landing";
 import { WRITING } from "@/lib/i18n/writing";
+import { READER } from "@/lib/i18n/reader";
 import { WORLD } from "@/lib/i18n/world";
 import { ACCOUNT } from "@/lib/i18n/account";
 import { SERVER } from "@/lib/i18n/server";
@@ -17,6 +18,7 @@ export const EN: Record<string, Entry> = {
   ...COMMON,
   ...LANDING,
   ...WRITING,
+  ...READER,
   ...WORLD,
   ...ACCOUNT,
   ...SERVER,

@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireUserId } from "./users";
 import { optionalUserId } from "./access";
+import { dropRecordItems, retitleRecordItems } from "./projectRecords";
 
 // The writer's timeline. Private: only its writer sees and changes it.
 
@@ -13,6 +14,12 @@ function clean(text: string | undefined, max: number, what: string) {
   const trimmed = text.trim();
   if (trimmed.length > max) throw new Error(`${what} çok uzun.`);
   return trimmed.length > 0 ? trimmed : undefined;
+}
+
+export function cleanEventTitle(title: string) {
+  const value = clean(title, LIMITS.title, "Başlık");
+  if (!value) throw new Error("Olaya bir ad ver.");
+  return value;
 }
 
 async function ownEvent(ctx: MutationCtx, eventId: Id<"events">) {
@@ -169,6 +176,36 @@ export const list = query({
   },
 });
 
+type NewEvent = {
+  title: string;
+  description?: string;
+  year?: number | null;
+  dateLabel?: string;
+  worldId?: Id<"worlds">;
+  bookId?: Id<"books">;
+  chapterId?: Id<"chapters">;
+  entityIds?: Id<"entities">[];
+};
+
+export async function createEvent(ctx: MutationCtx, userId: Id<"users">, args: NewEvent) {
+  const title = cleanEventTitle(args.title);
+  await checkPlace(ctx, userId, args.worldId, args.bookId, args.chapterId);
+  const eventId = await ctx.db.insert("events", {
+    creatorId: userId,
+    title,
+    description: clean(args.description, LIMITS.description, "Açıklama"),
+    year: cleanYear(args.year) ?? undefined,
+    dateLabel: clean(args.dateLabel, LIMITS.dateLabel, "Tarih"),
+    worldId: args.worldId,
+    bookId: args.bookId,
+    chapterId: args.chapterId,
+    order: Date.now(),
+    createdAt: Date.now(),
+  });
+  if (args.entityIds) await setEntities(ctx, userId, eventId, args.entityIds);
+  return eventId;
+}
+
 export const create = mutation({
   args: {
     title: v.string(),
@@ -180,26 +217,7 @@ export const create = mutation({
     chapterId: v.optional(v.id("chapters")),
     entityIds: v.optional(v.array(v.id("entities"))),
   },
-  handler: async (ctx, args) => {
-    const userId = await requireUserId(ctx);
-    const title = clean(args.title, LIMITS.title, "Başlık");
-    if (!title) throw new Error("Olaya bir ad ver.");
-    await checkPlace(ctx, userId, args.worldId, args.bookId, args.chapterId);
-    const eventId = await ctx.db.insert("events", {
-      creatorId: userId,
-      title,
-      description: clean(args.description, LIMITS.description, "Açıklama"),
-      year: cleanYear(args.year) ?? undefined,
-      dateLabel: clean(args.dateLabel, LIMITS.dateLabel, "Tarih"),
-      worldId: args.worldId,
-      bookId: args.bookId,
-      chapterId: args.chapterId,
-      order: Date.now(),
-      createdAt: Date.now(),
-    });
-    if (args.entityIds) await setEntities(ctx, userId, eventId, args.entityIds);
-    return eventId;
-  },
+  handler: async (ctx, args) => await createEvent(ctx, await requireUserId(ctx), args),
 });
 
 export const update = mutation({
@@ -217,11 +235,7 @@ export const update = mutation({
   handler: async (ctx, args) => {
     const { userId, event } = await ownEvent(ctx, args.eventId);
     const patch: Partial<Doc<"events">> = {};
-    if (args.title !== undefined) {
-      const title = clean(args.title, LIMITS.title, "Başlık");
-      if (!title) throw new Error("Olaya bir ad ver.");
-      patch.title = title;
-    }
+    if (args.title !== undefined) patch.title = cleanEventTitle(args.title);
     if (args.description !== undefined) patch.description = clean(args.description, LIMITS.description, "Açıklama");
     if (args.dateLabel !== undefined) patch.dateLabel = clean(args.dateLabel, LIMITS.dateLabel, "Tarih");
     const year = cleanYear(args.year);
@@ -235,6 +249,9 @@ export const update = mutation({
     patch.bookId = bookId;
     patch.chapterId = chapterId;
     await ctx.db.patch(event._id, patch);
+    // A project document follows its event's name, and goes if the event leaves that project.
+    if (patch.title !== undefined) await retitleRecordItems(ctx, { eventId: event._id }, patch.title);
+    if (bookId !== event.bookId) await dropRecordItems(ctx, { eventId: event._id });
     if (args.entityIds) await setEntities(ctx, userId, event._id, args.entityIds);
     return null;
   },
@@ -261,16 +278,22 @@ export const move = mutation({
   },
 });
 
+// An event and who took part in it.
+export async function deleteEvent(ctx: MutationCtx, event: Doc<"events">) {
+  const rows = await ctx.db
+    .query("eventEntities")
+    .withIndex("by_event", (q) => q.eq("eventId", event._id))
+    .take(LIMITS.entities + 10);
+  for (const row of rows) await ctx.db.delete(row._id);
+  await ctx.db.delete(event._id);
+}
+
 export const remove = mutation({
   args: { eventId: v.id("events") },
   handler: async (ctx, args) => {
     const { event } = await ownEvent(ctx, args.eventId);
-    const rows = await ctx.db
-      .query("eventEntities")
-      .withIndex("by_event", (q) => q.eq("eventId", event._id))
-      .take(LIMITS.entities + 10);
-    for (const row of rows) await ctx.db.delete(row._id);
-    await ctx.db.delete(event._id);
+    await dropRecordItems(ctx, { eventId: event._id });
+    await deleteEvent(ctx, event);
     return null;
   },
 });

@@ -1,4 +1,5 @@
 import { bookmarkStyleValidator } from "./bookmarkStyles";
+import { markColorValidator } from "./markColors";
 import { petSpeciesValidator } from "./petStages";
 import { workLogKindValidator } from "./workLogKinds";
 import { defineSchema, defineTable } from "convex/server";
@@ -6,6 +7,7 @@ import { v } from "convex/values";
 import { notificationKind } from "./notificationKinds";
 import { bookLanguageValidator, genreValidator, writingKindValidator } from "./writingKinds";
 import { entityKindValidator } from "./entityKinds";
+import { projectRecordValidator } from "./projectStyle";
 import { themeValidator } from "./themes";
 import { userTitleValidator } from "./userTitleKinds";
 
@@ -106,6 +108,8 @@ export default defineSchema({
     title: v.string(),
     // A document's text, as the editor's JSON. Empty for folders.
     content: v.string(),
+    // The words of `content` for searching inside texts (convex/searchText.ts).
+    searchText: v.optional(v.string()),
     order: v.number(),
     words: v.number(),
     // How the writer dressed it up (see convex/projectStyle.ts): a colour, an
@@ -114,11 +118,21 @@ export default defineSchema({
     color: v.optional(v.string()),
     icon: v.optional(v.string()),
     preset: v.optional(v.string()),
+    // A document that is a real record rather than text: a character, place,
+    // creature… of the writer's world (entityId), or a timeline event
+    // (eventId). The title mirrors the record's name; `recordKind` is kept
+    // here so the tree can draw it without reading every record.
+    recordKind: v.optional(projectRecordValidator),
+    entityId: v.optional(v.id("entities")),
+    eventId: v.optional(v.id("events")),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
     .index("by_book", ["bookId"])
-    .index("by_book_and_parent", ["bookId", "parentId"]),
+    .index("by_book_and_parent", ["bookId", "parentId"])
+    .index("by_entity", ["entityId"])
+    .index("by_event", ["eventId"])
+    .searchIndex("search_text", { searchField: "searchText", filterFields: ["bookId"] }),
 
   // Which document links to which, kept from the links in their text, so a
   // document can list what points at it.
@@ -188,10 +202,15 @@ export default defineSchema({
     // writing with it if asked.
     publishAt: v.optional(v.number()),
     publishOpensBook: v.optional(v.boolean()),
+    // The words of `content` without markup, for searching inside texts
+    // (convex/searchText.ts). Unset until the chapter is saved or
+    // migrations:backfillSearchText reaches it.
+    searchText: v.optional(v.string()),
   })
     .index("by_book", ["bookId"])
     .index("by_book_and_parent", ["bookId", "parentChapterId"])
-    .index("by_author", ["authorId"]),
+    .index("by_author", ["authorId"])
+    .searchIndex("search_text", { searchField: "searchText", filterFields: ["bookId", "authorId", "status"] }),
 
   // What a writer did on one of their days (YYYY-MM-DD, their time zone):
   // net words written and seconds spent reading. See convex/goals.ts.
@@ -491,6 +510,7 @@ export default defineSchema({
     userId: v.id("users"),
     quote: v.string(),
     before: v.string(),
+    color: v.optional(markColorValidator),
     createdAt: v.number(),
   })
     .index("by_user", ["userId"])
@@ -506,7 +526,7 @@ export default defineSchema({
     userId: v.id("users"),
     quote: v.string(),
     before: v.string(),
-    color: v.union(v.literal("caramel"), v.literal("sapphire"), v.literal("rose"), v.literal("sage")),
+    color: markColorValidator,
     name: v.string(),
     body: v.optional(v.string()),
     createdAt: v.number(),

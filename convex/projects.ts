@@ -4,15 +4,19 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { requireUserId } from "./users";
 import { canWriteBook, optionalUserId, viewableBook } from "./access";
 import { wordsIn } from "./versions";
+import { searchTextOf } from "./searchText";
 import { recordWriting } from "./goals";
-import { isProjectColor, isProjectIcon, isProjectPreset } from "./projectStyle";
+import { cleanName, createEntity, deleteEntity, detachEntity } from "./entities";
+import { cleanEventTitle, createEvent, deleteEvent } from "./events";
+import { MAX_ITEMS, deleteItem, itemsOf, refreshStats } from "./projectRecords";
+import { isProjectColor, isProjectIcon, isProjectPreset, projectRecordValidator } from "./projectStyle";
 
 // A "project" writing is a tree: folders, and documents inside them, in the
 // writer's own order. Documents link to each other with links to `#doc-<id>`;
 // the links are read from the text whenever it is saved, so each document can
 // show what it points at and what points at it.
 
-export const LIMITS = { items: 500, depth: 8, title: 160, content: 400_000 };
+export const LIMITS = { items: MAX_ITEMS, depth: 8, title: 160, content: 400_000 };
 
 const DOC_LINK = /#doc-([A-Za-z0-9;]{4,64})/g;
 
@@ -28,8 +32,8 @@ async function writableProject(ctx: MutationCtx, bookId: Id<"books">) {
 async function itemFor(ctx: MutationCtx, itemId: Id<"projectItems">) {
   const item = await ctx.db.get(itemId);
   if (!item) throw new Error("Bu öğe bulunamadı.");
-  const { book } = await writableProject(ctx, item.bookId);
-  return { item, book };
+  const { userId, book } = await writableProject(ctx, item.bookId);
+  return { userId, item, book };
 }
 
 // Only the colours, icons and kinds the workspace knows; folders alone have a kind.
@@ -46,10 +50,6 @@ function cleanTitle(title: string) {
   return value;
 }
 
-async function itemsOf(ctx: MutationCtx, bookId: Id<"books">) {
-  return await ctx.db.query("projectItems").withIndex("by_book", (q) => q.eq("bookId", bookId)).take(LIMITS.items + 1);
-}
-
 function depthOf(items: Map<Id<"projectItems">, Doc<"projectItems">>, parentId: Id<"projectItems"> | undefined) {
   let depth = 0;
   for (let at = parentId; at; at = items.get(at)?.parentId) {
@@ -59,15 +59,24 @@ function depthOf(items: Map<Id<"projectItems">, Doc<"projectItems">>, parentId: 
   return depth;
 }
 
-// What the desk shows for a project: how many documents, how many words.
-async function refreshStats(ctx: MutationCtx, bookId: Id<"books">) {
-  const items = await itemsOf(ctx, bookId);
-  const docs = items.filter((item) => item.type === "doc");
-  await ctx.db.patch(bookId, {
-    chapterCount: docs.length,
-    wordCount: docs.reduce((sum, doc) => sum + doc.words, 0),
-    lastEditedAt: Date.now(),
-  });
+// The entity or event a document stands for. Only its writer may change it.
+async function ownRecord(ctx: MutationCtx, item: Doc<"projectItems">, userId: Id<"users">) {
+  const entity = item.entityId ? await ctx.db.get(item.entityId) : null;
+  const event = item.eventId ? await ctx.db.get(item.eventId) : null;
+  if (entity && entity.creatorId !== userId) throw new Error("Bunu düzenleyemezsin.");
+  if (event && event.creatorId !== userId) throw new Error("Bunu düzenleyemezsin.");
+  return { entity, event };
+}
+
+// Deleting a record's document deletes the record, unless another of the
+// writer's writings still names it: then it only leaves this one.
+async function releaseRecord(ctx: MutationCtx, item: Doc<"projectItems">, userId: Id<"users">) {
+  const { entity, event } = await ownRecord(ctx, item, userId);
+  if (event) await deleteEvent(ctx, event);
+  if (!entity) return;
+  const books = await ctx.db.query("bookEntities").withIndex("by_entity", (q) => q.eq("entityId", entity._id)).take(2);
+  if (books.some((link) => link.bookId !== item.bookId)) await detachEntity(ctx, item.bookId, entity._id);
+  else await deleteEntity(ctx, entity);
 }
 
 // The folders and documents, without their text.
@@ -88,6 +97,8 @@ export const tree = query({
         color: item.color ?? null,
         icon: item.icon ?? null,
         preset: item.preset ?? null,
+        record: item.recordKind ?? null,
+        entityId: item.entityId ?? null,
       }))
       .sort((a, b) => a.order - b.order);
   },
@@ -104,7 +115,7 @@ export const links = query({
   },
 });
 
-// One document with its text, what it links to and what links to it.
+// One document with its text (or its record), what it links to and what links to it.
 export const get = query({
   args: { itemId: v.id("projectItems") },
   handler: async (ctx, args) => {
@@ -119,6 +130,8 @@ export const get = query({
     };
     const out = await ctx.db.query("projectLinks").withIndex("by_from", (q) => q.eq("fromId", item._id)).take(100);
     const into = await ctx.db.query("projectLinks").withIndex("by_to", (q) => q.eq("toId", item._id)).take(100);
+    const event = item.eventId ? await ctx.db.get(item.eventId) : null;
+    const entity = item.entityId ? await ctx.db.get(item.entityId) : null;
     return {
       _id: item._id,
       bookId: item.bookId,
@@ -128,6 +141,19 @@ export const get = query({
       words: item.words,
       color: item.color ?? null,
       icon: item.icon ?? null,
+      record: item.recordKind ?? null,
+      entityId: entity?._id ?? null,
+      // Only the record's own writer changes it; the others read it.
+      recordEditable: (entity ?? event)?.creatorId === viewerId,
+      event: event
+        ? {
+            _id: event._id,
+            title: event.title,
+            year: event.year ?? null,
+            dateLabel: event.dateLabel ?? null,
+            description: event.description ?? null,
+          }
+        : null,
       canWrite: await canWriteBook(ctx, book, viewerId),
       links: await named(out.map((link) => link.toId)),
       backlinks: await named(into.map((link) => link.fromId)),
@@ -146,11 +172,15 @@ export const create = mutation({
     color: v.optional(v.string()),
     icon: v.optional(v.string()),
     preset: v.optional(v.string()),
+    // Makes the document a real record (a character, a place, an event…)
+    // named `title`, instead of a page of text.
+    record: v.optional(projectRecordValidator),
   },
   handler: async (ctx, args) => {
-    await writableProject(ctx, args.bookId);
+    const { userId } = await writableProject(ctx, args.bookId);
     const style = cleanStyle(args);
-    const content = args.type === "doc" ? (args.content ?? "") : "";
+    if (args.record !== undefined && args.type !== "doc") throw new Error("Yalnızca bir belge kayıt olabilir.");
+    const content = args.type === "doc" && args.record === undefined ? (args.content ?? "") : "";
     if (content.length > LIMITS.content) throw new Error("Belge çok uzun.");
     const words = content ? wordsIn(content) : 0;
     const items = await itemsOf(ctx, args.bookId);
@@ -161,17 +191,29 @@ export const create = mutation({
       if (!parent || parent.type !== "folder") throw new Error("Buraya eklenemez.");
       if (depthOf(byId, args.parentId) >= LIMITS.depth) throw new Error("Klasörler en fazla 8 kat iç içe olabilir.");
     }
+    let title = cleanTitle(args.title);
+    let record: Pick<Doc<"projectItems">, "recordKind" | "entityId" | "eventId"> = {};
+    if (args.record === "event") {
+      title = cleanEventTitle(args.title);
+      record = { recordKind: "event", eventId: await createEvent(ctx, userId, { title, bookId: args.bookId }) };
+    } else if (args.record !== undefined) {
+      // The same entity the world page makes: part of this writing and its worlds.
+      title = cleanName(args.title);
+      record = { recordKind: args.record, entityId: await createEntity(ctx, userId, { kind: args.record, name: title, bookId: args.bookId }) };
+    }
     const siblings = items.filter((item) => item.parentId === args.parentId);
     const now = Date.now();
     const id = await ctx.db.insert("projectItems", {
       bookId: args.bookId,
       parentId: args.parentId,
       type: args.type,
-      title: cleanTitle(args.title),
+      title,
       content,
+      searchText: content ? searchTextOf(content) : undefined,
       order: siblings.reduce((max, item) => Math.max(max, item.order), 0) + 1,
       words,
       ...style,
+      ...record,
       createdAt: now,
       updatedAt: now,
     });
@@ -180,11 +222,23 @@ export const create = mutation({
   },
 });
 
+// A document that is a record renames the record too, under its cleaned name.
 export const rename = mutation({
   args: { itemId: v.id("projectItems"), title: v.string() },
   handler: async (ctx, args) => {
-    const { item } = await itemFor(ctx, args.itemId);
-    await ctx.db.patch(item._id, { title: cleanTitle(args.title), updatedAt: Date.now() });
+    const { userId, item } = await itemFor(ctx, args.itemId);
+    const { entity, event } = await ownRecord(ctx, item, userId);
+    let title: string;
+    if (entity) {
+      title = cleanName(args.title);
+      await ctx.db.patch(entity._id, { name: title, updatedAt: Date.now() });
+    } else if (event) {
+      title = cleanEventTitle(args.title);
+      await ctx.db.patch(event._id, { title });
+    } else {
+      title = cleanTitle(args.title);
+    }
+    await ctx.db.patch(item._id, { title, updatedAt: Date.now() });
     return null;
   },
 });
@@ -222,9 +276,15 @@ export const saveContent = mutation({
     const { item } = await itemFor(ctx, args.itemId);
     const userId = await requireUserId(ctx);
     if (item.type !== "doc") throw new Error("Klasörün metni olmaz.");
+    if (item.recordKind !== undefined) throw new Error("Bu kaydın metni olmaz.");
     if (args.content.length > LIMITS.content) throw new Error("Belge çok uzun.");
     const words = wordsIn(args.content);
-    await ctx.db.patch(item._id, { content: args.content, words, updatedAt: Date.now() });
+    await ctx.db.patch(item._id, {
+      content: args.content,
+      ...(args.content !== item.content ? { searchText: searchTextOf(args.content) } : {}),
+      words,
+      updatedAt: Date.now(),
+    });
     await recordWriting(ctx, userId, words - item.words);
 
     const targets = new Set<Id<"projectItems">>();
@@ -289,11 +349,14 @@ export const move = mutation({
   },
 });
 
-// Deletes an item, and everything in it if it is a folder.
+// Deletes an item, and everything in it if it is a folder. A document that is
+// a record takes the record with it: a character, place… is deleted unless
+// another of the writer's writings still uses it (then it only leaves this
+// one); an event is deleted.
 export const remove = mutation({
   args: { itemId: v.id("projectItems") },
   handler: async (ctx, args) => {
-    const { item } = await itemFor(ctx, args.itemId);
+    const { userId, item } = await itemFor(ctx, args.itemId);
     const items = await itemsOf(ctx, item.bookId);
     const doomed = new Set<Id<"projectItems">>([item._id]);
     let grew = true;
@@ -306,11 +369,10 @@ export const remove = mutation({
         }
       }
     }
-    for (const id of doomed) {
-      for (const link of await ctx.db.query("projectLinks").withIndex("by_from", (q) => q.eq("fromId", id)).take(200)) await ctx.db.delete(link._id);
-      for (const link of await ctx.db.query("projectLinks").withIndex("by_to", (q) => q.eq("toId", id)).take(200)) await ctx.db.delete(link._id);
-      await ctx.db.delete(id);
+    for (const row of items) {
+      if (doomed.has(row._id)) await releaseRecord(ctx, row, userId);
     }
+    for (const id of doomed) await deleteItem(ctx, id);
     await refreshStats(ctx, item.bookId);
     return doomed.size;
   },

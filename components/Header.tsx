@@ -11,7 +11,7 @@ import { Authenticated, AuthLoading, Unauthenticated, useConvexAuth } from "conv
 import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "@/convex/_generated/api";
 import { levelInfo } from "@/lib/levels";
-import { buttonPrimary, buttonSecondary, buttonSmall } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, buttonSmall, pageWide } from "@/lib/ui";
 import { useCommunityOpen } from "@/lib/community";
 import Wordmark from "@/components/Wordmark";
 import StoredImage from "@/components/StoredImage";
@@ -26,7 +26,7 @@ import { LanguageSwitch, useT } from "@/lib/i18n";
 export const WRITING_SCREEN = /^\/book\/[^/]+((\/chapter\/[^/]+)?\/(write|edit)|\/print)$/;
 
 const navLink =
-  "inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-sm text-muted transition-[background-color,color,transform] duration-150 hover:bg-accent-soft/50 hover:text-foreground active:scale-[0.97]";
+  "inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 text-sm text-muted transition-[background-color,color,transform] duration-150 hover:bg-accent-soft/50 hover:text-foreground active:scale-[0.97]";
 const navLinkActive = "bg-accent-soft/60 !text-foreground";
 
 function NavLinks() {
@@ -145,7 +145,6 @@ function UserBadge() {
               fallback={<OwlAvatar seed={me._id} />}
             />
           </span>
-          <span className="hidden max-w-[9rem] truncate 2xl:inline">{name}</span>
           {plus?.isPlus && <PlusBadge compact />}
           {unread ? <span aria-hidden="true" className="h-2 w-2 rounded-full bg-caramel" /> : null}
           <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
@@ -218,11 +217,11 @@ export default function Header() {
   // then you. On a phone it settles into two even rows instead: wordmark and
   // you on top, tabs and tools below.
   return (
-    <header className="border-b border-border px-4 py-3 sm:px-6">
+    <header className="border-b border-border">
       <div
-        className={`grid items-center gap-x-4 gap-y-2.5 ${
+        className={`${pageWide} grid items-center gap-x-4 gap-y-2.5 py-3 ${
           isAuthenticated
-            ? "grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(0,1fr)_auto_auto] md:gap-x-5"
+            ? "grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(0,1fr)_auto_auto]"
             : "grid-cols-[minmax(0,1fr)_auto]"
         }`}
       >
@@ -268,10 +267,9 @@ export default function Header() {
               href="/new"
               aria-label={t("+ Yeni yazı")}
               title={t("+ Yeni yazı")}
-              className={`${buttonPrimary} !h-10 !px-0 w-10 xl:w-auto xl:!px-4`}
+              className={`${buttonPrimary} !h-10 !px-0 w-10`}
             >
-              <Plus aria-hidden="true" className="h-4 w-4 xl:hidden" />
-              <span className="hidden xl:inline">{t("+ Yeni yazı")}</span>
+              <Plus aria-hidden="true" className="h-4 w-4" />
             </Link>
             <UserBadge />
           </div>

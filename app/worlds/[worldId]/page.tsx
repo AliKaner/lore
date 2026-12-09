@@ -6,7 +6,7 @@ import { use, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { buttonPrimary, buttonSecondary, buttonSmall, inputBase, pageWide, pageY, pillInactive } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, buttonSmall, inputBase, pageWide, pageY, pillActive, pillInactive } from "@/lib/ui";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
 import { ENTITY_KIND_ORDER, type EntityKind } from "@/convex/entityKinds";
@@ -24,6 +24,7 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
   const detachBook = useMutation(api.worlds.detachBook);
   const attachEntity = useMutation(api.entities.attachToWorld);
   const detachEntity = useMutation(api.entities.detachFromWorld);
+  const packIntoBook = useMutation(api.entities.attachWorldToBook);
   const createEntity = useMutation(api.entities.create);
   const allWorlds = useQuery(api.worlds.listMine, {});
   const createWorld = useMutation(api.worlds.create);
@@ -35,6 +36,9 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
   const [newKind, setNewKind] = useState<EntityKind>("character");
   const [newName, setNewName] = useState("");
   const [childName, setChildName] = useState("");
+  const [packBook, setPackBook] = useState("");
+  const [packKinds, setPackKinds] = useState<EntityKind[]>([]);
+  const [packInner, setPackInner] = useState(false);
 
   if (world === undefined) return <main className={`${pageWide} ${pageY} text-muted`}>{t("Yükleniyor…")}</main>;
   if (world === null) return <main className={`${pageWide} ${pageY}`}><p>{t("Dünya bulunamadı")}</p></main>;
@@ -58,6 +62,17 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
     try {
       await createEntity({ kind: newKind, name: newName, worldId });
       setNewName("");
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    }
+  }
+
+  // The whole world, or just the chosen kinds of it, into one writing.
+  async function pack() {
+    if (!packBook) return;
+    try {
+      const result = await packIntoBook({ worldId, bookId: packBook as Id<"books">, kinds: packKinds.length > 0 ? packKinds : undefined, withInner: packInner });
+      showToast(result.added === 0 ? t("Eklenecek yeni kayıt yoktu.") : t("{n} kayıt kitaba eklendi.", { n: result.added }));
     } catch (err) {
       showToast(toastErrorMessage(err));
     }
@@ -167,6 +182,44 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
           </ul>
         </section>
       </div>
+
+      <section className="mt-8 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">{t("Paket")}</p>
+        <h2 className="mt-1 font-display text-2xl">{t("Kayıtları bir kitaba paketle")}</h2>
+        <p className="mt-2 max-w-2xl text-sm text-muted">{t("Bu dünyanın karakterlerini, yerlerini ve diğer kayıtlarını tek seferde bir kitaba ekle. Türleri seçersen yalnızca onlar eklenir.")}</p>
+        <div role="group" aria-label={t("Eklenecek türler")} className="mt-4 flex flex-wrap gap-2">
+          {ENTITY_KIND_ORDER.filter((kind) => world.entities.some((entity) => entity.kind === kind)).map((kind) => {
+            const on = packKinds.includes(kind);
+            return (
+              <button
+                key={kind}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setPackKinds((now) => (on ? now.filter((k) => k !== kind) : [...now, kind]))}
+                className={on ? pillActive : pillInactive}
+              >
+                {kinds[kind].plural}
+                <span className="tabular-nums text-muted">{world.entities.filter((entity) => entity.kind === kind).length}</span>
+              </button>
+            );
+          })}
+          {world.entities.length === 0 && <p className="text-sm text-muted">{t("Bu dünyaya henüz karakter veya kayıt bağlanmadı.")}</p>}
+        </div>
+        {packKinds.length === 0 && world.entities.length > 0 && <p className="mt-2 text-xs text-muted">{t("Hiçbiri seçili değil: hepsi eklenir.")}</p>}
+        {world.children.length > 0 && (
+          <label className="mt-4 flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={packInner} onChange={(event) => setPackInner(event.target.checked)} className="size-4 accent-[var(--accent)]" />
+            {t("İç dünyalarının kayıtları da dahil")}
+          </label>
+        )}
+        <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <select value={packBook} onChange={(event) => setPackBook(event.target.value)} aria-label={t("Hangi kitaba?")} className={`${inputBase} !h-10 !w-auto min-w-[12rem] max-w-xs !bg-background !py-0`}>
+            <option value="">{t("Bir kitap seç")}</option>
+            {(books ?? []).map((book) => <option key={book._id} value={book._id}>{book.title}</option>)}
+          </select>
+          <button type="button" disabled={!packBook || world.entities.length === 0} onClick={() => void pack()} className={buttonPrimary}>{t("Kitaba ekle")}</button>
+        </div>
+      </section>
     </main>
   );
 }

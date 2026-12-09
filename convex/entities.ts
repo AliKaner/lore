@@ -531,6 +531,58 @@ export const attachToWorld = mutation({
   },
 });
 
+// A world's characters, places and the rest, packed into one writing in one go:
+// the whole world, or only some kinds of it (just its places, say), with the
+// worlds inside it if asked. What the writing already has is left as it is.
+const MAX_PACKED = 500;
+const MAX_INNER_WORLDS = 40;
+export const attachWorldToBook = mutation({
+  args: {
+    worldId: v.id("worlds"),
+    bookId: v.id("books"),
+    kinds: v.optional(v.array(entityKindValidator)),
+    withInner: v.optional(v.boolean()),
+  },
+  returns: v.object({ added: v.number(), already: v.number() }),
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const world = await ownWorld(ctx, args.worldId, userId);
+    await ownBook(ctx, args.bookId, userId);
+    const worlds = [world];
+    if (args.withInner) {
+      // The worlds inside, level by level; a loop or a runaway tree stops at the cap.
+      const seen = new Set<Id<"worlds">>([world._id]);
+      for (let at = 0; at < worlds.length && worlds.length < MAX_INNER_WORLDS; at++) {
+        const inner = await ctx.db.query("worlds").withIndex("by_parent", (q) => q.eq("parentWorldId", worlds[at]._id)).take(MAX_INNER_WORLDS);
+        for (const child of inner) {
+          if (child.ownerId !== userId || seen.has(child._id) || worlds.length >= MAX_INNER_WORLDS) continue;
+          seen.add(child._id);
+          worlds.push(child);
+        }
+      }
+    }
+    const wanted = args.kinds === undefined ? null : new Set(args.kinds);
+    const entityIds = new Set<Id<"entities">>();
+    for (const one of worlds) {
+      const links = await ctx.db.query("worldEntities").withIndex("by_world", (q) => q.eq("worldId", one._id)).take(MAX_PACKED);
+      for (const link of links) entityIds.add(link.entityId);
+    }
+    let added = 0;
+    let already = 0;
+    for (const entityId of [...entityIds].slice(0, MAX_PACKED)) {
+      const entity = await ctx.db.get(entityId);
+      if (!entity || entity.creatorId !== userId || (wanted && !wanted.has(entity.kind))) continue;
+      if (await isInBook(ctx, args.bookId, entityId)) {
+        already++;
+        continue;
+      }
+      await attach(ctx, args.bookId, entityId);
+      added++;
+    }
+    return { added, already };
+  },
+});
+
 export const detachFromWorld = mutation({
   args: { worldId: v.id("worlds"), entityId: v.id("entities") },
   returns: v.null(),

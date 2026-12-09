@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { LOOK_DEFAULTS, isDefaultLook, lookStyle } from "@/lib/writingLook";
+import { LOOK_DEFAULTS, isDefaultLook, lookColumnWidth, lookStyle } from "@/lib/writingLook";
 
 describe("writing look", () => {
   test("the default look is the sheet as it always was", () => {
@@ -19,6 +19,25 @@ describe("writing look", () => {
     expect(style["--look-width"]).toBe("54rem");
     expect(style["--look-align"]).toBe("justify");
     expect(isDefaultLook({ ...LOOK_DEFAULTS, size: 20 })).toBe(false);
+  });
+
+  test("a full-width column has no limit, or runs from board to board", () => {
+    const full = { ...LOOK_DEFAULTS, width: "full" as const };
+    expect((lookStyle(full) as Record<string, string>)["--look-width"]).toBe("none");
+    expect((lookStyle(full, 1250) as Record<string, string>)["--look-width"]).toBe("1250px");
+    expect(lookColumnWidth(full, 1890, true)).toBe(1250);
+    expect(lookColumnWidth(full, 1890, false)).toBe(1890);
+    expect(lookColumnWidth(full, 1000, true)).toBe(480);
+  });
+
+  test("a limited column is its width, but never wider than the window", () => {
+    expect(lookColumnWidth(LOOK_DEFAULTS, 1890, true)).toBe(672);
+    expect(lookColumnWidth({ ...LOOK_DEFAULTS, width: "wide" }, 500, false)).toBe(500);
+  });
+
+  test("the boards stand at the edges unless the writer asks for them beside the page", () => {
+    expect(LOOK_DEFAULTS.boards).toBe("edges");
+    expect(isDefaultLook({ ...LOOK_DEFAULTS, boards: "paper" })).toBe(false);
   });
 });
 
@@ -62,7 +81,7 @@ describe("stored writing look", () => {
   });
 
   test("a stored look is kept when it is valid", async () => {
-    const look = { font: "mono", size: 24, leading: "airy", width: "wide", paragraph: "indent", align: "justify" };
+    const look = { font: "mono", size: 24, leading: "airy", width: "wide", paragraph: "indent", align: "justify", boards: "paper" };
     const { mod } = await fresh(look);
     expect(mod.useWritingLook()[0]).toEqual(look);
   });
@@ -95,7 +114,7 @@ describe("stored writing look", () => {
   });
 
   test("an unknown leading, width, paragraph or align is the default for that one only", async () => {
-    const { mod } = await fresh({ leading: "huge", width: "full", paragraph: "block", align: "right", size: 22, font: "sans" });
+    const { mod } = await fresh({ leading: "huge", width: "enormous", paragraph: "block", align: "right", boards: "floating", size: 22, font: "sans" });
     expect(mod.useWritingLook()[0]).toEqual({ ...mod.LOOK_DEFAULTS, size: 22, font: "sans" });
   });
 

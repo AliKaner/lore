@@ -9,7 +9,10 @@ import { fontById, isFontId, type FontId } from "@/lib/fonts";
 
 export type LookFont = FontId;
 export type LookLeading = "tight" | "normal" | "airy";
-export type LookWidth = "narrow" | "medium" | "wide";
+// "full" has no limit: the column runs from one board (or window edge) to the other.
+export type LookWidth = "narrow" | "medium" | "wide" | "full";
+// Where the boards stand: close beside the page, or out at the window's edges.
+export type LookBoards = "paper" | "edges";
 export type LookParagraph = "spaced" | "indent";
 export type LookAlign = "left" | "justify";
 
@@ -21,6 +24,7 @@ export type WritingLook = {
   width: LookWidth;
   paragraph: LookParagraph;
   align: LookAlign;
+  boards: LookBoards;
 };
 
 // Saved before the typefaces shared one catalog (lib/fonts.ts).
@@ -36,7 +40,24 @@ export const LOOK_WIDTHS: { id: LookWidth; label: string; rem: number }[] = [
   { id: "narrow", label: "Dar", rem: 34 },
   { id: "medium", label: "Orta", rem: 42 },
   { id: "wide", label: "Geniş", rem: 54 },
+  { id: "full", label: "Tam", rem: 0 },
 ];
+
+export const LOOK_BOARDS: { id: LookBoards; label: string }[] = [
+  { id: "paper", label: "Kağıda yakın" },
+  { id: "edges", label: "Kenarlarda" },
+];
+
+// What a board and the gap beside it take from each side of a full-width column.
+const BOARD_ROOM = 320;
+
+// How wide the text column is, in pixels: its width setting, or, when it has
+// no limit, whatever the boards leave free.
+export function lookColumnWidth(look: WritingLook, viewportWidth: number, boardsOn: boolean): number {
+  const rem = LOOK_WIDTHS.find((w) => w.id === look.width)?.rem ?? 42;
+  if (look.width !== "full") return Math.min(rem * 16, viewportWidth);
+  return boardsOn ? Math.max(480, viewportWidth - 2 * BOARD_ROOM) : viewportWidth;
+}
 
 export const LOOK_SIZE = { min: 15, max: 30, step: 1 };
 
@@ -47,6 +68,7 @@ export const LOOK_DEFAULTS: WritingLook = {
   width: "medium",
   paragraph: "spaced",
   align: "left",
+  boards: "edges",
 };
 
 const KEY = "booktion:yazma-gorunum";
@@ -65,6 +87,7 @@ function clean(input: Partial<WritingLook>): WritingLook {
     width: pick(input.width, LOOK_WIDTHS.map((w) => w.id), LOOK_DEFAULTS.width),
     paragraph: pick(input.paragraph, ["spaced", "indent"] as const, LOOK_DEFAULTS.paragraph),
     align: pick(input.align, ["left", "justify"] as const, LOOK_DEFAULTS.align),
+    boards: pick(input.boards, ["paper", "edges"] as const, LOOK_DEFAULTS.boards),
   };
 }
 
@@ -116,12 +139,12 @@ export function isDefaultLook(look: WritingLook) {
 
 // The look as CSS variables for the writing screen's root (see .write-look in
 // globals.css).
-export function lookStyle(look: WritingLook): CSSProperties {
+export function lookStyle(look: WritingLook, columnPx?: number): CSSProperties {
   const font = fontById(look.font);
   const style: Record<string, string> = {
     "--look-size": `${(look.size * font.scale) / 16}rem`,
     "--look-leading": String(LOOK_LEADINGS.find((l) => l.id === look.leading)?.value ?? 1.9),
-    "--look-width": `${LOOK_WIDTHS.find((w) => w.id === look.width)?.rem ?? 42}rem`,
+    "--look-width": look.width === "full" ? (columnPx ? `${columnPx}px` : "none") : `${LOOK_WIDTHS.find((w) => w.id === look.width)?.rem ?? 42}rem`,
     "--look-align": look.align === "justify" ? "justify" : "left",
   };
   // The default face is the page's own, so none is forced.

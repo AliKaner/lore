@@ -26,11 +26,11 @@ import { ChapterEditor, type ChapterEditorHandle, type PageView } from "@/compon
 import type { Editor } from "@tiptap/react";
 import RhymeMenu from "@/components/RhymeMenu";
 import PaperPicker from "@/components/PaperPicker";
-import SideBoards from "@/components/SideBoards";
+import SideBoards, { useBoardsHidden } from "@/components/SideBoards";
 import WritingModeMenu from "@/components/WritingModeMenu";
 import EditorialSettings from "@/components/EditorialSettings";
 import { isPlusSound, useWritingModes } from "@/lib/writingModes";
-import { useWritingLook, lookStyle } from "@/lib/writingLook";
+import { useWritingLook, lookColumnWidth, lookStyle } from "@/lib/writingLook";
 import WritingLookMenu from "@/components/WritingLookMenu";
 import { MM, usePaperChoice } from "@/lib/paper";
 import { editorialFont, useEditorialSettings } from "@/lib/editorial";
@@ -572,12 +572,16 @@ export default function ChapterForm({
 
   // The writer's own type applies to the plain sheet only.
   const lookApplies = !paper && !modes.editorial;
+  // With no width limit the text runs from board to board, so it is told how much room that is.
+  const [boardsHidden] = useBoardsHidden();
+  const boardsOn = !!me && split !== "side" && !boardsHidden && viewportWidth >= 1120;
+  const columnPx = lookColumnWidth(look, viewportWidth, boardsOn);
 
   const disabled = submitting !== null || (title.trim().length === 0 && words === 0);
 
   return (
     <div
-      style={lookApplies ? lookStyle(look) : undefined}
+      style={lookApplies ? lookStyle(look, columnPx) : undefined}
       className={`min-h-screen ${paper ? "bg-background" : "bg-surface"} ${lookApplies ? "write-look" : ""} ${lookApplies && look.paragraph === "indent" ? "look-indent" : ""} ${modes.arcade ? "arcade-mode" : ""} ${modes.editorial ? "editorial-mode" : ""} ${modes.zen ? "zen-mode" : ""}`}>
       {/* Top bar */}
       <header
@@ -991,8 +995,9 @@ export default function ChapterForm({
       {me && split !== "side" && (
         <SideBoards
           bookId={bookId}
-          contentWidth={paper ? sheetWidth * scale : 672}
+          contentWidth={paper ? sheetWidth * scale : modes.zen ? 576 : lookApplies ? columnPx : 672}
           viewportWidth={viewportWidth}
+          placement={look.boards}
           onOpenEntity={(id) => {
             if (isOwner) {
               setWorldEntity(id);

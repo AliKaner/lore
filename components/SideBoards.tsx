@@ -479,6 +479,7 @@ function Board({
   allCards,
   bookId,
   width,
+  edge,
   onOpenEntity,
   onHide,
   dragging,
@@ -494,6 +495,8 @@ function Board({
   allCards: Card[];
   bookId: Id<"books">;
   width: number;
+  // The gap between the window's edge and the board.
+  edge: number;
   onOpenEntity: (id: Id<"entities">) => void;
   onHide: () => void;
   dragging: Id<"boardItems"> | null;
@@ -512,8 +515,8 @@ function Board({
   return (
     <aside
       aria-label={side === "left" ? t("Sol pano") : t("Sağ pano")}
-      className={inline ? "flex w-full flex-col gap-3" : `fixed bottom-4 top-[4.75rem] z-30 flex flex-col gap-3 ${side === "left" ? "left-4" : "right-4"}`}
-      style={inline ? undefined : { width }}
+      className={inline ? "flex w-full flex-col gap-3" : "fixed bottom-4 top-[4.75rem] z-30 flex flex-col gap-3"}
+      style={inline ? undefined : { width, [side]: edge }}
     >
       <div className="flex items-center justify-between px-1">
         <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
@@ -616,6 +619,8 @@ export default function SideBoards({
   reserved,
   chapters = true,
   inline = false,
+  placement = "edges",
+  offset,
 }: {
   bookId: Id<"books">;
   contentWidth: number;
@@ -629,6 +634,10 @@ export default function SideBoards({
   chapters?: boolean;
   // Below the page rather than beside it, for screens with no room at the sides.
   inline?: boolean;
+  // Out at the window's edges, or standing close beside the page.
+  placement?: "paper" | "edges";
+  // How far from the window's edge a board stands, when the page works that out itself.
+  offset?: number;
 }) {
   const [hidden, setHidden] = useBoardsHidden();
   const t = useT();
@@ -658,6 +667,7 @@ export default function SideBoards({
   }
   if (cards === undefined) return null;
   const width = Math.min(MAX_WIDTH, room);
+  const edge = Math.max(16, offset ?? (placement === "paper" ? (viewportWidth - contentWidth) / 2 - width - 16 : 16));
   return (
     <>
       {sides.map((side) => (
@@ -666,6 +676,7 @@ export default function SideBoards({
           side={side}
           bookId={bookId}
           width={width}
+          edge={edge}
           cards={cards.filter((card) => card.side === side)}
           allCards={cards}
           onOpenEntity={onOpenEntity}

@@ -25,6 +25,7 @@ import type { Doc, Id } from "@/convex/_generated/dataModel";
 import DocPane from "@/components/ProjectDocPane";
 import ProjectMap from "@/components/ProjectMap";
 import { setDocTitles } from "@/lib/docLink";
+import { useWritingLook } from "@/lib/writingLook";
 import EntityDrawer from "@/components/entity/EntityDrawer";
 import SideBoards, { useBoardsHidden } from "@/components/SideBoards";
 import { PresetDialog, StyleDialog, type StylePatch } from "@/components/ProjectStyleDialog";
@@ -474,11 +475,16 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
   const [boardsHidden] = useBoardsHidden();
   const beside = viewportWidth >= BOARDS_FROM;
   const boards = me != null && beside && !boardsHidden;
-  // The boards are fixed to the right edge of the window. The page keeps its usual box (at most 80rem)
-  // and sits in the middle of the room left of them, so the empty space is even on both sides.
+  // The writer picks where the board stands (the look menu): out at the window's edge, with the page
+  // taking all the room left of it, or close beside a page of at most 80rem, the two sitting in the
+  // middle of the window together.
+  const [look] = useWritingLook();
+  const hugging = look.boards === "paper";
   const roomLeft = viewportWidth - BOARD_WIDTH - 32;
-  const boxWidth = Math.min(1280, roomLeft);
-  const boardsStyle = { maxWidth: boxWidth, marginLeft: (roomLeft - boxWidth) / 2, marginRight: 0 };
+  const boxWidth = hugging ? Math.min(1280, roomLeft) : roomLeft;
+  const boxLeft = hugging ? Math.max(0, (viewportWidth - boxWidth - 16 - BOARD_WIDTH) / 2) : 0;
+  const boardsStyle = { maxWidth: boxWidth, marginLeft: boxLeft, marginRight: 0 };
+  const boardEdge = hugging ? boxLeft : 16;
   const [worldOpen, setWorldOpen] = useState(false);
   const [worldEntity, setWorldEntity] = useState<Id<"entities"> | null>(null);
 
@@ -627,6 +633,7 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
           viewportWidth={viewportWidth}
           sides={["right"]}
           reserved={BOARD_WIDTH}
+          offset={boardEdge}
           inline={!beside}
           chapters={false}
           onOpenEntity={(id) => {

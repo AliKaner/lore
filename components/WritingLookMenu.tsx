@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Type } from "lucide-react";
 import FontSelect from "@/components/FontSelect";
 import {
+  LOOK_BOARDS,
   LOOK_LEADINGS,
   LOOK_SIZE,
   LOOK_WIDTHS,
@@ -143,6 +144,11 @@ export default function WritingLookMenu({
           <p className={label}>{t("Sütun genişliği")}</p>
           <div className="mb-4">
             <Segmented name={t("Sütun genişliği")} value={look.width} options={LOOK_WIDTHS} onChange={(width) => onChange({ width })} />
+          </div>
+
+          <p className={label}>{t("Panolar")}</p>
+          <div className="mb-4">
+            <Segmented name={t("Panolar")} value={look.boards} options={LOOK_BOARDS} onChange={(boards) => onChange({ boards })} />
           </div>
 
           <p className={label}>{t("Paragraf")}</p>

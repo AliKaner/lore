@@ -4,6 +4,7 @@ import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { canWriteBook, optionalUserId } from "./access";
 import { wordsIn } from "./versions";
+import { takeBounded } from "./lib/bounded";
 
 // How a writing is read, for its writers: readers chapter by chapter along
 // the main line (where they stop), the branches, and reads over time. Reads
@@ -20,12 +21,16 @@ export const forBook = query({
     const book = await ctx.db.get(args.bookId);
     if (!book || userId === null || !(await canWriteBook(ctx, book, userId))) return null;
 
+    // Chapters come with their whole text, so stop before the read budget
+    // is gone; the reads and comments below need room too.
     const chapters = (
-      await ctx.db
-        .query("chapters")
-        .withIndex("by_book", (q) => q.eq("bookId", book._id))
-        .take(MAX_CHAPTERS)
-    ).filter((c) => c.status === "published");
+      await takeBounded(
+        ctx,
+        ctx.db.query("chapters").withIndex("by_book", (q) => q.eq("bookId", book._id)),
+        MAX_CHAPTERS,
+        6 * 1024 * 1024,
+      )
+    ).rows.filter((c) => c.status === "published");
     const byId = new Map(chapters.map((c) => [c._id, c]));
 
     // The main line: from the first chapter, the chosen continuation each step.
@@ -43,11 +48,15 @@ export const forBook = query({
     const everyone = new Set<Id<"users">>();
     const times: number[] = [];
     let totalReads = 0;
+    // A query may read about 32 000 documents: what the chapters leave is
+    // shared between them, for their reads and comments.
+    const docsLeft = (await ctx.meta.getTransactionMetrics()).documentsRead.remaining;
+    const share = Math.max(10, Math.min(MAX_READS_PER_CHAPTER, Math.floor((docsLeft - 200) / (2 * Math.max(1, chapters.length)))));
     const measure = async (chapter: Doc<"chapters">) => {
       const reads = await ctx.db
         .query("chapterReads")
         .withIndex("by_chapter", (q) => q.eq("chapterId", chapter._id))
-        .take(MAX_READS_PER_CHAPTER);
+        .take(share);
       const readers = new Set(reads.map((r) => r.userId));
       // The writers' own visits don't count.
       readers.delete(book.ownerId);
@@ -61,7 +70,7 @@ export const forBook = query({
       const comments = await ctx.db
         .query("comments")
         .withIndex("by_target", (q) => q.eq("targetType", "chapter").eq("targetId", chapter._id))
-        .take(1000);
+        .take(Math.min(1000, share));
       return {
         _id: chapter._id,
         title: chapter.title,

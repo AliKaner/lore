@@ -5,8 +5,16 @@ import { chapterHeading, chaptersIn, parse, poemStanzas, type ExportData, type N
 // Apple Books, Google Play Books and Kobo; Kindle takes it through
 // "Send to Kindle". Author notes stay out.
 
+// XML 1.0 forbids most control characters even as entities, so a stray one in
+// a title or text would make the whole book unreadable: they are dropped.
+const XML_FORBIDDEN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g;
 const xml = (text: string) =>
-  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  text
+    .replace(XML_FORBIDDEN, "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 
 function inline(nodes: Node[] | undefined): string {
   let out = "";

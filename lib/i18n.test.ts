@@ -12,6 +12,7 @@ import { SOUNDS } from "@/lib/writingModes";
 import { FONT_GROUPS } from "@/lib/fonts";
 import { AUTH_MESSAGES, AUTH_FALLBACK } from "@/lib/authErrors";
 import { HELP_CATEGORIES } from "@/lib/helpGuide";
+import { AI_IMAGE_TEXT } from "@/lib/aiImage";
 
 const root = path.resolve(__dirname, "..");
 
@@ -95,6 +96,7 @@ describe("English", () => {
     collect(AUTH_MESSAGES);
     labels.push(AUTH_FALLBACK);
     collect(HELP_CATEGORIES);
+    collect(AI_IMAGE_TEXT);
     expect(missing(labels.filter((l) => /\p{L}/u.test(l) && !/^[A-Z]\d$/u.test(l)))).toEqual([]);
     expect(stringsIn([]).length).toBe(0);
   });

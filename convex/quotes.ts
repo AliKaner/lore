@@ -123,9 +123,14 @@ export const forUser = query({
         const chapter = await ctx.db.get(row.chapterId);
         if (!chapter || !(await canViewChapter(ctx, chapter, viewerId))) return null;
         const book = await ctx.db.get(row.bookId);
+        // An excerpt from a +18 writing is its reader's own business: on
+        // someone else's profile only the fact that it exists shows.
+        const adult = book?.adult === true || book?.smut === true;
+        const withheld = adult && viewerId !== args.userId;
         return {
           _id: row._id,
-          quote: row.quote,
+          quote: withheld ? null : row.quote,
+          adult,
           createdAt: row.createdAt,
           bookId: row.bookId,
           chapterId: row.chapterId,

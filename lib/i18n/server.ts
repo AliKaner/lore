@@ -82,9 +82,32 @@ export const SERVER: Record<string, Entry> = {
   "Oda dolu; en fazla 5 kişi yazabilir.": "The room is full; at most 5 people can write together.",
   "Oda şifresi yanlış.": "Wrong room password.",
   "Oda şifresi çok uzun.": "That room password is too long.",
+  "Çok fazla yanlış deneme yaptın; birkaç dakika sonra tekrar dene.": "Too many wrong tries; wait a few minutes and try again.",
+  "Bir odada değilsin.": "You're not in a room.",
+  "Mesaj boş olamaz.": "A message can't be empty.",
+  "Mesaj en fazla 300 karakter olabilir.": "A message can be at most 300 characters.",
+  "Bu emoji gönderilemez.": "That emoji can't be sent.",
+  // Billing
+  "Aboneliğin iptal edilemedi, bu yüzden hesabın silinmedi. Birazdan tekrar dene.": "Your subscription couldn't be cancelled, so your account was not deleted. Try again in a moment.",
+  "Zaten etkin bir aboneliğin var; planını üyelik sayfasındaki yönetim bağlantısından değiştirebilirsin.": "You already have an active subscription; you can change your plan from the manage link on the membership page.",
   // Rate limits
   "Çok hızlı gidiyorsun, birazdan tekrar dene.": "You're going too fast, try again in a bit.",
   "Çok hızlı yeni bölüm açıyorsun, birazdan tekrar dene.": "You're opening new chapters too fast, try again in a bit.",
   "Çok fazla yeni kitap açtın, birazdan tekrar dene.": "You've opened too many new books, try again in a bit.",
   "Şu anda çok fazla hesap oluşturuluyor, birazdan tekrar dene.": "Too many accounts are being created right now, try again in a bit.",
+  "Çok fazla bildirim gönderdin, birazdan tekrar dene.": "You've sent too many reports, try again in a bit.",
+  "Çok fazla ortak yazar ekledin, birazdan tekrar dene.": "You've added too many co-authors, try again in a bit.",
+  // Length limits
+  "Başlık en fazla 160 karakter olabilir.": "A title can be at most 160 characters.",
+  "Açıklama en fazla 4000 karakter olabilir.": "A description can be at most 4000 characters.",
+  "Biyografi en fazla 1000 karakter olabilir.": "A bio can be at most 1000 characters.",
+  "Yorum en fazla 2000 karakter olabilir.": "A comment can be at most 2000 characters.",
+  "Sebep en fazla 1000 karakter olabilir.": "A reason can be at most 1000 characters.",
+  "Bölüm başlığı en fazla 200 karakter olabilir.": "A chapter title can be at most 200 characters.",
+  // Uploads
+  "Bu görsel sana ait değil.": "That picture isn't yours.",
+  "Görsel bulunamadı; tekrar yüklemeyi dene.": "The picture wasn't found; try uploading it again.",
+  "Yalnızca PNG, JPEG, WebP, GIF ve AVIF görseller yüklenebilir.": "Only PNG, JPEG, WebP, GIF and AVIF pictures can be uploaded.",
+  "Görsel 10 MB'tan büyük olamaz.": "The image can't be larger than 10 MB.",
+  "Tamamlanmamış çok fazla yüklemen var; birazdan tekrar dene.": "You have too many unfinished uploads, try again in a bit.",
 };

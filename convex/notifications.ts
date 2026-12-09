@@ -12,7 +12,13 @@ import type { NotificationKind } from "./notificationKinds";
 
 
 const LIST = 40;
-const FANOUT_BATCH = 100;
+// A fan-out reads each follower's unread rows, so its batches stay small.
+const FANOUT_BATCH = 50;
+// Past this many unread a writer isn't told of more; reading them makes room.
+const MAX_UNREAD = 200;
+// Kinds whose chapter differs with every event: one unread row per actor and
+// writing stands for all of them and points at the latest.
+const ROLLING: NotificationKind[] = ["branch", "newChapter"];
 
 export async function notify(
   ctx: MutationCtx,
@@ -26,14 +32,27 @@ export async function notify(
 ) {
   // Nobody is told about their own doing.
   if (n.userId === n.actorId) return;
-  // A follow undone and done again doesn't ring twice while still unread.
-  if (n.kind === "follow") {
-    const unread = await ctx.db
-      .query("notifications")
-      .withIndex("by_user_and_read", (q) => q.eq("userId", n.userId).eq("read", false))
-      .take(100);
-    if (unread.some((u) => u.kind === "follow" && u.actorId === n.actorId)) return;
+  // The same thing done again while still unread (a follow undone and done
+  // again, a second comment on one chapter) doesn't ring twice, and a
+  // writer's unread list can't grow without end.
+  const unread = await ctx.db
+    .query("notifications")
+    .withIndex("by_user_and_read", (q) => q.eq("userId", n.userId).eq("read", false))
+    .order("desc")
+    .take(MAX_UNREAD);
+  const rolling = ROLLING.includes(n.kind);
+  const same = unread.find(
+    (u) =>
+      u.kind === n.kind &&
+      u.actorId === n.actorId &&
+      u.bookId === n.bookId &&
+      (rolling || u.chapterId === n.chapterId),
+  );
+  if (same) {
+    if (rolling) await ctx.db.patch(same._id, { chapterId: n.chapterId, createdAt: Date.now() });
+    return;
   }
+  if (unread.length >= MAX_UNREAD) return;
   await ctx.db.insert("notifications", { ...n, read: false, createdAt: Date.now() });
 }
 
@@ -130,6 +149,7 @@ export const list = query({
         actorName: names.get(row.actorId) ?? null,
         bookId: row.bookId ?? null,
         bookTitle: book?.title ?? null,
+        bookAdult: book?.adult === true || book?.smut === true,
         chapterId: row.chapterId ?? null,
         chapterTitle: chapter?.title ?? null,
       });

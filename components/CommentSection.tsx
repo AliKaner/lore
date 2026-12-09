@@ -65,6 +65,7 @@ export default function CommentSection({
         <input
           value={text}
           onChange={(event) => setText(event.target.value)}
+          maxLength={2000}
           placeholder={question ? t("Bu ayrım hakkında bir şey sor…") : t("Bir şey yaz…")}
           className={`${inputBase} min-w-0 flex-1`}
         />

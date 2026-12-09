@@ -664,6 +664,32 @@ h1, h2, h3 {
   }
 }
 
+/* A one-tap emoji in a room's chat: swells in and drifts up a little. */
+@keyframes room-emoji {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.4);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.35);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.room-emoji {
+  animation: room-emoji 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-emoji {
+    animation: none;
+  }
+}
+
 @keyframes draw {
   to {
     stroke-dashoffset: 0;

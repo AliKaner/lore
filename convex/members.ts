@@ -4,7 +4,8 @@ import { notify } from "./notifications";
 import { components } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { requireUserId } from "./users";
-import { canWriteBook, optionalUserId } from "./access";
+import { canWriteBook, optionalUserId, viewableBook } from "./access";
+import { rateLimiter } from "./rateLimit";
 
 // Co-authors: people the owner adds by username. They see the writing even
 // when it's private, write chapters in it, plan on its corkboard and suggest
@@ -41,6 +42,9 @@ export const add = mutation({
     const userId = await requireUserId(ctx);
     const book = await ctx.db.get(args.bookId);
     if (!book || book.ownerId !== userId) throw new Error("Ortak yazarları yalnızca yazının sahibi ekler.");
+    if (!(await rateLimiter.limit(ctx, "memberAdd", { key: userId })).ok) {
+      throw new Error("Çok fazla ortak yazar ekledin, birazdan tekrar dene.");
+    }
     const name = args.username.trim().replace(/^@/u, "");
     if (!name) throw new Error("Bir kullanıcı adı yaz.");
     const memberId = (await ctx.runQuery(components.authUsername.public.getUserIdByUsername, {
@@ -131,9 +135,7 @@ export const chapterAuthors = query({
   args: { bookId: v.id("books") },
   handler: async (ctx, args) => {
     const viewerId = await optionalUserId(ctx);
-    const book = await ctx.db.get(args.bookId);
-    if (!book) return {};
-    if (book.visibility !== "public" && !(await canWriteBook(ctx, book, viewerId))) return {};
+    if ((await viewableBook(ctx, args.bookId, viewerId)) === null) return {};
     const chapters = await ctx.db
       .query("chapters")
       .withIndex("by_book", (q) => q.eq("bookId", args.bookId))

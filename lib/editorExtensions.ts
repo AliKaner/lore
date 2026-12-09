@@ -355,7 +355,7 @@ export function flowWords(content: string): FlowWord[] {
   } catch {
     const plain = content
       .replace(/<\/(p|h\d|li|blockquote)>/gi, "\n")
-      .replace(/<[^>]+>/g, " ");
+      .replace(/<[^<>]+>/g, " ");
     paragraphs.push(...plain.split("\n"));
   }
   const words: FlowWord[] = [];

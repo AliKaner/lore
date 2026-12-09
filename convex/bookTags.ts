@@ -1,6 +1,7 @@
 import { mutation, query } from "./lib/functions";
 import { v } from "convex/values";
 import { requireUserId } from "./users";
+import { optionalUserId, publicBook, viewableBook } from "./access";
 
 // A book's own tags: freeform labels the writer gives it ("zaman yolculuğu",
 // "düşman kardeşler"), searchable from the public shelf. One row per tag so
@@ -19,6 +20,7 @@ function normalize(tag: string) {
 export const forBook = query({
   args: { bookId: v.id("books") },
   handler: async (ctx, args) => {
+    if ((await viewableBook(ctx, args.bookId, await optionalUserId(ctx))) === null) return [];
     const rows = await ctx.db
       .query("bookTags")
       .withIndex("by_book", (q) => q.eq("bookId", args.bookId))
@@ -91,6 +93,7 @@ export const searchPublic = query({
     return books
       .filter((book): book is NonNullable<typeof book> => book !== null)
       .filter((book) => book.visibility === "public" && book.trashedAt === undefined)
-      .sort((a, b) => b.createdAt - a.createdAt);
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .map(publicBook);
   },
 });

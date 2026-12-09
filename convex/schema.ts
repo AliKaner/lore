@@ -206,10 +206,16 @@ export default defineSchema({
     // (convex/searchText.ts). Unset until the chapter is saved or
     // migrations:backfillSearchText reaches it.
     searchText: v.optional(v.string()),
+    // The book's owner hid this branch (chapters.hideBranch): its author
+    // can't publish it again until the owner lets it back.
+    hiddenByOwner: v.optional(v.boolean()),
   })
     .index("by_book", ["bookId"])
     .index("by_book_and_parent", ["bookId", "parentChapterId"])
+    .index("by_book_and_author", ["bookId", "authorId"])
+    .index("by_book_and_hidden", ["bookId", "hiddenByOwner"])
     .index("by_author", ["authorId"])
+    .index("by_author_and_status", ["authorId", "status"])
     .searchIndex("search_text", { searchField: "searchText", filterFields: ["bookId", "authorId", "status"] }),
 
   // What a writer did on one of their days (YYYY-MM-DD, their time zone):
@@ -456,7 +462,9 @@ export default defineSchema({
     createdAt: v.number(),
   })
     .index("by_user", ["userId"])
-    .index("by_user_and_read", ["userId", "read"]),
+    .index("by_user_and_read", ["userId", "read"])
+    .index("by_actor", ["actorId"])
+    .index("by_book", ["bookId"]),
 
   // People let into a writing before it opens, to read and leave notes.
   betaReaders: defineTable({
@@ -499,7 +507,8 @@ export default defineSchema({
     createdAt: v.number(),
   })
     .index("by_user_and_chapter", ["userId", "chapterId"])
-    .index("by_user", ["userId"]),
+    .index("by_user", ["userId"])
+    .index("by_chapter", ["chapterId"]),
 
   // A saved excerpt: a reader underlined it while reading, so it's kept
   // ("Alıntılarım") and the underline reappears next time. Unlike a note or
@@ -532,7 +541,8 @@ export default defineSchema({
     createdAt: v.number(),
   })
     .index("by_user", ["userId"])
-    .index("by_user_and_chapter", ["userId", "chapterId"]),
+    .index("by_user_and_chapter", ["userId", "chapterId"])
+    .index("by_chapter", ["chapterId"]),
 
   // A writer taking on the month: a word target for that calendar month
   // ("2026-11"), counted from their daily writing.
@@ -593,7 +603,10 @@ export default defineSchema({
     targetType: v.union(v.literal("book"), v.literal("chapter")),
     targetId: v.string(),
     createdAt: v.number(),
-  }).index("by_target", ["targetType", "targetId"]),
+  })
+    .index("by_target", ["targetType", "targetId"])
+    .index("by_user", ["userId"])
+    .index("by_user_and_target", ["userId", "targetType", "targetId"]),
 
   chapterReads: defineTable({
     userId: v.id("users"),
@@ -615,6 +628,9 @@ export default defineSchema({
     createdAt: v.number(),
     visibility: v.optional(v.union(v.literal("private"), v.literal("public"))),
     passwordHash: v.optional(v.string()),
+    // Per-room random salt (hex). Rooms made before salting have none and keep
+    // a plain SHA-256 `passwordHash` until their next successful join.
+    passwordSalt: v.optional(v.string()),
   })
     .index("by_code", ["code"])
     .index("by_visibility", ["visibility", "createdAt"]),
@@ -633,16 +649,34 @@ export default defineSchema({
     .index("by_room", ["roomId"])
     .index("by_user", ["userId"]),
 
+  // A room's chat: short texts and one-tap emoji between its members. Only
+  // the newest 100 per room are kept, and all go when the room does. See
+  // convex/rooms.ts.
+  roomMessages: defineTable({
+    roomId: v.id("writingRooms"),
+    userId: v.id("users"),
+    kind: v.union(v.literal("text"), v.literal("emoji")),
+    body: v.string(),
+    createdAt: v.number(),
+  })
+    .index("by_room_and_time", ["roomId", "createdAt"])
+    .index("by_user", ["userId"]),
+
   reports: defineTable({
     reporterId: v.id("users"),
-    targetType: v.union(v.literal("book"), v.literal("chapter")),
+    targetType: v.union(v.literal("book"), v.literal("chapter"), v.literal("comment")),
     targetId: v.string(),
     reason: v.string(),
     status: v.union(v.literal("open"), v.literal("resolved")),
     createdAt: v.number(),
+    // The writing the target belongs to, so its owner's reports are found by
+    // index. Reports made before this was kept have none.
+    bookId: v.optional(v.id("books")),
   })
     .index("by_status", ["status"])
-    .index("by_target", ["targetType", "targetId"]),
+    .index("by_book_and_status", ["bookId", "status"])
+    .index("by_target", ["targetType", "targetId"])
+    .index("by_reporter", ["reporterId"]),
 
   // Booktions Plus. One row per member: where it came from (Stripe or a
   // grant from an admin), and the state Stripe last told us. Whether a
@@ -663,12 +697,40 @@ export default defineSchema({
     stripeSubscriptionId: v.optional(v.string()),
     currentPeriodEnd: v.optional(v.number()),
     cancelAtPeriodEnd: v.optional(v.boolean()),
+    // The timestamp (ms, from Stripe's event.created) of the newest Stripe
+    // event applied to this row; older events are ignored.
+    lastEventAt: v.optional(v.number()),
+    // What Stripe says about a subscription behind an admin grant, kept
+    // aside so the grant is not overwritten and takes over when it ends.
+    stripeState: v.optional(
+      v.object({
+        status: v.union(v.literal("active"), v.literal("trialing"), v.literal("past_due"), v.literal("canceled")),
+        interval: v.optional(v.union(v.literal("month"), v.literal("year"))),
+        currentPeriodEnd: v.optional(v.number()),
+        cancelAtPeriodEnd: v.optional(v.boolean()),
+      }),
+    ),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
     .index("by_user", ["userId"])
     .index("by_stripe_customer", ["stripeCustomerId"])
     .index("by_stripe_subscription", ["stripeSubscriptionId"]),
+
+  // Stripe webhook event ids already applied (see plus.applySubscription), so
+  // a redelivered event does nothing. Old rows are pruned as new ones arrive.
+  stripeEvents: defineTable({
+    eventId: v.string(),
+  }).index("by_event", ["eventId"]),
+
+  // The one row caching what the plans cost in Stripe (billing.plans), so a
+  // public page load doesn't call Stripe every time.
+  planPrices: defineTable({
+    month: v.union(v.object({ amount: v.number(), currency: v.string() }), v.null()),
+    year: v.union(v.object({ amount: v.number(), currency: v.string() }), v.null()),
+    fetchedAt: v.number(),
+    claimedAt: v.number(),
+  }),
 
   // Direct messages between a writer and the admins: one thread per writer
   // (convex/support.ts).
@@ -728,5 +790,25 @@ export default defineSchema({
     authorId: v.id("users"),
     body: v.string(),
     createdAt: v.number(),
-  }).index("by_post", ["postId"]),
+  })
+    .index("by_post", ["postId"])
+    .index("by_author", ["authorId"]),
+
+  // Who uploaded a stored file, so a storage id seen in a public record
+  // can't be claimed (and then deleted) by someone else. A row is made when
+  // the uploader registers the file (files.registerUpload) or first attaches
+  // it; `claimed` is set once a record points at it. Unclaimed rows and
+  // files without a row are swept after a day (uploads.sweepUploads).
+  uploads: defineTable({
+    storageId: v.id("_storage"),
+    userId: v.id("users"),
+    createdAt: v.number(),
+    claimed: v.boolean(),
+    contentType: v.optional(v.string()),
+    size: v.optional(v.number()),
+  })
+    .index("by_storage", ["storageId"])
+    .index("by_user", ["userId"])
+    .index("by_user_and_claimed", ["userId", "claimed"])
+    .index("by_claimed_and_created", ["claimed", "createdAt"]),
 });

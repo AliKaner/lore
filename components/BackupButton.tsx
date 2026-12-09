@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useConvex } from "convex/react";
 import { Download } from "lucide-react";
 import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
 import { download, slugify, toMarkdown } from "@/lib/exportFormats";
 import { useT } from "@/lib/i18n";
 import { buttonSecondary } from "@/lib/ui";
@@ -19,7 +20,14 @@ export default function BackupButton() {
 
   async function run() {
     try {
-      const books = await convex.query(api.books.listMine, {});
+      const books: { _id: Id<"books">; title: string }[] = [];
+      for (let cursor: string | null = null; ; ) {
+        const page: { page: { _id: Id<"books">; title: string }[]; isDone: boolean; continueCursor: string } =
+          await convex.query(api.exports.myBooksPage, { paginationOpts: { numItems: 100, cursor } });
+        books.push(...page.page);
+        if (page.isDone) break;
+        cursor = page.continueCursor;
+      }
       setState({ kind: "busy", done: 0, total: books.length });
       const { zipSync, strToU8 } = await import("fflate");
       const files: Record<string, Uint8Array> = {};

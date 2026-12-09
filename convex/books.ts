@@ -3,12 +3,25 @@ import type { Doc } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
 import { internal } from "./_generated/api";
+import { deleteOwnedBlob } from "./uploads";
 import { requireUserId } from "./users";
-import { isMember, optionalUserId, viewableBook } from "./access";
+import { isMember, optionalUserId, publicBook, viewableBook } from "./access";
 import { bookLanguageValidator, genreValidator, writingKindValidator } from "./writingKinds";
 import { rateLimiter } from "./rateLimit";
 import { ensureBookWorld, followBookTitle } from "./worldLinks";
 import { contentFlagsArgs, normalizeFlags } from "./contentFlags";
+
+const MAX_TITLE = 160;
+const MAX_DESCRIPTION = 4000;
+
+function assertTextLengths(args: { title?: string; description?: string }) {
+  if (args.title !== undefined && args.title.length > MAX_TITLE) {
+    throw new Error("Başlık en fazla 160 karakter olabilir.");
+  }
+  if (args.description !== undefined && args.description.length > MAX_DESCRIPTION) {
+    throw new Error("Açıklama en fazla 4000 karakter olabilir.");
+  }
+}
 
 export const create = mutation({
   args: {
@@ -20,6 +33,7 @@ export const create = mutation({
     ...contentFlagsArgs,
   },
   handler: async (ctx, args) => {
+    assertTextLengths(args);
     const userId = await requireUserId(ctx);
     if (!(await rateLimiter.limit(ctx, "bookCreate", { key: userId })).ok) {
       throw new Error("Çok fazla yeni kitap açtın, birazdan tekrar dene.");
@@ -49,7 +63,8 @@ export const get = query({
   handler: async (ctx, args) => {
     // Open writings, and private ones for their owner, co-writers and beta
     // readers; one in the trash only for its owner.
-    return await viewableBook(ctx, args.bookId, await optionalUserId(ctx));
+    const book = await viewableBook(ctx, args.bookId, await optionalUserId(ctx));
+    return book === null ? null : publicBook(book);
   },
 });
 
@@ -87,20 +102,19 @@ export const listPublic = query({
   },
   handler: async (ctx, args) => {
     const { kind } = args;
-    if (kind !== undefined) {
-      return await ctx.db
-        .query("books")
-        .withIndex("by_visibility_and_kind", (q) =>
-          q.eq("visibility", "public").eq("kind", kind),
-        )
-        .order("desc")
-        .paginate(args.paginationOpts);
-    }
-    return await ctx.db
-      .query("books")
-      .withIndex("by_visibility", (q) => q.eq("visibility", "public"))
-      .order("desc")
-      .paginate(args.paginationOpts);
+    const result =
+      kind !== undefined
+        ? await ctx.db
+            .query("books")
+            .withIndex("by_visibility_and_kind", (q) => q.eq("visibility", "public").eq("kind", kind))
+            .order("desc")
+            .paginate(args.paginationOpts)
+        : await ctx.db
+            .query("books")
+            .withIndex("by_visibility", (q) => q.eq("visibility", "public"))
+            .order("desc")
+            .paginate(args.paginationOpts);
+    return { ...result, page: result.page.map(publicBook) };
   },
 });
 
@@ -120,6 +134,8 @@ export const listPublicByOwner = query({
         title: b.title,
         kind: b.kind,
         genre: b.genre,
+        adult: b.adult,
+        smut: b.smut,
         wordCount: b.wordCount ?? 0,
         chapterCount: b.chapterCount ?? 0,
       }));
@@ -130,12 +146,12 @@ export const listMine = query({
   args: {},
   handler: async (ctx) => {
     const userId = await requireUserId(ctx);
-    return await ctx.db
+    const books = await ctx.db
       .query("books")
       .withIndex("by_owner", (q) => q.eq("ownerId", userId))
       .order("desc")
-      .take(200)
-      .then((books) => books.filter((b) => b.trashedAt === undefined));
+      .take(200);
+    return books.filter((b) => b.trashedAt === undefined).map(publicBook);
   },
 });
 
@@ -157,7 +173,7 @@ export const myDesk = query({
       books.map(async (book) => {
         const last = book.lastEditedChapterId ? await ctx.db.get(book.lastEditedChapterId) : null;
         return {
-          ...book,
+          ...publicBook(book),
           lastChapter: last ? { _id: last._id, title: last.title, status: last.status } : null,
         };
       }),
@@ -176,6 +192,7 @@ export const update = mutation({
     ...contentFlagsArgs,
   },
   handler: async (ctx, args) => {
+    assertTextLengths(args);
     const userId = await requireUserId(ctx);
     const book = await ctx.db.get(args.bookId);
     if (!book || book.ownerId !== userId) {
@@ -243,6 +260,7 @@ export const trashed = query({
     const books = await ctx.db
       .query("books")
       .withIndex("by_owner", (q) => q.eq("ownerId", userId))
+      .order("desc")
       .take(500);
     return books
       .filter((b) => b.trashedAt !== undefined)
@@ -287,7 +305,7 @@ export const deleteForever = mutation({
 });
 
 async function destroy(ctx: MutationCtx, book: Doc<"books">) {
-  if (book.coverStorageId) await ctx.storage.delete(book.coverStorageId);
+  if (book.coverStorageId) await deleteOwnedBlob(ctx, book.ownerId, book.coverStorageId);
   await ctx.db.delete(book._id);
   await ctx.scheduler.runAfter(0, internal.cleanup.purgeBook, { bookId: book._id });
   await ctx.scheduler.runAfter(0, internal.cleanup.purgeTarget, { targetType: "book", targetId: book._id });

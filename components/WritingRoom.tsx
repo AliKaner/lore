@@ -5,6 +5,7 @@ import { useMutation, useQuery } from "convex/react";
 import Link from "next/link";
 import { GripHorizontal, Globe2, Lock, LogOut, Minus, RotateCcw, Users } from "lucide-react";
 import { api } from "@/convex/_generated/api";
+import RoomChat, { ChatUnread } from "@/components/RoomChat";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
 import { usePopupPosition } from "@/lib/popupPosition";
@@ -121,8 +122,9 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
     if (!joinCode.trim()) return;
     setBusy(true);
     try {
-      await join({ code: joinCode.trim(), words, password: joinPassword.trim() || undefined });
-      setJoinPassword("");
+      const joined = await join({ code: joinCode.trim(), words, password: joinPassword.trim() || undefined });
+      if (joined.error) showToast(joined.error);
+      else setJoinPassword("");
     } catch (err) {
       showToast(toastErrorMessage(err));
     } finally {
@@ -201,6 +203,9 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
                   >
                     {t("Kopyala")}
                   </button>
+                </div>
+                <div className="mt-3 border-t border-border pt-2">
+                  <RoomChat code={room.code} />
                 </div>
                 <button
                   type="button"
@@ -338,6 +343,7 @@ export function WritingRoomPanel() {
       >
         <Users aria-hidden="true" className="h-4 w-4" />
         <span className="tabular-nums text-xs font-semibold">{room.members.length}</span>
+        <ChatUnread code={room.code} />
       </button>
     );
   }
@@ -409,6 +415,9 @@ export function WritingRoomPanel() {
           );
         })}
       </ul>
+      <div className="mt-3 border-t border-border pt-2">
+        <RoomChat code={room.code} />
+      </div>
     </div>
   );
 }

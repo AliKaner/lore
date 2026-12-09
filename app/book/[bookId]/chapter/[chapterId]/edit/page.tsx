@@ -33,7 +33,7 @@ export default function EditChapterPage({
   // The copy kept on this device, for opening without a connection.
   const [copy] = useState(() => (typeof window === "undefined" ? null : readOfflineCopy(chapterId)));
   useEffect(() => {
-    if (chapter && book && me && chapter.authorId === me._id) saveOfflineCopy(chapter, book);
+    if (chapter && book && me && chapter.authorId === me._id) saveOfflineCopy(me._id, chapter, book);
   }, [chapter, book, me]);
 
   const backLink = (

@@ -248,6 +248,7 @@ export default function BookPage({
               <BookTitleEditor book={book} />
               <ImageUploader
                 label={t("Kitap kapağı")}
+                aiSubject="cover"
                 storageId={book.coverStorageId}
                 onUploaded={(storageId) => void handleCoverUpload(storageId)}
               />

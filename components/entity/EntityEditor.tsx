@@ -15,17 +15,18 @@ import {
   valueKeysOf,
 } from "@/convex/entityKinds";
 import LinkPicker from "@/components/entity/LinkPicker";
-import AiPortraitButton from "@/components/entity/AiPortraitButton";
+import AiImageButton from "@/components/AiImageButton";
 import MentionText from "@/components/entity/MentionText";
 import FamilyTree from "@/components/entity/FamilyTree";
 import RelationsGraph from "@/components/entity/RelationsGraph";
 import EntityEvents from "@/components/entity/EntityEvents";
 import { toDisplay, toStored } from "@/lib/mentions";
-import { EntityChip, KindGlyph, errorText, eyebrow, useImageUpload, type Chip } from "@/components/entity/shared";
+import { EntityChip, IMAGE_ACCEPT, KindGlyph, errorText, eyebrow, useImageUpload, type Chip } from "@/components/entity/shared";
 import DeleteButton from "@/components/DeleteButton";
 import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { useToast } from "@/components/Toaster";
+import { aiSubjectForSlot } from "@/lib/aiImage";
 import { useT } from "@/lib/i18n";
 import { buttonQuiet, buttonSmall } from "@/lib/ui";
 import { useEntityKinds } from "@/lib/localized";
@@ -188,7 +189,7 @@ function ImageSlot({
           </a>
           <label className="cursor-pointer rounded-full bg-ink/80 px-3 py-1 text-xs text-on-ink backdrop-blur hover:bg-ink">
             {t("Değiştir")}
-            <input type="file" accept="image/*" className="sr-only" onChange={(event) => void take(event.target.files?.[0])} />
+            <input type="file" accept={IMAGE_ACCEPT} className="sr-only" onChange={(event) => void take(event.target.files?.[0])} />
           </label>
           <button type="button" onClick={onRemove} className="rounded-full bg-ink/80 px-3 py-1 text-xs text-on-ink backdrop-blur hover:bg-red-800">
             {t("Kaldır")}
@@ -218,7 +219,7 @@ function ImageSlot({
       </svg>
       <span className="text-sm font-medium">{busy ? t("Yükleniyor…") : field.hint}</span>
       <span className="text-xs text-muted">{t("Sürükle bırak ya da tıkla · en fazla 10 MB")}</span>
-      <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(event) => void take(event.target.files?.[0])} />
+      <input type="file" accept={IMAGE_ACCEPT} className="sr-only" disabled={busy} onChange={(event) => void take(event.target.files?.[0])} />
     </label>
   );
 }
@@ -253,7 +254,7 @@ function Gallery({
   }
 
   const picker = (
-    <input type="file" accept="image/*" multiple className="sr-only" disabled={busy} onChange={(event) => void take(event.target.files)} />
+    <input type="file" accept={IMAGE_ACCEPT} multiple className="sr-only" disabled={busy} onChange={(event) => void take(event.target.files)} />
   );
 
   return (
@@ -327,7 +328,7 @@ function Gallery({
       )}
 
       <div className="mt-3">
-        <AiPortraitButton />
+        <AiImageButton subject="picture" />
       </div>
     </div>
   );
@@ -530,6 +531,9 @@ function EditorBody({
                 if (image) void run(() => removeImage({ entityId: entity._id, storageId: image.storageId }));
               }}
             />
+            <div className="mt-2">
+              <AiImageButton subject={aiSubjectForSlot(field.key)} />
+            </div>
           </div>
         );
     }

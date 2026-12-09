@@ -20,7 +20,7 @@ export function parse(content: string): Node {
     const paragraphs = content
       .replace(/<\/(p|h\d|li|blockquote)>/gi, "\n")
       .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<[^>]+>/g, "")
+      .replace(/<[^<>]+>/g, "")
       .split("\n")
       .map((line) => line.trim())
       .filter(Boolean);
@@ -81,6 +81,16 @@ export function chapterHeading(chapter: ExportChapter) {
   const branch = chapter.onMainLine ? "" : "Dal · ";
   const draft = chapter.status === "draft" ? " (taslak)" : "";
   return `${branch}${chapter.title}${draft}`;
+}
+
+// A title as one Markdown line: a line break in it would start a new block
+// (a heading, a list, a footnote…), and the characters Markdown reads as
+// syntax are escaped so the title stays what the writer typed.
+function mdTitle(text: string) {
+  return text
+    .replace(/\s*[\r\n\u2028\u2029]+\s*/gu, " ")
+    .replace(/[\\`*_[\]<>#~|]/gu, "\\$&")
+    .trim();
 }
 
 /* ---------- Markdown ---------- */
@@ -149,13 +159,13 @@ export function toMarkdown(
   data: ExportData,
   { scope, includeNotes }: { scope: Scope; includeNotes: boolean },
 ) {
-  const out: string[] = [`# ${data.book.title}`, ""];
+  const out: string[] = [`# ${mdTitle(data.book.title)}`, ""];
   const kind = KINDS[data.book.kind]?.label;
   if (kind) out.push(`_${kind}_`, "");
   if (data.book.description) out.push(data.book.description, "");
   for (const chapter of chaptersIn(data, scope)) {
     const notes: string[] | null = includeNotes ? [] : null;
-    out.push(`## ${chapterHeading(chapter)}`, "");
+    out.push(`## ${mdTitle(chapterHeading(chapter))}`, "");
     out.push(...mdBlocks(parse(chapter.content).content, notes));
     if (notes && notes.length > 0) {
       notes.forEach((note, i) => out.push(`[^${i + 1}]: Not: ${note}`));

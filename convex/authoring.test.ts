@@ -132,7 +132,9 @@ describe("author notes", () => {
     expect(reader?.content).toContain('"bold"');
 
     const tree = await t.query(api.chapters.getTree, { bookId });
-    expect(tree[0].content).not.toContain("gizli plan");
+    // The tree carries no text at all, notes included.
+    expect(JSON.stringify(tree)).not.toContain("gizli plan");
+    expect(tree[0]).not.toHaveProperty("content");
   });
 
   test("nobody can add an entity to someone else's writing", async () => {

@@ -88,7 +88,7 @@ describe("deleting an account", () => {
 
     // The username must be typed again (the password check runs in the
     // auth component, whose hashing doesn't load under the test runner).
-    await expect(owner.t.mutation(api.users.deleteAccount, { username: "bob", password: "uzun-bir-sifre-42" })).rejects.toThrow(
+    await expect(owner.t.action(api.users.deleteAccount, { username: "bob", password: "uzun-bir-sifre-42" })).rejects.toThrow(
       "Kullanıcı adın eşleşmiyor.",
     );
 

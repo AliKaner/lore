@@ -10,7 +10,7 @@ import type { Doc } from "@/convex/_generated/dataModel";
 import type { WritingKind } from "@/convex/writingKinds";
 import BookCover from "@/components/BookCover";
 import Loading from "@/components/Loading";
-import { ContentBadges } from "@/components/AdultGate";
+import { AdultBlur, ContentBadges } from "@/components/AdultGate";
 import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, cardHover, cardList, pageStandard, pageY, pillActive, pillInactive, rowScroll, rowWrap } from "@/lib/ui";
 import { KIND_ORDER } from "@/lib/writingKinds";
 import { useKindConfig, useWritingKinds } from "@/lib/localized";
@@ -117,14 +117,16 @@ function BookCard({ book }: { book: Doc<"books"> }) {
   return (
     <li className={cardHover}>
       <Link href={`/book/${book._id}`} className="flex gap-3">
-        <BookCover
-          storageId={book.coverStorageId}
-          title={book.title}
-          kind={book.kind}
-          genre={book.genre}
-          placeholder={t("kapak yok")}
-          className="h-20 w-14 rounded shrink-0"
-        />
+        <AdultBlur adult={book.adult === true || book.smut === true}>
+          <BookCover
+            storageId={book.coverStorageId}
+            title={book.title}
+            kind={book.kind}
+            genre={book.genre}
+            placeholder={t("kapak yok")}
+            className="h-20 w-14 rounded shrink-0"
+          />
+        </AdultBlur>
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sapphire">
             {cfg.label}
@@ -134,7 +136,9 @@ function BookCard({ book }: { book: Doc<"books"> }) {
             <ContentBadges adult={book.adult} smut={book.smut} />
           </h2>
           {book.description && (
-            <p className="text-muted text-sm mt-1">{book.description}</p>
+            <AdultBlur adult={book.adult === true || book.smut === true}>
+              <p className="text-muted text-sm mt-1">{book.description}</p>
+            </AdultBlur>
           )}
           <p className="text-muted text-xs mt-2">
             {book.likeCount} beğeni · {book.shareCount} paylaşım

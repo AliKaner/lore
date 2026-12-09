@@ -1,16 +1,21 @@
 import {
+  internalAction,
   internalMutation,
+  internalQuery,
   mutation,
   query,
   type MutationCtx,
   type QueryCtx,
 } from "./lib/functions";
+import { action } from "./_generated/server";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { isFreeTheme, themeValidator } from "./themes";
 import { hasPlus, requirePlus } from "./plus";
+import { cancelStripeSubscription, signedInUser } from "./billing";
+import { deleteOwnedBlob } from "./uploads";
 import { rateLimiter } from "./rateLimit";
 
 export const createUser = internalMutation({
@@ -62,6 +67,8 @@ export const me = query({
   },
 });
 
+const MAX_BIO = 1000;
+
 export const publicProfile = query({
   args: { userId: v.id("users") },
   handler: async (ctx, args) => {
@@ -71,7 +78,20 @@ export const publicProfile = query({
       components.authUsername.public.getUsername,
       { userId: args.userId },
     );
-    return { ...user, username, isPlus: await hasPlus(ctx, args.userId) };
+    // Only what a profile page shows — never goals, timezone, theme or admin flags.
+    return {
+      _id: user._id,
+      username,
+      avatarStorageId: user.avatarStorageId,
+      wallpaperStorageId: user.wallpaperStorageId,
+      bio: user.bio,
+      level: user.level,
+      xp: user.xp,
+      featuredBadges: user.featuredBadges,
+      classicAuthor: user.classicAuthor,
+      isPlus: await hasPlus(ctx, args.userId),
+      createdAt: user._creationTime,
+    };
   },
 });
 
@@ -91,6 +111,9 @@ export const updateProfile = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (userId === null) throw new Error("Giriş yapmalısın.");
+    if (args.bio !== undefined && args.bio.length > MAX_BIO) {
+      throw new Error("Biyografi en fazla 1000 karakter olabilir.");
+    }
     await ctx.db.patch(userId, { bio: args.bio });
     return null;
   },
@@ -112,12 +135,15 @@ export async function requireUserId(
 // again, confirm it. Everything the person made goes (their writings,
 // world, comments, likes); a chapter of theirs that someone else continued
 // stays, with no name on it, so the other writer's work isn't cut loose.
-export const deleteAccount = mutation({
+// A Stripe subscription is ended first; if that fails the account stays and
+// the error says so, so it can be tried again.
+export const deleteAccount = action({
   args: { password: v.string(), username: v.string() },
-  handler: async (ctx, args) => {
-    const userId = await requireUserId(ctx);
-    const user = await ctx.db.get(userId);
-    if (!user || user.deletedAt !== undefined) throw new Error("Hesap bulunamadı.");
+  returns: v.object({ error: v.union(v.string(), v.null()) }),
+  handler: async (ctx, args): Promise<{ error: string | null }> => {
+    const userId = await signedInUser(ctx);
+    if (userId === null) throw new Error("Giriş yapmalısın.");
+    if (!(await ctx.runQuery(internal.users.isLiveAccount, { userId }))) throw new Error("Hesap bulunamadı.");
     const username: string | null = await ctx.runQuery(components.authUsername.public.getUsername, { userId });
     if (!username || args.username.trim().replace(/^@/, "").toLocaleLowerCase("tr-TR") !== username.toLocaleLowerCase("tr-TR")) {
       throw new Error("Kullanıcı adın eşleşmiyor.");
@@ -126,7 +152,8 @@ export const deleteAccount = mutation({
     // against the password component's rate limit.
     const check = await ctx.runMutation(components.authPassword.public.verifyPassword, { userId, password: args.password });
     if (!check.success) return { error: "Şifren yanlış." };
-    await eraseAccount(ctx, userId);
+    await cancelStripeSubscription(ctx, userId);
+    await ctx.runMutation(internal.users.erase, { userId });
     return { error: null };
   },
 });
@@ -134,8 +161,10 @@ export const deleteAccount = mutation({
 async function eraseAccount(ctx: MutationCtx, userId: Id<"users">) {
   const user = await ctx.db.get(userId);
   if (!user) return;
-  for (const id of [user.avatarStorageId, user.wallpaperStorageId]) if (id) await ctx.storage.delete(id);
+  for (const id of [user.avatarStorageId, user.wallpaperStorageId]) if (id) await deleteOwnedBlob(ctx, userId, id);
   await ctx.db.replace(userId, { xp: 0, level: 1, deletedAt: Date.now() });
+  const membership = await ctx.db.query("memberships").withIndex("by_user", (q) => q.eq("userId", userId)).unique();
+  if (membership) await ctx.db.delete(membership._id);
   await ctx.runMutation(components.authUsername.public.deleteUsername, { userId });
   const sessions = await ctx.runQuery(components.auth.public.listSessions, { userId });
   if (sessions.length > 0) {
@@ -144,11 +173,35 @@ async function eraseAccount(ctx: MutationCtx, userId: Id<"users">) {
   await ctx.scheduler.runAfter(0, internal.cleanup.purgeUser, { userId, chapterCursor: null });
 }
 
-// The same, once the person is known to have asked for it.
+// The same, once the person is known to have asked for it. The membership
+// row goes with the account; the Stripe subscription behind it is ended
+// first by `eraseWithBilling`, which is what to run for a real person.
 export const erase = internalMutation({
   args: { userId: v.id("users") },
+  returns: v.null(),
   handler: async (ctx, args) => {
     await eraseAccount(ctx, args.userId);
     return null;
+  },
+});
+
+// Ends the account's Stripe subscription, then erases it. If Stripe is set
+// up and refuses, this throws and nothing is erased, so it can be run again.
+export const eraseWithBilling = internalAction({
+  args: { userId: v.id("users") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    await cancelStripeSubscription(ctx, args.userId);
+    await ctx.runMutation(internal.users.erase, { userId: args.userId });
+    return null;
+  },
+});
+
+export const isLiveAccount = internalQuery({
+  args: { userId: v.id("users") },
+  returns: v.boolean(),
+  handler: async (ctx, args) => {
+    const user = await ctx.db.get(args.userId);
+    return user !== null && user.deletedAt === undefined;
   },
 });

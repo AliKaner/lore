@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useQuery } from "convex/react";
 import { ArrowLeft, CornerDownRight } from "lucide-react";
 import { api } from "@/convex/_generated/api";
-import type { Doc, Id } from "@/convex/_generated/dataModel";
+import type { Id } from "@/convex/_generated/dataModel";
+import type { ChapterSummary } from "@/convex/chapters";
 import EmptyState from "@/components/EmptyState";
 import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
@@ -13,7 +14,7 @@ import { laneColor } from "@/components/ChapterTree";
 import { useI18n } from "@/lib/i18n";
 import { buttonSecondary, pageStandard, pageY } from "@/lib/ui";
 
-type Chapter = Doc<"chapters">;
+type Chapter = ChapterSummary;
 // A branch: the chapters written one after another from where it left the
 // main line, plus the further branches that left from inside it.
 type Thread = { chain: Chapter[]; subs: { at: Chapter; threads: Thread[] }[] };

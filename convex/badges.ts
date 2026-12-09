@@ -34,6 +34,12 @@ export const BADGES = [
 export type BadgeId = (typeof BADGES)[number];
 
 const CAP = 1000;
+// How much of a writer's work is looked at when someone else asks (their
+// own badges get the full scan); a public page must stay cheap.
+const PUBLIC_SCAN = 60;
+// Badges that come from private habits (when they write, notes as a beta
+// reader); only the writer sees them.
+const PRIVATE_BADGES: readonly BadgeId[] = ["earlyBird", "nightOwl", "betaReader"];
 
 // How many badges a writer can put on show on their profile.
 export const MAX_FEATURED = 6;
@@ -59,25 +65,29 @@ function longestStreak(days: string[]) {
   return best;
 }
 
-async function measure(ctx: QueryCtx, userId: Id<"users">) {
+async function measure(ctx: QueryCtx, userId: Id<"users">, mine: boolean) {
   const activity = await ctx.db
     .query("dailyActivity")
     .withIndex("by_user_and_day", (q) => q.eq("userId", userId))
-    .take(2000);
+    .take(mine ? 2000 : 800);
   const writingDays = activity.filter((a) => a.wordsWritten > 0);
-  const hourTotals = Array.from({ length: 24 }, (_, h) => activity.reduce((s, a) => s + Math.max(0, a.hours?.[h] ?? 0), 0));
+  // The hours someone writes at are for them only.
+  const hourTotals = Array.from({ length: 24 }, (_, h) =>
+    mine ? activity.reduce((s, a) => s + Math.max(0, a.hours?.[h] ?? 0), 0) : 0,
+  );
 
   const chapters = await ctx.db
     .query("chapters")
     .withIndex("by_author", (q) => q.eq("authorId", userId))
-    .take(CAP);
-  const words = chapters.reduce((s, c) => s + (c.words ?? 0), 0);
+    .take(mine ? CAP : PUBLIC_SCAN * 5);
   const published = chapters.filter((c) => c.status === "published");
+  // Others only see what is published: drafts count for the writer alone.
+  const words = (mine ? chapters : published).reduce((s, c) => s + (c.words ?? 0), 0);
 
   const books = new Map<Id<"books">, Doc<"books"> | null>();
   let branches = 0;
   const readers = new Set<Id<"users">>();
-  for (const chapter of published.slice(0, 150)) {
+  for (const chapter of published.slice(0, mine ? 150 : PUBLIC_SCAN)) {
     if (!books.has(chapter.bookId)) books.set(chapter.bookId, await ctx.db.get(chapter.bookId));
     const book = books.get(chapter.bookId);
     if (book && book.ownerId !== userId) branches += 1;
@@ -89,10 +99,13 @@ async function measure(ctx: QueryCtx, userId: Id<"users">) {
     for (const r of reads) if (r.userId !== userId) readers.add(r.userId);
   }
 
-  const notes = await ctx.db
-    .query("notes")
-    .withIndex("by_user", (q) => q.eq("userId", userId))
-    .take(50);
+  // Notes left as a beta reader are the reader's own business.
+  const notes = mine
+    ? await ctx.db
+        .query("notes")
+        .withIndex("by_user", (q) => q.eq("userId", userId))
+        .take(50)
+    : [];
   const notesAsBeta = notes.filter((n) => books.get(n.bookId)?.ownerId !== userId).length;
   const followers = await ctx.db
     .query("follows")
@@ -121,7 +134,7 @@ async function measure(ctx: QueryCtx, userId: Id<"users">) {
 
   const p = (have: number, need: number): Progress => ({ have: Math.min(have, need), need });
   const progress: Record<BadgeId, Progress> = {
-    firstWords: p(writingDays.length > 0 || words > 0 ? 1 : 0, 1),
+    firstWords: p((mine && writingDays.length > 0) || words > 0 ? 1 : 0, 1),
     firstChapter: p(published.length, 1),
     words1k: p(words, 1_000),
     words10k: p(words, 10_000),
@@ -153,9 +166,12 @@ export const forUser = query({
     const viewerId = await optionalUserId(ctx);
     const user = await ctx.db.get(args.userId);
     if (!user || user.deletedAt !== undefined || user.classicAuthor) return null;
-    const progress = await measure(ctx, args.userId);
     const mine = viewerId === args.userId;
-    const badges = BADGES.map((id) => ({ id, earned: progress[id].have >= progress[id].need, ...progress[id] })).filter((b) => mine || b.earned);
+    const progress = await measure(ctx, args.userId, mine);
+    // What others see leaves out the badges that give away private habits.
+    const badges = BADGES.filter((id) => mine || !PRIVATE_BADGES.includes(id))
+      .map((id) => ({ id, earned: progress[id].have >= progress[id].need, ...progress[id] }))
+      .filter((b) => mine || b.earned);
     // The ones they chose to show; unset means every earned one is on show.
     const earnedIds = new Set(badges.filter((b) => b.earned).map((b) => b.id));
     const featured = user.featuredBadges
@@ -170,7 +186,7 @@ export const setFeatured = mutation({
   args: { ids: v.array(v.string()) },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
-    const progress = await measure(ctx, userId);
+    const progress = await measure(ctx, userId, true);
     const seen = new Set<string>();
     const ids = args.ids
       .filter((id): id is BadgeId => (BADGES as readonly string[]).includes(id) && progress[id as BadgeId].have >= progress[id as BadgeId].need)

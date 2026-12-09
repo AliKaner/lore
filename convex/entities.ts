@@ -6,6 +6,7 @@ import { requireUserId } from "./users";
 import { optionalUserId, viewableBook } from "./access";
 import { linkEntityToBookWorlds } from "./worldLinks";
 import { dropRecordItems, retitleRecordItems } from "./projectRecords";
+import { claimUpload, deleteOwnedBlob } from "./uploads";
 import {
   ENTITY_KINDS,
   LIMITS,
@@ -440,12 +441,13 @@ export const addImage = mutation({
     slot: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const { entity } = await ownEntity(ctx, args.entityId);
+    const { userId, entity } = await ownEntity(ctx, args.entityId);
+    await claimUpload(ctx, userId, args.storageId);
     let images = entity.images;
     if (args.slot !== undefined) {
       if (imageField(entity.kind, args.slot) === null) throw new Error("Bilinmeyen bir alan.");
       for (const old of images.filter((image) => image.slot === args.slot)) {
-        await ctx.storage.delete(old.storageId);
+        if (old.storageId !== args.storageId) await deleteOwnedBlob(ctx, entity.creatorId, old.storageId);
       }
       images = images.filter((image) => image.slot !== args.slot);
     } else if (images.filter((image) => image.slot === undefined).length >= LIMITS.images) {
@@ -462,7 +464,7 @@ export const removeImage = mutation({
   handler: async (ctx, args) => {
     const { entity } = await ownEntity(ctx, args.entityId);
     if (!entity.images.some((image) => image.storageId === args.storageId)) return null;
-    await ctx.storage.delete(args.storageId);
+    await deleteOwnedBlob(ctx, entity.creatorId, args.storageId);
     await ctx.db.patch(entity._id, {
       images: entity.images.filter((image) => image.storageId !== args.storageId),
       updatedAt: Date.now(),
@@ -545,7 +547,7 @@ export const detachFromWorld = mutation({
 
 // An entity with its pictures; its links and writings are swept after.
 export async function deleteEntity(ctx: MutationCtx, entity: Doc<"entities">) {
-  for (const image of entity.images) await ctx.storage.delete(image.storageId);
+  for (const image of entity.images) await deleteOwnedBlob(ctx, entity.creatorId, image.storageId);
   await ctx.db.delete(entity._id);
   await ctx.scheduler.runAfter(0, internal.cleanup.purgeTarget, {
     targetType: "entity",

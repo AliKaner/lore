@@ -34,6 +34,25 @@ export function ContentBadges({ adult, smut }: { adult?: boolean; smut?: boolean
   );
 }
 
+// Whether this device's reader has said they are 18 or over. Before the page
+// is on the client the answer is "not yet", so nothing +18 shows by default.
+function useAdultConfirmed() {
+  return useSyncExternalStore(subscribe, read, () => false);
+}
+
+// Blurs a +18 writing's cover and description in a list until the reader has
+// confirmed their age (the confirmation is asked on the writing's page). The
+// blurred copy is hidden from assistive technology and cannot be focused.
+export function AdultBlur({ adult, children }: { adult?: boolean; children: ReactNode }) {
+  const confirmed = useAdultConfirmed();
+  if (!adult || confirmed) return <>{children}</>;
+  return (
+    <div aria-hidden="true" inert className="pointer-events-none shrink-0 select-none blur-md">
+      {children}
+    </div>
+  );
+}
+
 // Holds back a +18 writing until the reader confirms their age. The writer
 // of the writing always sees it.
 export default function AdultGate({
@@ -46,7 +65,7 @@ export default function AdultGate({
   children: ReactNode;
 }) {
   const t = useT();
-  const confirmed = useSyncExternalStore(subscribe, read, () => true);
+  const confirmed = useAdultConfirmed();
   const [, bump] = useState(0);
   if (!adult || exempt || confirmed) return <>{children}</>;
 

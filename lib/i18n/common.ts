@@ -87,7 +87,6 @@ export const COMMON: Record<string, Entry> = {
   "Sisteme uyar": "Follows system",
   "Koyu": "Dark",
   "Açık": "Light",
-  "Bir görsel dosyası seç.": "Choose an image file.",
   "Görsel 10 MB'tan büyük olamaz.": "The image can't be larger than 10 MB.",
   "Görsel yüklenemedi, tekrar dener misin?": "Couldn't upload the image, could you try again?",
   "Değiştir": "Change",

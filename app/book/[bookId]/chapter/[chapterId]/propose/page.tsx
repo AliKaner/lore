@@ -43,7 +43,7 @@ export default function ProposePage({
       </main>
     );
   }
-  if (!chapter || !book || !access?.canPropose) {
+  if (!chapter || !book || chapter.bookId !== book._id || !access?.canPropose) {
     return (
       <main className={`${pageNarrow} ${pageY}`}>
         <NotFoundState title={t("Bu bölüme öneri yapamazsın")} />

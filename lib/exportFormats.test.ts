@@ -87,6 +87,21 @@ describe("markdown export", () => {
   });
 });
 
+describe("markdown titles", () => {
+  test("stay on one line and keep Markdown syntax literal", () => {
+    const book = {
+      ...data,
+      book: { ...data.book, title: "Kış\n# Sahte başlık" },
+      chapters: [chapter("Bölüm *bir*\r\n- madde [x](y) _z_ <b>", { type: "doc", content: [] })],
+    };
+    const md = toMarkdown(book, { scope: "main", includeNotes: false });
+    expect(md).toContain("# Kış \\# Sahte başlık\n");
+    expect(md).toContain("## Bölüm \\*bir\\* - madde \\[x\\](y) \\_z\\_ \\<b\\>\n");
+    // No title line break leaves a line that begins a block of its own.
+    expect(md.split("\n").filter((line) => line.startsWith("# ") || line.startsWith("- "))).toEqual(["# Kış \\# Sahte başlık"]);
+  });
+});
+
 describe("a poem block", () => {
   const line = (text: string): Node => ({ type: "paragraph", content: text ? [{ type: "text", text }] : undefined });
   const poem: Node = {

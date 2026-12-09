@@ -181,16 +181,21 @@ describe("favorites", () => {
 });
 
 describe("shares", () => {
-  test("each share increments the counter, unlike a like", async () => {
+  test("a person's share counts once; each new person adds one", async () => {
     const { t, authApi } = setupTest(modules);
     const { chapterId } = await createPublicBookWithChapter(t, authApi);
     const { t: asReader } = await signInAsNewUser(t, authApi);
+    const { t: asOther } = await signInAsNewUser(t, authApi);
 
     await asReader.mutation(api.social.recordShare, {
       targetType: "chapter",
       targetId: chapterId,
     });
     await asReader.mutation(api.social.recordShare, {
+      targetType: "chapter",
+      targetId: chapterId,
+    });
+    await asOther.mutation(api.social.recordShare, {
       targetType: "chapter",
       targetId: chapterId,
     });

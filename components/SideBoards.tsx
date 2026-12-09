@@ -5,7 +5,8 @@ import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { KindGlyph, errorText, useImageUpload } from "@/components/entity/shared";
+import AiImageButton from "@/components/AiImageButton";
+import { IMAGE_ACCEPT, KindGlyph, errorText, useImageUpload } from "@/components/entity/shared";
 import { useToast } from "@/components/Toaster";
 import { BranchesCard, CastCard, GoalCard, LinkCard, PagesCard, PlanCard, RelationsCard, TimelineCard, WorldTimelineCard } from "@/components/BoardWidgets";
 import { PetCard } from "@/components/Pet";
@@ -426,7 +427,7 @@ function AddMenu({ bookId, side, allCards, chapters }: { bookId: Id<"books">; si
                 <ImageIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" /> {t("Görsel")}
                 <input
                   type="file"
-                  accept="image/*"
+                  accept={IMAGE_ACCEPT}
                   className="sr-only"
                   onChange={(event) => {
                     const file = event.target.files?.[0];
@@ -435,6 +436,7 @@ function AddMenu({ bookId, side, allCards, chapters }: { bookId: Id<"books">; si
                   }}
                 />
               </label>
+              <AiImageButton subject="picture" variant="row" className={option} />
             </>
           ) : (
             <>

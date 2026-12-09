@@ -10,6 +10,7 @@ import { api } from "@/convex/_generated/api";
 import { useI18n } from "@/lib/i18n";
 import { timeAgo, useNow } from "@/lib/useNow";
 import { iconButton } from "@/lib/ui";
+import { ContentBadges } from "@/components/AdultGate";
 
 type Item = FunctionReturnType<typeof api.notifications.list>[number];
 
@@ -35,6 +36,7 @@ const TONE: Record<Item["kind"], string> = {
   note: "bg-caramel",
   betaJoined: "bg-sapphire",
   support: "bg-caramel",
+  branchHidden: "bg-muted",
 };
 
 function useMessage() {
@@ -65,6 +67,8 @@ function useMessage() {
         return t("“{book}” yazına beta okur olarak katıldı", { book });
       case "support":
         return t("mesajını yanıtladı");
+      case "branchHidden":
+        return t("“{chapter}” dalını yazının sahibi gizledi", { chapter });
     }
   };
 }
@@ -162,7 +166,8 @@ function Panel({ onClose }: { onClose: () => void }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="leading-snug">
-                    <span className="font-medium">{n.actorName ? `@${n.actorName}` : t("Silinmiş hesap")}</span> {message(n)}
+                    <span className="font-medium">{n.actorName ? `@${n.actorName}` : t("Silinmiş hesap")}</span> {message(n)}{" "}
+                    <ContentBadges adult={n.bookAdult} />
                   </span>
                   {now > 0 && <span className="mt-0.5 block text-xs text-muted">{timeAgo(n.createdAt, now, locale)}</span>}
                 </span>

@@ -12,16 +12,28 @@ export const BRAND = {
 };
 
 // EB Garamond, subset to just the letters the card uses. Falls back to the
-// default font if Google Fonts can't be reached.
+// default font if Google Fonts can't be reached in time. Both requests give
+// up after a few seconds (a slow font host must not hang the card) and are
+// cached for a day, since the same title asks for the same subset.
+const FONT_TIMEOUT_MS = 4000;
+const FONT_REVALIDATE_S = 86400;
+
 export async function garamond(text: string, weight = 500): Promise<ArrayBuffer | null> {
   try {
     const css = await fetch(
       `https://fonts.googleapis.com/css2?family=EB+Garamond:wght@${weight}&text=${encodeURIComponent(text)}`,
-      { headers: { "User-Agent": "Mozilla/5.0 (compatible; og-image)" } },
+      {
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; og-image)" },
+        signal: AbortSignal.timeout(FONT_TIMEOUT_MS),
+        next: { revalidate: FONT_REVALIDATE_S },
+      },
     ).then((r) => r.text());
     const url = /src: url\((.+?)\) format\('(opentype|truetype)'\)/u.exec(css)?.[1];
     if (!url) return null;
-    return await fetch(url).then((r) => r.arrayBuffer());
+    return await fetch(url, {
+      signal: AbortSignal.timeout(FONT_TIMEOUT_MS),
+      next: { revalidate: FONT_REVALIDATE_S },
+    }).then((r) => r.arrayBuffer());
   } catch {
     return null;
   }

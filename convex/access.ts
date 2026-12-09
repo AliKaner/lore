@@ -40,6 +40,15 @@ export async function viewableBook(
   return (await isBetaReader(ctx, bookId, viewerId)) ? book : null;
 }
 
+// What leaves the server about a writing: the document without its internal
+// fields. `betaToken` is the beta-reader invitation secret — only
+// `beta.panel` hands it out, and only to the owner.
+export function publicBook(book: Doc<"books">) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { betaToken, trashedVisibility, ...rest } = book;
+  return rest;
+}
+
 // Whether someone was let in as a beta reader.
 export async function isBetaReader(ctx: QueryCtx, bookId: Id<"books">, userId: Id<"users"> | null) {
   if (userId === null) return false;

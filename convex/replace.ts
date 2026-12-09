@@ -5,6 +5,8 @@ import { canWriteBook, optionalUserId } from "./access";
 import { requireUserId } from "./users";
 import { snapshotBeforeChange, wordsIn } from "./versions";
 import { searchTextOf } from "./searchText";
+import { assertChapterSize } from "./chapters";
+import { takeBounded } from "./lib/bounded";
 import { recordDeskChange } from "./desk";
 import { recordWriting } from "./goals";
 
@@ -14,6 +16,8 @@ import { recordWriting } from "./goals";
 // run of text (a word split by bold in the middle isn't).
 
 const MAX_CHAPTERS = 400;
+// What an apply leaves unread: its changes are written too.
+const WRITE_ROOM_BYTES = 6 * 1024 * 1024;
 // Chapters changed per call; the client calls again while there are more.
 const APPLY_BATCH = 40;
 
@@ -81,10 +85,11 @@ export const preview = query({
     if (!book) return null;
     if (args.find.trim().length === 0) return { chapters: [], total: 0, othersCount: 0 };
     const re = pattern(args.find, args.matchCase, args.wholeWord);
-    const chapters = await ctx.db
-      .query("chapters")
-      .withIndex("by_book", (q) => q.eq("bookId", book._id))
-      .take(MAX_CHAPTERS);
+    const { rows: chapters } = await takeBounded(
+      ctx,
+      ctx.db.query("chapters").withIndex("by_book", (q) => q.eq("bookId", book._id)),
+      MAX_CHAPTERS,
+    );
     const out = [];
     let othersCount = 0;
     for (const chapter of chapters) {
@@ -110,12 +115,15 @@ export const apply = mutation({
     if (args.find.trim().length === 0) throw new Error("Aranacak bir şey yaz.");
     if (args.replace.length > 500 || args.find.length > 500) throw new Error("Metin çok uzun.");
     const re = pattern(args.find, args.matchCase, args.wholeWord);
-    const mine = (
-      await ctx.db
+    // Only the writer's own chapters change, so only they are read.
+    const { rows: mine, more: cut } = await takeBounded(
+      ctx,
+      ctx.db
         .query("chapters")
-        .withIndex("by_book", (q) => q.eq("bookId", book._id))
-        .take(MAX_CHAPTERS)
-    ).filter((c) => c.authorId === userId);
+        .withIndex("by_book_and_author", (q) => q.eq("bookId", book._id).eq("authorId", userId)),
+      MAX_CHAPTERS,
+      WRITE_ROOM_BYTES,
+    );
 
     let changedChapters = 0;
     let replacements = 0;
@@ -139,15 +147,20 @@ export const apply = mutation({
       };
       prune(doc);
       if (here === 0) continue;
-      if (changedChapters === APPLY_BATCH) {
+      const next = JSON.stringify(doc);
+      assertChapterSize(undefined, next);
+      // Each change writes the new text and keeps the old in the history.
+      const room = (await ctx.meta.getTransactionMetrics()).bytesWritten.remaining;
+      if (changedChapters === APPLY_BATCH || room < (next.length + chapter.content.length) * 3 + 256 * 1024) {
         more = true;
         break;
       }
-      await change(ctx, chapter, JSON.stringify(doc), userId);
+      await change(ctx, chapter, next, userId);
       changedChapters += 1;
       replacements += here;
     }
-    return { changedChapters, replacements, more };
+    // Chapters left unread are met on the next call, if this one got anywhere.
+    return { changedChapters, replacements, more: more || (cut && changedChapters > 0) };
   },
 });
 

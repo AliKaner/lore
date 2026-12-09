@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useOwlLeave } from "@/components/OwlTransition";
-import { useMutation } from "convex/react";
+import { useAction } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "@/convex/_generated/api";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useT } from "@/lib/i18n";
+import { signOutAndPurge } from "@/lib/offlineCopies";
 import { buttonDanger, buttonQuiet, inputBase } from "@/lib/ui";
 
 const input = `${inputBase} mt-1.5 !border-border focus:!border-red-600`;
@@ -14,7 +15,7 @@ const input = `${inputBase} mt-1.5 !border-border focus:!border-red-600`;
 // Deleting the account: closed until asked for, then the username and the
 // password typed again. It says plainly what goes and what stays.
 export default function DeleteAccount({ username }: { username: string }) {
-  const remove = useMutation(api.users.deleteAccount);
+  const remove = useAction(api.users.deleteAccount);
   const { signOut } = useAuthActions();
   const leave = useOwlLeave();
   const showToast = useToast();
@@ -37,7 +38,7 @@ export default function DeleteAccount({ username }: { username: string }) {
         return;
       }
       showToast(t("Hesabın silindi."), "success");
-      await leave(() => signOut(), "/");
+      await leave(() => signOutAndPurge(signOut), "/");
     } catch (err) {
       showToast(toastErrorMessage(err));
       setBusy(false);

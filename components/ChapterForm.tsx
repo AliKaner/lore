@@ -58,6 +58,7 @@ import StoryOverview from "@/components/StoryOverview";
 import { todayTitle } from "@/lib/localized";
 import { intlLocale, useI18n, type Locale } from "@/lib/i18n";
 import { useOnline } from "@/lib/useOnline";
+import { classifySaveError, retries, retryDelay, serverMessage, type SaveFailure } from "@/lib/autosaveRetry";
 import { useWritingKinds } from "@/lib/localized";
 
 const AUTOSAVE_MS = 1500;
@@ -77,7 +78,8 @@ type SaveState =
   | { kind: "idle" }
   | { kind: "saving" }
   | { kind: "saved"; at: number }
-  | { kind: "error" };
+  // `failures` in a row, for the backoff; `message` is the server's own words.
+  | { kind: "error"; failure: SaveFailure; message: string | null; failures: number; text: Snapshot };
 
 // Unsaved text is mirrored to this device so a closed tab, a crash or a lost
 // connection never costs the writer their words.
@@ -306,6 +308,7 @@ export default function ChapterForm({
   const newKey = backupKey(bookId, undefined, parentChapterId);
   const chapterIdRef = useRef<Id<"chapters"> | undefined>(existingChapter?._id);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const failureStreak = useRef(0);
 
   const [restorable, setRestorable] = useState<Backup | null>(() => {
     const backup = readBackup(backupKey(bookId, existingChapter?._id, parentChapterId));
@@ -336,13 +339,21 @@ export default function ChapterForm({
         window.history.replaceState(null, "", `/book/${bookId}/chapter/${id}/edit`);
       }
       setSaved(snapshot);
+      failureStreak.current = 0;
       setSaveState({ kind: "saved", at: Date.now() });
       return chapterIdRef.current;
     };
     const result = queue.current.then(run);
     queue.current = result.catch(() => undefined);
     return result.catch((err: unknown) => {
-      setSaveState({ kind: "error" });
+      failureStreak.current += 1;
+      setSaveState({
+        kind: "error",
+        failure: classifySaveError(err),
+        message: serverMessage(err),
+        failures: failureStreak.current,
+        text: snapshot,
+      });
       throw err;
     });
   }
@@ -360,12 +371,32 @@ export default function ChapterForm({
     void persist("draft").catch(() => undefined);
   });
 
+  // Back online with words waiting: no reason to keep them waiting longer.
+  const wasOnline = useRef(online);
+  const justOnline = useRef(false);
+  useEffect(() => {
+    if (online && !wasOnline.current) justOnline.current = true;
+    wasOnline.current = online;
+  }, [online]);
+
   useEffect(() => {
     if (!online || liveEdit || !dirty || submitting || restorable) return;
-    // Just back online with words waiting: save them now.
-    const timer = window.setTimeout(autosave, saveState.kind === "error" ? 0 : AUTOSAVE_MS);
+    // A save the server refused will be refused again: stop, the bar says why.
+    if (saveState.kind === "error" && !retries(saveState.failure)) {
+      // Unless the writer has since changed what the server turned down
+      // (shortened a text that was too long, say).
+      const edited = saveState.text.title !== title || saveState.text.content !== content;
+      if (saveState.failure !== "rejected" || !edited) return;
+    }
+    const delay = justOnline.current
+      ? 0
+      : saveState.kind === "error" && retries(saveState.failure)
+        ? retryDelay(saveState.failures)
+        : AUTOSAVE_MS;
+    justOnline.current = false;
+    const timer = window.setTimeout(autosave, delay);
     return () => window.clearTimeout(timer);
-  }, [title, content, dirty, liveEdit, submitting, restorable, online, saveState.kind]);
+  }, [title, content, dirty, liveEdit, submitting, restorable, online, saveState]);
 
   // Closing the tab with unsaved words asks first.
   useEffect(() => {
@@ -501,11 +532,15 @@ export default function ChapterForm({
         return { tone: "busy", label: t("Kaydediliyor…"), hint: t("Taslağın sunucuya kaydediliyor.") };
       }
       if (saveState.kind === "error") {
-        return {
-          tone: "error",
-          label: t("Kaydedilemedi"),
-          hint: t("Bağlantını kontrol et. Metnin bu cihazda saklanıyor."),
-        };
+        const kept = t("Metnin bu cihazda saklanıyor.");
+        const hint = {
+          network: t("Bağlantını kontrol et. Metnin bu cihazda saklanıyor."),
+          permission: `${t("Bu bölümü artık kaydedemezsin.")} ${kept}`,
+          notFound: `${t("Bu bölüm artık yok.")} ${kept}`,
+          rateLimit: `${t("Çok hızlı kaydediyorsun; biraz bekleyip Ctrl+S ile kaydet.")} ${kept}`,
+          rejected: `${saveState.message ? t(saveState.message) : t("Kaydedilemedi")} ${kept}`,
+        }[saveState.failure];
+        return { tone: "error", label: t("Kaydedilemedi"), hint };
       }
       if (liveEdit && dirty) {
         return {

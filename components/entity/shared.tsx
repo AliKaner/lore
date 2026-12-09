@@ -5,6 +5,7 @@ import { Building2, Dna, Flag, MapPin, Package, ScrollText, Skull, Sword, User, 
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { markStyleOf, type EntityKind } from "@/convex/entityKinds";
+import { IMAGE_TYPES, MAX_IMAGE_BYTES, isImageType } from "@/convex/imageTypes";
 import { useT } from "@/lib/i18n";
 
 export type Chip = { _id: Id<"entities">; kind: EntityKind; name: string };
@@ -94,15 +95,17 @@ export function EntityChip({
   );
 }
 
-const MAX_BYTES = 10 * 1024 * 1024;
+// The file picker's filter: the types the server accepts (convex/imageTypes.ts).
+export const IMAGE_ACCEPT = IMAGE_TYPES.join(",");
 
 // Uploads one picture to Convex storage and returns its id.
 export function useImageUpload() {
   const generateUploadUrl = useMutation(api.files.generateUploadUrl);
+  const register = useMutation(api.files.register);
   const t = useT();
   return async (file: File): Promise<Id<"_storage">> => {
-    if (!file.type.startsWith("image/")) throw new Error(t("{name} bir görsel değil.", { name: file.name }));
-    if (file.size > MAX_BYTES) throw new Error(t("{name} 10 MB'tan büyük.", { name: file.name }));
+    if (!isImageType(file.type)) throw new Error(t("Yalnızca PNG, JPEG, WebP, GIF ve AVIF görseller yüklenebilir."));
+    if (file.size > MAX_IMAGE_BYTES) throw new Error(t("{name} 10 MB'tan büyük.", { name: file.name }));
     const uploadUrl = await generateUploadUrl();
     const result = await fetch(uploadUrl, {
       method: "POST",
@@ -111,6 +114,8 @@ export function useImageUpload() {
     });
     if (!result.ok) throw new Error(t("Görsel yüklenemedi, tekrar dener misin?"));
     const { storageId } = (await result.json()) as { storageId: Id<"_storage"> };
+    const { error } = await register({ storageId });
+    if (error) throw new Error(error);
     return storageId;
   };
 }

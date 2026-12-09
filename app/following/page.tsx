@@ -9,6 +9,7 @@ import SignInPrompt from "@/components/SignInPrompt";
 import { AVERAGE_WPM, readingTime } from "@/lib/readingTime";
 import { useI18n } from "@/lib/i18n";
 import { buttonSecondary, buttonSmall, groupGap, pageWide, pageY } from "@/lib/ui";
+import { ContentBadges } from "@/components/AdultGate";
 import { timeAgo, useNow } from "@/lib/useNow";
 
 // New chapters by the writers I follow, newest first, with who I follow
@@ -68,7 +69,7 @@ export default function FollowingPage() {
                       {item.title || t("Adsız bölüm")}
                     </Link>
                     <p className="mt-0.5 truncate text-sm text-muted">
-                      {item.bookTitle} · {readingTime(item.words, AVERAGE_WPM, t, num)}
+                      {item.bookTitle} <ContentBadges adult={item.bookAdult} /> · {readingTime(item.words, AVERAGE_WPM, t, num)}
                     </p>
                   </div>
                   <Link

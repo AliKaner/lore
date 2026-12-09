@@ -2,7 +2,7 @@ import { mutation, query } from "./lib/functions";
 import { v } from "convex/values";
 import { levelForXp, requireUserId } from "./users";
 import type { Id } from "./_generated/dataModel";
-import { canViewChapter, optionalUserId } from "./access";
+import { canViewChapter, optionalUserId, publicBook, viewableBook } from "./access";
 
 const XP_PER_CHAPTER = 10;
 
@@ -30,7 +30,8 @@ export const markChapterRead = mutation({
       createdAt: Date.now(),
     });
 
-    const user = await ctx.db.get(userId);
+    // Points are for reading what someone else wrote.
+    const user = chapter.authorId === userId ? null : await ctx.db.get(userId);
     if (user) {
       const xp = user.xp + XP_PER_CHAPTER;
       await ctx.db.patch(userId, { xp, level: levelForXp(xp) });
@@ -46,6 +47,7 @@ export const myLibrary = query({
     const reads = await ctx.db
       .query("chapterReads")
       .withIndex("by_user", (q) => q.eq("userId", userId))
+      .order("desc")
       .take(500);
 
     const perBook = new Map<
@@ -65,15 +67,15 @@ export const myLibrary = query({
 
     const results = await Promise.all(
       Array.from(perBook.values()).map(async (entry) => {
-        const book = await ctx.db.get(entry.bookId);
-        return book
-          ? { book, chaptersRead: entry.count, lastReadAt: entry.lastReadAt }
-          : null;
+        // A writing that has since gone private or to the trash is no longer
+        // theirs to see, even if they once read in it.
+        const book = await viewableBook(ctx, entry.bookId, userId);
+        return book ? { book: publicBook(book), chaptersRead: entry.count, lastReadAt: entry.lastReadAt } : null;
       }),
     );
     return results
       .filter((r) => r !== null)
-      .sort((a, b) => b!.lastReadAt - a!.lastReadAt);
+      .sort((a, b) => b.lastReadAt - a.lastReadAt);
   },
 });
 

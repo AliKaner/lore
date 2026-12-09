@@ -125,7 +125,7 @@ describe("entities", () => {
   test("a field picture replaces the one before; the gallery keeps adding", async () => {
     const { t, asOwner, make } = await writer();
     const kuzey = await make("country", "Kuzey");
-    const upload = () => t.run(async (ctx) => ctx.storage.store(new Blob(["x"])));
+    const upload = () => t.run(async (ctx) => ctx.storage.store(new Blob(["x"], { type: "image/png" })));
     const map1 = await upload();
     const map2 = await upload();
     const portrait = await upload();

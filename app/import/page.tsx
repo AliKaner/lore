@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 import type { WritingKind } from "@/convex/writingKinds";
 import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
@@ -18,14 +17,16 @@ import { useI18n } from "@/lib/i18n";
 import { buttonPrimary, buttonSecondary, buttonSmall, groupGap, inputBase, pageStandard, pageY } from "@/lib/ui";
 
 const MAX_CONTENT = 900_000;
+const MAX_TITLE = 200;
+const MAX_CHAPTERS = 200;
+const MAX_TOTAL_CHARS = 5_000_000;
 
 // Bring a manuscript in: pick a file, see how it splits into chapters,
 // adjust, then create the writing. It starts private, chapters published,
 // so only the writer sees it until they open it.
 export default function ImportPage() {
   const me = useQuery(api.users.me);
-  const createBook = useMutation(api.books.create);
-  const createChapter = useMutation(api.chapters.create);
+  const importBook = useMutation(api.importBook.create);
   const router = useRouter();
   const showToast = useToast();
   const kinds = useWritingKinds();
@@ -55,6 +56,8 @@ export default function ImportPage() {
   );
   const total = chapters.reduce((s, c) => s + c.words, 0);
   const tooLong = chapters.some((c) => c.content.length > MAX_CONTENT);
+  // What one import call takes (convex/importBook.ts).
+  const tooBig = chapters.length > MAX_CHAPTERS || chapters.reduce((s, c) => s + c.content.length, 0) > MAX_TOTAL_CHARS;
 
   async function pick(file: File | undefined) {
     if (!file) return;
@@ -74,22 +77,16 @@ export default function ImportPage() {
   }
 
   async function run() {
-    if (!parsed || chapters.length === 0 || tooLong) return;
+    if (!parsed || chapters.length === 0 || tooLong || tooBig) return;
     setProgress({ done: 0, total: chapters.length });
     try {
-      const bookId = await createBook({ title: title.trim() || t("Adsız yazı"), kind, language, visibility: "private" });
-      let parent: Id<"chapters"> | undefined;
-      for (const [i, chapter] of chapters.entries()) {
-        parent = await createChapter({
-          bookId,
-          parentChapterId: parent,
-          title: chapter.title,
-          content: chapter.content,
-          status: "published",
-          imported: true,
-        });
-        setProgress({ done: i + 1, total: chapters.length });
-      }
+      // One call makes the book and every chapter, or nothing at all.
+      const bookId = await importBook({
+        title: title.trim() || t("Adsız yazı"),
+        kind,
+        language,
+        chapters: chapters.map((c) => ({ title: c.title.slice(0, MAX_TITLE), content: c.content })),
+      });
       showToast(t("{n} bölüm içe aktarıldı.", { n: num(chapters.length) }), "success");
       router.push(`/book/${bookId}`);
     } catch (err) {
@@ -216,6 +213,11 @@ export default function ImportPage() {
                 {t("Bir bölüm tek seferde alınamayacak kadar uzun. Başka bir ayırma biçimi seç.")}
               </p>
             )}
+            {tooBig && (
+              <p className="mt-2 text-sm text-red-700 dark:text-red-300">
+                {t("Bu dosya tek seferde alınamayacak kadar büyük: en fazla 200 bölüm ve 5 milyon karakter. Daha az bölüme ayır ya da dosyayı böl.")}
+              </p>
+            )}
           </section>
 
           <div className={`${groupGap} flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-2xl border border-border bg-surface px-5 py-4`}>
@@ -224,7 +226,7 @@ export default function ImportPage() {
             </p>
             <button
               type="button"
-              disabled={progress !== null || chapters.length === 0 || tooLong}
+              disabled={progress !== null || chapters.length === 0 || tooLong || tooBig}
               onClick={() => void run()}
               className={buttonPrimary}
             >

@@ -1,10 +1,33 @@
 import { query } from "./lib/functions";
 import { v } from "convex/values";
+import { paginationOptsValidator } from "convex/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { optionalUserId } from "./access";
 import { components } from "./_generated/api";
+import { withoutAuthorNotes } from "./chapters";
+import { takeBounded } from "./lib/bounded";
 
 type Chapter = Doc<"chapters">;
+
+const MAX_EXPORT_CHAPTERS = 1000;
+
+// A writer's writings, a page at a time, for the backup that exports each.
+export const myBooksPage = query({
+  args: { paginationOpts: paginationOptsValidator },
+  handler: async (ctx, args) => {
+    const userId = await optionalUserId(ctx);
+    if (userId === null) return { page: [], isDone: true, continueCursor: "" };
+    const result = await ctx.db
+      .query("books")
+      .withIndex("by_owner", (q) => q.eq("ownerId", userId))
+      .order("desc")
+      .paginate(args.paginationOpts);
+    return {
+      ...result,
+      page: result.page.filter((b) => b.trashedAt === undefined).map((b) => ({ _id: b._id, title: b.title })),
+    };
+  },
+});
 
 // Everything a writer needs to take a writing with them: the book and its
 // chapters in reading order (depth-first, the main line first at every
@@ -17,10 +40,13 @@ export const bookForExport = query({
     const book = await ctx.db.get(args.bookId);
     if (!book || userId === null || book.ownerId !== userId) return null;
 
-    const all = await ctx.db
-      .query("chapters")
-      .withIndex("by_book", (q) => q.eq("bookId", args.bookId))
-      .take(1000);
+    const { rows: all, more } = await takeBounded(
+      ctx,
+      ctx.db.query("chapters").withIndex("by_book", (q) => q.eq("bookId", args.bookId)),
+      MAX_EXPORT_CHAPTERS,
+    );
+    // Better to say so than to hand over a book with its end cut off.
+    if (more) throw new Error("Bu yazı tek seferde dışa aktarılamayacak kadar büyük.");
     const visible = all.filter((c) => c.status === "published" || c.authorId === userId);
 
     const children = new Map<string, Chapter[]>();
@@ -51,7 +77,8 @@ export const bookForExport = query({
         ordered.push({
           _id: chapter._id,
           title: chapter.title,
-          content: chapter.content,
+          // Other people's private margin notes are not the owner's to take.
+          content: chapter.authorId === userId ? chapter.content : withoutAuthorNotes(chapter.content),
           status: chapter.status,
           depth,
           onMainLine,

@@ -38,7 +38,7 @@ export default function ProfileShelf({ userId }: { userId: Id<"users"> }) {
           <Link
             key={book._id}
             href={`/book/${book._id}`}
-            title={book.title}
+            title={book.adult || book.smut ? `${book.title} · +18` : book.title}
             style={{ height: row, paddingBottom: PLANK }}
             className="flex items-end transition-transform hover:-translate-y-1"
           >

@@ -13,7 +13,7 @@ import ServiceWorker from "@/components/ServiceWorker";
 import ToastProvider from "@/components/Toaster";
 import { ThemeSync } from "@/components/ThemePicker";
 import { THEME_BOOT_SCRIPT } from "@/lib/themes";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { I18nProvider } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, type Locale } from "@/lib/locale";
 import "./globals.css";
@@ -85,6 +85,8 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await currentLocale();
+  // The nonce proxy.ts put in this request's Content-Security-Policy.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html
       lang={locale}
@@ -93,7 +95,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
         <script

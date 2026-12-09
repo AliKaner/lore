@@ -3,10 +3,17 @@
 // saved on the device by the page itself and sent when the connection is
 // back; nothing here touches the database.
 
-const VERSION = "v1";
-const STATIC = `booktions-static-${VERSION}`;
-const PAGES = `booktions-pages-${VERSION}`;
+const STATIC = "booktions-static-v1";
+// v2: the earlier "booktions-pages-v1" also held account, billing and admin
+// pages; activation below deletes it. lib/offlineCopies.ts empties this cache
+// when the account signs out or is deleted.
+const PAGES = "booktions-pages-v2";
 const MAX_PAGES = 80;
+
+// Only the writer's desk and the writings themselves are kept for offline
+// use; every other page (account, membership, admin, moderation, support…)
+// always comes from the network and is never stored.
+const OFFLINE_PAGES = /^\/(?:my-writing|book\/[^/]+(?:\/|$))/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -48,7 +55,7 @@ async function networkFirst(request) {
   const cache = await caches.open(PAGES);
   try {
     const response = await fetch(request);
-    if (response.ok && response.type === "basic") {
+    if (response.ok && response.type === "basic" && OFFLINE_PAGES.test(new URL(request.url).pathname)) {
       cache.put(request, response.clone()).then(() => trim(cache));
     }
     return response;

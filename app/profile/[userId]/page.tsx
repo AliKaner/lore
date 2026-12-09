@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import AiImageButton from "@/components/AiImageButton";
 import { ImagePickButton } from "@/components/ImagePickButton";
 import ProfileShelf from "@/components/ProfileShelf";
 import StoredImage from "@/components/StoredImage";
@@ -21,6 +22,7 @@ import { levelInfo } from "@/lib/levels";
 import { USER_TITLE_INFO } from "@/lib/userTitles";
 import { useCommunityOpen } from "@/lib/community";
 import { buttonPrimary, buttonQuiet, buttonSmall, card, groupGap, inputBase, pageWide, pageY } from "@/lib/ui";
+import { ContentBadges } from "@/components/AdultGate";
 import { useI18n, useT } from "@/lib/i18n";
 
 // Another reader's underlines — read-only here; a visitor manages their own
@@ -35,14 +37,18 @@ function ProfileQuotes({ userId }: { userId: Id<"users"> }) {
       <ul className="mt-4 flex flex-col gap-3" data-stagger>
         {quotes.slice(0, 20).map((quote) => (
           <li key={quote._id} className="rounded-lg border border-border bg-background/60 px-4 py-3">
-            <p className="border-l-2 border-sapphire pl-3 font-display italic leading-snug">“{quote.quote}”</p>
+            {quote.quote === null ? (
+              <p className="border-l-2 border-sapphire pl-3 text-sm italic text-muted">{t("+18 bir yazıdan alıntı gizlendi.")}</p>
+            ) : (
+              <p className="border-l-2 border-sapphire pl-3 font-display italic leading-snug">“{quote.quote}”</p>
+            )}
             {quote.bookTitle && (
               <Link
                 href={`/book/${quote.bookId}/chapter/${quote.chapterId}`}
                 className="link-draw mt-2 block text-xs text-muted hover:text-accent"
               >
                 {quote.bookTitle}
-                {quote.chapterTitle ? ` · ${quote.chapterTitle}` : ""}
+                {quote.chapterTitle ? ` · ${quote.chapterTitle}` : ""} <ContentBadges adult={quote.adult} />
               </Link>
             )}
           </li>
@@ -159,13 +165,16 @@ export default function ProfilePage({
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/40 via-transparent to-transparent" />
         {isOwnProfile && (
-          <ImagePickButton
-            label="Duvar kağıdını değiştir"
-            onUploaded={(id) => void handleSetWallpaper(id)}
-            className="absolute right-4 top-4 rounded-full bg-ink/55 px-3.5 py-2 text-xs font-medium text-on-ink backdrop-blur transition-colors hover:bg-ink/75 sm:right-6"
-          >
-            {t("Duvar kağıdını değiştir")}
-          </ImagePickButton>
+          <div className="absolute right-4 top-4 flex flex-col items-end gap-3 sm:right-6 sm:flex-row sm:items-center">
+            <ImagePickButton
+              label="Duvar kağıdını değiştir"
+              onUploaded={(id) => void handleSetWallpaper(id)}
+              className="rounded-full bg-ink/55 px-3.5 py-2 text-xs font-medium text-on-ink backdrop-blur transition-colors hover:bg-ink/75"
+            >
+              {t("Duvar kağıdını değiştir")}
+            </ImagePickButton>
+            <AiImageButton subject="wallpaper" />
+          </div>
         )}
       </div>
 
@@ -181,11 +190,16 @@ export default function ProfilePage({
               />
             </div>
             {isOwnProfile && (
-              <ImagePickButton
-                label="Profil fotoğrafı"
-                onUploaded={(id) => void handleSetAvatar(id)}
-                className="absolute -bottom-1.5 -right-1.5 h-9 w-9 justify-center rounded-full bg-accent text-accent-contrast shadow-sm ring-2 ring-background transition-colors hover:bg-accent-hover"
-              />
+              <>
+                <ImagePickButton
+                  label="Profil fotoğrafı"
+                  onUploaded={(id) => void handleSetAvatar(id)}
+                  className="absolute -bottom-1.5 -right-1.5 h-9 w-9 justify-center rounded-full bg-accent text-accent-contrast shadow-sm ring-2 ring-background transition-colors hover:bg-accent-hover"
+                />
+                <div className="absolute -right-1.5 bottom-11">
+                  <AiImageButton subject="avatar" variant="icon" />
+                </div>
+              </>
             )}
           </div>
 
@@ -256,6 +270,7 @@ export default function ProfilePage({
                             value={bio ?? profile.bio ?? ""}
                             onChange={(event) => setBio(event.target.value)}
                             rows={4}
+                            maxLength={1000}
                             className={`${inputBase} resize-y bg-background text-sm`}
                             placeholder={t("Kendinden bahset…")}
                           />

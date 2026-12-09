@@ -151,8 +151,9 @@ export default function PublicRoomsPage() {
   async function handleJoin(roomId: Id<"writingRooms">, password: string) {
     setBusy(true);
     try {
-      await joinPublic({ roomId, words: 0, password: password || undefined });
-      showToast(t("Masaya oturdun."), "success");
+      const joined = await joinPublic({ roomId, words: 0, password: password || undefined });
+      if (joined.error) showToast(joined.error);
+      else showToast(t("Masaya oturdun."), "success");
     } catch (err) {
       showToast(toastErrorMessage(err));
     } finally {

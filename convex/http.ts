@@ -6,8 +6,10 @@ import { verifyStripeSignature } from "./stripeSignature";
 const http = httpRouter();
 
 type StripeEvent = {
+  id: string;
+  created: number;
   type: string;
-  data: { object: Record<string, unknown> };
+  data?: { object?: Record<string, unknown> };
 };
 
 // Stripe tells us here about every payment and subscription change; set the
@@ -31,17 +33,24 @@ http.route({
       return new Response("Bad body", { status: 400 });
     }
 
-    const object = event.data.object;
+    const object = event.data?.object;
+    if (typeof event.id !== "string" || typeof event.created !== "number" || typeof event.type !== "string" || !object) {
+      return new Response("Bad body", { status: 400 });
+    }
+    // Which event this is and when Stripe made it, so a redelivered or late
+    // one can't undo a newer state (see plus.applySubscription).
+    const eventId = event.id;
+    const eventAt = event.created * 1000;
     if (event.type === "checkout.session.completed") {
       const subscription = typeof object.subscription === "string" ? object.subscription : null;
       const userId = typeof object.client_reference_id === "string" ? object.client_reference_id : undefined;
-      if (subscription) await ctx.runAction(internal.billing.syncCheckout, { subscriptionId: subscription, userId });
+      if (subscription) await ctx.runAction(internal.billing.syncCheckout, { subscriptionId: subscription, userId, eventId, eventAt });
     } else if (
       event.type === "customer.subscription.created" ||
       event.type === "customer.subscription.updated" ||
       event.type === "customer.subscription.deleted"
     ) {
-      await ctx.runAction(internal.billing.applyStripeSubscription, { subscriptionJson: JSON.stringify(object) });
+      await ctx.runAction(internal.billing.applyStripeSubscription, { subscriptionJson: JSON.stringify(object), eventId, eventAt });
     }
     // Anything else is acknowledged and ignored.
     return new Response("ok", { status: 200 });

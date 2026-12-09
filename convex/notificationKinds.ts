@@ -13,5 +13,7 @@ export const notificationKind = v.union(
   v.literal("betaJoined"),
   // The team answered a message in the support thread.
   v.literal("support"),
+  // The writing's owner took one of your branches down.
+  v.literal("branchHidden"),
 );
 export type NotificationKind = typeof notificationKind.type;

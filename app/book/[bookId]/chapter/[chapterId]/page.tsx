@@ -1,6 +1,5 @@
 "use client";
 import PageLoading from "@/components/PageLoading";
-import AdultGate from "@/components/AdultGate";
 
 import { use, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import ReadAloud from "@/components/ReadAloud";
@@ -40,6 +39,10 @@ import { ReadingTracker } from "@/components/Goals";
 import { useCommunityOpen } from "@/lib/community";
 
 const NO_NAMES: NameEntry[] = [];
+
+// What makes a chapter "read": 20 seconds on screen or 60% scrolled.
+const READ_SECONDS = 20;
+const READ_SCROLL_PERCENT = 60;
 
 export default function ChapterPage({
   params,
@@ -123,14 +126,33 @@ export default function ChapterPage({
     writePref("names", value);
   }
 
+  // A chapter counts as read (and earns its points) once the reader has
+  // stayed on it a while or got through most of it — not merely by opening it.
+  const signedIn = !!me;
+  const readEnough = scrollProgress >= READ_SCROLL_PERCENT;
   useEffect(() => {
-    if (chapter?.status === "published" && me) {
+    if (chapter?.status !== "published" || !signedIn) return;
+    if (readEnough) {
       void markRead({ chapterId });
+      return;
     }
-  }, [chapter?.status, me, chapterId, markRead]);
+    let seconds = 0;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      seconds += 1;
+      if (seconds >= READ_SECONDS) {
+        window.clearInterval(timer);
+        void markRead({ chapterId });
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [chapter?.status, signedIn, chapterId, markRead, readEnough]);
 
   if (chapter === undefined) return <PageLoading width="narrow" variant="reading" />;
-  if (chapter === null) {
+  // The chapter's real book decides what is shown (and, in the book layout,
+  // whether the +18 gate applies): a link that pairs a chapter with some
+  // other book's id shows nothing.
+  if (chapter === null || chapter.bookId !== bookId) {
     return (
       <main className={`${pageNarrow} ${pageY}`}>
         <NotFoundState title={t("Bu bölüm bulunamadı")} />
@@ -160,7 +182,6 @@ export default function ChapterPage({
   }
 
   return (
-    <AdultGate adult={book?.adult === true} exempt={ownsBook || isAuthor}>
     <main className={`${pageNarrow} ${pageY}`}>
       <Link href={`/book/${bookId}`} className="link-draw inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {cfg.mapLabel}
@@ -431,6 +452,5 @@ export default function ChapterPage({
         </div>
       )}
     </main>
-    </AdultGate>
   );
 }

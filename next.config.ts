@@ -26,9 +26,25 @@ const OLD_PATHS: [string, string][] = [
   ["/moderasyon", "/moderation"],
 ];
 
+// Headers every response carries. The Content-Security-Policy is not here: it
+// holds a fresh nonce per request, so proxy.ts sets it (see lib/csp.ts).
+const SECURITY_HEADERS = [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
 const nextConfig: NextConfig = {
   async redirects() {
     return OLD_PATHS.map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
+  async headers() {
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      // A beta invitation's address is a secret: it must not leak in a Referer.
+      { source: "/beta/:token", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+    ];
   },
   turbopack: {
     rules: {

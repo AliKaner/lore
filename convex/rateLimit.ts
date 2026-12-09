@@ -27,6 +27,11 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
   // Likes, follows, comments — cheap individually, but a common bot vector.
   socialAction: { kind: "token bucket", rate: 60, period: MINUTE, capacity: 20 },
 
+  // Reporting a writing or comment, and adding co-authors to a writing:
+  // both can be used to pester someone, so they're tight.
+  reportCreate: { kind: "token bucket", rate: 10, period: HOUR, capacity: 5 },
+  memberAdd: { kind: "token bucket", rate: 20, period: HOUR, capacity: 10 },
+
   // Messages to the Booktions team (convex/support.ts).
   supportSend: { kind: "token bucket", rate: 20, period: HOUR, capacity: 8 },
 
@@ -35,7 +40,23 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
   wishPost: { kind: "token bucket", rate: 5, period: DAY, capacity: 5 },
   wishComment: { kind: "token bucket", rate: 30, period: HOUR, capacity: 10 },
 
-  // Global (not per-user — there's no user yet) brake on account creation,
-  // to slow down bot sign-up farms. Checked inside users.createUser.
-  signUp: { kind: "fixed window", rate: 50, period: HOUR },
+  // Upload URLs (convex/files.ts): picking pictures is occasional, a batch
+  // of gallery images is the burst.
+  uploadUrl: { kind: "token bucket", rate: 60, period: HOUR, capacity: 20 },
+
+  // Global (not per-user — there's no user yet) ceiling on account creation,
+  // to slow down bot sign-up farms. Checked inside users.createUser. The
+  // createUser hook only receives the sign-in method, not the caller's IP,
+  // so no per-client key is possible here; the ceiling is therefore high
+  // enough that a single script cannot block everyone's registration, and
+  // only a real flood trips it.
+  signUp: { kind: "fixed window", rate: 500, period: HOUR },
+
+  // Wrong guesses at a room's password (convex/rooms.ts), keyed per writer
+  // and room: 5 tries, then one more every two minutes.
+  roomPassword: { kind: "token bucket", rate: 5, period: 10 * MINUTE, capacity: 5 },
+
+  // Messages in a writing room's chat (convex/rooms.ts): 20 a minute per
+  // writer.
+  roomChat: { kind: "token bucket", rate: 20, period: MINUTE, capacity: 20 },
 });

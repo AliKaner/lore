@@ -5,7 +5,7 @@ import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireUserId } from "./users";
 import { canViewChapter, canWriteBook, optionalUserId } from "./access";
-import { withoutAuthorNotes } from "./chapters";
+import { MAX_CONTENT, MAX_TITLE, withoutAuthorNotes } from "./chapters";
 import { snapshotBeforeChange, wordsIn } from "./versions";
 import { searchTextOf } from "./searchText";
 import { recordDeskChange } from "./desk";
@@ -32,7 +32,7 @@ export const listForChapter = query({
     const userId = await optionalUserId(ctx);
     if (userId === null) return null;
     const chapter = await ctx.db.get(args.chapterId);
-    if (!chapter) return null;
+    if (!chapter || !(await canViewChapter(ctx, chapter, userId))) return null;
     const book = await ctx.db.get(chapter.bookId);
     if (!book) return null;
     const canDecide = decides(chapter, book, userId);
@@ -95,7 +95,9 @@ export const create = mutation({
     }
     if (chapter.authorId === userId) throw new Error("Kendi bölümünü doğrudan düzenleyebilirsin.");
     if (chapter.status !== "published") throw new Error("Yalnızca yayındaki bir bölüme öneri yapılır.");
-    if (args.content.length > 1_000_000) throw new Error("Metin çok uzun.");
+    // A merged suggestion becomes the chapter's text, so it obeys its limits.
+    if (args.content.length > MAX_CONTENT) throw new Error("Metin çok uzun.");
+    if (args.title.length > MAX_TITLE) throw new Error("Bölüm başlığı en fazla 200 karakter olabilir.");
     const title = args.title.trim() || chapter.title;
     const note = args.note?.trim().slice(0, 1000) || undefined;
     const open = await ctx.db

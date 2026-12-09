@@ -22,6 +22,7 @@ import OwlAvatar from "@/components/OwlAvatar";
 import { ThemeButton } from "@/components/ThemePicker";
 import SearchBox from "@/components/SearchBox";
 import { LanguageSwitch, useT } from "@/lib/i18n";
+import { signOutAndPurge } from "@/lib/offlineCopies";
 
 export const WRITING_SCREEN = /^\/book\/[^/]+((\/chapter\/[^/]+)?\/(write|edit)|\/print)$/;
 
@@ -190,13 +191,18 @@ function UserBadge() {
                 {t("Gelen kutusu (yönetici)")}
               </Link>
             )}
+            {plus?.isAdmin && (
+              <Link role="menuitem" href="/admin/reports" onClick={() => setOpen(false)} className={item}>
+                {t("Şikayetler (yönetici)")}
+              </Link>
+            )}
             <div className="my-1.5 h-px bg-border" />
             <button
               type="button"
               role="menuitem"
               onClick={() => {
                 setOpen(false);
-                void leave(() => signOut(), "/");
+                void leave(() => signOutAndPurge(signOut), "/");
               }}
               className={item}
             >

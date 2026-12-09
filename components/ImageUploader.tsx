@@ -4,23 +4,28 @@ import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import AiImageButton from "@/components/AiImageButton";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
+import type { AiImageSubject } from "@/lib/aiImage";
 import { useT } from "@/lib/i18n";
+import { IMAGE_TYPES, MAX_IMAGE_BYTES, isImageType } from "@/convex/imageTypes";
 
-const MAX_BYTES = 10 * 1024 * 1024;
-
-// A picture field: the current picture (or an empty frame) and a button to
-// choose a new one. The browser's own file input stays hidden.
+// A picture field: the current picture (or an empty frame), a button to
+// choose a new one and the (not yet working) AI one. The browser's own file
+// input stays hidden.
 export default function ImageUploader({
   label,
   storageId,
   onUploaded,
+  aiSubject,
 }: {
   label: string;
   storageId?: Id<"_storage">;
   onUploaded: (storageId: Id<"_storage">) => void;
+  aiSubject: AiImageSubject;
 }) {
   const generateUploadUrl = useMutation(api.files.generateUploadUrl);
+  const register = useMutation(api.files.register);
   const url = useQuery(api.files.getUrl, storageId ? { storageId } : "skip");
   const showToast = useToast();
   const [uploading, setUploading] = useState(false);
@@ -30,8 +35,8 @@ export default function ImageUploader({
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (!file.type.startsWith("image/")) return showToast(t("Bir görsel dosyası seç."));
-    if (file.size > MAX_BYTES) return showToast(t("Görsel 10 MB'tan büyük olamaz."));
+    if (!isImageType(file.type)) return showToast(t("Yalnızca PNG, JPEG, WebP, GIF ve AVIF görseller yüklenebilir."));
+    if (file.size > MAX_IMAGE_BYTES) return showToast(t("Görsel 10 MB'tan büyük olamaz."));
     setUploading(true);
     try {
       const uploadUrl = await generateUploadUrl();
@@ -42,6 +47,8 @@ export default function ImageUploader({
       });
       if (!result.ok) throw new Error(t("Görsel yüklenemedi, tekrar dener misin?"));
       const { storageId: newStorageId } = await result.json();
+      const { error } = await register({ storageId: newStorageId });
+      if (error) throw new Error(error);
       onUploaded(newStorageId);
     } catch (err) {
       showToast(toastErrorMessage(err));
@@ -69,21 +76,24 @@ export default function ImageUploader({
       )}
       <div className="text-sm">
         <p className="text-muted">{label}</p>
-        <label
-          className={`mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border px-3 py-1 text-sm transition-colors hover:border-border-hover hover:bg-accent-soft/40 ${
-            uploading ? "pointer-events-none opacity-60" : ""
-          }`}
-        >
-          {uploading && <span className="h-3 w-3 animate-spin rounded-full border-2 border-border border-t-accent" />}
-          {uploading ? t("Yükleniyor…") : url ? t("Değiştir") : t("Görsel seç")}
-          <input
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            onChange={(event) => void handleFileChange(event)}
-            disabled={uploading}
-          />
-        </label>
+        <div className="mt-1 flex flex-wrap items-center gap-2.5">
+          <label
+            className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border px-3 text-sm transition-colors hover:border-border-hover hover:bg-accent-soft/40 ${
+              uploading ? "pointer-events-none opacity-60" : ""
+            }`}
+          >
+            {uploading && <span className="h-3 w-3 animate-spin rounded-full border-2 border-border border-t-accent" />}
+            {uploading ? t("Yükleniyor…") : url ? t("Değiştir") : t("Görsel seç")}
+            <input
+              type="file"
+              accept={IMAGE_TYPES.join(",")}
+              className="sr-only"
+              onChange={(event) => void handleFileChange(event)}
+              disabled={uploading}
+            />
+          </label>
+          <AiImageButton subject={aiSubject} />
+        </div>
       </div>
     </div>
   );

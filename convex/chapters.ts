@@ -1,6 +1,6 @@
 import { internalMutation, mutation, query } from "./lib/functions";
 import { v } from "convex/values";
-import { internal } from "./_generated/api";
+import { components, internal } from "./_generated/api";
 import { requireUserId } from "./users";
 import { isOpenToBranches } from "./writingKinds";
 import { canViewChapter, isMember, optionalUserId, viewableBook } from "./access";
@@ -8,8 +8,9 @@ import { snapshotBeforeChange, wordsIn } from "./versions";
 import { searchTextOf } from "./searchText";
 import { recordDeskChange } from "./desk";
 import { recordWriting } from "./goals";
-import { announceChapter } from "./notifications";
+import { announceChapter, notify } from "./notifications";
 import { rateLimiter } from "./rateLimit";
+import { takeBounded } from "./lib/bounded";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./lib/functions";
 
@@ -42,11 +43,44 @@ function forViewer(chapter: Doc<"chapters">, viewerId: Id<"users"> | null) {
     : { ...chapter, content: withoutAuthorNotes(chapter.content) };
 }
 
+// A chapter without its text, for lists and trees: titles, status and words
+// are all they show. The text comes through `get`.
+export type ChapterSummary = Omit<Doc<"chapters">, "content" | "searchText"> & { words: number };
+
+export function chapterSummary(chapter: Doc<"chapters">): ChapterSummary {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { content, searchText, ...rest } = chapter;
+  return { ...rest, words: chapter.words ?? wordsIn(content) };
+}
+
+export const MAX_TITLE = 200;
+export const MAX_CONTENT = 900_000;
+// However many people write under one chapter, the book stays readable.
+const MAX_CHILDREN = 50;
+const MAX_BRANCHES_PER_AUTHOR = 30;
+const MAX_TREE = 500;
+const MAX_LIST = 200;
+
+export function assertChapterSize(title: string | undefined, content: string | undefined) {
+  if (title !== undefined && title.length > MAX_TITLE) {
+    throw new Error("Bölüm başlığı en fazla 200 karakter olabilir.");
+  }
+  if (content !== undefined && content.length > MAX_CONTENT) {
+    throw new Error("Bu bölüm çok uzun; daha küçük bölümlere ayır.");
+  }
+}
+
+function assertNotHidden(chapter: Doc<"chapters">) {
+  if (chapter.hiddenByOwner) {
+    throw new Error("Bu dalı kitabın sahibi gizledi; yeniden yayımlayamazsın.");
+  }
+}
+
 async function assertCanBranch(
   ctx: MutationCtx,
   book: Doc<"books">,
   userId: Id<"users">,
-  parentChapterId: Id<"chapters"> | undefined,
+  parent: Doc<"chapters"> | null,
 ) {
   if (book.ownerId === userId) return;
   // Co-authors write in it as its owner does.
@@ -57,12 +91,21 @@ async function assertCanBranch(
   if (book.visibility !== "public") {
     throw new Error("Bu kitaba dal ekleyemezsin.");
   }
-  if (parentChapterId === undefined) {
+  if (parent === null) {
     throw new Error("Kök bölümü sadece kitabın sahibi yazabilir.");
   }
-  const parent = await ctx.db.get(parentChapterId);
-  if (!parent || parent.status !== "published") {
+  if (parent.status !== "published") {
     throw new Error("Sadece yayınlanmış bir bölümden kendi dalını açabilirsin.");
+  }
+  const mine = await takeBounded(
+    ctx,
+    ctx.db
+      .query("chapters")
+      .withIndex("by_book_and_author", (q) => q.eq("bookId", book._id).eq("authorId", userId)),
+    MAX_BRANCHES_PER_AUTHOR,
+  );
+  if (mine.more || mine.rows.length >= MAX_BRANCHES_PER_AUTHOR) {
+    throw new Error("Bu kitapta en fazla 30 dal açabilirsin.");
   }
 }
 
@@ -83,15 +126,28 @@ export const create = mutation({
     }
     const book = await ctx.db.get(args.bookId);
     if (!book) throw new Error("Kitap bulunamadı.");
-    await assertCanBranch(ctx, book, userId, args.parentChapterId);
-    if (args.content.length > 900_000) throw new Error("Bu bölüm çok uzun; daha küçük bölümlere ayır.");
+    // The parent must be a chapter of this very book, for everyone: a parent
+    // from elsewhere would let a branch notify strangers.
+    const parent = args.parentChapterId === undefined ? null : await ctx.db.get(args.parentChapterId);
+    if (args.parentChapterId !== undefined && (parent === null || parent.bookId !== args.bookId)) {
+      throw new Error("Bölüm bulunamadı.");
+    }
+    await assertCanBranch(ctx, book, userId, parent);
+    assertChapterSize(args.title, args.content);
 
-    const siblings = await ctx.db
-      .query("chapters")
-      .withIndex("by_book_and_parent", (q) =>
-        q.eq("bookId", args.bookId).eq("parentChapterId", args.parentChapterId),
-      )
-      .collect();
+    const siblings = await takeBounded(
+      ctx,
+      ctx.db
+        .query("chapters")
+        .withIndex("by_book_and_parent", (q) =>
+          q.eq("bookId", args.bookId).eq("parentChapterId", args.parentChapterId),
+        )
+        .order("desc"),
+      MAX_CHILDREN,
+    );
+    if (siblings.more || siblings.rows.length >= MAX_CHILDREN) {
+      throw new Error("Bu bölümün altında en fazla 50 dal olabilir.");
+    }
 
     const now = Date.now();
     const words = wordsIn(args.content);
@@ -102,8 +158,8 @@ export const create = mutation({
       title: args.title,
       content: args.content,
       searchText: searchTextOf(args.content),
-      order: siblings.length,
-      isCanonical: siblings.length === 0,
+      order: siblings.rows.reduce((next, c) => Math.max(next, c.order + 1), 0),
+      isCanonical: siblings.rows.length === 0,
       status: args.status,
       words,
       updatedAt: now,
@@ -143,16 +199,19 @@ export const listChildren = query({
   handler: async (ctx, args) => {
     const userId = await optionalUserId(ctx);
     if ((await viewableBook(ctx, args.bookId, userId)) === null) return [];
-    const children = await ctx.db
-      .query("chapters")
-      .withIndex("by_book_and_parent", (q) =>
-        q.eq("bookId", args.bookId).eq("parentChapterId", args.parentChapterId),
-      )
-      .order("asc")
-      .take(200);
-    return children
+    const { rows } = await takeBounded(
+      ctx,
+      ctx.db
+        .query("chapters")
+        .withIndex("by_book_and_parent", (q) =>
+          q.eq("bookId", args.bookId).eq("parentChapterId", args.parentChapterId),
+        )
+        .order("asc"),
+      MAX_LIST,
+    );
+    return rows
       .filter((c) => c.status === "published" || c.authorId === userId)
-      .map((c) => forViewer(c, userId));
+      .map(chapterSummary);
   },
 });
 
@@ -161,13 +220,14 @@ export const getTree = query({
   handler: async (ctx, args) => {
     const userId = await optionalUserId(ctx);
     if ((await viewableBook(ctx, args.bookId, userId)) === null) return [];
-    const chapters = await ctx.db
-      .query("chapters")
-      .withIndex("by_book", (q) => q.eq("bookId", args.bookId))
-      .take(500);
-    return chapters
+    const { rows } = await takeBounded(
+      ctx,
+      ctx.db.query("chapters").withIndex("by_book", (q) => q.eq("bookId", args.bookId)),
+      MAX_TREE,
+    );
+    return rows
       .filter((c) => c.status === "published" || c.authorId === userId)
-      .map((c) => forViewer(c, userId));
+      .map(chapterSummary);
   },
 });
 
@@ -175,11 +235,12 @@ export const listMine = query({
   args: {},
   handler: async (ctx) => {
     const userId = await requireUserId(ctx);
-    return await ctx.db
-      .query("chapters")
-      .withIndex("by_author", (q) => q.eq("authorId", userId))
-      .order("desc")
-      .take(200);
+    const { rows } = await takeBounded(
+      ctx,
+      ctx.db.query("chapters").withIndex("by_author", (q) => q.eq("authorId", userId)).order("desc"),
+      MAX_LIST,
+    );
+    return rows.map(chapterSummary);
   },
 });
 
@@ -199,6 +260,8 @@ export const update = mutation({
     if (!chapter || chapter.authorId !== userId) {
       throw new Error("Bu bölümü düzenleyemezsin.");
     }
+    assertChapterSize(args.title, args.content);
+    if (args.status === "published") assertNotHidden(chapter);
     const { chapterId, ...patch } = args;
     await snapshotBeforeChange(ctx, chapter, patch);
     const textChanged =
@@ -228,6 +291,8 @@ export const update = mutation({
   },
 });
 
+// The owner takes a branch down. Its author can't put it back (publishing,
+// scheduling) until the owner lets it back with `unhideBranch`.
 export const hideBranch = mutation({
   args: { chapterId: v.id("chapters") },
   handler: async (ctx, args) => {
@@ -238,8 +303,69 @@ export const hideBranch = mutation({
     if (!book || book.ownerId !== userId) {
       throw new Error("Sadece kitabın sahibi bir dalı gizleyebilir.");
     }
-    await ctx.db.patch(args.chapterId, { status: "draft" });
+    const theirs = chapter.authorId !== userId;
+    await ctx.db.patch(args.chapterId, {
+      status: "draft",
+      // A set time would put it back out by itself.
+      publishAt: undefined,
+      publishOpensBook: undefined,
+      ...(theirs ? { hiddenByOwner: true } : {}),
+    });
+    if (theirs) {
+      await notify(ctx, { userId: chapter.authorId, kind: "branchHidden", actorId: userId, bookId: book._id, chapterId: chapter._id });
+    }
     return null;
+  },
+});
+
+export const unhideBranch = mutation({
+  args: { chapterId: v.id("chapters") },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const chapter = await ctx.db.get(args.chapterId);
+    if (!chapter) throw new Error("Bölüm bulunamadı.");
+    const book = await ctx.db.get(chapter.bookId);
+    if (!book || book.ownerId !== userId) {
+      throw new Error("Sadece kitabın sahibi bir dalı yeniden açabilir.");
+    }
+    if (chapter.hiddenByOwner) await ctx.db.patch(args.chapterId, { hiddenByOwner: undefined });
+    return null;
+  },
+});
+
+// Branches the owner hid, across their writings, for the moderation page.
+export const hiddenBranches = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await optionalUserId(ctx);
+    if (userId === null) return [];
+    const books = await ctx.db
+      .query("books")
+      .withIndex("by_owner", (q) => q.eq("ownerId", userId))
+      .order("desc")
+      .take(MAX_LIST);
+    const out: (ChapterSummary & { bookTitle: string; authorName: string | null })[] = [];
+    const names = new Map<Id<"users">, string | null>();
+    for (const book of books) {
+      if (book.trashedAt !== undefined || out.length >= 100) continue;
+      const { rows } = await takeBounded(
+        ctx,
+        ctx.db
+          .query("chapters")
+          .withIndex("by_book_and_hidden", (q) => q.eq("bookId", book._id).eq("hiddenByOwner", true)),
+        20,
+      );
+      for (const chapter of rows) {
+        if (!names.has(chapter.authorId)) {
+          names.set(
+            chapter.authorId,
+            (await ctx.runQuery(components.authUsername.public.getUsername, { userId: chapter.authorId })) as string | null,
+          );
+        }
+        out.push({ ...chapterSummary(chapter), bookTitle: book.title, authorName: names.get(chapter.authorId) ?? null });
+      }
+    }
+    return out;
   },
 });
 
@@ -304,12 +430,18 @@ export const markCanonical = mutation({
     if (!book || book.ownerId !== userId) {
       throw new Error("Sadece kitabın sahibi resmi hattı seçebilir.");
     }
-    const siblings = await ctx.db
-      .query("chapters")
-      .withIndex("by_book_and_parent", (q) =>
-        q.eq("bookId", chapter.bookId).eq("parentChapterId", chapter.parentChapterId),
-      )
-      .collect();
+    // Whoever else is canonical here loses it; a parent whose branches can't
+    // all be read at once must be thinned out first.
+    const { rows: siblings, more } = await takeBounded(
+      ctx,
+      ctx.db
+        .query("chapters")
+        .withIndex("by_book_and_parent", (q) =>
+          q.eq("bookId", chapter.bookId).eq("parentChapterId", chapter.parentChapterId),
+        ),
+      MAX_LIST,
+    );
+    if (more) throw new Error("Bu bölümün altında çok fazla dal var; önce bazılarını gizle ya da sil.");
     for (const sibling of siblings) {
       if (sibling.isCanonical !== (sibling._id === chapter._id)) {
         await ctx.db.patch(sibling._id, {
@@ -339,6 +471,7 @@ export const splitAt = mutation({
     }
     const chapter = await ctx.db.get(args.chapterId);
     if (!chapter || chapter.authorId !== userId) throw new Error("Bu bölümü yalnızca yazarı bölebilir.");
+    assertChapterSize(args.tailTitle, undefined);
     const headWords = wordsIn(args.head);
     const tailWords = wordsIn(args.tail);
     if (headWords === 0 || tailWords === 0) throw new Error("Bölünecek bir yer seç: imleç metnin başında ya da sonunda.");
@@ -362,6 +495,7 @@ export const splitAt = mutation({
       order: 0,
       isCanonical: true,
       status: chapter.status,
+      ...(chapter.hiddenByOwner ? { hiddenByOwner: true } : {}),
       words: tailWords,
       updatedAt: now,
       likeCount: 0,
@@ -453,13 +587,15 @@ export const myDrafts = query({
   handler: async (ctx) => {
     const userId = await optionalUserId(ctx);
     if (userId === null) return [];
-    const mine = await ctx.db
-      .query("chapters")
-      .withIndex("by_author", (q) => q.eq("authorId", userId))
-      .order("desc")
-      .take(300);
+    const { rows: mine } = await takeBounded(
+      ctx,
+      ctx.db
+        .query("chapters")
+        .withIndex("by_author_and_status", (q) => q.eq("authorId", userId).eq("status", "draft"))
+        .order("desc"),
+      100,
+    );
     const drafts = mine
-      .filter((c) => c.status === "draft")
       .sort((a, b) => (b.updatedAt ?? b.createdAt) - (a.updatedAt ?? a.createdAt))
       .slice(0, 12);
     const books = new Map<Id<"books">, Doc<"books"> | null>();
@@ -514,6 +650,7 @@ export const publishDraft = mutation({
     const userId = await requireUserId(ctx);
     const chapter = await ctx.db.get(args.chapterId);
     if (!chapter || chapter.authorId !== userId) throw new Error("Bu bölümü düzenleyemezsin.");
+    if (chapter.status === "draft") assertNotHidden(chapter);
     const book = await ctx.db.get(chapter.bookId);
     if (!book) throw new Error("Kitap bulunamadı.");
     if (args.openBook) {
@@ -540,6 +677,7 @@ export const schedulePublish = mutation({
     const chapter = await ctx.db.get(args.chapterId);
     if (!chapter || chapter.authorId !== userId) throw new Error("Bu bölümü düzenleyemezsin.");
     if (chapter.status !== "draft") throw new Error("Bu bölüm zaten yayında.");
+    assertNotHidden(chapter);
     const book = await ctx.db.get(chapter.bookId);
     if (!book) throw new Error("Kitap bulunamadı.");
     if (args.openBook && book.ownerId !== userId) throw new Error("Yazıyı yalnızca sahibi herkese açabilir.");
@@ -569,7 +707,7 @@ export const publishOnTime = internalMutation({
   args: { chapterId: v.id("chapters"), at: v.number() },
   handler: async (ctx, args) => {
     const chapter = await ctx.db.get(args.chapterId);
-    if (!chapter || chapter.status !== "draft" || chapter.publishAt !== args.at) return null;
+    if (!chapter || chapter.status !== "draft" || chapter.publishAt !== args.at || chapter.hiddenByOwner) return null;
     const book = await ctx.db.get(chapter.bookId);
     if (!book || book.trashedAt !== undefined) return null;
     if (chapter.publishOpensBook && book.ownerId === chapter.authorId && book.visibility !== "public") {

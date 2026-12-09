@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireUserId } from "./users";
 import { optionalUserId, viewableBook } from "./access";
+import { claimUpload, deleteOwnedBlob } from "./uploads";
 import { ENTITY_KINDS, fieldsOf } from "./entityKinds";
 
 // The side boards on the writing screen: what a writer pins beside the page
@@ -122,7 +123,10 @@ export const add = mutation({
       const entity = args.entityId ? await ctx.db.get(args.entityId) : null;
       if (!entity || entity.creatorId !== userId) throw new Error("Bu kayıt eklenemez.");
     }
-    if (args.kind === "image" && !args.storageId) throw new Error("Bir görsel seç.");
+    if (args.kind === "image") {
+      if (!args.storageId) throw new Error("Bir görsel seç.");
+      await claimUpload(ctx, userId, args.storageId);
+    }
     const order = existing.reduce((max, item) => Math.max(max, item.order), 0) + 1;
     return await ctx.db.insert("boardItems", {
       ownerId: userId,
@@ -221,7 +225,7 @@ export const remove = mutation({
   args: { itemId: v.id("boardItems") },
   handler: async (ctx, args) => {
     const item = await ownItem(ctx, args.itemId);
-    if (item.storageId) await ctx.storage.delete(item.storageId);
+    if (item.storageId) await deleteOwnedBlob(ctx, item.ownerId, item.storageId);
     await ctx.db.delete(item._id);
     return null;
   },

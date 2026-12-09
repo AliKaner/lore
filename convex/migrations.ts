@@ -1,3 +1,4 @@
+import { adoptUpload } from "./uploads";
 import { internalMutation } from "./lib/functions";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
@@ -154,6 +155,60 @@ export const backfillSearchText = internalMutation({
       await ctx.scheduler.runAfter(0, internal.migrations.backfillSearchText, { stage, cursor: next });
     } else if (stage === "chapters") {
       await ctx.scheduler.runAfter(0, internal.migrations.backfillSearchText, { stage: "projectItems", cursor: null });
+    }
+    return seen;
+  },
+});
+
+// One-off, run right after the deploy that added `uploads`: records who
+// owns every stored file a record already points at (a writing's cover and
+// a profile's avatar and wallpaper, an entity's pictures, a board picture),
+// so nobody's own files are refused, and no one else's are deleted. A file
+// already owned by someone keeps its owner. Run with
+// `npx convex run migrations:backfillUploads`; it pages through each table
+// and reschedules itself. Safe to run twice.
+export const backfillUploads = internalMutation({
+  args: {
+    stage: v.optional(v.union(v.literal("books"), v.literal("users"), v.literal("entities"), v.literal("boardItems"))),
+    cursor: v.optional(v.union(v.string(), v.null())),
+  },
+  handler: async (ctx, args) => {
+    const stage = args.stage ?? "books";
+    const paging = { cursor: args.cursor ?? null, numItems: 50 };
+    let done: boolean;
+    let next: string;
+    let seen: number;
+    if (stage === "books") {
+      const page = await ctx.db.query("books").paginate(paging);
+      for (const book of page.page) if (book.coverStorageId) await adoptUpload(ctx, book.ownerId, book.coverStorageId);
+      ({ isDone: done, continueCursor: next } = page);
+      seen = page.page.length;
+    } else if (stage === "users") {
+      const page = await ctx.db.query("users").paginate(paging);
+      for (const user of page.page) {
+        if (user.avatarStorageId) await adoptUpload(ctx, user._id, user.avatarStorageId);
+        if (user.wallpaperStorageId) await adoptUpload(ctx, user._id, user.wallpaperStorageId);
+      }
+      ({ isDone: done, continueCursor: next } = page);
+      seen = page.page.length;
+    } else if (stage === "entities") {
+      const page = await ctx.db.query("entities").paginate(paging);
+      for (const entity of page.page) {
+        for (const image of entity.images) await adoptUpload(ctx, entity.creatorId, image.storageId);
+      }
+      ({ isDone: done, continueCursor: next } = page);
+      seen = page.page.length;
+    } else {
+      const page = await ctx.db.query("boardItems").paginate(paging);
+      for (const item of page.page) if (item.storageId) await adoptUpload(ctx, item.ownerId, item.storageId);
+      ({ isDone: done, continueCursor: next } = page);
+      seen = page.page.length;
+    }
+    if (!done) {
+      await ctx.scheduler.runAfter(0, internal.migrations.backfillUploads, { stage, cursor: next });
+    } else if (stage !== "boardItems") {
+      const following = { books: "users", users: "entities", entities: "boardItems" } as const;
+      await ctx.scheduler.runAfter(0, internal.migrations.backfillUploads, { stage: following[stage], cursor: null });
     }
     return seen;
   },

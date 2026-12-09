@@ -6,12 +6,12 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useT } from "@/lib/i18n";
-
-const MAX_BYTES = 10 * 1024 * 1024;
+import { IMAGE_TYPES, MAX_IMAGE_BYTES, isImageType } from "@/convex/imageTypes";
 
 // Picks an image, uploads it to storage and hands back its id.
 function useImageUpload(onUploaded: (storageId: Id<"_storage">) => void) {
   const generateUploadUrl = useMutation(api.files.generateUploadUrl);
+  const register = useMutation(api.files.register);
   const showToast = useToast();
   const [uploading, setUploading] = useState(false);
   const t = useT();
@@ -20,8 +20,8 @@ function useImageUpload(onUploaded: (storageId: Id<"_storage">) => void) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (!file.type.startsWith("image/")) return showToast(t("Bir görsel dosyası seç."));
-    if (file.size > MAX_BYTES) return showToast(t("Görsel 10 MB'tan büyük olamaz."));
+    if (!isImageType(file.type)) return showToast(t("Yalnızca PNG, JPEG, WebP, GIF ve AVIF görseller yüklenebilir."));
+    if (file.size > MAX_IMAGE_BYTES) return showToast(t("Görsel 10 MB'tan büyük olamaz."));
     setUploading(true);
     try {
       const uploadUrl = await generateUploadUrl();
@@ -32,6 +32,8 @@ function useImageUpload(onUploaded: (storageId: Id<"_storage">) => void) {
       });
       if (!result.ok) throw new Error(t("Görsel yüklenemedi, tekrar dener misin?"));
       const { storageId } = (await result.json()) as { storageId: Id<"_storage"> };
+      const { error } = await register({ storageId });
+      if (error) throw new Error(error);
       onUploaded(storageId);
     } catch (err) {
       showToast(toastErrorMessage(err));
@@ -77,7 +79,7 @@ export function ImagePickButton({
     >
       {uploading ? spinner : cameraIcon}
       {children}
-      <input type="file" accept="image/*" className="sr-only" onChange={onChange} disabled={uploading} />
+      <input type="file" accept={IMAGE_TYPES.join(",")} className="sr-only" onChange={onChange} disabled={uploading} />
     </label>
   );
 }

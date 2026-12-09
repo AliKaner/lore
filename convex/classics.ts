@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { bookLanguageValidator, writingKindValidator } from "./writingKinds";
+import { adoptUpload, deleteOwnedBlob, transferUpload } from "./uploads";
 import { recordDeskChange } from "./desk";
 import { wordsIn } from "./versions";
 import { searchTextOf } from "./searchText";
@@ -309,7 +310,8 @@ export const attachCover = internalMutation({
   handler: async (ctx, args) => {
     const book = await ctx.db.get(args.bookId);
     if (!book?.classic) throw new Error("Bu bir klasik değil.");
-    if (book.coverStorageId) await ctx.storage.delete(book.coverStorageId);
+    await adoptUpload(ctx, book.ownerId, args.storageId);
+    if (book.coverStorageId && book.coverStorageId !== args.storageId) await deleteOwnedBlob(ctx, book.ownerId, book.coverStorageId);
     await ctx.db.patch(book._id, { coverStorageId: args.storageId, classic: { ...book.classic, coverCredit: args.credit } });
     return null;
   },
@@ -332,6 +334,7 @@ export const moveToAuthor = internalMutation({
       moved += 1;
       if (moved >= 8) return { moved, done: false };
     }
+    if (book.coverStorageId) await transferUpload(ctx, book.coverStorageId, author);
     await ctx.db.patch(book._id, { ownerId: author });
     return { moved, done: true };
   },

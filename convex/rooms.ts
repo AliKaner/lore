@@ -1,9 +1,11 @@
 import { mutation, query, type MutationCtx, type QueryCtx } from "./lib/functions";
 import { v } from "convex/values";
 import { components } from "./_generated/api";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { requireUserId } from "./users";
 import { optionalUserId } from "./access";
+import { rateLimiter } from "./rateLimit";
+import { ROOM_MESSAGE_MAX, isRoomEmoji, messageLength } from "./roomChat";
 
 // A "write together" room: up to 5 people in one shared, silent writing
 // session. Nobody sees anybody else's words — only how much they've
@@ -14,23 +16,72 @@ const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I, easy to re
 const CODE_LENGTH = 6;
 const CODE_ATTEMPTS = 8;
 const PASSWORD_MAX_LENGTH = 40;
+const SALT_BYTES = 16;
+const PBKDF2_ITERATIONS = 50_000;
+// Chat: how many messages a room keeps, and how many the panel gets.
+const MESSAGES_KEPT = 100;
+const MESSAGES_SHOWN = 50;
+
+function randomHex(length: number) {
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 function randomCode() {
-  let code = "";
-  for (let i = 0; i < CODE_LENGTH; i++) code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
-  return code;
+  // 32 characters, so the low 5 bits of a random byte pick one with no bias.
+  const bytes = new Uint8Array(CODE_LENGTH);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => CODE_CHARS[b & 31]).join("");
 }
 
-async function hashPassword(password: string): Promise<string> {
-  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(password));
-  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+const toHex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+
+// Salted and slow: PBKDF2-SHA-256 over the password with the room's own salt.
+async function hashPassword(password: string, salt: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const saltBytes = Uint8Array.from(salt.match(/../g) ?? [], (h) => parseInt(h, 16));
+  return toHex(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: saltBytes, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" }, key, 256));
 }
 
-async function checkPassword(room: { passwordHash?: string }, password?: string) {
-  if (!room.passwordHash) return;
-  if (!password || (await hashPassword(password)) !== room.passwordHash) {
-    throw new Error("Oda şifresi yanlış.");
+// Rooms made before salting hold a bare SHA-256 and have no salt.
+async function legacyHash(password: string): Promise<string> {
+  return toHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(password)));
+}
+
+// Same time whatever the first differing character is.
+function sameText(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+// null when the room is open to this writer, else the message to show. A
+// wrong password is returned, not thrown: a thrown error would roll back the
+// write that counts the guess against the limit. Each writer gets a few
+// wrong guesses per room, then must wait.
+async function checkPassword(ctx: MutationCtx, room: Doc<"writingRooms">, userId: Id<"users">, password?: string): Promise<string | null> {
+  if (!room.passwordHash) return null;
+  if (!password) return "Oda şifresi yanlış.";
+  const key = `${room._id}:${userId}`;
+  if (!(await rateLimiter.check(ctx, "roomPassword", { key })).ok) {
+    return "Çok fazla yanlış deneme yaptın; birkaç dakika sonra tekrar dene.";
   }
+  const salt = room.passwordSalt;
+  const right = salt !== undefined
+    ? sameText(await hashPassword(password, salt), room.passwordHash)
+    : sameText(await legacyHash(password), room.passwordHash);
+  if (!right) {
+    await rateLimiter.limit(ctx, "roomPassword", { key });
+    return "Oda şifresi yanlış.";
+  }
+  if (salt === undefined) {
+    // An old unsalted room is upgraded now that its password is at hand.
+    const fresh = randomHex(SALT_BYTES);
+    await ctx.db.patch(room._id, { passwordSalt: fresh, passwordHash: await hashPassword(password, fresh) });
+  }
+  return null;
 }
 
 async function roomByCode(ctx: QueryCtx | MutationCtx, code: string) {
@@ -47,6 +98,14 @@ async function myMembership(ctx: QueryCtx | MutationCtx, userId: Id<"users">) {
     .unique();
 }
 
+// A room goes with everything said in it (at most MESSAGES_KEPT rows).
+export async function deleteRoom(ctx: MutationCtx, roomId: Id<"writingRooms">) {
+  for await (const message of ctx.db.query("roomMessages").withIndex("by_room_and_time", (q) => q.eq("roomId", roomId))) {
+    await ctx.db.delete(message._id);
+  }
+  await ctx.db.delete(roomId);
+}
+
 // Deletes a member's row and, if the room is now empty, the room too.
 async function removeMember(ctx: MutationCtx, member: { _id: Id<"roomMembers">; roomId: Id<"writingRooms"> }) {
   await ctx.db.delete(member._id);
@@ -54,7 +113,7 @@ async function removeMember(ctx: MutationCtx, member: { _id: Id<"roomMembers">; 
     .query("roomMembers")
     .withIndex("by_room", (q) => q.eq("roomId", member.roomId))
     .take(1);
-  if (remaining.length === 0) await ctx.db.delete(member.roomId);
+  if (remaining.length === 0) await deleteRoom(ctx, member.roomId);
 }
 
 // Shared by join-by-code and join-from-the-public-list: swap out any
@@ -98,7 +157,7 @@ async function createRoom(
   userId: Id<"users">,
   words: number,
   visibility: "private" | "public",
-  passwordHash?: string,
+  secret?: { hash: string; salt: string },
 ) {
   const existing = await myMembership(ctx, userId);
   if (existing) await removeMember(ctx, existing);
@@ -113,7 +172,8 @@ async function createRoom(
     ownerId: userId,
     createdAt: now,
     visibility,
-    passwordHash,
+    passwordHash: secret?.hash,
+    passwordSalt: secret?.salt,
   });
   await ctx.db.insert("roomMembers", {
     roomId,
@@ -138,12 +198,13 @@ export const create = mutation({
     if (password && password.length > PASSWORD_MAX_LENGTH) {
       throw new Error("Oda şifresi çok uzun.");
     }
+    const salt = password ? randomHex(SALT_BYTES) : undefined;
     return await createRoom(
       ctx,
       userId,
       args.words,
       args.visibility ?? "private",
-      password ? await hashPassword(password) : undefined,
+      password && salt ? { hash: await hashPassword(password, salt), salt } : undefined,
     );
   },
 });
@@ -155,8 +216,9 @@ export const join = mutation({
     const code = args.code.trim().toLocaleUpperCase("en-US");
     const room = await roomByCode(ctx, code);
     if (!room) throw new Error("Böyle bir oda yok.");
-    await checkPassword(room, args.password);
-    return await enterRoom(ctx, room, userId, args.words);
+    const error = await checkPassword(ctx, room, userId, args.password);
+    if (error) return { error };
+    return { error: null, ...(await enterRoom(ctx, room, userId, args.words)) };
   },
 });
 
@@ -169,8 +231,9 @@ export const joinPublic = mutation({
     const userId = await requireUserId(ctx);
     const room = await ctx.db.get(args.roomId);
     if (!room || room.visibility !== "public") throw new Error("Böyle bir oda yok.");
-    await checkPassword(room, args.password);
-    return await enterRoom(ctx, room, userId, args.words);
+    const error = await checkPassword(ctx, room, userId, args.password);
+    if (error) return { error };
+    return { error: null, ...(await enterRoom(ctx, room, userId, args.words)) };
   },
 });
 
@@ -222,6 +285,68 @@ export const heartbeat = mutation({
     if (!existing) return null;
     await ctx.db.patch(existing._id, { words: args.words, lastSeenAt: Date.now() });
     return null;
+  },
+});
+
+// Say something to the room the writer is in: a short text, or one of the
+// fixed one-tap emoji. The room is the writer's own seat, never an argument,
+// so nobody can speak into a room they aren't in.
+export const sendMessage = mutation({
+  args: { kind: v.union(v.literal("text"), v.literal("emoji")), body: v.string() },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const seat = await myMembership(ctx, userId);
+    if (!seat) throw new Error("Bir odada değilsin.");
+    const body = args.body.trim();
+    if (args.kind === "emoji") {
+      if (!isRoomEmoji(body)) throw new Error("Bu emoji gönderilemez.");
+    } else {
+      if (body.length === 0) throw new Error("Mesaj boş olamaz.");
+      if (messageLength(body) > ROOM_MESSAGE_MAX) throw new Error("Mesaj en fazla 300 karakter olabilir.");
+    }
+    if (!(await rateLimiter.limit(ctx, "roomChat", { key: userId })).ok) {
+      throw new Error("Çok hızlı gidiyorsun, birazdan tekrar dene.");
+    }
+    await ctx.db.insert("roomMessages", { roomId: seat.roomId, userId, kind: args.kind, body, createdAt: Date.now() });
+    // Keep the newest MESSAGES_KEPT: one went in, so at most one is over.
+    const newest = await ctx.db
+      .query("roomMessages")
+      .withIndex("by_room_and_time", (q) => q.eq("roomId", seat.roomId))
+      .order("desc")
+      .take(MESSAGES_KEPT + 1);
+    if (newest.length > MESSAGES_KEPT) await ctx.db.delete(newest[MESSAGES_KEPT]._id);
+    return null;
+  },
+});
+
+// The latest chat of the room the writer is in, oldest first — nothing for
+// anyone who isn't a member.
+export const messages = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await optionalUserId(ctx);
+    if (userId === null) return [];
+    const seat = await myMembership(ctx, userId);
+    if (!seat) return [];
+    const latest = await ctx.db
+      .query("roomMessages")
+      .withIndex("by_room_and_time", (q) => q.eq("roomId", seat.roomId))
+      .order("desc")
+      .take(MESSAGES_SHOWN);
+    const names = new Map<Id<"users">, string | null>();
+    for (const message of latest) {
+      if (names.has(message.userId)) continue;
+      const username: string | null = await ctx.runQuery(components.authUsername.public.getUsername, { userId: message.userId });
+      names.set(message.userId, username);
+    }
+    return latest.reverse().map((message) => ({
+      _id: message._id,
+      kind: message.kind,
+      body: message.body,
+      createdAt: message.createdAt,
+      isMe: message.userId === userId,
+      username: names.get(message.userId) ?? null,
+    }));
   },
 });
 

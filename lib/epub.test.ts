@@ -74,6 +74,20 @@ describe("epub", () => {
     expect(strFromU8(files["OEBPS/nav.xhtml"])).toContain("İçindekiler");
   });
 
+  test("control characters XML forbids are dropped, the rest of the text stays", async () => {
+    const book = {
+      ...data,
+      book: { ...data.book, title: "Kuzey\u0000 \u0008Limanı\u001F", author: "ya\u000Bzar" },
+      chapters: [{ ...data.chapters[0], title: "Sis\u0001", content: JSON.stringify({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "a\u0000b\tc\nd" }] }] }) }],
+    };
+    const files = unzipSync(new Uint8Array(await (await toEpub(book, "main", "tr")).arrayBuffer()));
+    for (const [name, bytes] of Object.entries(files)) {
+      if (/\.(?:xhtml|opf|ncx)$/.test(name)) expect(strFromU8(bytes), name).not.toMatch(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/);
+    }
+    expect(strFromU8(files["OEBPS/content.opf"])).toContain("<dc:title>Kuzey Limanı</dc:title>");
+    expect(strFromU8(files["OEBPS/chapter-001.xhtml"])).toContain("ab\tc\nd");
+  });
+
   test("a poem block keeps its lines and stanzas", async () => {
     const line = (text: string) => ({ type: "paragraph", content: text ? [{ type: "text", text }] : undefined });
     const poem = { type: "poem", content: [line("Bir kara gece"), line("Yine bir hece"), line(""), line("Gönlüm yine yandı")] };

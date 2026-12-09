@@ -24,7 +24,7 @@ export function wordsIn(content: string): number {
     };
     walk(JSON.parse(content) as JsonNode);
   } catch {
-    text = content.replace(/<[^>]+>/g, " ");
+    text = content.replace(/<[^<>]+>/g, " ");
   }
   const words = text.trim().split(/\s+/u);
   return words[0] === "" ? 0 : words.length;

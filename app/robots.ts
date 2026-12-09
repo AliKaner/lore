@@ -13,6 +13,7 @@ const PRIVATE = [
   "/moderation",
   "/profile/",
   "/book/",
+  "/beta/",
   "/auth/",
 ];
 

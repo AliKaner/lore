@@ -1,4 +1,6 @@
+import { NextResponse, type NextRequest } from "next/server";
 import { convexAuthNextjsProxy, nextjsProxyRedirect } from "@/lib/convexAuth";
+import { buildCsp, newNonce } from "@/lib/csp";
 import { safeNext } from "@/lib/safeNext";
 
 // Pages a signed-out visitor may open. Everything else is the writer's desk
@@ -26,13 +28,32 @@ const PUBLIC_PAGES = [
 
 // Files for crawlers and link previews (WhatsApp, X…), static sounds, word
 // lists, spelling dictionaries, cover pictures and the offline worker with
-// its fallback page: never behind sign-in.
+// its fallback page: never behind sign-in. The preview cards are matched
+// exactly (the site's and a writing's own), so no other path ending in
+// "opengraph-image" slips past sign-in.
 const OPEN_FILES =
-  /\/(?:opengraph-image|twitter-image)(?:-[\w-]+)?$|^\/(?:icon\.svg|apple-icon|manifest\.webmanifest|sitemap\.xml|robots\.txt|llms(?:-full)?\.txt|sw\.js|offline\.html)$|^\/(?:sounds|words|dict|covers)\//;
+  /^\/(?:opengraph|twitter)-image$|^\/book\/[^/]+\/(?:opengraph|twitter)-image$|^\/(?:icon\.svg|apple-icon|manifest\.webmanifest|sitemap\.xml|robots\.txt|llms(?:-full)?\.txt|sw\.js|offline\.html)$|^\/(?:sounds|words|dict|covers)\//;
+
+// Lets the request through with this request's Content-Security-Policy: on the
+// request, so Next stamps the nonce on its scripts, and on the response.
+function withCsp(request: NextRequest) {
+  const nonce = newNonce();
+  const csp = buildCsp({
+    nonce,
+    dev: process.env.NODE_ENV === "development",
+    convexUrl: process.env.NEXT_PUBLIC_CONVEX_URL,
+  });
+  const headers = new Headers(request.headers);
+  headers.set("x-nonce", nonce);
+  headers.set("Content-Security-Policy", csp);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
+}
 
 export default convexAuthNextjsProxy(async (request, { isAuthenticated }) => {
   const { pathname, searchParams } = request.nextUrl;
-  if (OPEN_FILES.test(pathname)) return undefined;
+  if (OPEN_FILES.test(pathname)) return withCsp(request);
   const signedIn = await isAuthenticated();
 
   if (signedIn && (pathname === "/" || pathname === "/sign-in")) {
@@ -44,7 +65,7 @@ export default convexAuthNextjsProxy(async (request, { isAuthenticated }) => {
     return nextjsProxyRedirect(request, `/sign-in?next=${encodeURIComponent(pathname)}`);
   }
 
-  return undefined;
+  return withCsp(request);
 });
 
 export const config = {

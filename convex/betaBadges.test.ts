@@ -97,3 +97,27 @@ describe("badges on show", () => {
     expect((await visitor.t.query(api.badges.forUser, { userId: writer.userId }))?.featured).toEqual([]);
   });
 });
+
+describe("badges seen by others", () => {
+  test("when someone writes and what sits in their drafts stays theirs", async () => {
+    const { t, authApi } = setupTest(modules);
+    const writer = await signInAsNewUser(t, authApi);
+    const visitor = await signInAsNewUser(t, authApi);
+    const bookId = await writer.t.mutation(api.books.create, { title: "Gece", visibility: "public" });
+    await writer.t.mutation(api.chapters.create, { bookId, title: "Bir", content: doc("bir iki üç"), status: "published" });
+    await writer.t.mutation(api.chapters.create, { bookId, title: "Taslak", content: doc("kelime ".repeat(1200)), status: "draft" });
+    const hours = Array.from({ length: 24 }, (_, h) => (h === 6 ? 600 : 0));
+    await t.run((ctx) => ctx.db.insert("dailyActivity", { userId: writer.userId, day: "2026-01-01", wordsWritten: 600, hours, secondsRead: 0 }));
+
+    const own = await writer.t.query(api.badges.forUser, { userId: writer.userId });
+    expect(own?.badges.find((b) => b.id === "earlyBird")?.earned).toBe(true);
+    expect(own?.badges.find((b) => b.id === "words1k")?.earned).toBe(true);
+
+    const seen = await visitor.t.query(api.badges.forUser, { userId: writer.userId });
+    const ids = seen?.badges.map((b) => b.id) ?? [];
+    for (const secret of ["earlyBird", "nightOwl", "betaReader"]) expect(ids).not.toContain(secret);
+    expect(ids).toContain("firstChapter");
+    // The 1,200 words are in an unpublished draft.
+    expect(ids).not.toContain("words1k");
+  });
+});

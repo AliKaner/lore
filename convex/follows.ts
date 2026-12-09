@@ -6,6 +6,7 @@ import { optionalUserId } from "./access";
 import { requireUserId } from "./users";
 import { notify } from "./notifications";
 import { wordsIn } from "./versions";
+import { READ_RESERVE_BYTES, takeBounded } from "./lib/bounded";
 
 // Following a writer: their new chapters reach you as notifications and in
 // the "Takip" feed.
@@ -74,13 +75,17 @@ export const feed = query({
     const books = new Map<Id<"books">, Doc<"books"> | null>();
     const found: { chapter: Doc<"chapters">; book: Doc<"books">; at: number }[] = [];
     for (const follow of follows) {
-      const recent = await ctx.db
-        .query("chapters")
-        .withIndex("by_author", (q) => q.eq("authorId", follow.followeeId))
-        .order("desc")
-        .take(15);
+      // Chapters come with their whole text: stop before the read budget is gone.
+      if ((await ctx.meta.getTransactionMetrics()).bytesRead.remaining < READ_RESERVE_BYTES) break;
+      const { rows: recent } = await takeBounded(
+        ctx,
+        ctx.db
+          .query("chapters")
+          .withIndex("by_author_and_status", (q) => q.eq("authorId", follow.followeeId).eq("status", "published"))
+          .order("desc"),
+        15,
+      );
       for (const chapter of recent) {
-        if (chapter.status !== "published") continue;
         if (!books.has(chapter.bookId)) books.set(chapter.bookId, await ctx.db.get(chapter.bookId));
         const book = books.get(chapter.bookId);
         if (!book || book.visibility !== "public") continue;
@@ -108,6 +113,7 @@ export const feed = query({
         authorName: names.get(chapter.authorId) ?? null,
         bookId: book._id,
         bookTitle: book.title,
+        bookAdult: book.adult === true || book.smut === true,
         coverStorageId: book.coverStorageId ?? null,
         isBranch: chapter.authorId !== book.ownerId,
       });

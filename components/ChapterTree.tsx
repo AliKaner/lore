@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useQuery } from "convex/react";
 import { Check, ChevronDown, ChevronUp, CornerDownRight } from "lucide-react";
 import { api } from "@/convex/_generated/api";
-import type { Doc, Id } from "@/convex/_generated/dataModel";
+import type { Id } from "@/convex/_generated/dataModel";
+import type { ChapterSummary } from "@/convex/chapters";
 import { useI18n } from "@/lib/i18n";
 
-type Chapter = Doc<"chapters">;
+type Chapter = ChapterSummary;
 type Row = { chapter: Chapter; lane: number; parentRow: number | null; branchStart: boolean };
 
 const ROW = 52;

@@ -9,7 +9,7 @@ import type { Id } from "./_generated/dataModel";
 import { canViewChapter, optionalUserId, viewableBook } from "./access";
 import { rateLimiter } from "./rateLimit";
 
-async function canViewTarget(
+export async function canViewTarget(
   ctx: QueryCtx,
   targetType: "book" | "chapter",
   targetId: string,
@@ -26,6 +26,47 @@ async function canViewTarget(
 
 const likeableTarget = v.union(v.literal("book"), v.literal("chapter"));
 const favoriteTarget = v.union(v.literal("book"), v.literal("entity"));
+
+const MAX_COMMENT = 2000;
+
+function normalizedTarget(ctx: QueryCtx, targetType: "book" | "chapter", targetId: string) {
+  const id = ctx.db.normalizeId(targetType === "book" ? "books" : "chapters", targetId);
+  if (id === null) throw new Error("Hedef bulunamadı.");
+  return id;
+}
+
+// The id of a book or chapter the viewer may see; a missing one and one they
+// may not see fail the same way, so nobody can probe what exists.
+export async function viewableTargetId(
+  ctx: QueryCtx,
+  targetType: "book" | "chapter",
+  targetId: string,
+  viewerId: Id<"users"> | null,
+) {
+  const id = normalizedTarget(ctx, targetType, targetId);
+  if (!(await canViewTarget(ctx, targetType, id, viewerId))) throw new Error("Hedef bulunamadı.");
+  return id;
+}
+
+// A character or place may be favourited by its creator, or by anyone who can
+// see a writing it is part of.
+async function canViewFavorite(
+  ctx: QueryCtx,
+  targetType: "book" | "entity",
+  targetId: string,
+  viewerId: Id<"users">,
+) {
+  if (targetType === "book") return await canViewTarget(ctx, "book", targetId, viewerId);
+  const entityId = ctx.db.normalizeId("entities", targetId);
+  const entity = entityId === null ? null : await ctx.db.get(entityId);
+  if (entity === null) return false;
+  if (entity.creatorId === viewerId) return true;
+  const links = await ctx.db.query("bookEntities").withIndex("by_entity", (q) => q.eq("entityId", entity._id)).take(50);
+  for (const link of links) {
+    if ((await viewableBook(ctx, link.bookId, viewerId)) !== null) return true;
+  }
+  return false;
+}
 
 async function bumpCount(
   ctx: MutationCtx,
@@ -49,27 +90,31 @@ export const toggleLike = mutation({
     if (!(await rateLimiter.limit(ctx, "socialAction", { key: userId })).ok) {
       throw new Error("Çok hızlı gidiyorsun, birazdan tekrar dene.");
     }
+    const targetId = normalizedTarget(ctx, args.targetType, args.targetId);
     const existing = await ctx.db
       .query("likes")
       .withIndex("by_user_and_target", (q) =>
         q
           .eq("userId", userId)
           .eq("targetType", args.targetType)
-          .eq("targetId", args.targetId),
+          .eq("targetId", targetId),
       )
       .unique();
     if (existing) {
       await ctx.db.delete(existing._id);
-      await bumpCount(ctx, args.targetType, args.targetId, "likeCount", -1);
+      await bumpCount(ctx, args.targetType, targetId, "likeCount", -1);
       return { liked: false };
+    }
+    if (!(await canViewTarget(ctx, args.targetType, targetId, userId))) {
+      throw new Error("Hedef bulunamadı.");
     }
     await ctx.db.insert("likes", {
       userId,
       targetType: args.targetType,
-      targetId: args.targetId,
+      targetId,
       createdAt: Date.now(),
     });
-    await bumpCount(ctx, args.targetType, args.targetId, "likeCount", 1);
+    await bumpCount(ctx, args.targetType, targetId, "likeCount", 1);
     return { liked: true };
   },
 });
@@ -107,23 +152,28 @@ export const addComment = mutation({
     if (args.kind === "question" && args.targetType !== "chapter") {
       throw new Error("Soru bir bölüme sorulur.");
     }
-    if (args.content.trim().length === 0) {
+    const content = args.content.trim();
+    if (content.length === 0) {
       throw new Error("Yorum boş olamaz.");
     }
+    if (content.length > MAX_COMMENT) {
+      throw new Error("Yorum en fazla 2000 karakter olabilir.");
+    }
+    const targetId = await viewableTargetId(ctx, args.targetType, args.targetId, userId);
     const commentId = await ctx.db.insert("comments", {
       userId,
       targetType: args.targetType,
-      targetId: args.targetId,
-      content: args.content.trim(),
+      targetId,
+      content,
       kind: args.kind,
       createdAt: Date.now(),
     });
     if (args.targetType === "book") {
-      const bookId = ctx.db.normalizeId("books", args.targetId);
+      const bookId = ctx.db.normalizeId("books", targetId);
       const book = bookId ? await ctx.db.get(bookId) : null;
       if (book) await notify(ctx, { userId: book.ownerId, kind: "comment", actorId: userId, bookId: book._id });
     } else {
-      const chapterId = ctx.db.normalizeId("chapters", args.targetId);
+      const chapterId = ctx.db.normalizeId("chapters", targetId);
       const chapter = chapterId ? await ctx.db.get(chapterId) : null;
       const book = chapter ? await ctx.db.get(chapter.bookId) : null;
       if (chapter && book) {
@@ -185,23 +235,29 @@ export const toggleFavorite = mutation({
     if (!(await rateLimiter.limit(ctx, "socialAction", { key: userId })).ok) {
       throw new Error("Çok hızlı gidiyorsun, birazdan tekrar dene.");
     }
+    const table = args.targetType === "book" ? "books" : "entities";
+    const targetId = ctx.db.normalizeId(table, args.targetId);
+    if (targetId === null) throw new Error("Hedef bulunamadı.");
     const existing = await ctx.db
       .query("favorites")
       .withIndex("by_user_and_target", (q) =>
         q
           .eq("userId", userId)
           .eq("targetType", args.targetType)
-          .eq("targetId", args.targetId),
+          .eq("targetId", targetId),
       )
       .unique();
     if (existing) {
       await ctx.db.delete(existing._id);
       return { favorited: false };
     }
+    if (!(await canViewFavorite(ctx, args.targetType, targetId, userId))) {
+      throw new Error("Hedef bulunamadı.");
+    }
     await ctx.db.insert("favorites", {
       userId,
       targetType: args.targetType,
-      targetId: args.targetId,
+      targetId,
       createdAt: Date.now(),
     });
     return { favorited: true };
@@ -231,13 +287,22 @@ export const recordShare = mutation({
     if (!(await rateLimiter.limit(ctx, "socialAction", { key: userId })).ok) {
       throw new Error("Çok hızlı gidiyorsun, birazdan tekrar dene.");
     }
+    const targetId = await viewableTargetId(ctx, args.targetType, args.targetId, userId);
+    // Sharing the same thing again from the same account doesn't count twice.
+    const existing = await ctx.db
+      .query("shares")
+      .withIndex("by_user_and_target", (q) =>
+        q.eq("userId", userId).eq("targetType", args.targetType).eq("targetId", targetId),
+      )
+      .first();
+    if (existing) return null;
     await ctx.db.insert("shares", {
       userId,
       targetType: args.targetType,
-      targetId: args.targetId,
+      targetId,
       createdAt: Date.now(),
     });
-    await bumpCount(ctx, args.targetType, args.targetId, "shareCount", 1);
+    await bumpCount(ctx, args.targetType, targetId, "shareCount", 1);
     return null;
   },
 });

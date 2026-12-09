@@ -25,6 +25,7 @@ export default function SearchBox() {
   const t = useT();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [text, setText] = useState("");
   const [active, setActive] = useState(-1);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -43,6 +44,7 @@ export default function SearchBox() {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        setExpanded(true);
         inputRef.current?.focus();
       }
     };
@@ -63,7 +65,7 @@ export default function SearchBox() {
     setOpen(false);
     setText("");
     setActive(-1);
-    inputRef.current?.blur();
+    setExpanded(false);
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -89,6 +91,21 @@ export default function SearchBox() {
     }
   };
 
+  // Idle, the search is just an icon; clicking it opens the field.
+  if (!expanded) {
+    return (
+      <button
+        type="button"
+        onClick={() => setExpanded(true)}
+        aria-label={t("Ara")}
+        title={`${t("Ara")} (Ctrl/⌘+K)`}
+        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground"
+      >
+        <Search aria-hidden="true" className="h-[1.125rem] w-[1.125rem]" />
+      </button>
+    );
+  }
+
   return (
     <div ref={boxRef} className="relative">
       <div className="relative">
@@ -96,6 +113,7 @@ export default function SearchBox() {
         <input
           ref={inputRef}
           type="search"
+          autoFocus
           value={text}
           onChange={(event) => {
             setText(event.target.value);
@@ -103,11 +121,14 @@ export default function SearchBox() {
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
+          onBlur={() => {
+            if (!text.trim()) setExpanded(false);
+          }}
           onKeyDown={onKeyDown}
           placeholder={t("Ara…")}
           aria-label={t("Ara")}
           autoComplete="off"
-          className="h-8 w-28 rounded-full border border-border bg-surface pl-8 pr-3 text-sm outline-none transition-[width,border-color] duration-200 placeholder:text-muted hover:border-border-hover focus:w-44 focus:border-accent sm:w-32 sm:focus:w-60 [&::-webkit-search-cancel-button]:hidden"
+          className="h-8 w-44 rounded-full border border-border bg-surface pl-8 pr-3 text-sm outline-none transition-[width,border-color] duration-200 placeholder:text-muted hover:border-border-hover focus:border-accent sm:w-52 sm:focus:w-60 [&::-webkit-search-cancel-button]:hidden"
         />
       </div>
       {open && query.length >= MIN && (

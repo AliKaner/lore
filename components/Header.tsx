@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronDown, Plus } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useOwlLeave } from "@/components/OwlTransition";
-import PlusBadge, { PlusSeal } from "@/components/PlusBadge";
+import { PlusSeal } from "@/components/PlusBadge";
 import { useQuery } from "convex/react";
 import { Authenticated, AuthLoading, Unauthenticated, useConvexAuth } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
@@ -39,10 +39,8 @@ function NavLinks() {
     { href: "/my-writing", label: t("Yazılarım") },
     { href: "/world", label: t("Evren") },
     { href: "/books", label: t("Kitaplar") },
-    { href: "/following", label: t("Takip") },
     { href: "/my-quotes", label: t("Alıntılar") },
     { href: "/rooms", label: t("Odalar") },
-    { href: "/wishlist", label: t("İstekler") },
     ...(communityOpen
       ? [
           { href: "/discover", label: t("Keşfet") },
@@ -145,7 +143,6 @@ function UserBadge() {
               fallback={<OwlAvatar seed={me._id} />}
             />
           </span>
-          {plus?.isPlus && <PlusBadge compact />}
           {unread ? <span aria-hidden="true" className="h-2 w-2 rounded-full bg-caramel" /> : null}
           <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
@@ -175,6 +172,12 @@ function UserBadge() {
             <Link role="menuitem" href="/membership" onClick={() => setOpen(false)} className={item}>
               <PlusSeal className="h-4 w-4" />
               {plus?.isPlus ? t("Plus üyeliği") : t("Plus'ı keşfet")}
+            </Link>
+            <Link role="menuitem" href="/following" onClick={() => setOpen(false)} className={item}>
+              {t("Takip")}
+            </Link>
+            <Link role="menuitem" href="/wishlist" onClick={() => setOpen(false)} className={item}>
+              {t("İstekler")}
             </Link>
             <Link role="menuitem" href="/support" onClick={() => setOpen(false)} className={item}>
               {t("Destek")}

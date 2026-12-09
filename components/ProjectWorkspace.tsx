@@ -39,7 +39,7 @@ import { useI18n } from "@/lib/i18n";
 import { PRESET_INFO, colorHex, iconFor, presetOf, templateHtml } from "@/lib/projectStyle";
 import { recordOfPreset, type ProjectPreset, type ProjectRecord } from "@/convex/projectStyle";
 import { landing, visibleRows, zoneOf, type Landing, type TreeItem, type Zone } from "@/lib/projectTree";
-import { buttonPrimary, buttonSecondary } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, pageWide } from "@/lib/ui";
 
 const BOARD_WIDTH = 288;
 // The widgets sit in a column of their own from this width up.
@@ -474,6 +474,9 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
   const [boardsHidden] = useBoardsHidden();
   const beside = viewportWidth >= BOARDS_FROM;
   const boards = me != null && beside && !boardsHidden;
+  // The boards are fixed to the right edge of the window: the page keeps its usual centred box and
+  // only gives up enough of its right side to stay clear of them.
+  const boardsPadding = Math.max(32, (viewportWidth + Math.min(1280, viewportWidth)) / 2 - (viewportWidth - BOARD_WIDTH - 48));
   const [worldOpen, setWorldOpen] = useState(false);
   const [worldEntity, setWorldEntity] = useState<Id<"entities"> | null>(null);
 
@@ -504,13 +507,16 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
   }
 
   return (
-    <main className={`w-full max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:px-8 ${boards ? "ml-auto" : "mx-auto"}`} style={boards ? { maxWidth: Math.min(1280, viewportWidth - BOARD_WIDTH - 32), marginRight: BOARD_WIDTH + 32 } : undefined}>
-      <Link href="/my-writing" className="link-draw inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
-        <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Yazılarım")}
-      </Link>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+    <main className={`${pageWide} pb-24 pt-5 sm:pt-6`} style={boards ? { paddingRight: boardsPadding } : undefined}>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sapphire">{t("Proje")}</p>
+          <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em]">
+            <Link href="/my-writing" className="link-draw inline-flex items-center gap-1 text-sm font-normal normal-case tracking-normal text-muted hover:text-foreground">
+              <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Yazılarım")}
+            </Link>
+            <span aria-hidden="true" className="text-muted/50">/</span>
+            <span className="text-sapphire">{t("Proje")}</span>
+          </p>
           <input
             key={book.title}
             defaultValue={book.title}
@@ -522,7 +528,7 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
               if (canWrite && next && next !== book.title) updateBook({ bookId: book._id, title: next }).catch((err) => showToast(toastErrorMessage(err)));
             }}
             onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-            className="mt-1 w-full min-w-0 bg-transparent font-display text-4xl leading-tight outline-none sm:text-5xl"
+            className="mt-1 w-full min-w-0 bg-transparent font-display text-3xl leading-tight outline-none sm:text-4xl"
           />
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -543,7 +549,7 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
 
       <div
         style={{ "--tree-cols": treeCols } as CSSProperties}
-        className={`mt-8 grid gap-8 md:[grid-template-columns:var(--tree-cols)] ${dragWidth === null ? "md:transition-[grid-template-columns] md:duration-200 motion-reduce:transition-none" : ""}`}
+        className={`mt-5 grid gap-6 md:[grid-template-columns:var(--tree-cols)] ${dragWidth === null ? "md:transition-[grid-template-columns] md:duration-200 motion-reduce:transition-none" : ""}`}
       >
         <ProjectFolderPanel
           open={panel.open}

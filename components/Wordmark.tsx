@@ -21,7 +21,7 @@ export default function Wordmark({
       <span
         data-owl-slot
         aria-hidden="true"
-        className={`relative -my-[0.3em] inline-block h-[1.68em] shrink-0 -translate-y-[0.06em] transition-[width,margin] duration-[350ms] ease-out ${
+        className={`relative -my-[0.3em] inline-block h-[1.68em] shrink-0 translate-y-[0.14em] transition-[width,margin] duration-[350ms] ease-out ${
           closed ? "mr-0 w-0" : "mr-[0.26em] w-[1.2em]"
         } ${owl === "away" || owl === "opening" ? "opacity-0" : ""} ${owl === "landing" ? "owl-land" : ""}`}
       >

@@ -472,6 +472,8 @@ export const WRITING: Record<string, Entry> = {
   "Oda kodu": "Room code",
   "Katıl": "Join",
   "Birlikte yazanlar": "Writing together",
+  "Taşı": "Move",
+  "Konumu sıfırla": "Reset position",
   "Herkese açık": "Public",
   "Özel": "Private",
   "Bu yazıyı silmek istiyor musun?": "Do you want to delete this writing?",

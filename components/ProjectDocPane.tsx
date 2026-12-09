@@ -95,7 +95,7 @@ export function DocLinks({ doc, onOpen }: { doc: { links: { _id: string; title: 
   const { t } = useI18n();
   if (doc.links.length === 0 && doc.backlinks.length === 0) return null;
   return (
-    <div className="mx-auto mt-10 grid max-w-[42rem] gap-6 border-t border-border pt-6 sm:grid-cols-2">
+    <div className="mx-auto mt-10 grid max-w-[42rem] gap-6 border-t border-border px-6 pt-6 sm:grid-cols-2">
       <section>
         <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("Bağlandığı belgeler")}</h3>
         <ul className="mt-2 flex flex-wrap gap-2">
@@ -414,7 +414,7 @@ export default function DocPane({
       </div>
 
       <div ref={paneRef} data-writing-canvas onClickCapture={followLink} onKeyDownCapture={followKey} className="overflow-x-clip [&_a[href^='#doc-']]:cursor-pointer [&_a[href^='#doc-']]:text-accent [&_a[href^='#doc-']]:underline [&_a[href^='#doc-']]:decoration-dotted [&_a[href^='#doc-']]:underline-offset-4">
-        <div className={paper ? "mx-auto" : `mx-auto ${modes.zen ? "max-w-[36rem]" : lookApplies ? "max-w-[var(--look-width)]" : "max-w-[42rem]"}`} style={paper ? { width: sheetWidth * scale, height: sheetHeight ? sheetHeight * scale : undefined } : undefined}>
+        <div className={paper ? "mx-auto" : `mx-auto px-6 ${modes.zen ? "max-w-[36rem]" : lookApplies ? "max-w-[var(--look-width)]" : "max-w-[42rem]"}`} style={paper ? { width: sheetWidth * scale, height: sheetHeight ? sheetHeight * scale : undefined } : undefined}>
           <div
             ref={sheetRef}
             className={paper ? "paper-sheet" : undefined}
@@ -516,7 +516,7 @@ export default function DocPane({
           </div>
         </div>
 
-        <div className="mx-auto mt-10 max-w-[42rem]">
+        <div className={`mx-auto mt-10 max-w-[42rem] ${paper ? "" : "px-6"}`}>
           {doc.canWrite && doc.content.trim().length > 0 && <WritingInsights content={doc.content} />}
           {doc.canWrite && words > 0 && <WritingNudge words={words} />}
         </div>

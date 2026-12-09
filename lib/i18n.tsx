@@ -116,10 +116,10 @@ export function LanguageSwitch({ className = "" }: { className?: string }) {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Language / Dil"
-        className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold uppercase tracking-wide text-foreground transition-colors hover:border-border-hover focus-visible:border-accent"
+        className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground focus-visible:bg-accent-soft/60"
       >
-        <Globe aria-hidden="true" className="h-3.5 w-3.5 text-muted" />
-        <span>{locale}</span>
+        <Globe aria-hidden="true" className="h-[1.125rem] w-[1.125rem]" />
+        <span className="absolute -bottom-0.5 -right-0.5 rounded bg-surface px-[3px] text-[9px] font-bold uppercase leading-[1.2] tracking-wide text-foreground ring-1 ring-border">{locale}</span>
       </button>
       {open && (
         <ul

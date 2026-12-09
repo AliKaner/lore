@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import Link from "next/link";
-import { Globe2, Lock, LogOut, Users } from "lucide-react";
+import { GripHorizontal, Globe2, Lock, LogOut, Minus, RotateCcw, Users } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
 import { usePopupPosition } from "@/lib/popupPosition";
+import { useDraggable } from "@/lib/useDraggable";
 import { buttonPrimary, buttonSecondary, buttonSmall, iconButton, inputBase } from "@/lib/ui";
 
 // A shared, silent writing session: up to 5 people join one room with a
@@ -156,14 +157,14 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
+          aria-label={t("Birlikte yaz")}
           title={t("Birlikte yaz")}
-          className={`${iconButton} !w-auto gap-1.5 px-2.5 ${open ? "!bg-accent-soft/70 !text-foreground" : ""}`}
+          className={`${iconButton} relative ${open ? "!bg-accent-soft/70 !text-foreground" : ""}`}
         >
-          <Users aria-hidden="true" className="h-4 w-4" />
-          <span className="hidden 2xl:inline">{t("Oda")}</span>
+          <Users aria-hidden="true" className="h-[1.125rem] w-[1.125rem]" />
           {room && (
-            <span className="min-w-5 rounded-full bg-accent-soft px-1.5 text-center text-[11px] font-semibold tabular-nums text-foreground">
-              {room.members.length}/5
+            <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-caramel px-1 text-center text-[9px] font-semibold leading-4 tabular-nums text-ink">
+              {room.members.length}
             </span>
           )}
         </button>
@@ -284,6 +285,26 @@ export default function WritingRoom({ words = 0 }: { words?: number }) {
   );
 }
 
+// Whether the writer tucked the panel away, remembered on this device.
+function useHiddenPanel() {
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return window.localStorage.getItem("booktion:oda-paneli") === "1";
+    } catch {
+      return false;
+    }
+  });
+  return [
+    hidden,
+    (next: boolean) => {
+      setHidden(next);
+      try {
+        window.localStorage.setItem("booktion:oda-paneli", next ? "1" : "0");
+      } catch {}
+    },
+  ] as const;
+}
+
 // The floating progress panel: mounted outside the header on purpose (a
 // `fixed` box inside the header would be pinned to it instead of the
 // viewport, since the header's backdrop-blur gives it its own containing
@@ -293,16 +314,79 @@ export function WritingRoomPanel() {
   const { t, num } = useI18n();
   const room = useQuery(api.rooms.mine, {});
   const now = useNow(!!room);
+  const [hidden, setHidden] = useHiddenPanel();
+  const grip = useDraggable("booktion:oda-paneli-konum");
+  const { anchor } = grip;
   if (!room) return null;
 
   const maxDelta = Math.max(1, ...room.members.map((m) => Math.max(0, m.words - m.startWords)));
 
+  if (hidden) {
+    return (
+      <button
+        ref={anchor}
+        type="button"
+        onClick={() => {
+          if (!grip.consumeDragClick()) setHidden(false);
+        }}
+        {...grip.pointerProps}
+        {...grip.keyProps}
+        aria-label={t("Birlikte yazanlar")}
+        title={`${t("Birlikte yazanlar")} · ${t("Taşı")}`}
+        style={grip.style}
+        className={`menu-pop fixed z-30 inline-flex h-10 touch-none select-none items-center gap-1.5 rounded-full border border-border bg-surface/95 px-3 text-sm shadow-[0_12px_28px_-16px_rgba(15,25,57,0.45)] backdrop-blur motion-reduce:transition-none ${grip.dragging ? "cursor-grabbing" : "cursor-grab transition-colors hover:bg-accent-soft/60"}`}
+      >
+        <Users aria-hidden="true" className="h-4 w-4" />
+        <span className="tabular-nums text-xs font-semibold">{room.members.length}</span>
+      </button>
+    );
+  }
+
   return (
-    <div className="menu-pop fixed bottom-4 right-4 z-30 w-52 rounded-2xl border border-border bg-surface/95 p-3.5 shadow-[0_20px_40px_-20px_rgba(15,25,57,0.45)] backdrop-blur">
-      <p className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
-        <Users aria-hidden="true" className="h-3 w-3" />
-        {t("Birlikte yazanlar")}
-      </p>
+    <div
+      ref={anchor}
+      style={grip.style}
+      className="menu-pop fixed z-30 w-60 rounded-2xl border border-border bg-surface/95 p-3.5 shadow-[0_20px_40px_-20px_rgba(15,25,57,0.45)] backdrop-blur"
+    >
+      <div
+        {...grip.pointerProps}
+        className={`mb-2 flex touch-none select-none items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted ${grip.dragging ? "cursor-grabbing" : "cursor-grab"}`}
+      >
+        <button
+          type="button"
+          {...grip.keyProps}
+          aria-label={t("Taşı")}
+          title={t("Taşı")}
+          className="-my-1 -ml-1.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground motion-reduce:transition-none"
+        >
+          <GripHorizontal aria-hidden="true" className="h-3.5 w-3.5" />
+        </button>
+        <span className="min-w-0 flex-1 truncate">{t("Birlikte yazanlar")}</span>
+        {grip.moved && (
+          <button
+            type="button"
+            onClick={grip.reset}
+            onPointerDown={(e) => e.stopPropagation()}
+            onDoubleClick={(e) => e.stopPropagation()}
+            aria-label={t("Konumu sıfırla")}
+            title={t("Konumu sıfırla")}
+            className="-my-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground motion-reduce:transition-none"
+          >
+            <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setHidden(true)}
+          onPointerDown={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => e.stopPropagation()}
+          aria-label={t("Gizle")}
+          title={t("Gizle")}
+          className="-my-1 -mr-1.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground motion-reduce:transition-none"
+        >
+          <Minus aria-hidden="true" className="h-3.5 w-3.5" />
+        </button>
+      </div>
       <ul className="flex flex-col gap-2">
         {room.members.map((member, i) => {
           const delta = Math.max(0, member.words - member.startWords);
@@ -317,7 +401,7 @@ export function WritingRoomPanel() {
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-accent-soft/50">
                 <div
-                  className={`h-full rounded-full transition-[width] duration-700 ${idle ? "bg-border-hover" : "bg-accent"}`}
+                  className={`h-full rounded-full transition-[width] duration-700 motion-reduce:transition-none ${idle ? "bg-border-hover" : "bg-accent"}`}
                   style={{ width: `${Math.min(100, (delta / maxDelta) * 100)}%` }}
                 />
               </div>

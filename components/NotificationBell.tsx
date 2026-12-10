@@ -18,6 +18,8 @@ type Item = FunctionReturnType<typeof api.notifications.list>[number];
 function hrefOf(n: Item) {
   if (n.kind === "support") return "/support";
   if (n.kind === "invite") return "/my-writing";
+  if (n.kind === "groupInvite") return "/groups";
+  if (n.groupId) return `/groups/${n.groupId}`;
   if (n.kind === "follow") return `/profile/${n.actorId}`;
   if (n.chapterId && n.bookId) return `/book/${n.bookId}/chapter/${n.chapterId}`;
   if (n.bookId) return `/book/${n.bookId}`;
@@ -39,6 +41,9 @@ const TONE: Record<Item["kind"], string> = {
   betaJoined: "bg-sapphire",
   support: "bg-caramel",
   branchHidden: "bg-muted",
+  groupInvite: "bg-[#c0587a]",
+  groupJoined: "bg-[#4f8f6a]",
+  groupBook: "bg-sapphire",
 };
 
 function useMessage() {
@@ -46,6 +51,7 @@ function useMessage() {
   return (n: Item) => {
     const book = n.bookTitle ?? "";
     const chapter = n.chapterTitle ?? "";
+    const group = n.groupName ?? "";
     switch (n.kind) {
       case "branch":
         return t("“{book}” yazına yeni bir dal ekledi: “{chapter}”", { book, chapter });
@@ -73,6 +79,12 @@ function useMessage() {
         return t("mesajını yanıtladı");
       case "branchHidden":
         return t("“{chapter}” dalını yazının sahibi gizledi", { chapter });
+      case "groupInvite":
+        return t("seni “{group}” okuma grubuna davet etti", { group });
+      case "groupJoined":
+        return t("“{group}” okuma grubuna katıldı", { group });
+      case "groupBook":
+        return t("“{group}” grubuyla “{book}” yazısını paylaştı", { group, book });
     }
   };
 }

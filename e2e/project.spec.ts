@@ -9,7 +9,7 @@ test.describe("a project", () => {
     await expect(page).toHaveURL(new RegExp(`/book/${projectId}$`));
 
     const folders = page.getByRole("complementary", { name: t("Klasörler") });
-    await expect(folders.getByRole("heading", { name: t("Klasörler") })).toBeVisible();
+    await expect(folders.getByRole("tab", { name: t("Klasörler"), selected: true })).toBeVisible();
 
     // A new record of the kind "character": the menu asks only for a name.
     const characterName = `Mira ${uniqueWord("c")}`;

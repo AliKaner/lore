@@ -17,6 +17,10 @@ export const genreValidator = v.union(
 );
 export type Genre = Infer<typeof genreValidator>;
 
+// Whether the writer has finished a writing. Unset reads as "ongoing".
+export const bookStatusValidator = v.union(v.literal("ongoing"), v.literal("complete"));
+export type BookStatus = Infer<typeof bookStatusValidator>;
+
 export const writingKindValidator = v.union(
   v.literal("book"),
   v.literal("story"),

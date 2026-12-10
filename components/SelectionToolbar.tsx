@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Quote, StickyNote, Underline } from "lucide-react";
+import { Check, Quote, SpellCheck, StickyNote, Underline } from "lucide-react";
 import type { MarkColor } from "@/convex/markColors";
 import FloatingBox from "@/components/FloatingBox";
 import MarkColorDots from "@/components/MarkColorDots";
@@ -27,6 +27,7 @@ export default function SelectionToolbar({
   onUnderline,
   onPostit,
   onCard,
+  onTypo,
 }: {
   anchor: FloatingAnchor;
   touch: boolean;
@@ -37,6 +38,7 @@ export default function SelectionToolbar({
   onUnderline: () => void;
   onPostit: () => void;
   onCard: () => void;
+  onTypo?: () => void;
 }) {
   const { t } = useI18n();
   const tooLongHint = tooLong ? t("Seçim en fazla 400 karakter olabilir.") : undefined;
@@ -67,6 +69,12 @@ export default function SelectionToolbar({
           <Quote aria-hidden="true" />
           <span className="max-sm:hidden">{t("Alıntı kartı")}</span>
         </button>
+        {onTypo && (
+          <button type="button" onClick={onTypo} disabled={tooLong} title={tooLongHint ?? t("Yazım hatası bildir")} aria-label={t("Yazım hatası bildir")} className={action}>
+            <SpellCheck aria-hidden="true" />
+            <span className="max-sm:hidden">{t("Yazım hatası bildir")}</span>
+          </button>
+        )}
       </div>
     </FloatingBox>
   );

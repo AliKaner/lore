@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { levelForXp, requireUserId } from "./users";
 import type { Id } from "./_generated/dataModel";
 import { canViewChapter, optionalUserId, publicBook, viewableBook } from "./access";
+import { bumpPopularity } from "./popularity";
 
 const XP_PER_CHAPTER = 10;
 
@@ -29,6 +30,7 @@ export const markChapterRead = mutation({
       chapterId: args.chapterId,
       createdAt: Date.now(),
     });
+    await bumpPopularity(ctx, chapter.bookId);
 
     // Points are for reading what someone else wrote.
     const user = chapter.authorId === userId ? null : await ctx.db.get(userId);

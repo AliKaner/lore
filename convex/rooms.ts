@@ -420,8 +420,10 @@ export const publicRooms = query({
               userId: member.userId,
             });
             return {
+              userId: member.userId,
               isMe: member.userId === userId,
               username,
+              avatarStorageId: (await ctx.db.get(member.userId))?.avatarStorageId ?? null,
               words: member.words,
               startWords: member.startWords,
               lastSeenAt: member.lastSeenAt,

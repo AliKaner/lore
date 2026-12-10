@@ -1,12 +1,12 @@
 import { internalMutation, mutation, query, type MutationCtx } from "./lib/functions";
-import type { Doc } from "./_generated/dataModel";
-import { v } from "convex/values";
-import { paginationOptsValidator } from "convex/server";
+import type { DataModel, Doc } from "./_generated/dataModel";
+import { v, type Infer } from "convex/values";
+import { paginationOptsValidator, type OrderedQuery } from "convex/server";
 import { internal } from "./_generated/api";
 import { deleteOwnedBlob } from "./uploads";
 import { requireUserId } from "./users";
-import { optionalUserId, publicBook, viewableBook } from "./access";
-import { bookLanguageValidator, genreValidator, writingKindValidator } from "./writingKinds";
+import { optionalUserId, publicBook, viewableBook, withAuthors } from "./access";
+import { bookLanguageValidator, bookStatusValidator, genreValidator, writingKindValidator } from "./writingKinds";
 import { rateLimiter } from "./rateLimit";
 import { ensureBookWorld, followBookTitle } from "./worldLinks";
 import { contentFlagsArgs, normalizeFlags } from "./contentFlags";
@@ -47,6 +47,7 @@ export const create = mutation({
       visibility: args.visibility,
       ...normalizeFlags(args),
       likeCount: 0,
+      popScore: 0,
       shareCount: 0,
       createdAt: Date.now(),
     });
@@ -95,26 +96,80 @@ export const communityStatus = query({
   },
 });
 
+export const discoverSortValidator = v.union(
+  v.literal("new"),
+  v.literal("popular"),
+  v.literal("rising"),
+  v.literal("complete"),
+);
+export type DiscoverSort = Infer<typeof discoverSortValidator>;
+
+// The most rows one page of Discover looks through. The ranking's own index
+// serves the sort and, where it has room, one filter; anything else (a kind
+// or genre on a ranking by popularity, say) is checked row by row, so such a
+// page may come back short — "load more" carries on from where it stopped.
+const DISCOVER_SCAN_LIMIT = 500;
+// Rankings sort missing numbers first; these skip the writings without one.
+const RANKED_POP = 0;
+const RANKED_TREND = -1e9;
+
+// The community's open writings, never classics (they have their own shelf)
+// and never private or trashed ones (a writing in the trash is private).
+// `sort`: newest first (default), most popular, rising now, or finished
+// ones. `kind` and `genre` narrow any of them.
 export const listPublic = query({
   args: {
     paginationOpts: paginationOptsValidator,
+    sort: v.optional(discoverSortValidator),
     kind: v.optional(writingKindValidator),
+    genre: v.optional(genreValidator),
   },
   handler: async (ctx, args) => {
-    const { kind } = args;
-    const result =
-      kind !== undefined
-        ? await ctx.db
-            .query("books")
-            .withIndex("by_visibility_and_kind", (q) => q.eq("visibility", "public").eq("kind", kind))
-            .order("desc")
-            .paginate(args.paginationOpts)
-        : await ctx.db
-            .query("books")
-            .withIndex("by_visibility", (q) => q.eq("visibility", "public"))
-            .order("desc")
-            .paginate(args.paginationOpts);
-    return { ...result, page: result.page.map(publicBook) };
+    const { kind, genre } = args;
+    const books = ctx.db.query("books");
+    let ordered: OrderedQuery<DataModel["books"]>;
+    let kindInIndex = false;
+    let genreInIndex = false;
+    switch (args.sort ?? "new") {
+      case "popular":
+        ordered = books
+          .withIndex("by_visibility_and_pop", (q) => q.eq("visibility", "public").gte("popScore", RANKED_POP))
+          .order("desc");
+        break;
+      case "rising":
+        ordered = books
+          .withIndex("by_visibility_and_trend", (q) => q.eq("visibility", "public").gt("trendScore", RANKED_TREND))
+          .order("desc");
+        break;
+      case "complete":
+        ordered = books
+          .withIndex("by_visibility_and_status", (q) => q.eq("visibility", "public").eq("status", "complete"))
+          .order("desc");
+        break;
+      default:
+        kindInIndex = kind !== undefined;
+        genreInIndex = !kindInIndex && genre !== undefined;
+        ordered = (
+          kind !== undefined
+            ? books.withIndex("by_visibility_and_kind", (q) => q.eq("visibility", "public").eq("kind", kind))
+            : genre !== undefined
+              ? books.withIndex("by_visibility_and_genre", (q) => q.eq("visibility", "public").eq("genre", genre))
+              : books.withIndex("by_visibility", (q) => q.eq("visibility", "public"))
+        ).order("desc");
+    }
+    const result = await ordered
+      .filter((q) =>
+        q.and(
+          q.eq(q.field("classic"), undefined),
+          ...(kind !== undefined && !kindInIndex ? [q.eq(q.field("kind"), kind)] : []),
+          ...(genre !== undefined && !genreInIndex ? [q.eq(q.field("genre"), genre)] : []),
+        ),
+      )
+      .paginate({
+        ...args.paginationOpts,
+        maximumRowsRead: Math.min(args.paginationOpts.maximumRowsRead ?? DISCOVER_SCAN_LIMIT, DISCOVER_SCAN_LIMIT),
+      });
+    return { ...result, page: await withAuthors(ctx, result.page) };
   },
 });
 
@@ -189,6 +244,7 @@ export const update = mutation({
     visibility: v.optional(v.union(v.literal("public"), v.literal("private"))),
     language: v.optional(bookLanguageValidator),
     genre: v.optional(v.union(genreValidator, v.null())),
+    status: v.optional(bookStatusValidator),
     ...contentFlagsArgs,
   },
   handler: async (ctx, args) => {

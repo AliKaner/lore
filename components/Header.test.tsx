@@ -125,7 +125,7 @@ describe("user menu", () => {
     const { menu } = await openMenu();
     const links = within(menu).getAllByRole("menuitem").filter((item) => item.tagName === "A");
     const hrefs = links.map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual(expect.arrayContaining(["/profile/u1", "/badges", "/account", "/membership", "/following", "/wishlist", "/support"]));
+    expect(hrefs).toEqual(expect.arrayContaining(["/profile/u1", "/badges", "/account", "/membership", "/following", "/groups", "/wishlist", "/support"]));
   });
 
   test("Plus is a plain menu entry, never a badge on the name: it reads 'Plus'ı keşfet' until the writer is a member", async () => {

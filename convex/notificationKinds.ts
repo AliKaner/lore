@@ -19,5 +19,10 @@ export const notificationKind = v.union(
   v.literal("support"),
   // The writing's owner took one of your branches down.
   v.literal("branchHidden"),
+  // Reading groups (convex/groups.ts): invited to one, someone accepted your
+  // invitation, a member shared a writing with the group.
+  v.literal("groupInvite"),
+  v.literal("groupJoined"),
+  v.literal("groupBook"),
 );
 export type NotificationKind = typeof notificationKind.type;

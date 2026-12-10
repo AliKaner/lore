@@ -5,7 +5,7 @@ import { useMutation, useQuery } from "convex/react";
 import { X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
-import type { Genre } from "@/convex/writingKinds";
+import type { BookStatus, Genre } from "@/convex/writingKinds";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { pillActive, pillInactive } from "@/lib/ui";
 import { useT } from "@/lib/i18n";
@@ -112,6 +112,13 @@ export default function BookTitleEditor({ book }: { book: Doc<"books"> }) {
       showToast(toastErrorMessage(err));
     }
   }
+  async function setStatus(status: BookStatus) {
+    try {
+      await updateBook({ bookId: book._id, status });
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    }
+  }
   async function toggleVisibility() {
     const next = book.visibility === "public" ? "private" : "public";
     try {
@@ -176,6 +183,15 @@ export default function BookTitleEditor({ book }: { book: Doc<"books"> }) {
           title={t("Açık cinsel içerik; +18 de otomatik işaretlenir.")}
         >
           Smut
+        </button>
+        <button
+          type="button"
+          aria-pressed={book.status === "complete"}
+          onClick={() => void setStatus(book.status === "complete" ? "ongoing" : "complete")}
+          className={book.status === "complete" ? pillActive : pillInactive}
+          title={t("Yazıyı bitirdiysen işaretle; Keşfet'te Tamamlananlar arasında görünür.")}
+        >
+          {t("Tamamlandı")}
         </button>
       </div>
       <TagEditor bookId={book._id} />

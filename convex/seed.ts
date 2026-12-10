@@ -5,6 +5,7 @@ import type { Doc, Id, TableNames } from "./_generated/dataModel";
 import { recordDeskChange } from "./desk";
 import { searchTextOf } from "./searchText";
 import { wordsIn } from "./versions";
+import { bumpPopularity } from "./popularity";
 
 // Mock data for trying the app out: a small community of made-up writers with
 // their writings, branches, comments, likes, follows and wishes. Every mock
@@ -438,6 +439,7 @@ export const run = internalMutation({
         language: book.language,
         visibility: "public",
         likeCount: 0,
+        popScore: 0,
         shareCount: 0,
         createdAt: created,
       });
@@ -507,6 +509,7 @@ export const run = internalMutation({
           createdAt: now - (b * 5 + i) * 3_600_000,
         });
       }
+      await bumpPopularity(ctx, bookIds[b]);
       const first = chapterIds[b][0];
       const chapterLikers = likers.slice(0, 2);
       for (const userId of chapterLikers) {

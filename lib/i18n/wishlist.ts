@@ -25,7 +25,7 @@ export const WISHLIST: Record<string, Entry> = {
   "Oylamada": "Open for votes",
   "Planlandı": "Planned",
   "Yapılıyor": "In progress",
-  "Tamamlandı": "Done",
+  "Tamamlandı": "Completed",
   "Reddedildi": "Declined",
 
   // Voting

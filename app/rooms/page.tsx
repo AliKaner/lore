@@ -8,49 +8,50 @@ import type { Id } from "@/convex/_generated/dataModel";
 import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
+import OwlAvatar from "@/components/OwlAvatar";
+import StoredImage from "@/components/StoredImage";
 import { useI18n } from "@/lib/i18n";
+import { roomColor } from "@/lib/roomColors";
 import { buttonPrimary, buttonSecondary, buttonSmall, inputBase, pageStandard, pageY } from "@/lib/ui";
 
-const DESK_SIZE = 120;
-const SEAT_SIZE = 34;
-const SEAT_PALETTE = ["bg-accent text-accent-contrast", "bg-caramel-strong text-on-caramel", "bg-ink text-on-ink"];
 const IDLE_MS = 45_000;
-// The page always shows at least this many desks, empty ones included, so
-// it never reads as a bare, abandoned room — an empty one only becomes a
-// real room once someone actually sits at it.
-const MIN_DESKS = 20;
+// A few empty tables stay on the page, so there is always somewhere to sit
+// down; an empty one only becomes a real room once someone actually sits.
+const MIN_DESKS = 3;
 
-type Member = { isMe: boolean; username: string | null; words: number; startWords: number; lastSeenAt: number };
+type Member = {
+  userId: Id<"users">;
+  isMe: boolean;
+  username: string | null;
+  avatarStorageId: Id<"_storage"> | null;
+  words: number;
+  startWords: number;
+  lastSeenAt: number;
+};
 type Slot = { roomId: Id<"writingRooms"> | null; hasPassword: boolean; members: Member[] };
 
-// A round table, drawn from scratch, with one seat per member placed evenly
-// around its rim — the "people sitting at the same desk" the public list
-// is for.
-function Desk({ members, now }: { members: Member[]; now: number }) {
-  const radius = DESK_SIZE / 2;
+// The people at a table as a stack of overlapping profile pictures (an owl
+// face for anyone without one), each ringed in its own table colour.
+function AvatarStack({ members, now }: { members: Member[]; now: number }) {
+  const ids = members.map((member) => member.userId);
   return (
-    <div className="relative mx-auto" style={{ width: DESK_SIZE, height: DESK_SIZE }}>
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 rounded-full border border-black/10 shadow-[inset_0_6px_16px_-6px_rgba(15,25,57,0.35),0_12px_26px_-16px_rgba(15,25,57,0.45)]"
-        style={{ background: "radial-gradient(circle at 34% 28%, var(--caramel-soft), var(--caramel) 72%)" }}
-      />
-      {members.map((member, i) => {
-        const angle = (2 * Math.PI * i) / Math.max(1, members.length) - Math.PI / 2;
-        const left = radius + radius * Math.cos(angle) - SEAT_SIZE / 2;
-        const top = radius + radius * Math.sin(angle) - SEAT_SIZE / 2;
+    <div className="flex items-center -space-x-2.5">
+      {members.map((member) => {
         const idle = now - member.lastSeenAt > IDLE_MS;
         return (
-          <div
-            key={i}
+          <span
+            key={member.userId}
             title={member.username ? `@${member.username}` : undefined}
-            className={`absolute flex items-center justify-center rounded-full text-xs font-semibold shadow-md ring-2 ring-surface transition-opacity ${
-              SEAT_PALETTE[i % SEAT_PALETTE.length]
-            } ${idle ? "opacity-50" : ""}`}
-            style={{ width: SEAT_SIZE, height: SEAT_SIZE, left, top }}
+            className={`relative inline-flex h-10 w-10 shrink-0 overflow-hidden rounded-full ring-2 transition-opacity ${idle ? "opacity-50" : ""}`}
+            style={{ ["--tw-ring-color" as string]: roomColor(member.userId, ids) }}
           >
-            {member.username?.[0]?.toLocaleUpperCase("en-US") ?? "?"}
-          </div>
+            <StoredImage
+              storageId={member.avatarStorageId ?? undefined}
+              alt={member.username ? `@${member.username}` : ""}
+              className="h-full w-full object-cover"
+              fallback={<OwlAvatar seed={member.userId} />}
+            />
+          </span>
         );
       })}
     </div>
@@ -91,12 +92,12 @@ function RoomCard({
   }
 
   return (
-    <li className={`flex flex-col items-center gap-3 rounded-2xl border p-5 text-center lift ${
+    <li className={`flex flex-col items-start gap-3 rounded-2xl border p-4 lift ${
       empty
         ? "border-dashed border-border-hover"
         : "border-border bg-surface shadow-[0_20px_40px_-28px_rgba(15,25,57,0.4)]"
     }`}>
-      <Desk members={room.members} now={now} />
+      {!empty && <AvatarStack members={room.members} now={now} />}
       {empty ? (
         <p className="text-sm text-muted">{t("Boş masa")}</p>
       ) : (
@@ -215,7 +216,7 @@ export default function PublicRoomsPage() {
       ) : rooms === undefined ? (
         <Loading label={t("Odalar yükleniyor…")} />
       ) : (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3" data-stagger>
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3" data-stagger>
           {slots.map((room, i) => (
             <RoomCard
               key={room.roomId ?? `empty-${i}`}

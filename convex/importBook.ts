@@ -57,6 +57,7 @@ export const create = mutation({
       language: args.language,
       visibility: "private",
       likeCount: 0,
+      popScore: 0,
       shareCount: 0,
       createdAt: now,
     });

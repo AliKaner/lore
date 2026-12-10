@@ -59,6 +59,40 @@ describe("BookTitleEditor flags", () => {
   });
 });
 
+describe("BookTitleEditor status", () => {
+  test("an unfinished writing is not pressed; pressing it marks the writing complete and sends only the status", async () => {
+    const { user } = renderApp(<BookTitleEditor book={book()} />);
+    const done = screen.getByRole("button", { name: "Tamamlandı" });
+    expect(done).toHaveAttribute("aria-pressed", "false");
+    await user.click(done);
+    expect(updates()).toEqual([{ bookId: "b1", status: "complete" }]);
+  });
+
+  test("a complete writing is pressed, and pressing it again goes back to ongoing", async () => {
+    const { user } = renderApp(<BookTitleEditor book={book({ status: "complete" })} />);
+    const done = screen.getByRole("button", { name: "Tamamlandı" });
+    expect(done).toHaveAttribute("aria-pressed", "true");
+    await user.click(done);
+    expect(updates()).toEqual([{ bookId: "b1", status: "ongoing" }]);
+  });
+
+  test("the flags and the status are independent", () => {
+    renderApp(<BookTitleEditor book={book({ adult: true, status: "complete" })} />);
+    expect(screen.getByRole("button", { name: "+18" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Smut" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Tamamlandı" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("a failed update tells the writer", async () => {
+    fake.handle(api.books.update, () => {
+      throw new Error("Bu kitabı düzenleyemezsin.");
+    });
+    const { user } = renderApp(<BookTitleEditor book={book()} />);
+    await user.click(screen.getByRole("button", { name: "Tamamlandı" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Bu kitabı düzenleyemezsin.");
+  });
+});
+
 describe("BookTitleEditor text", () => {
   test("an emptied title falls back to the untitled name, and an unchanged title saves nothing", async () => {
     const { user } = renderApp(<BookTitleEditor book={book()} />);

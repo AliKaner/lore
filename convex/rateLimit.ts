@@ -62,4 +62,20 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
   // Messages in a writing room's chat (convex/rooms.ts): 20 a minute per
   // writer.
   roomChat: { kind: "token bucket", rate: 20, period: MINUTE, capacity: 20 },
+
+  // Creating a reading list (convex/readingLists.ts): rare, and capped at
+  // 30 per reader besides.
+  listCreate: { kind: "token bucket", rate: 20, period: HOUR, capacity: 10 },
+
+  // Reading groups (convex/groups.ts): making one is rare; invitations can
+  // be used to pester someone, so they are tight, and asking the same person
+  // again is limited per pair as with co-authors; sharing a writing rings
+  // every member.
+  groupCreate: { kind: "token bucket", rate: 5, period: DAY, capacity: 5 },
+  groupInvite: { kind: "token bucket", rate: 20, period: HOUR, capacity: 10 },
+  groupReinvite: { kind: "token bucket", rate: 1, period: DAY, capacity: 2 },
+  groupShare: { kind: "token bucket", rate: 20, period: HOUR, capacity: 10 },
+
+  // Spelling suggestions a group reader leaves on a chapter (convex/typos.ts).
+  typoSuggest: { kind: "token bucket", rate: 60, period: HOUR, capacity: 30 },
 });

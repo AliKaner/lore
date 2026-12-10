@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { describe, expect, test } from "vitest";
 import type { Doc, Id } from "./_generated/dataModel";
-import { canViewBook, canViewChapter, canWriteBook, isBetaReader, isMember, publicBook, viewableBook } from "./access";
+import { canViewBook, canViewChapter, canWriteBook, isBetaReader, isGroupReader, isMember, publicBook, viewableBook } from "./access";
 import { setupTest, signInAsNewUser } from "./testUtils.test";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -187,5 +187,65 @@ describe("canViewChapter", () => {
       ];
     });
     expect(got).toEqual([true, true, false, false]);
+  });
+});
+
+describe("group readers", () => {
+  // The stranger of the world sits in the group; the co-author is merely invited.
+  test.each(CASES)("a seat in a group the writing is shared with, in %j", async (c) => {
+    const w = await world();
+    const bookId = await w.seedBook(c);
+    const published = await w.seedChapter(bookId, "published");
+    const draft = await w.seedChapter(bookId, "draft");
+    await w.t.run(async (ctx) => {
+      const groupId = await ctx.db.insert("readingGroups", { ownerId: w.ids.owner, name: "G", createdAt: 1 });
+      await ctx.db.insert("groupMembers", { groupId, userId: w.ids.owner, addedAt: 1, status: "accepted" });
+      await ctx.db.insert("groupMembers", { groupId, userId: w.ids.stranger, addedAt: 1, status: "accepted" });
+      await ctx.db.insert("groupMembers", { groupId, userId: w.ids.member, addedAt: 1, status: "pending" });
+      await ctx.db.insert("groupBooks", { groupId, bookId, sharedBy: w.ids.owner, sharedAt: 1 });
+    });
+    const got = await w.t.run(async (ctx) => {
+      const out: Record<string, boolean[]> = {};
+      for (const who of WHO) {
+        const id = w.idOf(who);
+        const book = (await ctx.db.get(bookId))!;
+        out[who] = [
+          await isGroupReader(ctx, bookId, id),
+          await canWriteBook(ctx, book, id),
+          (await viewableBook(ctx, bookId, id)) !== null,
+          await canViewChapter(ctx, (await ctx.db.get(published))!, id),
+          await canViewChapter(ctx, (await ctx.db.get(draft))!, id),
+        ];
+      }
+      return out;
+    });
+    const live = !c.trashed;
+    const pub = c.visibility === "public";
+    // [groupReader, canWrite, viewable, publishedChapter, draftChapter]
+    expect(got).toEqual({
+      owner: [true, true, true, true, true],
+      // Invited, not seated: nothing from the group (a co-author still has the writing).
+      member: [false, live, live, live, false],
+      beta: [false, false, live, live, false],
+      stranger: [true, false, live, live, false],
+      anon: [false, false, live && pub, live && pub, false],
+    });
+  });
+
+  test("a seat in the group counts only for the writings shared with it", async () => {
+    const w = await world();
+    const shared = await w.seedBook({ visibility: "private" });
+    const other = await w.seedBook({ visibility: "private" });
+    await w.t.run(async (ctx) => {
+      const groupId = await ctx.db.insert("readingGroups", { ownerId: w.ids.owner, name: "G", createdAt: 1 });
+      await ctx.db.insert("groupMembers", { groupId, userId: w.ids.stranger, addedAt: 1, status: "accepted" });
+      await ctx.db.insert("groupBooks", { groupId, bookId: shared, sharedBy: w.ids.owner, sharedAt: 1 });
+    });
+    const got = await w.t.run(async (ctx) => [
+      await isGroupReader(ctx, shared, w.ids.stranger),
+      await isGroupReader(ctx, other, w.ids.stranger),
+      (await viewableBook(ctx, other, w.ids.stranger)) !== null,
+    ]);
+    expect(got).toEqual([true, false, false]);
   });
 });

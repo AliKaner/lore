@@ -12,12 +12,14 @@ import { buttonDangerSolid, buttonQuiet, buttonSmall } from "@/lib/ui";
 type Target =
   | { kind: "book"; id: Id<"books"> }
   | { kind: "chapter"; id: Id<"chapters"> }
-  | { kind: "entity"; id: Id<"entities"> };
+  | { kind: "entity"; id: Id<"entities"> }
+  | { kind: "list"; id: Id<"readingLists"> };
 
 const WARNING: Record<Target["kind"], string> = {
   book: "Yazı çöp kutusuna taşınacak ve kimse göremeyecek. 30 gün içinde geri yükleyebilirsin; sonra kalıcı olarak silinir.",
   chapter: "Bu bölüm kalıcı olarak silinecek.",
   entity: "Kayıt, görselleri ve bağlantılarıyla birlikte bütün yazılardan çıkarılıp kalıcı olarak silinecek.",
+  list: "Liste silinecek; içindeki kitaplar silinmez, yalnızca listeden çıkar.",
 };
 
 // Deleting is permanent, so it takes two clicks: the first only asks.
@@ -35,6 +37,7 @@ export default function DeleteButton({
   const removeBook = useMutation(api.books.remove);
   const removeChapter = useMutation(api.chapters.remove);
   const removeEntity = useMutation(api.entities.remove);
+  const removeList = useMutation(api.readingLists.remove);
   const removeBranch = useMutation(api.chapters.removeWithContinuations);
   const router = useRouter();
   const showToast = useToast();
@@ -52,7 +55,8 @@ export default function DeleteButton({
         ({ parentChapterId } = following
           ? await removeBranch({ chapterId: target.id })
           : await removeChapter({ chapterId: target.id }));
-      } else await removeEntity({ entityId: target.id });
+      } else if (target.kind === "entity") await removeEntity({ entityId: target.id });
+      else await removeList({ listId: target.id });
       showToast(target.kind === "book" ? t("Çöp kutusuna taşındı.") : t("Silindi."), "success");
       if (onDeleted) onDeleted();
       else if (afterDelete) router.push(afterDelete({ parentChapterId }));

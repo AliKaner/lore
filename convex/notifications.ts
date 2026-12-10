@@ -28,6 +28,7 @@ export async function notify(
     actorId: Id<"users">;
     bookId?: Id<"books">;
     chapterId?: Id<"chapters">;
+    groupId?: Id<"readingGroups">;
   },
 ) {
   // Nobody is told about their own doing.
@@ -46,6 +47,7 @@ export async function notify(
       u.kind === n.kind &&
       u.actorId === n.actorId &&
       u.bookId === n.bookId &&
+      u.groupId === n.groupId &&
       (rolling || u.chapterId === n.chapterId),
   );
   if (same) {
@@ -64,6 +66,16 @@ export async function dropInviteNotes(ctx: MutationCtx, userId: Id<"users">, boo
     .order("desc")
     .take(MAX_UNREAD);
   for (const row of rows) if (row.kind === "invite" && row.bookId === bookId) await ctx.db.delete(row._id);
+}
+
+// A reading-group invitation answered or cancelled no longer needs its bell entry.
+export async function dropGroupInviteNotes(ctx: MutationCtx, userId: Id<"users">, groupId: Id<"readingGroups">) {
+  const rows = await ctx.db
+    .query("notifications")
+    .withIndex("by_user", (q) => q.eq("userId", userId))
+    .order("desc")
+    .take(MAX_UNREAD);
+  for (const row of rows) if (row.kind === "groupInvite" && row.groupId === groupId) await ctx.db.delete(row._id);
 }
 
 // A chapter has just become readable: whoever it continues hears of it, the
@@ -148,8 +160,9 @@ export const list = query({
       }
       const book = row.bookId ? await ctx.db.get(row.bookId) : null;
       const chapter = row.chapterId ? await ctx.db.get(row.chapterId) : null;
+      const group = row.groupId ? await ctx.db.get(row.groupId) : null;
       // What it points at may have been deleted since.
-      if ((row.bookId && !book) || (row.chapterId && !chapter)) continue;
+      if ((row.bookId && !book) || (row.chapterId && !chapter) || (row.groupId && !group)) continue;
       out.push({
         _id: row._id,
         kind: row.kind,
@@ -162,6 +175,8 @@ export const list = query({
         bookAdult: book?.adult === true || book?.smut === true,
         chapterId: row.chapterId ?? null,
         chapterTitle: chapter?.title ?? null,
+        groupId: row.groupId ?? null,
+        groupName: group?.name ?? null,
       });
     }
     return out.sort((a, b) => b.createdAt - a.createdAt);

@@ -170,7 +170,7 @@ export const forChapter = query({
       if (!names.has(row.userId)) names.set(row.userId, await nameOf(ctx, row.userId));
       notes.push({ ...row, name: names.get(row.userId) ?? null, mine: row.userId === userId });
     }
-    return { writer: role.writer, notes };
+    return { writer: role.writer, canEdit: chapter.authorId === userId, notes };
   },
 });
 
@@ -214,7 +214,8 @@ export const resolveNote = mutation({
     const chapter = await ctx.db.get(note.chapterId);
     const role = chapter ? await noteRole(ctx, chapter, userId) : null;
     if (!role?.writer) throw new Error("Notları yalnızca yazarlar kapatır.");
-    await ctx.db.patch(note._id, { resolved: args.resolved });
+    // A spelling suggestion opened again is no longer taken or turned down.
+    await ctx.db.patch(note._id, { resolved: args.resolved, ...(args.resolved ? {} : { outcome: undefined }) });
     return null;
   },
 });

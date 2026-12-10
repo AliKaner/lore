@@ -5,7 +5,7 @@ import { workLogKindValidator } from "./workLogKinds";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { notificationKind } from "./notificationKinds";
-import { bookLanguageValidator, genreValidator, writingKindValidator } from "./writingKinds";
+import { bookLanguageValidator, bookStatusValidator, genreValidator, writingKindValidator } from "./writingKinds";
 import { entityKindValidator } from "./entityKinds";
 import { projectRecordValidator } from "./projectStyle";
 import { themeValidator } from "./themes";
@@ -89,12 +89,23 @@ export default defineSchema({
     trashedVisibility: v.optional(v.union(v.literal("public"), v.literal("private"))),
     // The beta reader invitation link's secret, while the link is open.
     betaToken: v.optional(v.string()),
+    // Whether the writer has finished it. Unset reads as "ongoing".
+    status: v.optional(bookStatusValidator),
+    // Discover's rankings, kept by convex/popularity.ts (see there for the
+    // formulas). Never set on classics; trendScore only once something has happened.
+    popScore: v.optional(v.number()),
+    trendScore: v.optional(v.number()),
+    lastPopAt: v.optional(v.number()),
   })
     .index("by_owner", ["ownerId"])
     .index("by_beta_token", ["betaToken"])
     .index("by_owner_and_edited", ["ownerId", "lastEditedAt"])
     .index("by_visibility", ["visibility"])
     .index("by_visibility_and_kind", ["visibility", "kind"])
+    .index("by_visibility_and_genre", ["visibility", "genre"])
+    .index("by_visibility_and_status", ["visibility", "status"])
+    .index("by_visibility_and_pop", ["visibility", "popScore"])
+    .index("by_visibility_and_trend", ["visibility", "trendScore"])
     .index("by_root_chapter", ["rootChapterId"])
     .index("by_classic_author", ["classic.author"])
     .searchIndex("search_title", { searchField: "title", filterFields: ["visibility", "ownerId"] }),
@@ -464,13 +475,15 @@ export default defineSchema({
     actorId: v.id("users"),
     bookId: v.optional(v.id("books")),
     chapterId: v.optional(v.id("chapters")),
+    groupId: v.optional(v.id("readingGroups")),
     read: v.boolean(),
     createdAt: v.number(),
   })
     .index("by_user", ["userId"])
     .index("by_user_and_read", ["userId", "read"])
     .index("by_actor", ["actorId"])
-    .index("by_book", ["bookId"]),
+    .index("by_book", ["bookId"])
+    .index("by_group", ["groupId"]),
 
   // People let into a writing before it opens, to read and leave notes.
   betaReaders: defineTable({
@@ -482,8 +495,48 @@ export default defineSchema({
     .index("by_user", ["userId"])
     .index("by_book_and_user", ["bookId", "userId"]),
 
+  // Reading groups: a few writers (2 to 12) who read each other's writings
+  // to catch mistakes. The owner invites; see convex/groups.ts.
+  readingGroups: defineTable({
+    ownerId: v.id("users"),
+    name: v.string(),
+    description: v.optional(v.string()),
+    createdAt: v.number(),
+  }).index("by_owner", ["ownerId"]),
+
+  // Someone's seat in a group, the owner's included. A "pending" row is an
+  // invitation that gives no rights until accepted and lapses 30 days after
+  // `addedAt`, as with co-authors (bookMembers).
+  groupMembers: defineTable({
+    groupId: v.id("readingGroups"),
+    userId: v.id("users"),
+    addedAt: v.number(),
+    status: v.union(v.literal("pending"), v.literal("accepted")),
+  })
+    .index("by_group", ["groupId"])
+    .index("by_user", ["userId"])
+    .index("by_group_and_user", ["groupId", "userId"]),
+
+  // A writing its owner has shared with a group: every accepted member
+  // reads its published chapters, as a beta reader does (isGroupReader in
+  // convex/access.ts).
+  groupBooks: defineTable({
+    groupId: v.id("readingGroups"),
+    bookId: v.id("books"),
+    sharedBy: v.id("users"),
+    note: v.optional(v.string()),
+    sharedAt: v.number(),
+  })
+    .index("by_group", ["groupId"])
+    .index("by_book", ["bookId"])
+    .index("by_group_and_book", ["groupId", "bookId"]),
+
   // A note on a passage: the quoted words (with a little of what precedes
-  // them, to find the right place) and what the reader says about it.
+  // them, to find the right place) and what the reader says about it. A
+  // spelling suggestion from a reading-group reader is a note that also
+  // carries the `suggestion` to put in the quote's place (`body` is then
+  // the reader's optional comment); the writer's answer closes it
+  // (`resolved`), and `outcome` says whether it was taken (convex/typos.ts).
   notes: defineTable({
     bookId: v.id("books"),
     chapterId: v.id("chapters"),
@@ -491,11 +544,15 @@ export default defineSchema({
     quote: v.string(),
     before: v.string(),
     body: v.string(),
+    suggestion: v.optional(v.string()),
+    outcome: v.optional(v.union(v.literal("accepted"), v.literal("declined"))),
     resolved: v.boolean(),
     createdAt: v.number(),
   })
     .index("by_chapter", ["chapterId"])
     .index("by_book", ["bookId"])
+    .index("by_book_and_user_and_resolved", ["bookId", "userId", "resolved"])
+    .index("by_book_and_resolved", ["bookId", "resolved"])
     .index("by_user", ["userId"]),
 
   // Where a reader left off in a chapter, by their own choice — not a note
@@ -604,6 +661,29 @@ export default defineSchema({
     .index("by_user_and_target", ["userId", "targetType", "targetId"])
     .index("by_target", ["targetType", "targetId"]),
 
+  // A reader's named list of writings, public (anyone with the link) or
+  // private. `bookCount` counts every row in readingListBooks, including
+  // writings a viewer can no longer see.
+  readingLists: defineTable({
+    ownerId: v.id("users"),
+    title: v.string(),
+    description: v.optional(v.string()),
+    visibility: v.union(v.literal("public"), v.literal("private")),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    bookCount: v.number(),
+  }).index("by_owner", ["ownerId"]),
+
+  readingListBooks: defineTable({
+    listId: v.id("readingLists"),
+    bookId: v.id("books"),
+    addedAt: v.number(),
+    order: v.number(),
+  })
+    .index("by_list_and_order", ["listId", "order"])
+    .index("by_list_and_book", ["listId", "bookId"])
+    .index("by_book", ["bookId"]),
+
   shares: defineTable({
     userId: v.id("users"),
     targetType: v.union(v.literal("book"), v.literal("chapter")),
@@ -623,7 +703,8 @@ export default defineSchema({
     .index("by_user_and_chapter", ["userId", "chapterId"])
     .index("by_user", ["userId"])
     .index("by_user_and_book", ["userId", "bookId"])
-    .index("by_chapter", ["chapterId"]),
+    .index("by_chapter", ["chapterId"])
+    .index("by_book", ["bookId"]),
 
   // A shared "write together" room: up to 5 people writing side by side
   // (each their own book/chapter — nobody reads anybody else's words),

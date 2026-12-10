@@ -164,7 +164,7 @@ export const apply = mutation({
   },
 });
 
-async function change(
+export async function change(
   ctx: import("./lib/functions").MutationCtx,
   chapter: Doc<"chapters">,
   content: string,

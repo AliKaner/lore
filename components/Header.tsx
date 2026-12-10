@@ -40,7 +40,6 @@ function NavLinks() {
     { href: "/my-writing", label: t("Yazılarım") },
     { href: "/world", label: t("Evren") },
     { href: "/books", label: t("Kitaplar") },
-    { href: "/my-quotes", label: t("Alıntılar") },
     { href: "/rooms", label: t("Odalar") },
     ...(communityOpen
       ? [
@@ -174,8 +173,14 @@ function UserBadge() {
               <PlusSeal className="h-4 w-4" />
               {plus?.isPlus ? t("Plus üyeliği") : t("Plus'ı keşfet")}
             </Link>
+            <Link role="menuitem" href="/my-quotes" onClick={() => setOpen(false)} className={item}>
+              {t("Alıntılar")}
+            </Link>
             <Link role="menuitem" href="/following" onClick={() => setOpen(false)} className={item}>
               {t("Takip")}
+            </Link>
+            <Link role="menuitem" href="/groups" onClick={() => setOpen(false)} className={item}>
+              {t("Gruplarım")}
             </Link>
             <Link role="menuitem" href="/wishlist" onClick={() => setOpen(false)} className={item}>
               {t("İstekler")}

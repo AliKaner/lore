@@ -5,6 +5,7 @@ import { internal } from "./_generated/api";
 import { wordsIn } from "./versions";
 import { searchTextOf } from "./searchText";
 import { ensureBookWorld } from "./worldLinks";
+import { refreshPopularity } from "./popularity";
 
 // One-off: fill in the desk numbers (words, chapter count, last edit) for
 // writings and chapters created before they were tracked. Run with
@@ -211,5 +212,24 @@ export const backfillUploads = internalMutation({
       await ctx.scheduler.runAfter(0, internal.migrations.backfillUploads, { stage: following[stage], cursor: null });
     }
     return seen;
+  },
+});
+
+// One-off: give every writing that has none its Discover ranking numbers
+// (convex/popularity.ts), counted from its likes, comments and readers so far.
+// Run with `npx convex run migrations:backfillPopularity`; it pages through
+// every writing (a few at a time: each one reads its recent activity) and
+// reschedules itself. Classics are never ranked. Safe to run twice.
+export const backfillPopularity = internalMutation({
+  args: { cursor: v.optional(v.union(v.string(), v.null())) },
+  handler: async (ctx, args) => {
+    const page = await ctx.db.query("books").paginate({ cursor: args.cursor ?? null, numItems: 5 });
+    for (const book of page.page) {
+      if (book.classic === undefined && book.popScore === undefined) await refreshPopularity(ctx, book);
+    }
+    if (!page.isDone) {
+      await ctx.scheduler.runAfter(0, internal.migrations.backfillPopularity, { cursor: page.continueCursor });
+    }
+    return page.page.length;
   },
 });

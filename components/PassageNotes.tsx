@@ -7,6 +7,7 @@ import { PencilLine } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
+import SuggestionRow from "@/components/SuggestionRow";
 import { useI18n } from "@/lib/i18n";
 import { buttonPrimary, buttonQuiet, buttonSmall, inputBase } from "@/lib/ui";
 import { timeAgo, useNow } from "@/lib/useNow";
@@ -260,16 +261,8 @@ export function NotesList({ container, chapterId }: { container: RefObject<HTMLE
         </span>
       </h2>
       <ul data-stagger className="mt-4 flex flex-col gap-3">
-        {shown.map((note) => (
-          <li
-            key={note._id}
-            id={`note-${note._id}`}
-            className={`rounded-2xl border px-4 py-3.5 transition-colors ${active === note._id ? "border-accent bg-accent-soft/30" : "border-border bg-surface"} ${note.resolved ? "opacity-60" : ""}`}
-          >
-            <button type="button" onClick={() => reveal(note)} className="block w-full text-left">
-              <span className="line-clamp-2 border-l-2 border-caramel pl-2 text-sm italic text-muted hover:text-foreground">{note.quote}</span>
-            </button>
-            <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed">{note.body}</p>
+        {shown.map((note) => {
+          const footer = (
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
               <span className="font-medium text-foreground/80">{note.name ? `@${note.name}` : t("Silinmiş hesap")}</span>
               {now > 0 && <span>{timeAgo(note.createdAt, now, locale)}</span>}
@@ -286,8 +279,38 @@ export function NotesList({ container, chapterId }: { container: RefObject<HTMLE
                 )}
               </span>
             </div>
-          </li>
-        ))}
+          );
+          return (
+            <li
+              key={note._id}
+              id={`note-${note._id}`}
+              className={`rounded-2xl border px-4 py-3.5 transition-colors ${active === note._id ? "border-accent bg-accent-soft/30" : "border-border bg-surface"} ${note.resolved ? "opacity-60" : ""}`}
+            >
+              {note.suggestion === undefined ? (
+                <>
+                  <button type="button" onClick={() => reveal(note)} className="block w-full text-left">
+                    <span className="line-clamp-2 border-l-2 border-caramel pl-2 text-sm italic text-muted hover:text-foreground">{note.quote}</span>
+                  </button>
+                  <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed">{note.body}</p>
+                  {footer}
+                </>
+              ) : (
+                <SuggestionRow
+                  noteId={note._id}
+                  quote={note.quote}
+                  suggestion={note.suggestion}
+                  comment={note.body || null}
+                  canApply={data.canEdit}
+                  resolved={note.resolved}
+                  outcome={note.outcome}
+                  onReveal={() => reveal(note)}
+                >
+                  {footer}
+                </SuggestionRow>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

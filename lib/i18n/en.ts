@@ -13,6 +13,11 @@ import { WISHLIST } from "@/lib/i18n/wishlist";
 import { PLUS } from "@/lib/i18n/plus";
 import { PROJECT_STYLE_EN } from "@/lib/i18n/projectStyle";
 import { CHAPTERS } from "@/lib/i18n/chapters";
+import { GROUPS } from "@/lib/i18n/groups";
+import { GROUP_PAGES } from "@/lib/i18n/groupPages";
+import { TYPO_REVIEW } from "@/lib/i18n/typoReview";
+import { LISTS } from "@/lib/i18n/lists";
+import { DISCOVER } from "@/lib/i18n/discover";
 
 // English for every Turkish string of the interface, keyed by the Turkish.
 export const EN: Record<string, Entry> = {
@@ -30,4 +35,9 @@ export const EN: Record<string, Entry> = {
   ...PLUS,
   ...PROJECT_STYLE_EN,
   ...CHAPTERS,
+  ...GROUPS,
+  ...GROUP_PAGES,
+  ...TYPO_REVIEW,
+  ...LISTS,
+  ...DISCOVER,
 };

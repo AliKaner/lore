@@ -1,7 +1,9 @@
 import { mutation, query } from "./lib/functions";
 import { v } from "convex/values";
 import { requireUserId } from "./users";
-import { optionalUserId, publicBook, viewableBook } from "./access";
+import { optionalUserId, viewableBook, withAuthors } from "./access";
+import { discoverSortValidator } from "./books";
+import { genreValidator, writingKindValidator } from "./writingKinds";
 
 // A book's own tags: freeform labels the writer gives it ("zaman yolculuğu",
 // "düşman kardeşler"), searchable from the public shelf. One row per tag so
@@ -81,19 +83,42 @@ export const popularTags = query({
 
 // Public books carrying this tag, for the discover page's tag search.
 export const searchPublic = query({
-  args: { tag: v.string() },
+  args: {
+    tag: v.string(),
+    // The same sort, kind and genre choices as the shelf itself (books.listPublic).
+    sort: v.optional(discoverSortValidator),
+    kind: v.optional(writingKindValidator),
+    genre: v.optional(genreValidator),
+  },
   handler: async (ctx, args) => {
     const tag = normalize(args.tag);
     if (!tag) return [];
+    const sort = args.sort ?? "new";
     const rows = await ctx.db
       .query("bookTags")
       .withIndex("by_tag", (q) => q.eq("tag", tag))
       .take(MAX_MATCHES);
     const books = await Promise.all(rows.map((row) => ctx.db.get(row.bookId)));
-    return books
+    const found = books
       .filter((book): book is NonNullable<typeof book> => book !== null)
-      .filter((book) => book.visibility === "public" && book.trashedAt === undefined)
-      .sort((a, b) => b.createdAt - a.createdAt)
-      .map(publicBook);
+      .filter(
+        (book) =>
+          book.visibility === "public" &&
+          book.trashedAt === undefined &&
+          book.classic === undefined &&
+          (args.kind === undefined || book.kind === args.kind) &&
+          (args.genre === undefined || book.genre === args.genre) &&
+          (sort !== "complete" || book.status === "complete") &&
+          (sort !== "popular" || book.popScore !== undefined) &&
+          (sort !== "rising" || book.trendScore !== undefined),
+      )
+      .sort((a, b) =>
+        sort === "popular"
+          ? b.popScore! - a.popScore!
+          : sort === "rising"
+            ? b.trendScore! - a.trendScore!
+            : b.createdAt - a.createdAt,
+      );
+    return await withAuthors(ctx, found);
   },
 });

@@ -7,6 +7,7 @@ import { levelInfo } from "@/lib/levels";
 import { card, cardList, pageStandard, pageY } from "@/lib/ui";
 import SignInPrompt from "@/components/SignInPrompt";
 import Loading from "@/components/Loading";
+import MyReadingLists from "@/components/MyReadingLists";
 import { useT } from "@/lib/i18n";
 
 export default function LibraryPage() {
@@ -63,6 +64,8 @@ export default function LibraryPage() {
               ))}
             </ul>
           )}
+
+          <MyReadingLists />
         </>
       )}
     </main>

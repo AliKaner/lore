@@ -9,6 +9,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import AiImageButton from "@/components/AiImageButton";
 import { ImagePickButton } from "@/components/ImagePickButton";
 import ProfileShelf from "@/components/ProfileShelf";
+import ReadingListCard from "@/components/ReadingListCard";
 import StoredImage from "@/components/StoredImage";
 import ClassicShelf from "@/components/ClassicShelf";
 import FollowButton from "@/components/FollowButton";
@@ -51,6 +52,25 @@ function ProfileQuotes({ userId }: { userId: Id<"users"> }) {
                 {quote.chapterTitle ? ` · ${quote.chapterTitle}` : ""} <ContentBadges adult={quote.adult} />
               </Link>
             )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// The reading lists they made public.
+function ProfileLists({ userId }: { userId: Id<"users"> }) {
+  const lists = useQuery(api.readingLists.publicListsByUser, { userId });
+  const t = useT();
+  if (!lists || lists.length === 0) return null;
+  return (
+    <section className={card}>
+      <h2 className="font-display text-2xl">{t("Listeleri")}</h2>
+      <ul className="mt-4 flex flex-col gap-4" data-stagger>
+        {lists.map((list) => (
+          <li key={list._id}>
+            <ReadingListCard list={list} />
           </li>
         ))}
       </ul>
@@ -298,6 +318,8 @@ export default function ProfilePage({
                     </section>
 
                     <ProfileShelf userId={profile._id} />
+
+                    <ProfileLists userId={profile._id} />
 
                     {isOwnProfile && <ChallengeCard />}
 

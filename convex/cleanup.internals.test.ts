@@ -121,6 +121,12 @@ async function seedBookFootprint(t: T, o: { ownerId: Id<"users">; readerId: Id<"
     await ctx.db.insert("workLogEntries", { bookId, ownerId, day: "2026-01-01", kind: "work", title: "w", body: "", createdAt: stamp, updatedAt: stamp });
     await ctx.db.insert("bookTags", { bookId, tag: "fantezi" });
     await ctx.db.insert("notifications", { userId: ownerId, kind: "comment", actorId: readerId, bookId, chapterId: c1, read: false, createdAt: stamp });
+    // Shared with a reading group: the share and its bell entry go with the writing, the group (the reader's) stays.
+    const groupId = await ctx.db.insert("readingGroups", { ownerId: readerId, name: "G", createdAt: stamp });
+    await ctx.db.insert("groupMembers", { groupId, userId: readerId, addedAt: stamp, status: "accepted" });
+    await ctx.db.insert("groupMembers", { groupId, userId: ownerId, addedAt: stamp, status: "accepted" });
+    await ctx.db.insert("groupBooks", { groupId, bookId, sharedBy: ownerId, sharedAt: stamp });
+    await ctx.db.insert("notifications", { userId: readerId, kind: "groupBook", actorId: ownerId, bookId, groupId, read: false, createdAt: stamp });
     const worldId = await ctx.db.insert("worlds", { ownerId, title: "W", autoForBookId: bookId, createdAt: stamp, updatedAt: stamp });
     await ctx.db.insert("bookWorlds", { worldId, bookId, createdAt: stamp });
     const eventId = await ctx.db.insert("events", { creatorId: ownerId, bookId, chapterId: c1, title: "e", order: 0, createdAt: stamp });
@@ -151,7 +157,7 @@ describe("cleanup.purgeBook + purgeTarget: a writing deleted for good", () => {
     const keptBefore = await mentions(t, kept.ids);
     // The seed really touches every kind of row that points at a writing.
     expect(Object.keys(goneBefore).sort()).toEqual(Object.keys(keptBefore).sort());
-    for (const table of ["chapters", "chapterVersions", "chapterReads", "bookEntities", "boardItems", "planCards", "bookMembers", "proposals", "betaReaders", "notes", "projectItems", "projectLinks", "workLogEntries", "bookTags", "notifications", "worlds", "bookWorlds", "events", "likes", "comments", "shares", "reports", "favorites", "quotes", "postits", "bookmarks", "books"]) {
+    for (const table of ["chapters", "chapterVersions", "chapterReads", "bookEntities", "boardItems", "planCards", "bookMembers", "proposals", "betaReaders", "notes", "projectItems", "projectLinks", "workLogEntries", "bookTags", "notifications", "worlds", "bookWorlds", "events", "likes", "comments", "shares", "reports", "favorites", "quotes", "postits", "bookmarks", "groupBooks", "books"]) {
       expect(goneBefore[table], table).toBeGreaterThan(0);
     }
 
@@ -166,6 +172,13 @@ describe("cleanup.purgeBook + purgeTarget: a writing deleted for good", () => {
     expect(await alive(t, kept.blob)).toBe(true);
     // The writer's own character outlives the writing it appeared in.
     expect(await t.run((ctx) => ctx.db.get(entityId))).not.toBeNull();
+    // Only the share left its group: the groups, their seats, and the other writing's share and bell entry remain.
+    await t.run(async (ctx) => {
+      expect((await ctx.db.query("readingGroups").collect()).length).toBe(2);
+      expect((await ctx.db.query("groupMembers").collect()).length).toBe(4);
+      expect((await ctx.db.query("groupBooks").collect()).map((row) => row.bookId)).toEqual([kept.bookId]);
+      expect((await ctx.db.query("notifications").collect()).filter((row) => row.kind === "groupBook").map((row) => row.bookId)).toEqual([kept.bookId]);
+    });
   });
 
   test("the cover file goes with the writing, unless it belongs to someone else", async () => {
@@ -510,7 +523,25 @@ async function seedAccounts(t: T, leaving: Id<"users">, staying: Id<"users">, ad
     await ctx.db.insert("supportMessages", { threadId: thread, authorId: admin, fromAdmin: true, body: "r", createdAt: stamp });
     const stayThread = await ctx.db.insert("supportThreads", { userId: staying, status: "open", lastMessageAt: stamp, lastMessagePreview: "", unreadForAdmin: 1, unreadForUser: 0, createdAt: stamp });
     await ctx.db.insert("supportMessages", { threadId: stayThread, authorId: staying, fromAdmin: false, body: "m", createdAt: stamp });
-    return { LB, LBc, LE, LEv, SB, SR, A, A2, B, B1, LW, soloRoom, sharedRoom, LW1, SW, thread };
+    // reading groups: one of theirs holding the staying writer, and a seat (and a share) in the staying writer's group
+    const LG = await ctx.db.insert("readingGroups", { ownerId: leaving, name: "L", createdAt: stamp });
+    await ctx.db.insert("groupMembers", { groupId: LG, userId: leaving, addedAt: stamp, status: "accepted" });
+    await ctx.db.insert("groupMembers", { groupId: LG, userId: staying, addedAt: stamp, status: "accepted" });
+    await ctx.db.insert("groupMembers", { groupId: LG, userId: admin, addedAt: stamp, status: "pending" });
+    await ctx.db.insert("groupBooks", { groupId: LG, bookId: SB, sharedBy: staying, sharedAt: stamp });
+    await ctx.db.insert("groupBooks", { groupId: LG, bookId: LB, sharedBy: leaving, sharedAt: stamp });
+    await ctx.db.insert("notifications", { userId: admin, kind: "groupInvite", actorId: leaving, groupId: LG, read: false, createdAt: stamp });
+    await ctx.db.insert("notifications", { userId: staying, kind: "groupBook", actorId: leaving, bookId: LB, groupId: LG, read: false, createdAt: stamp });
+    await ctx.db.insert("notifications", { userId: leaving, kind: "groupJoined", actorId: staying, groupId: LG, read: false, createdAt: stamp });
+    const SG = await ctx.db.insert("readingGroups", { ownerId: staying, name: "S", createdAt: stamp });
+    await ctx.db.insert("groupMembers", { groupId: SG, userId: staying, addedAt: stamp, status: "accepted" });
+    await ctx.db.insert("groupMembers", { groupId: SG, userId: leaving, addedAt: stamp, status: "accepted" });
+    await ctx.db.insert("groupBooks", { groupId: SG, bookId: SB, sharedBy: staying, sharedAt: stamp });
+    await ctx.db.insert("groupBooks", { groupId: SG, bookId: LB, sharedBy: leaving, sharedAt: stamp });
+    await ctx.db.insert("notifications", { userId: staying, kind: "groupJoined", actorId: leaving, groupId: SG, read: false, createdAt: stamp });
+    await ctx.db.insert("notifications", { userId: leaving, kind: "groupBook", actorId: staying, bookId: SB, groupId: SG, read: false, createdAt: stamp });
+    await ctx.db.insert("notifications", { userId: admin, kind: "groupJoined", actorId: staying, groupId: SG, read: false, createdAt: stamp });
+    return { LB, LBc, LE, LEv, SB, SR, A, A2, B, B1, LW, soloRoom, sharedRoom, LW1, SW, thread, LG, SG };
   });
   return { blobs, ...ids };
 }
@@ -522,7 +553,7 @@ describe("cleanup.purgeUser + purgeUserExtras: a deleted account", () => {
     const s = await seedAccounts(t, leaving.userId, staying.userId, admin.userId);
 
     // What is purely others' business (not touching the leaving writer or their writing, wish or conversation) must come through unchanged.
-    const theirs: string[] = [leaving.userId, s.LB, s.LBc, s.LE, s.LW1, s.thread, s.LW, s.soloRoom];
+    const theirs: string[] = [leaving.userId, s.LB, s.LBc, s.LE, s.LW1, s.thread, s.LW, s.soloRoom, s.LG];
     const othersOnly = async () =>
       await t.run(async (ctx) => {
         const kept: Record<string, number> = {};
@@ -540,7 +571,7 @@ describe("cleanup.purgeUser + purgeUserExtras: a deleted account", () => {
     const stayersBefore = await othersOnly();
     const leaversBefore = await mentions(t, [leaving.userId]);
     // The seed reaches every kind of row that carries a user id.
-    for (const table of ["books", "chapters", "chapterVersions", "entities", "events", "boardItems", "bookMembers", "betaReaders", "notes", "quotes", "postits", "bookmarks", "chapterReads", "comments", "likes", "favorites", "shares", "reports", "follows", "notifications", "challenges", "dailyActivity", "pets", "userTitles", "memberships", "worlds", "writingRooms", "roomMembers", "roomMessages", "wishPosts", "wishVotes", "wishComments", "supportThreads", "supportMessages", "uploads", "workLogEntries"]) {
+    for (const table of ["books", "chapters", "chapterVersions", "entities", "events", "boardItems", "bookMembers", "betaReaders", "notes", "quotes", "postits", "bookmarks", "chapterReads", "comments", "likes", "favorites", "shares", "reports", "follows", "notifications", "challenges", "dailyActivity", "pets", "userTitles", "memberships", "worlds", "writingRooms", "roomMembers", "roomMessages", "wishPosts", "wishVotes", "wishComments", "supportThreads", "supportMessages", "uploads", "workLogEntries", "readingGroups", "groupMembers", "groupBooks"]) {
       expect(leaversBefore[table], table).toBeGreaterThan(0);
     }
 
@@ -571,6 +602,15 @@ describe("cleanup.purgeUser + purgeUserExtras: a deleted account", () => {
       expect(row?.deletedAt).toBeTypeOf("number");
     });
     expect(await othersOnly()).toEqual(stayersBefore);
+    // Their group goes with its seats, shares and bell entries; in the staying writer's group only their seat and share go.
+    await t.run(async (ctx) => {
+      expect(await ctx.db.get(s.LG)).toBeNull();
+      expect(await ctx.db.get(s.SG)).not.toBeNull();
+      expect((await ctx.db.query("groupMembers").collect()).map((row) => [row.groupId, row.userId])).toEqual([[s.SG, staying.userId]]);
+      expect((await ctx.db.query("groupBooks").collect()).map((row) => [row.groupId, row.bookId])).toEqual([[s.SG, s.SB]]);
+      // Bell entries about the group that came from or went to the leaving writer are gone with them; the others' stay.
+      expect((await ctx.db.query("notifications").collect()).filter((row) => row.groupId !== undefined).map((row) => [row.groupId, row.userId, row.kind])).toEqual([[s.SG, admin.userId, "groupJoined"]]);
+    });
 
     // Files: everything they uploaded goes, even what no record points at and
     // what only someone else's record points at; someone else's file stays.

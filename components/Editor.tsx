@@ -303,6 +303,14 @@ export function ChapterReader({
     extensions: [StarterKit, PoemBlock, DocLink, AuthorNoteHidden, ReadingAids, ...(lyrics ? [LyricsMarks.configure({ reading: true })] : [])],
     content: parseContent(content),
   });
+  // The text can change under a reader (a writer takes a spelling suggestion,
+  // a co-author saves): what is on the page follows it.
+  const shown = useRef(content);
+  useEffect(() => {
+    if (!editor || shown.current === content) return;
+    shown.current = content;
+    editor.commands.setContent(parseContent(content));
+  }, [editor, content]);
   useReadingAids(editor, names, bionic);
   return <EditorContent editor={editor} className={`${prose} reading-surface`} />;
 }

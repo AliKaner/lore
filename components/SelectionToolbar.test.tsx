@@ -61,4 +61,21 @@ describe("SelectionToolbar", () => {
     const toolbar = screen.getByRole("toolbar", { name: "Seçili metin için" });
     expect(fireEvent.mouseDown(toolbar)).toBe(false);
   });
+
+  test("the spelling button appears only when asked for, and reports itself", async () => {
+    const view = setup();
+    expect(screen.queryByRole("button", { name: "Yazım hatası bildir" })).not.toBeInTheDocument();
+    view.unmount();
+    const onTypo = vi.fn();
+    const { user } = setup({ onTypo });
+    await user.click(screen.getByRole("button", { name: "Yazım hatası bildir" }));
+    expect(onTypo).toHaveBeenCalledTimes(1);
+  });
+
+  test("a selection over the limit cannot be reported, and says why", () => {
+    setup({ onTypo: vi.fn(), tooLong: true });
+    const button = screen.getByRole("button", { name: "Yazım hatası bildir" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("title", "Seçim en fazla 400 karakter olabilir.");
+  });
 });

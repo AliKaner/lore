@@ -13,7 +13,9 @@ import CommentSection from "@/components/CommentSection";
 import LikeButton from "@/components/LikeButton";
 import ShareButton from "@/components/ShareButton";
 import FavoriteButton from "@/components/FavoriteButton";
+import AddToList from "@/components/AddToList";
 import BookCover from "@/components/BookCover";
+import BookStatusBadge from "@/components/BookStatusBadge";
 import BookTitleEditor from "@/components/BookTitleEditor";
 import ImageUploader from "@/components/ImageUploader";
 import ReportButton from "@/components/ReportButton";
@@ -22,6 +24,8 @@ import DeleteButton from "@/components/DeleteButton";
 import TrashBanner from "@/components/TrashBanner";
 import FindReplace from "@/components/FindReplace";
 import BetaReaders from "@/components/BetaReaders";
+import ShareToGroups from "@/components/ShareToGroups";
+import TypoInbox from "@/components/TypoInbox";
 import NotFoundState from "@/components/NotFoundState";
 import ExportMenu from "@/components/ExportMenu";
 import CoAuthors from "@/components/CoAuthors";
@@ -140,6 +144,7 @@ export default function BookPage({
             {book.visibility === "private" && (
               <span className="rounded-full bg-accent-soft px-2 py-0.5 normal-case tracking-normal text-foreground/80">{t("Gizli")}</span>
             )}
+            {!book.classic && <BookStatusBadge status={book.status} />}
             <ContentBadges adult={book.adult} smut={book.smut} />
           </p>
           <h1 className="mt-4 font-display text-4xl leading-[1.05] tracking-tight sm:text-6xl">{book.title}</h1>
@@ -186,6 +191,7 @@ export default function BookPage({
             <ShareButton targetType="book" targetId={bookId} shareCount={book.shareCount} />
             {communityOpen && <LikeButton targetType="book" targetId={bookId} likeCount={book.likeCount} />}
             {communityOpen && <FavoriteButton targetType="book" targetId={bookId} />}
+            {communityOpen && me && <AddToList bookId={bookId} />}
             {isOwner && <ExportMenu bookId={bookId} />}
             {communityOpen && !isOwner && me && <ReportButton targetType="book" targetId={bookId} />}
           </div>
@@ -230,6 +236,8 @@ export default function BookPage({
               </Link>
               <FindReplace bookId={bookId} className={tool} />
               {isOwner && <BetaReaders bookId={bookId} className={tool} />}
+              {isOwner && <ShareToGroups bookId={bookId} className={tool} />}
+              {isOwner && <TypoInbox bookId={bookId} className={tool} />}
               {isOwner && !!openProposals && (
                 <span className="mx-2.5 my-1 rounded-full bg-caramel-soft px-3 py-1.5 text-sm">{t("{n} açık öneri", { n: openProposals })}</span>
               )}

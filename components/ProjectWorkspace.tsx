@@ -335,12 +335,12 @@ function ProjectTree({
               {marked === "before" && <span aria-hidden="true" className="pointer-events-none absolute inset-x-1 top-0 z-10 h-0.5 rounded bg-caramel" />}
               {marked === "after" && <span aria-hidden="true" className="pointer-events-none absolute inset-x-1 bottom-0 z-10 h-0.5 rounded bg-caramel" />}
               <div
-                style={{ paddingLeft: `${0.25 + depth * 1.1}rem`, ...(tint && !marked && !active ? { backgroundColor: `${tint}14` } : null) }}
-                className={`flex items-center gap-1 rounded-lg py-0.5 pr-1 transition-colors ${
+                style={{ paddingLeft: `${0.5 + depth * 0.9}rem`, ...(tint && !marked && !active ? { backgroundColor: `${tint}14` } : null) }}
+                className={`relative flex items-center gap-1 rounded-lg py-0.5 pr-1 transition-colors ${
                   marked === "into" ? "bg-caramel-soft ring-1 ring-caramel" : active ? "bg-accent-soft/80" : "hover:bg-accent-soft/50"
                 }`}
               >
-                {canWrite && <GripVertical aria-hidden="true" className="h-3.5 w-3.5 shrink-0 cursor-grab text-muted/50 opacity-0 transition-opacity group-hover/row:opacity-100" />}
+                {canWrite && <GripVertical aria-hidden="true" className="absolute left-0 top-1/2 h-3.5 w-3.5 -translate-y-1/2 cursor-grab text-muted/50 opacity-0 transition-opacity group-hover/row:opacity-100" />}
                 {isFolder ? (
                   <button
                     type="button"
@@ -390,7 +390,7 @@ function ProjectTree({
                   </button>
                 )}
                 {canWrite && renaming !== item._id && (
-                  <span className="flex shrink-0 items-center opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100">
+                  <span className="absolute right-0.5 top-1/2 z-10 flex -translate-y-1/2 items-center rounded-lg bg-surface/95 opacity-0 shadow-sm ring-1 ring-border transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100">
                     {isFolder && (
                       <>
                         <button type="button" title={t("Buraya belge ekle")} aria-label={t("Buraya belge ekle")} onClick={() => void add("doc", item._id)} className={small}>
@@ -420,11 +420,11 @@ function ProjectTree({
                 )}
               </div>
               {open && empty && naming?.parentId !== item._id && (
-                <p style={{ paddingLeft: `${1.9 + (depth + 1) * 1.1}rem` }} className="py-1 text-xs text-muted">
+                <p style={{ paddingLeft: `${1.75 + (depth + 1) * 0.9}rem` }} className="py-1 text-xs text-muted">
                   {t("Boş klasör")}
                 </p>
               )}
-              {naming?.parentId === item._id && nameForm(`${1.9 + (depth + 1) * 1.1}rem`)}
+              {naming?.parentId === item._id && nameForm(`${1.75 + (depth + 1) * 0.9}rem`)}
             </li>
           );
         })}

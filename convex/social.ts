@@ -8,6 +8,7 @@ import type { MutationCtx, QueryCtx } from "./lib/functions";
 import type { Id } from "./_generated/dataModel";
 import { canViewChapter, optionalUserId, viewableBook } from "./access";
 import { rateLimiter } from "./rateLimit";
+import { bumpPopularity } from "./popularity";
 
 export async function canViewTarget(
   ctx: QueryCtx,
@@ -83,6 +84,13 @@ async function bumpCount(
   await ctx.db.patch(id, { [field]: doc[field] + delta });
 }
 
+// Likes and comments on a writing itself move its Discover ranking
+// (convex/popularity.ts); those on a chapter don't.
+async function bumpBookPopularity(ctx: MutationCtx, targetType: "book" | "chapter", targetId: string) {
+  const bookId = targetType === "book" ? ctx.db.normalizeId("books", targetId) : null;
+  if (bookId !== null) await bumpPopularity(ctx, bookId);
+}
+
 export const toggleLike = mutation({
   args: { targetType: likeableTarget, targetId: v.string() },
   handler: async (ctx, args) => {
@@ -103,6 +111,7 @@ export const toggleLike = mutation({
     if (existing) {
       await ctx.db.delete(existing._id);
       await bumpCount(ctx, args.targetType, targetId, "likeCount", -1);
+      await bumpBookPopularity(ctx, args.targetType, targetId);
       return { liked: false };
     }
     if (!(await canViewTarget(ctx, args.targetType, targetId, userId))) {
@@ -115,6 +124,7 @@ export const toggleLike = mutation({
       createdAt: Date.now(),
     });
     await bumpCount(ctx, args.targetType, targetId, "likeCount", 1);
+    await bumpBookPopularity(ctx, args.targetType, targetId);
     return { liked: true };
   },
 });
@@ -168,6 +178,7 @@ export const addComment = mutation({
       kind: args.kind,
       createdAt: Date.now(),
     });
+    await bumpBookPopularity(ctx, args.targetType, targetId);
     if (args.targetType === "book") {
       const bookId = ctx.db.normalizeId("books", targetId);
       const book = bookId ? await ctx.db.get(bookId) : null;
@@ -333,6 +344,7 @@ export const removeComment = mutation({
     const ownerId = await targetOwner(ctx, comment.targetType, comment.targetId);
     if (!viewerCanDelete(comment.userId, ownerId, userId)) throw new Error("Bu yorumu silemezsin.");
     await ctx.db.delete(comment._id);
+    await bumpBookPopularity(ctx, comment.targetType, comment.targetId);
     return null;
   },
 });

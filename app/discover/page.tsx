@@ -3,15 +3,18 @@ import PageLoading from "@/components/PageLoading";
 
 import { useState } from "react";
 import Link from "next/link";
+import type { FunctionReturnType } from "convex/server";
 import { Unauthenticated, usePaginatedQuery, useQuery } from "convex/react";
 import { Search, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
-import type { Doc } from "@/convex/_generated/dataModel";
-import type { WritingKind } from "@/convex/writingKinds";
+import type { DiscoverSort } from "@/convex/books";
+import type { Genre, WritingKind } from "@/convex/writingKinds";
 import BookCover from "@/components/BookCover";
+import BookStatusBadge from "@/components/BookStatusBadge";
 import Loading from "@/components/Loading";
 import { AdultBlur, ContentBadges } from "@/components/AdultGate";
 import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, cardHover, cardList, pageStandard, pageY, pillActive, pillInactive, rowScroll, rowWrap } from "@/lib/ui";
+import { GENRE_LABELS, GENRE_ORDER } from "@/lib/genres";
 import { KIND_ORDER } from "@/lib/writingKinds";
 import { useKindConfig, useWritingKinds } from "@/lib/localized";
 import { useI18n, useT } from "@/lib/i18n";
@@ -79,28 +82,29 @@ function PopularTags({ active, onPick }: { active: string; onPick: (tag: string)
   );
 }
 
-function KindFilter({
+function Pills<T extends string>({
+  label,
+  options,
   value,
   onChange,
+  last = false,
 }: {
-  value: WritingKind | undefined;
-  onChange: (kind: WritingKind | undefined) => void;
+  label: string;
+  options: { value: T | undefined; label: string }[];
+  value: T | undefined;
+  onChange: (value: T | undefined) => void;
+  last?: boolean;
 }) {
-  const t = useT();
-  const kinds = useWritingKinds();
-  const options: { kind: WritingKind | undefined; label: string }[] = [
-    { kind: undefined, label: t("Tümü") },
-    ...KIND_ORDER.map((kind) => ({ kind, label: kinds[kind].label })),
-  ];
   return (
-    <div role="group" aria-label={t("Türe göre filtrele")} className={`${rowScroll} mb-8`}>
+    <div role="group" aria-label={label} className={`${rowScroll} ${last ? "mb-8" : "mb-3"}`}>
       {options.map((option) => {
-        const active = option.kind === value;
+        const active = option.value === value;
         return (
           <button
             key={option.label}
+            type="button"
             aria-pressed={active}
-            onClick={() => onChange(option.kind)}
+            onClick={() => onChange(option.value)}
             className={active ? pillActive : pillInactive}
           >
             {option.label}
@@ -111,7 +115,9 @@ function KindFilter({
   );
 }
 
-function BookCard({ book }: { book: Doc<"books"> }) {
+type DiscoverBook = FunctionReturnType<typeof api.books.listPublic>["page"][number];
+
+function BookCard({ book }: { book: DiscoverBook }) {
   const { t, num } = useI18n();
   const cfg = useKindConfig(book);
   return (
@@ -128,10 +134,11 @@ function BookCard({ book }: { book: Doc<"books"> }) {
           />
         </AdultBlur>
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sapphire">
+          <p className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-sapphire">
             {cfg.label}
+            <BookStatusBadge status={book.status} />
           </p>
-          <h2 className="flex flex-wrap items-center gap-2 font-medium">
+          <h2 className="mt-1 flex flex-wrap items-center gap-2 font-medium">
             {book.title}
             <ContentBadges adult={book.adult} smut={book.smut} />
           </h2>
@@ -141,6 +148,7 @@ function BookCard({ book }: { book: Doc<"books"> }) {
             </AdultBlur>
           )}
           <p className="text-muted text-xs mt-2">
+            {book.author && <>@{book.author} · </>}
             {t("{n} beğeni", { n: num(book.likeCount) })} · {t("{n} paylaşım", { n: num(book.shareCount) })}
           </p>
         </div>
@@ -150,16 +158,20 @@ function BookCard({ book }: { book: Doc<"books"> }) {
 }
 
 export default function Home() {
+  const [sort, setSort] = useState<DiscoverSort>("new");
   const [kind, setKind] = useState<WritingKind | undefined>(undefined);
+  const [genre, setGenre] = useState<Genre | undefined>(undefined);
   const [tag, setTag] = useState("");
   const community = useQuery(api.books.communityStatus);
+  const kinds = useWritingKinds();
+  const t = useT();
+  const filters = { sort, ...(kind ? { kind } : {}), ...(genre ? { genre } : {}) };
   const { results, status, loadMore } = usePaginatedQuery(
     api.books.listPublic,
-    community?.open && !tag ? (kind ? { kind } : {}) : "skip",
+    community?.open && !tag ? filters : "skip",
     { initialNumItems: 20 },
   );
-  const tagResults = useQuery(api.bookTags.searchPublic, community?.open && tag ? { tag } : "skip");
-  const t = useT();
+  const tagResults = useQuery(api.bookTags.searchPublic, community?.open && tag ? { tag, ...filters } : "skip");
 
   if (community === undefined) return <PageLoading width="standard" variant="shelf" />;
   if (!community.open) {
@@ -179,6 +191,25 @@ export default function Home() {
     );
   }
 
+  // Genres belong to books and stories only.
+  const fiction = kind === undefined || kind === "book" || kind === "story";
+  const narrowed = sort !== "new" || kind !== undefined || genre !== undefined;
+  const nothingFound = (
+    <p className="menu-pop text-muted">
+      {narrowed ? (
+        t("Bu seçimle eşleşen bir yazı yok.")
+      ) : (
+        <>
+          {t("Burada henüz bir şey yok.")}{" "}
+          <Link href="/new" className="link-draw">
+            {t("İlkini sen yaz")}
+          </Link>
+          .
+        </>
+      )}
+    </p>
+  );
+
   return (
     <main className={`${pageStandard} ${pageY}`}>
       <h1 className="mb-2 text-2xl font-semibold">{t("Keşfet")}</h1>
@@ -187,7 +218,36 @@ export default function Home() {
       </p>
       <TagSearch key={tag} value={tag} onChange={setTag} />
       <PopularTags active={tag} onPick={setTag} />
-      <KindFilter value={kind} onChange={setKind} />
+      <Pills<DiscoverSort>
+        label={t("Sırala")}
+        value={sort}
+        onChange={(next) => setSort(next ?? "new")}
+        options={[
+          { value: "new", label: t("Yeni") },
+          { value: "popular", label: t("Popüler") },
+          { value: "rising", label: t("Yükselenler") },
+          { value: "complete", label: t("Tamamlananlar") },
+        ]}
+      />
+      <Pills<WritingKind>
+        label={t("Türe göre filtrele")}
+        value={kind}
+        onChange={(next) => {
+          setKind(next);
+          if (next !== undefined && next !== "book" && next !== "story") setGenre(undefined);
+        }}
+        last={!fiction}
+        options={[{ value: undefined, label: t("Tümü") }, ...KIND_ORDER.map((value) => ({ value, label: kinds[value].label }))]}
+      />
+      {fiction && (
+        <Pills<Genre>
+          label={t("Edebî türe göre filtrele")}
+          value={genre}
+          onChange={setGenre}
+          last
+          options={[{ value: undefined, label: t("Tümü") }, ...GENRE_ORDER.map((value) => ({ value, label: t(GENRE_LABELS[value]) }))]}
+        />
+      )}
       <Unauthenticated>
         <p className="mb-8 text-sm text-muted">
           {t("Okumak için hesaba gerek yok.")}{" "}
@@ -212,14 +272,8 @@ export default function Home() {
         )
       ) : status === "LoadingFirstPage" ? (
         <Loading label={t("Kitaplar yükleniyor…")} />
-      ) : results.length === 0 ? (
-        <p className="menu-pop text-muted">
-          {t("Burada henüz bir şey yok.")}{" "}
-          <Link href="/new" className="link-draw">
-            {t("İlkini sen yaz")}
-          </Link>
-          .
-        </p>
+      ) : results.length === 0 && status !== "CanLoadMore" ? (
+        nothingFound
       ) : (
         <ul data-stagger className={cardList}>
           {results.map((book) => (

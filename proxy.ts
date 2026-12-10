@@ -17,6 +17,8 @@ const PUBLIC_PAGES = [
   /^\/book\/[^/]+$/,
   /^\/book\/[^/]+\/chapter\/[^/]+$/,
   /^\/book\/[^/]+\/world\/[^/]+$/,
+  // A reading list is shared by its link; Convex hides the private ones.
+  /^\/lists\/[^/]+$/,
   // A beta reading invitation says whose writing it is before asking to sign in.
   /^\/beta\/[^/]+$/,
   // Legal pages: readable by anyone, signed in or not.

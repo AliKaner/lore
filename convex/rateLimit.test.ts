@@ -24,6 +24,10 @@ const CAPACITIES = {
   uploadUrl: 20,
   roomPassword: 5,
   roomChat: 20,
+  groupCreate: 5,
+  groupInvite: 10,
+  groupShare: 10,
+  typoSuggest: 30,
 } as const;
 
 describe("limiter configuration", () => {
@@ -46,6 +50,17 @@ describe("limiter configuration", () => {
       return (await rateLimiter.limit(ctx, "bookCreate", { key: "b" })).ok;
     });
     expect(second).toBe(true);
+  });
+
+  test("groupReinvite is per owner-and-invitee pair: two in a burst, a third is refused, another pair is unaffected, one more after a day", async () => {
+    vi.useFakeTimers();
+    const { t } = setupTest(modules);
+    const ask = (key: string) => t.run(async (ctx) => (await rateLimiter.limit(ctx, "groupReinvite", { key })).ok);
+    expect([await ask("owner:ada"), await ask("owner:ada"), await ask("owner:ada")]).toEqual([true, true, false]);
+    expect(await ask("owner:bora")).toBe(true);
+    expect(await ask("other:ada")).toBe(true);
+    vi.setSystemTime(Date.now() + 25 * 3_600_000);
+    expect([await ask("owner:ada"), await ask("owner:ada")]).toEqual([true, false]);
   });
 
   test("buckets are per limiter: exhausting one leaves the others", async () => {

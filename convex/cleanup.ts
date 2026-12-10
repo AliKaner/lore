@@ -4,6 +4,8 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { deleteOwnedBlob, dropUploadsOf } from "./uploads";
 import { deleteRoom } from "./rooms";
+import { dropBookFromGroups, dropGroupsOf } from "./groups";
+import { dropBookFromLists, dropListsOf } from "./readingLists";
 
 // Deleting a writing, chapter or entity (character, place…) removes the document right
 // away; what hangs off it (likes, comments, reads, links…) is swept here in
@@ -236,6 +238,8 @@ export const purgeBook = internalMutation({
       .take(BATCH);
     more = (await sweep(ctx, proposals)) || more;
     more = (await sweep(ctx, await ctx.db.query("betaReaders").withIndex("by_book", (q) => q.eq("bookId", bookId)).take(BATCH))) || more;
+    more = (await dropBookFromGroups(ctx, bookId, BATCH)) || more;
+    more = (await dropBookFromLists(ctx, bookId, BATCH)) || more;
     more = (await sweep(ctx, await ctx.db.query("notes").withIndex("by_book", (q) => q.eq("bookId", bookId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("projectItems").withIndex("by_book", (q) => q.eq("bookId", bookId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("projectLinks").withIndex("by_book", (q) => q.eq("bookId", bookId)).take(BATCH))) || more;
@@ -320,11 +324,13 @@ export const purgeUser = internalMutation({
     more = (await sweep(ctx, await ctx.db.query("comments").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("betaReaders").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
+    more = (await dropGroupsOf(ctx, userId)) || more;
     more = (await sweep(ctx, await ctx.db.query("notes").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("challenges").withIndex("by_user_and_month", (q) => q.eq("userId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("follows").withIndex("by_follower", (q) => q.eq("followerId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("follows").withIndex("by_followee", (q) => q.eq("followeeId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("favorites").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
+    more = (await dropListsOf(ctx, userId)) || more;
     more = (await sweep(ctx, await ctx.db.query("chapterReads").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("bookMembers").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;
     more =

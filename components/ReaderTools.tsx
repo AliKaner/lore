@@ -12,6 +12,7 @@ import PostitPins from "@/components/PostitPins";
 import { QUOTE_CARD_MAX, QuoteCardDialog } from "@/components/QuoteCard";
 import SelectionToolbar from "@/components/SelectionToolbar";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
+import TypoPopover from "@/components/TypoPopover";
 import { useI18n } from "@/lib/i18n";
 import { anchorOfRange } from "@/lib/floatingPosition";
 import { MARK_LOOK, useMarkColor } from "@/lib/markColors";
@@ -70,6 +71,7 @@ function targetOf(root: HTMLElement, range: Range): Target | null {
 type Mode =
   | { step: "tools" }
   | { step: "postit"; target: Target }
+  | { step: "typo"; target: Target }
   | { step: "notice"; range: Range; label: string; undo: () => Promise<unknown> };
 
 type Marks = {
@@ -91,6 +93,7 @@ export default function ReaderTools({
   const { isAuthenticated } = useConvexAuth();
   const quotes = useQuery(api.quotes.forChapter, isAuthenticated ? { chapterId } : "skip");
   const postits = useQuery(api.postits.forChapter, isAuthenticated ? { chapterId } : "skip");
+  const canSuggest = useQuery(api.typos.canSuggest, isAuthenticated ? { chapterId } : "skip");
   const popular = useQuery(api.quotes.popularForChapter, { chapterId });
   const setBookmark = useMutation(api.bookmarks.set);
   const addQuote = useMutation(api.quotes.add);
@@ -98,6 +101,7 @@ export default function ReaderTools({
   const recolorQuote = useMutation(api.quotes.recolor);
   const addPostit = useMutation(api.postits.add);
   const removePostit = useMutation(api.postits.remove);
+  const addTypo = useMutation(api.typos.add);
   const [chosenStyle] = useBookmarkStyle();
   const [color, setColor] = useMarkColor();
   const showToast = useToast();
@@ -118,7 +122,7 @@ export default function ReaderTools({
   // The selection: the toolbar follows whatever words the reader has chosen.
   // With a mouse it waits for the button to come up; on a touch screen the
   // selection settles as the handles are dragged, so it waits for that.
-  const writing = mode.step === "postit";
+  const writing = mode.step === "postit" || mode.step === "typo";
   useEffect(() => {
     if (!isAuthenticated || writing) return;
     let timer = 0;
@@ -392,6 +396,17 @@ export default function ReaderTools({
     if (id) finish(range, t("Post-it bırakıldı."), () => removePostit({ postitId: id }), true);
   }
 
+  async function sendTypo({ anchor }: Target, typo: { suggestion: string; comment?: string }) {
+    setBusy(true);
+    const id = await attempt(() => addTypo({ chapterId, quote: anchor.quote, before: anchor.before, ...typo }));
+    setBusy(false);
+    if (id) {
+      window.getSelection()?.removeAllRanges();
+      setMode({ step: "tools" });
+      showToast(t("Önerin yazara gönderildi."), "success");
+    }
+  }
+
   async function removeOpen(mark: OpenMark) {
     setOpen(null);
     if (mark.kind === "quote") {
@@ -422,7 +437,7 @@ export default function ReaderTools({
 
   const gap = touch ? 40 : 10;
   const selectedFloat = selected && mode.step === "tools" ? anchorOfRange(selected.range) : null;
-  const writingFloat = mode.step === "postit" ? anchorOfRange(mode.target.range) : null;
+  const writingFloat = mode.step === "postit" || mode.step === "typo" ? anchorOfRange(mode.target.range) : null;
   const noticeFloat = mode.step === "notice" ? anchorOfRange(mode.range) : null;
   const openFloat = openMark ? anchorOfRange(openMark.range) : null;
 
@@ -499,6 +514,14 @@ export default function ReaderTools({
             window.getSelection()?.removeAllRanges();
             setSelected(null);
           }}
+          onTypo={
+            canSuggest
+              ? () => {
+                  setSelected(null);
+                  setMode({ step: "typo", target: selected });
+                }
+              : undefined
+          }
         />
       )}
 
@@ -512,6 +535,12 @@ export default function ReaderTools({
             onSave={(note) => void savePostit(mode.target, note)}
             onClose={() => setMode({ step: "tools" })}
           />
+        </FloatingBox>
+      )}
+
+      {mode.step === "typo" && writingFloat && (
+        <FloatingBox anchor={writingFloat} prefer={touch ? "below" : "above"} gap={gap}>
+          <TypoPopover quote={mode.target.anchor.quote} busy={busy} onSend={(typo) => void sendTypo(mode.target, typo)} onClose={() => setMode({ step: "tools" })} />
         </FloatingBox>
       )}
 

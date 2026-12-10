@@ -1,5 +1,6 @@
 "use client";
 
+import { ContentBadges } from "@/components/AdultGate";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useState } from "react";
@@ -162,7 +163,7 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
             {availableBooks.length > 0 && <select value="" onChange={(event) => { if (event.target.value) void attachBook({ worldId, bookId: event.target.value as Id<"books"> }); }} aria-label={t("Kitap bağla")} className={`${inputBase} !h-10 !w-auto max-w-[10rem] shrink-0 !border-dashed !bg-transparent !px-3 !py-0`}><option value="">{t("+ Kitap bağla")}</option>{availableBooks.map((book) => <option key={book._id} value={book._id}>{book.title}</option>)}</select>}
           </div>
           <ul data-stagger className="mt-5 space-y-2.5">
-            {world.books.map((book) => <li key={book._id} className="flex items-center gap-3 rounded-lg border border-border/70 px-3 py-2"><Link href={`/book/${book._id}`} className="min-w-0 flex-1 truncate hover:text-accent">{book.title}</Link><button type="button" onClick={() => void detachBook({ worldId, bookId: book._id })} className="shrink-0 whitespace-nowrap rounded-lg px-1.5 py-0.5 text-xs text-muted hover:bg-accent-soft/60 hover:text-foreground">{t("çıkar")}</button></li>)}
+            {world.books.map((book) => <li key={book._id} className="flex items-center gap-3 rounded-lg border border-border/70 px-3 py-2"><Link href={`/book/${book._id}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-accent"><span className="truncate">{book.title}</span><ContentBadges adult={book.adult} smut={book.smut} /></Link><button type="button" onClick={() => void detachBook({ worldId, bookId: book._id })} className="shrink-0 whitespace-nowrap rounded-lg px-1.5 py-0.5 text-xs text-muted hover:bg-accent-soft/60 hover:text-foreground">{t("çıkar")}</button></li>)}
             {world.books.length === 0 && <li className="text-sm text-muted">{t("Bu dünyaya henüz kitap bağlanmadı.")}</li>}
           </ul>
         </section>

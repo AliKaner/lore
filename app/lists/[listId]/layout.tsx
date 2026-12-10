@@ -1,13 +1,48 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import JsonLd from "@/components/JsonLd";
+import { listJsonLd } from "@/lib/jsonLd";
+import { HIDDEN, pageMetadata } from "@/lib/seo";
+import { listForShare } from "@/lib/shareMeta";
+import { getT } from "@/lib/serverI18n";
 
-// A reading list is shared by its link, like a writing: public ones open to
-// anyone who has it, none of them for search engines (a private list is not
-// readable by a crawler anyway, and must not be found by its address).
-export const metadata: Metadata = {
-  robots: { index: false, follow: false },
-};
+// An open reading list is a page to find, named after the list and listing
+// only writings anyone may read (never a +18 one). A private or missing list
+// says "noindex" and shows nothing of itself, and so does one with nothing
+// to list.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ listId: string }>;
+}): Promise<Metadata> {
+  const { listId } = await params;
+  const [list, { t, locale }] = await Promise.all([listForShare(listId), getT()]);
+  if (!list) return { robots: HIDDEN };
+  const meta = pageMetadata({
+    title: list.title,
+    description:
+      list.description ??
+      (list.owner ? t("@{owner} tarafından hazırlanan okuma listesi.", { owner: list.owner }) : t("Booktions'ta bir okuma listesi.")),
+    path: `/lists/${listId}`,
+    locale,
+    ownCard: true,
+  });
+  return list.books.length > 0 ? meta : { ...meta, robots: HIDDEN };
+}
 
-export default function ListLayout({ children }: { children: ReactNode }) {
-  return children;
+export default async function ListLayout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ listId: string }>;
+}) {
+  const { listId } = await params;
+  const list = await listForShare(listId);
+  return (
+    <>
+      {list && list.books.length > 0 && <JsonLd data={listJsonLd(list)} />}
+      {children}
+    </>
+  );
 }

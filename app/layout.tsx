@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { SITE_NAME, SITE_TEXT, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_TEXT, SITE_URL, TITLE_TEMPLATE } from "@/lib/site";
+import { HIDDEN, ogLocale } from "@/lib/seo";
 import { Suspense, type ReactNode } from "react";
 import { fontVariables } from "./fonts";
 import { ConvexAuthNextjsServerProvider } from "@/lib/convexAuth";
@@ -25,56 +26,36 @@ async function currentLocale(): Promise<Locale> {
   return isLocale(chosen) ? chosen : DEFAULT_LOCALE;
 }
 
+// What every page inherits. The pages that are meant to be found (landing,
+// discover, a writing, a profile…) set their own title, description,
+// canonical address, cards and `robots: index`; any page that says nothing
+// is the writer's desk or a settings screen and stays out of search engines.
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await currentLocale();
   const text = SITE_TEXT[locale];
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: text.title, template: `%s · ${SITE_NAME}` },
+    title: { default: text.title, template: TITLE_TEMPLATE },
     description: text.description,
     applicationName: SITE_NAME,
     keywords: [
       "yazı", "roman yaz", "öykü", "şiir", "köşe yazısı", "röportaj", "günlük", "journal",
       "yazar", "hikâye", "dallanan hikâye", "writing app", "novel writing", "worldbuilding",
     ],
-    alternates: { canonical: "/" },
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
-      url: SITE_URL,
       title: text.title,
       description: text.description,
-      locale: locale === "en" ? "en_GB" : "tr_TR",
-      alternateLocale: locale === "en" ? ["tr_TR"] : ["en_GB"],
+      locale: ogLocale(locale),
+      alternateLocale: [ogLocale(locale === "en" ? "tr" : "en")],
     },
     twitter: { card: "summary_large_image", title: text.title, description: text.description },
-    robots: { index: true, follow: true },
+    robots: HIDDEN,
     formatDetection: { telephone: false, email: false, address: false },
     appleWebApp: { title: SITE_NAME, capable: true, statusBarStyle: "default" },
   };
 }
-
-const STRUCTURED_DATA = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      name: SITE_NAME,
-      url: SITE_URL,
-      inLanguage: ["tr", "en"],
-      description: SITE_TEXT.tr.description,
-    },
-    {
-      "@type": "SoftwareApplication",
-      name: SITE_NAME,
-      url: SITE_URL,
-      applicationCategory: "LifestyleApplication",
-      operatingSystem: "Web",
-      description: SITE_TEXT.en.description,
-      offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" },
-    },
-  ],
-};
 
 export const viewport: Viewport = {
   themeColor: [
@@ -99,11 +80,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <script
-          type="application/ld+json"
-          // Tells search engines and AI assistants what Booktions is.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
-        />
         <Suspense>
           <ConvexAuthNextjsServerProvider>
             <I18nProvider initialLocale={locale}>

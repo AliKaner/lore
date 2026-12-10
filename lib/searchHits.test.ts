@@ -23,7 +23,7 @@ describe("toHits", () => {
   test("lists people, writings, worlds and entries with their own links", () => {
     const hits = toHits({
       users: [{ _id: "u" as never, username: "ada", avatarStorageId: null }],
-      books: [{ _id: "b" as never, title: "Kitap", kind: "book", visibility: "private", mine: true, author: "ada" }],
+      books: [{ _id: "b" as never, title: "Kitap", kind: "book", visibility: "private", mine: true, adult: false, smut: false, author: "ada" }],
       worlds: [{ _id: "w" as never, title: "Dünya" }],
       entities: [{ _id: "e" as never, name: "Ay", kind: "character" }],
     });
@@ -37,8 +37,8 @@ describe("toHits", () => {
     const hits = toHits(
       { users: [], books: [], worlds: [], entities: [] },
       [
-        { kind: "chapter", chapterId: "c" as never, bookId: "b" as never, bookTitle: "Kitap", chapterTitle: "Liman", snippet, mine: false, adult: false },
-        { kind: "doc", projectItemId: "d" as never, bookId: "p" as never, bookTitle: "Proje", chapterTitle: "Not", snippet: [], mine: true, adult: true },
+        { kind: "chapter", chapterId: "c" as never, bookId: "b" as never, bookTitle: "Kitap", chapterTitle: "Liman", snippet, mine: false, adult: false, smut: false },
+        { kind: "doc", projectItemId: "d" as never, bookId: "p" as never, bookTitle: "Proje", chapterTitle: "Not", snippet: [], mine: true, adult: true, smut: false },
       ],
     );
     expect(hits.map((h) => [h.group, h.href, h.title, h.note])).toEqual([
@@ -47,6 +47,14 @@ describe("toHits", () => {
     ]);
     expect(hits[0].snippet).toBe(snippet);
     expect(hits[1]).toMatchObject({ snippet: [], adult: true });
+  });
+
+  test("a +18 or smut writing's markers ride along on its row and on its text rows", () => {
+    const hits = toHits(
+      { users: [], books: [{ _id: "b" as never, title: "K", kind: "book", visibility: "public", mine: false, adult: true, smut: true, author: "ada" }], worlds: [], entities: [] },
+      [{ kind: "chapter", chapterId: "c" as never, bookId: "b" as never, bookTitle: "K", chapterTitle: "L", snippet: [], mine: false, adult: true, smut: true }],
+    );
+    expect(hits.map((h) => [h.adult, h.smut])).toEqual([[true, true], [true, true]]);
   });
 });
 
@@ -88,11 +96,11 @@ describe("toHits (rows)", () => {
     const hits = toHits(
       {
         users: [{ _id: "u" as never, username: "ada", avatarStorageId: null }],
-        books: [{ _id: "b" as never, title: "K", kind: "book", visibility: "public", mine: false, author: "ada" }],
+        books: [{ _id: "b" as never, title: "K", kind: "book", visibility: "public", mine: false, adult: false, smut: false, author: "ada" }],
         worlds: [{ _id: "w" as never, title: "D" }],
         entities: [{ _id: "e" as never, name: "Ay", kind: "character" }],
       },
-      [{ kind: "chapter", chapterId: "c" as never, bookId: "b" as never, bookTitle: "K", chapterTitle: "L", snippet: [], mine: false, adult: false }],
+      [{ kind: "chapter", chapterId: "c" as never, bookId: "b" as never, bookTitle: "K", chapterTitle: "L", snippet: [], mine: false, adult: false, smut: false }],
     );
     expect(hits.map((h) => h.group)).toEqual(["user", "book", "text", "world", "entity"]);
   });
@@ -101,9 +109,9 @@ describe("toHits (rows)", () => {
     const hits = toHits({
       ...empty,
       books: [
-        { _id: "a" as never, title: "A", kind: "book", visibility: "public", mine: false, author: "ada" },
-        { _id: "b" as never, title: "B", kind: "book", visibility: "public", mine: true, author: "ben" },
-        { _id: "c" as never, title: "C", kind: "book", visibility: "private", mine: false, author: "cem" },
+        { _id: "a" as never, title: "A", kind: "book", visibility: "public", mine: false, adult: false, smut: false, author: "ada" },
+        { _id: "b" as never, title: "B", kind: "book", visibility: "public", mine: true, adult: false, smut: false, author: "ben" },
+        { _id: "c" as never, title: "C", kind: "book", visibility: "private", mine: false, adult: false, smut: false, author: "cem" },
       ],
     });
     expect(hits.map((h) => h.note)).toEqual(["ada", null, "cem"]);

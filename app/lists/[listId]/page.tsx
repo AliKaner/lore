@@ -4,19 +4,20 @@ import { use, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
-import { ChevronDown, ChevronUp, Lock, Share2, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Lock, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { AdultBlur, ContentBadges } from "@/components/AdultGate";
+import { AdultBlur, AdultItem, ContentBadges } from "@/components/AdultGate";
 import BookCover from "@/components/BookCover";
 import DeleteButton from "@/components/DeleteButton";
 import EmptyState from "@/components/EmptyState";
 import NotFoundState from "@/components/NotFoundState";
 import PageLoading from "@/components/PageLoading";
 import ReadingListForm from "@/components/ReadingListForm";
+import ShareButton from "@/components/ShareButton";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useT } from "@/lib/i18n";
-import { buttonQuiet, buttonSmall, card, cardList, iconButton, pageStandard, pageY, pillInactive, rowWrap } from "@/lib/ui";
+import { buttonQuiet, buttonSmall, card, cardList, iconButton, pageStandard, pageY, rowWrap } from "@/lib/ui";
 
 export default function ReadingListPage({ params }: { params: Promise<{ listId: Id<"readingLists"> }> }) {
   const { listId } = use(params);
@@ -43,15 +44,6 @@ export default function ReadingListPage({ params }: { params: Promise<{ listId: 
       await action();
     } catch (err) {
       showToast(toastErrorMessage(err));
-    }
-  }
-
-  async function handleShare() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      showToast(t("Bağlantı kopyalandı."), "success");
-    } catch {
-      // panoya kopyalama desteklenmiyorsa sessizce geç
     }
   }
 
@@ -84,9 +76,7 @@ export default function ReadingListPage({ params }: { params: Promise<{ listId: 
           {list.description && <p className="mt-4 max-w-2xl leading-relaxed text-foreground/80">{list.description}</p>}
           <div className={`${rowWrap} mt-5`}>
             {list.visibility === "public" && (
-              <button type="button" onClick={() => void handleShare()} className={pillInactive}>
-                <Share2 aria-hidden="true" /> {t("Paylaş")}
-              </button>
+              <ShareButton targetType="list" targetId={listId} path={`/lists/${listId}`} title={list.title} />
             )}
             {list.isOwner && (
               <>
@@ -110,18 +100,22 @@ export default function ReadingListPage({ params }: { params: Promise<{ listId: 
         <ol data-stagger className={`${cardList} mt-8`}>
           {list.books.map((book, i) => (
             <li key={book._id} className={`${card} lift flex items-center gap-4`}>
-              <Link href={`/book/${book._id}`} className="group flex min-w-0 flex-1 items-center gap-4">
-                <AdultBlur adult={book.adult}>
-                  <BookCover storageId={book.coverStorageId} title={book.title} kind={book.kind} genre={book.genre} className="h-24 w-16 shrink-0" />
-                </AdultBlur>
-                <span className="min-w-0">
-                  <span className="block truncate font-medium group-hover:text-accent">{book.title}</span>
-                  <ContentBadges adult={book.adult} smut={book.smut} />
-                  {book.description && !book.adult && (
-                    <span className="mt-1 line-clamp-2 block text-sm text-muted">{book.description}</span>
-                  )}
-                </span>
-              </Link>
+              <AdultItem adult={book.adult} exempt={book.mine}>
+                <Link href={`/book/${book._id}`} className="group flex min-w-0 flex-1 items-center gap-4">
+                  <AdultBlur>
+                    <BookCover storageId={book.coverStorageId} title={book.title} kind={book.kind} genre={book.genre} className="h-24 w-16 shrink-0" />
+                  </AdultBlur>
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium group-hover:text-accent">{book.title}</span>
+                    <ContentBadges adult={book.adult} smut={book.smut} />
+                    {book.description && (
+                      <AdultBlur className="">
+                        <span className="mt-1 line-clamp-2 block text-sm text-muted">{book.description}</span>
+                      </AdultBlur>
+                    )}
+                  </span>
+                </Link>
+              </AdultItem>
               {list.isOwner && (
                 <div className="flex shrink-0 items-center">
                   <button

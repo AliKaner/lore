@@ -12,3 +12,8 @@ export function normalizeFlags(flags: { adult?: boolean; smut?: boolean }) {
   const smut = flags.smut === true;
   return { adult: smut || flags.adult === true, smut };
 }
+
+// How a list marks a writing: +18, and smut (which is +18 as well).
+export function contentMarks(book: { adult?: boolean; smut?: boolean }) {
+  return { adult: book.adult === true || book.smut === true, smut: book.smut === true };
+}

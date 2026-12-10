@@ -173,6 +173,7 @@ export const list = query({
         bookId: row.bookId ?? null,
         bookTitle: book?.title ?? null,
         bookAdult: book?.adult === true || book?.smut === true,
+        bookSmut: book?.smut === true,
         chapterId: row.chapterId ?? null,
         chapterTitle: chapter?.title ?? null,
         groupId: row.groupId ?? null,

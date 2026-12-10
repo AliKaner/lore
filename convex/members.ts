@@ -5,6 +5,7 @@ import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireUserId } from "./users";
 import { canWriteBook, isMember, optionalUserId, viewableBook } from "./access";
+import { contentMarks } from "./contentFlags";
 import { rateLimiter } from "./rateLimit";
 
 // Co-authors: people the owner invites by username. Once they accept they see
@@ -145,6 +146,7 @@ export const invitations = query({
         bookId: book._id,
         title: book.title,
         kind: book.kind ?? "book",
+        ...contentMarks(book),
         ownerName: await usernameOf(ctx, book.ownerId),
         invitedAt: row.addedAt,
         expiresAt: row.addedAt + INVITE_MS,
@@ -201,6 +203,7 @@ export const sharedWithMe = query({
           _id: book._id,
           title: book.title,
           kind: book.kind ?? "book",
+          ...contentMarks(book),
           rootChapterId: book.rootChapterId ?? null,
           coverStorageId: book.coverStorageId ?? null,
           ownerName: await usernameOf(ctx, book.ownerId),

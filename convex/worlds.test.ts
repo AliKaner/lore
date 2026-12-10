@@ -24,6 +24,16 @@ describe("a world for every book", () => {
     expect(world?.entities.map((entity) => entity._id)).toEqual([characterId]);
   });
 
+  test("a world's linked +18 writing is marked in its list of books", async () => {
+    const { asOwner } = await writer();
+    const plain = await asOwner.mutation(api.books.create, { title: "Düz", visibility: "private" });
+    const explicit = await asOwner.mutation(api.books.create, { title: "Kızıl", visibility: "private", smut: true });
+    const [world] = await asOwner.query(api.worlds.listForBook, { bookId: explicit });
+    await asOwner.mutation(api.worlds.attachBook, { worldId: world._id, bookId: plain });
+    const shown = await asOwner.query(api.worlds.get, { worldId: world._id });
+    expect(shown?.books.map((b) => [b.title, b.adult, b.smut]).sort()).toEqual([["Düz", false, false], ["Kızıl", true, true]]);
+  });
+
   test("renaming the book renames its own world, until the world gets a name of its own", async () => {
     const { asOwner } = await writer();
     const bookId = await asOwner.mutation(api.books.create, { title: "Taslak", visibility: "private" });

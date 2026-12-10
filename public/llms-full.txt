@@ -47,11 +47,16 @@ A writer's world is a set of linked entries:
 ## Privacy and accounts
 
 - Sign-in with a username and password (no email needed); the password can be changed on the account page. All writing can be downloaded as a zip backup.
-- Private writings and diaries are visible only to their author. A writing opened "by link" can be read by anyone with the link but is not listed in search engines.
+- Private writings and diaries are visible only to their author. A writing its author opened to everyone has public pages (the writing, its published chapters, the writer's profile, reading lists that contain it, and quotes readers share from it) that search engines and AI assistants may read; they are listed in https://booktions.com/sitemap.xml and carry schema.org data and a social card. A writing marked +18 or explicit is never listed or previewed: its pages say "noindex" and its link preview is a generic card. Private writings, drafts and writings in the trash are never public.
 
 ## Export
 
 - Word (.docx), PDF (print-ready) and Markdown, with or without branches off the main line.
+
+## Sharing
+
+- A writing, a chapter, a writer's profile, a reading list and a quote each have a share button: the device's share sheet where the browser has one, otherwise copy link, X, WhatsApp, Telegram, Facebook or e-mail. The shared address is always the page's canonical address, without tracking parameters.
+- Selecting a passage in a published chapter of an open writing makes a quote card. Sharing it makes the passage a public page at /quote/<id> (the words must really be in the chapter), with its own social card; deleting the quote from "My quotes" takes the page down.
 
 ## Community
 

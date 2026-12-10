@@ -275,9 +275,19 @@ describe("members.sharedWithMe", () => {
       ownerName: "sahip",
       coverStorageId: null,
     });
+    expect(shared).toMatchObject({ adult: false, smut: false });
     expect(await owner.t.query(api.members.sharedWithMe, {})).toEqual([]);
     expect(await beta.t.query(api.members.sharedWithMe, {})).toEqual([]);
     expect(await t.query(api.members.sharedWithMe, {})).toEqual([]);
+  });
+
+  test("a +18 writing is marked in the desk list and in the invitation that precedes it", async () => {
+    const { owner, ada, bookId } = await setup();
+    await owner.t.mutation(api.books.update, { bookId, smut: true });
+    await owner.t.mutation(api.members.add, { bookId, username: "ada" });
+    expect((await ada.t.query(api.members.invitations, {}))[0]).toMatchObject({ adult: true, smut: true });
+    await ada.t.mutation(api.members.accept, { bookId });
+    expect((await ada.t.query(api.members.sharedWithMe, {}))[0]).toMatchObject({ adult: true, smut: true });
   });
 
   test("trashed and vanished writings drop out of the list; restoring brings them back", async () => {

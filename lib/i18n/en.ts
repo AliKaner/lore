@@ -18,6 +18,7 @@ import { GROUP_PAGES } from "@/lib/i18n/groupPages";
 import { TYPO_REVIEW } from "@/lib/i18n/typoReview";
 import { LISTS } from "@/lib/i18n/lists";
 import { DISCOVER } from "@/lib/i18n/discover";
+import { SEO } from "@/lib/i18n/seo";
 
 // English for every Turkish string of the interface, keyed by the Turkish.
 export const EN: Record<string, Entry> = {
@@ -40,4 +41,5 @@ export const EN: Record<string, Entry> = {
   ...TYPO_REVIEW,
   ...LISTS,
   ...DISCOVER,
+  ...SEO,
 };

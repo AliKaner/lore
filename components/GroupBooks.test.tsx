@@ -57,6 +57,14 @@ describe("GroupBooks", () => {
     expect(within(second).getByRole("link", { name: "3 açık öneri" })).toHaveAttribute("href", "/book/b2");
   });
 
+  test("a +18 writing stays shared and carries its marks; a plain one carries none", () => {
+    renderApp(<GroupBooks group={group({ books: [shared("b1", "Kuzey", { adult: true, smut: true }), shared("b2", "Güney", { adult: false, smut: false })] })} />);
+    const [first, second] = screen.getAllByRole("listitem");
+    expect(within(first).getByText("+18")).toBeInTheDocument();
+    expect(within(first).getByText("Smut")).toBeInTheDocument();
+    expect(within(second).queryByText("+18")).not.toBeInTheDocument();
+  });
+
   test("a member can unshare their own writing only; the group owner can unshare any", async () => {
     const books = [shared("b1", "Kuzey"), shared("b2", "Güney", { mine: true })];
     const first = renderApp(<GroupBooks group={group({ books })} />);

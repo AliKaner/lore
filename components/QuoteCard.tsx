@@ -1,7 +1,12 @@
 "use client";
 
 import { useState, type RefObject } from "react";
+import { useConvexAuth, useMutation } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
+import ShareButton from "@/components/ShareButton";
 import { useT } from "@/lib/i18n";
+import { trimDescription } from "@/lib/seo";
 import { buttonPrimary, buttonQuiet, pillInactive } from "@/lib/ui";
 import { useToast } from "@/components/Toaster";
 
@@ -9,9 +14,25 @@ import { useToast } from "@/components/Toaster";
 // quote a card holds, in characters:
 export const QUOTE_CARD_MAX = 280;
 
-export function QuoteCardDialog({ quote, title, onClose }: { quote: string; title: string; onClose: () => void }) {
+// `shareable`: the chapter is published in an open, not-+18 writing, so the
+// words may become a public page (/quote/<id>, made when the reader shares).
+export function QuoteCardDialog({
+  quote,
+  title,
+  chapterId,
+  shareable,
+  onClose,
+}: {
+  quote: string;
+  title: string;
+  chapterId: Id<"chapters">;
+  shareable: boolean;
+  onClose: () => void;
+}) {
   const t = useT();
   const showToast = useToast();
+  const { isAuthenticated } = useConvexAuth();
+  const shareQuote = useMutation(api.quotes.share);
 
   async function copy() {
     try {
@@ -31,14 +52,34 @@ export function QuoteCardDialog({ quote, title, onClose }: { quote: string; titl
         </div>
         <div className="mt-5 flex items-center justify-end gap-2.5">
           <button type="button" onClick={onClose} className={buttonQuiet}>{t("Kapat")}</button>
-          <button type="button" onClick={() => void copy()} className={buttonPrimary}>{t("Kopyala")}</button>
+          <button type="button" onClick={() => void copy()} className={shareable && isAuthenticated ? buttonQuiet : buttonPrimary}>{t("Kopyala")}</button>
+          {shareable && isAuthenticated && (
+            <ShareButton
+              targetType="quote"
+              targetId={chapterId}
+              path={async () => `/quote/${await shareQuote({ chapterId, quote })}`}
+              title={`“${trimDescription(quote, 200)}” — ${title}`}
+              placement="above"
+              look={buttonPrimary}
+            />
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-export default function QuoteCard({ container, title }: { container: RefObject<HTMLElement | null>; title: string }) {
+export default function QuoteCard({
+  container,
+  title,
+  chapterId,
+  shareable,
+}: {
+  container: RefObject<HTMLElement | null>;
+  title: string;
+  chapterId: Id<"chapters">;
+  shareable: boolean;
+}) {
   const t = useT();
   const showToast = useToast();
   const [quote, setQuote] = useState<string | null>(null);
@@ -59,7 +100,7 @@ export default function QuoteCard({ container, title }: { container: RefObject<H
   return (
     <>
       <button type="button" onClick={open} className={pillInactive}>▣ {t("Alıntı kartı")}</button>
-      {quote && <QuoteCardDialog quote={quote} title={title} onClose={() => setQuote(null)} />}
+      {quote && <QuoteCardDialog quote={quote} title={title} chapterId={chapterId} shareable={shareable} onClose={() => setQuote(null)} />}
     </>
   );
 }

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { api } from "../convex/_generated/api";
 import { KINDS } from "../lib/writingKinds";
-import { apiSession, createWriting, expect, openBookSettings, signUp, t, test, uniqueWord, writeChapter } from "./helpers";
+import { apiSession, apiSignUp, createWriting, expect, openBookSettings, signUp, t, test, uniqueWord, writeChapter } from "./helpers";
 
 // The header's search: an icon that opens a field, and a list of what matches
 // as you type: writings by title, and texts by the words inside them.
@@ -78,6 +78,54 @@ test("the header search finds a writing by its title and by a word inside its te
     await expect(results.getByRole("option").filter({ hasText: chapterTitle })).toBeVisible();
     results = await searchFor(reader, titleWord);
     await expect(results.getByRole("option").filter({ hasText: bookTitle })).toBeVisible();
+  } finally {
+    await visitor.close();
+  }
+});
+
+test("a +18 writing is never hidden: it is found and listed with its marks, blurred for a visitor until they confirm their age and click it", async ({ browser, accounts }) => {
+  const account = accounts.create();
+  const owner = await apiSignUp(account);
+  const word = uniqueWord("m");
+  const title = `Kızıl ${word}`;
+  const blurb = `Gizli özet ${word}`;
+  const bookId = await owner.convex.mutation(api.books.create, { title, description: blurb, visibility: "public", smut: true });
+  const listId = await owner.convex.mutation(api.readingLists.create, { title: `Liste ${word}`, visibility: "public" });
+  await owner.convex.mutation(api.readingLists.addBook, { listId, bookId });
+
+  const visitor = await browser.newContext(); // nobody signed in, age not confirmed
+  try {
+    const page = await visitor.newPage();
+
+    // The search finds it, with both marks next to the title.
+    await page.goto(`/search?q=${word}`);
+    const hit = page.getByRole("link", { name: new RegExp(title) });
+    await expect(hit).toBeVisible();
+    await expect(hit.getByText("+18", { exact: true })).toBeVisible();
+    await expect(hit.getByText("Smut", { exact: true })).toBeVisible();
+
+    // A list holding it shows it too: marked, title readable, cover and blurb blurred.
+    await page.goto(`/lists/${listId}`);
+    const row = page.getByRole("listitem").filter({ hasText: title });
+    await expect(row.getByText("+18", { exact: true })).toBeVisible();
+    await expect(row.getByText("Smut", { exact: true })).toBeVisible();
+    await expect(row.locator(".truncate").filter({ hasText: title })).toBeVisible();
+    const hidden = row.getByRole("button", { name: t("+18 · içerik gizli") });
+    await expect(hidden).toHaveCount(2);
+    await expect(row.locator("[inert]").filter({ hasText: blurb })).toHaveCount(1);
+
+    // A click asks for the age first; cancelling keeps it blurred.
+    await hidden.first().click();
+    await expect(page).toHaveURL(new RegExp(`/lists/${listId}$`));
+    await page.getByRole("button", { name: t("Vazgeç") }).click();
+    await expect(row.locator("[inert]")).toHaveCount(2);
+
+    // Confirming reveals this item, and the page stays where it is.
+    await hidden.first().click();
+    await page.getByRole("button", { name: t("18 yaşındayım ya da daha büyüğüm") }).click();
+    await expect(row.locator("[inert]")).toHaveCount(0);
+    await expect(row.getByText(blurb)).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/lists/${listId}$`));
   } finally {
     await visitor.close();
   }

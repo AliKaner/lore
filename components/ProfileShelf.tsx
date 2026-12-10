@@ -5,6 +5,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import BookSpine, { spineWidth } from "@/components/BookSpine";
+import { ContentBadges } from "@/components/AdultGate";
 import { useI18n } from "@/lib/i18n";
 import { card } from "@/lib/ui";
 
@@ -40,7 +41,7 @@ export default function ProfileShelf({ userId }: { userId: Id<"users"> }) {
             href={`/book/${book._id}`}
             title={book.adult || book.smut ? `${book.title} · +18` : book.title}
             style={{ height: row, paddingBottom: PLANK }}
-            className="flex items-end transition-transform hover:-translate-y-1"
+            className="relative flex items-end transition-transform hover:-translate-y-1"
           >
             <BookSpine
               title={book.title}
@@ -48,6 +49,9 @@ export default function ProfileShelf({ userId }: { userId: Id<"users"> }) {
               genre={book.genre}
               style={{ width: spineWidth(book.wordCount), height: SPINE_HEIGHT }}
             />
+            <span className="absolute inset-x-0 top-2 flex flex-col items-center gap-1 [&>span]:bg-surface">
+              <ContentBadges adult={book.adult} smut={book.smut} />
+            </span>
           </Link>
         ))}
       </div>

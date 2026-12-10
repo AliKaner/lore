@@ -9,6 +9,10 @@ import BranchField from "@/components/BranchField";
 import { KIND_ORDER, KINDS } from "@/lib/writingKinds";
 import { LanguageSwitch } from "@/lib/i18n";
 import { getT, type T } from "@/lib/serverI18n";
+import JsonLd from "@/components/JsonLd";
+import { siteJsonLd } from "@/lib/jsonLd";
+import { pageMetadata } from "@/lib/seo";
+import { SITE_TEXT } from "@/lib/site";
 
 const ctaPrimary =
   "inline-flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-accent px-6 text-[15px] font-medium text-accent-contrast transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-hover hover:shadow-[0_14px_30px_-12px_rgba(38,66,139,0.65)] active:translate-y-0 active:scale-[0.98]";
@@ -693,6 +697,12 @@ async function communityStatus() {
   }
 }
 
+export async function generateMetadata() {
+  const { locale } = await getT();
+  const { title, description } = SITE_TEXT[locale];
+  return pageMetadata({ title, description, path: "/", locale, absoluteTitle: true });
+}
+
 export default async function Landing() {
   const [community, { t }] = await Promise.all([communityStatus(), getT()]);
   const visibleFaqs = faqs.filter(
@@ -700,6 +710,7 @@ export default async function Landing() {
   );
   return (
     <div className="bg-background text-foreground">
+      <JsonLd data={siteJsonLd()} />
       <header className="border-b border-border">
         <div className={`${container} flex h-[72px] items-center justify-between gap-6`}>
           <Link href="/" className="text-[28px]" aria-label={t("Booktions ana sayfa")}>

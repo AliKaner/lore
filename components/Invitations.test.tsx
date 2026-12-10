@@ -35,6 +35,15 @@ describe("Invitations", () => {
     expect(second).toHaveTextContent("3 gün kaldı");
   });
 
+  test("an invitation to a +18 writing carries its marks", () => {
+    fake.query(api.members.invitations, [invite("b1", "Kuzey", { adult: true, smut: true }), invite("b2", "Güney", { adult: false, smut: false })]);
+    renderApp(<Invitations />);
+    const [first, second] = screen.getAllByRole("listitem");
+    expect(first).toHaveTextContent("+18");
+    expect(first).toHaveTextContent("Smut");
+    expect(second).not.toHaveTextContent("+18");
+  });
+
   test("Accept and Decline each answer for their own writing only", async () => {
     fake.query(api.members.invitations, [invite("b1", "Kuzey"), invite("b2", "Güney")]);
     const { user } = renderApp(<Invitations />);

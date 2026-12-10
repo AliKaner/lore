@@ -4,6 +4,7 @@ import { components, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { dropGroupInviteNotes, notify } from "./notifications";
 import { optionalUserId } from "./access";
+import { contentMarks } from "./contentFlags";
 import { requireUserId } from "./users";
 import { rateLimiter } from "./rateLimit";
 
@@ -404,6 +405,7 @@ export const get = query({
         bookId: book._id,
         title: book.title,
         kind: book.kind ?? "book",
+        ...contentMarks(book),
         sharedBy: share.sharedBy,
         sharedByName: names.get(share.sharedBy) ?? null,
         note: share.note ?? null,

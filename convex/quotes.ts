@@ -3,6 +3,8 @@ import { v } from "convex/values";
 import { requireUserId } from "./users";
 import { canViewChapter, optionalUserId } from "./access";
 import { LEGACY_QUOTE_COLOR, markColorValidator } from "./markColors";
+import { isIndexableBook } from "./seo";
+import { searchTextOf } from "./searchText";
 
 // A reader's saved excerpts ("Alıntılarım"): underlining a line while
 // reading keeps it here, and the underline reappears next time. There is
@@ -131,6 +133,7 @@ export const forUser = query({
           _id: row._id,
           quote: withheld ? null : row.quote,
           adult,
+          smut: book?.smut === true,
           createdAt: row.createdAt,
           bookId: row.bookId,
           chapterId: row.chapterId,
@@ -165,5 +168,49 @@ export const popularForChapter = query({
     return Array.from(counts.values())
       .sort((a, b) => b.count - a.count)
       .slice(0, MAX_POPULAR);
+  },
+});
+
+// Makes a passage of an open writing a public permalink (/quote/<id>) and
+// gives back its id. The passage must really be in the chapter — the page
+// shows these words under the writing's name, so nobody may put their own
+// there — and the writing must be one anyone may read (open, not in the
+// trash, not +18). A passage that is already one of the reader's quotes is
+// reused; a new one is kept in "Alıntılarım" like any other, and deleting it
+// there ends the permalink.
+export const share = mutation({
+  args: { chapterId: v.id("chapters"), quote: v.string() },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const chapter = await ctx.db.get(args.chapterId);
+    if (!chapter || chapter.status !== "published" || !(await canViewChapter(ctx, chapter, userId))) {
+      throw new Error("Bölüm bulunamadı.");
+    }
+    const book = await ctx.db.get(chapter.bookId);
+    if (!book || !isIndexableBook(book)) throw new Error("Bu yazıdan alıntı paylaşılamaz.");
+    const quote = args.quote.replace(/\s+/gu, " ").trim().slice(0, MAX_ANCHOR);
+    if (!quote) throw new Error("Altını çizecek bir yer seç.");
+    const existing = await ctx.db
+      .query("quotes")
+      .withIndex("by_user_and_chapter", (q) => q.eq("userId", userId).eq("chapterId", args.chapterId))
+      .take(MAX_PER_CHAPTER);
+    const saved = existing.find((row) => row.quote.replace(/\s+/gu, " ").trim() === quote);
+    if (saved) {
+      if (saved.sharedAt === undefined) await ctx.db.patch(saved._id, { sharedAt: Date.now() });
+      return saved._id;
+    }
+    const text = (chapter.searchText ?? searchTextOf(chapter.content)).replace(/\s+/gu, " ");
+    if (!text.includes(quote)) throw new Error("Bu alıntı bölümde bulunamadı.");
+    if (existing.length >= MAX_PER_CHAPTER) throw new Error("Bu bölümde çok fazla alıntı var.");
+    const now = Date.now();
+    return await ctx.db.insert("quotes", {
+      bookId: chapter.bookId,
+      chapterId: args.chapterId,
+      userId,
+      quote,
+      before: "",
+      createdAt: now,
+      sharedAt: now,
+    });
   },
 });

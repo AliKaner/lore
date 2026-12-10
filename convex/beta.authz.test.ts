@@ -90,10 +90,20 @@ describe("the invitation link", () => {
     const token = await w.invite();
     await w.reader.t.mutation(api.beta.join, { token });
     const shown = await w.stranger.t.query(api.beta.invitation, { token });
-    expect(Object.keys(shown!).sort()).toEqual(["already", "bookId", "coverStorageId", "kind", "ownerName", "signedIn", "title"]);
+    expect(Object.keys(shown!).sort()).toEqual(["adult", "already", "bookId", "coverStorageId", "kind", "mine", "ownerName", "signedIn", "smut", "title"]);
     expect(shown).toMatchObject({ already: false, signedIn: true });
     expect(await w.t.query(api.beta.invitation, { token })).toMatchObject({ already: false, signedIn: false });
     for (const who of [w.owner, w.coauthor, w.reader]) expect((await who.t.query(api.beta.invitation, { token }))?.already).toBe(true);
+  });
+
+  test("the invitation page carries the writing's +18 and smut marks, and tells its owner from everyone else", async () => {
+    const w = await world();
+    const token = await w.invite();
+    expect(await w.stranger.t.query(api.beta.invitation, { token })).toMatchObject({ adult: false, smut: false, mine: false });
+    await w.owner.t.mutation(api.books.update, { bookId: w.bookId, smut: true });
+    expect(await w.stranger.t.query(api.beta.invitation, { token })).toMatchObject({ adult: true, smut: true, mine: false });
+    expect(await w.owner.t.query(api.beta.invitation, { token })).toMatchObject({ adult: true, smut: true, mine: true });
+    expect(await w.t.query(api.beta.invitation, { token })).toMatchObject({ mine: false });
   });
 });
 

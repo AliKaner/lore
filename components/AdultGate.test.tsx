@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { api } from "@/convex/_generated/api";
-import AdultGate, { AdultBlur, ContentBadges } from "@/components/AdultGate";
+import AdultGate, { AdultBlur, AdultItem, ContentBadges } from "@/components/AdultGate";
 import BookAdultGate from "@/components/BookAdultGate";
 import { fake } from "@/components/testing/convex";
 import { renderApp } from "@/components/testing/render";
@@ -44,23 +44,121 @@ describe("AdultGate", () => {
 });
 
 describe("AdultBlur", () => {
-  test("hides a +18 cover from assistive tech and focus until confirmed", () => {
+  const HIDDEN = { name: "+18 · içerik gizli" };
+
+  test("blurs a +18 item: the copy is out of reach of assistive tech, a labelled button stands in", () => {
     const { container } = renderApp(<AdultBlur adult>cover</AdultBlur>);
-    const wrapper = container.querySelector("[inert]");
-    expect(wrapper).toHaveAttribute("aria-hidden", "true");
-    expect(wrapper).toHaveTextContent("cover");
+    const copy = container.querySelector("[inert]");
+    expect(copy).toHaveAttribute("aria-hidden", "true");
+    expect(copy).toHaveClass("blur-md", "select-none");
+    expect(screen.getByRole("button", HIDDEN)).toBeInTheDocument();
   });
 
   test("leaves everything else alone", () => {
     const { container } = renderApp(<AdultBlur>cover</AdultBlur>);
     expect(container.querySelector("[inert]")).toBeNull();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.getByText("cover")).toBeVisible();
   });
 
-  test("shows once the device has confirmed age", () => {
-    window.localStorage.setItem("booktion:18", "1");
-    const { container } = renderApp(<AdultBlur adult>cover</AdultBlur>);
+  test("a reader who has not confirmed is asked first, and the answer reveals this item", async () => {
+    const { user, container } = renderApp(<AdultBlur adult>cover</AdultBlur>);
+    await user.click(screen.getByRole("button", HIDDEN));
+    expect(container.querySelector("[inert]")).not.toBeNull();
+    await user.click(screen.getByRole("button", { name: CONFIRM }));
     expect(container.querySelector("[inert]")).toBeNull();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(window.localStorage.getItem("booktion:18")).toBe("1");
+  });
+
+  test("cancelling keeps it blurred and remembers nothing", async () => {
+    const { user, container } = renderApp(<AdultBlur adult>cover</AdultBlur>);
+    await user.click(screen.getByRole("button", HIDDEN));
+    await user.click(screen.getByRole("button", { name: "Vazgeç" }));
+    expect(screen.queryByRole("button", { name: CONFIRM })).not.toBeInTheDocument();
+    expect(container.querySelector("[inert]")).not.toBeNull();
+    expect(window.localStorage.getItem("booktion:18")).toBeNull();
+  });
+
+  test("Enter and Space on the overlay ask just like a click", async () => {
+    const { user } = renderApp(<AdultBlur adult>cover</AdultBlur>);
+    screen.getByRole("button", HIDDEN).focus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("button", { name: CONFIRM })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Vazgeç" }));
+    screen.getByRole("button", HIDDEN).focus();
+    await user.keyboard(" ");
+    expect(screen.getByRole("button", { name: CONFIRM })).toBeInTheDocument();
+  });
+
+  test("a confirmed device reveals with one click on that item only", async () => {
+    window.localStorage.setItem("booktion:18", "1");
+    const { user } = renderApp(
+      <>
+        <AdultBlur adult>first</AdultBlur>
+        <AdultBlur adult>second</AdultBlur>
+      </>,
+    );
+    expect(screen.getAllByRole("button", HIDDEN)).toHaveLength(2);
+    await user.click(screen.getAllByRole("button", HIDDEN)[0]);
+    expect(screen.queryByRole("button", { name: CONFIRM })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", HIDDEN)).toHaveLength(1);
+    expect(screen.getByText("first")).toBeVisible();
+  });
+
+  test("the writer of the item is never blurred", () => {
+    const { container } = renderApp(<AdultBlur adult exempt>cover</AdultBlur>);
+    expect(container.querySelector("[inert]")).toBeNull();
+    expect(screen.getByText("cover")).toBeVisible();
+  });
+
+  test("clicking inside a link reveals without following the link", async () => {
+    let followed = false;
+    const { user } = renderApp(
+      <a href="#go" onClick={() => (followed = true)}>
+        <AdultBlur adult>cover</AdultBlur>
+      </a>,
+    );
+    await user.click(screen.getByRole("button", HIDDEN));
+    await user.click(screen.getByRole("button", { name: CONFIRM }));
+    expect(followed).toBe(false);
+    expect(screen.getByText("cover")).toBeVisible();
+  });
+});
+
+describe("AdultItem", () => {
+  test("one reveal opens everything blurred inside the item and nothing outside it", async () => {
+    const { user } = renderApp(
+      <>
+        <AdultItem adult>
+          <AdultBlur><p>cover</p></AdultBlur>
+          <AdultBlur><p>blurb</p></AdultBlur>
+        </AdultItem>
+        <AdultItem adult>
+          <AdultBlur>other</AdultBlur>
+        </AdultItem>
+      </>,
+    );
+    expect(screen.getAllByRole("button", { name: "+18 · içerik gizli" })).toHaveLength(3);
+    await user.click(screen.getAllByRole("button", { name: "+18 · içerik gizli" })[0]);
+    await user.click(screen.getByRole("button", { name: CONFIRM }));
+    expect(screen.getByText("cover")).toBeVisible();
+    expect(screen.getByText("blurb")).toBeVisible();
+    expect(screen.getAllByRole("button", { name: "+18 · içerik gizli" })).toHaveLength(1);
+  });
+
+  test("an exempt item (the writer's own) and a plain one are not blurred", () => {
+    renderApp(
+      <>
+        <AdultItem adult exempt>
+          <AdultBlur>mine</AdultBlur>
+        </AdultItem>
+        <AdultItem>
+          <AdultBlur>plain</AdultBlur>
+        </AdultItem>
+      </>,
+    );
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });
 

@@ -295,8 +295,24 @@ aynı tanımla doğrular. Yeni bir tür ya da alan eklemek = o dosyaya bir satı
 - [x] Favicon, iPhone ikonu, manifest (ana ekrana ekleme), tema rengi.
 - [x] Başlık, açıklama, canonical, schema.org verisi; WhatsApp/X/Telegram
       kartları (site kartı; paylaşılan yazı için yazının adı, türü, yazarı).
-- [x] `sitemap.xml`, `robots.txt` (özel sayfalar kapalı, paylaşılan yazılar
-      noindex), yapay zekâ asistanları için `llms.txt` ve `llms-full.txt`.
+- [x] `sitemap.xml` (indeks) ve `sitemaps/sitemap/<n>.xml` (5.000 adreslik
+      parçalar, günde bir yenilenir): herkese açık, çöpte olmayan, +18
+      olmayan yazılar, yayımlanmış bölümleri, açık yazı bulunan yazarlar ve
+      herkese açık okuma listeleri. `robots.txt` özel alanları ve yazarın
+      ekranlarını kapatır; kök düzen her sayfayı varsayılan olarak `noindex`
+      yapar, açık sayfalar (ana sayfa, Keşfet, Kitaplar, yazı, bölüm, evren
+      kaydı, profil, liste, alıntı, şartlar, gizlilik) kendi başlığı,
+      açıklaması (≤155 karakter), canonical adresi ve kartıyla `index` der.
+      Gizli/çöpteki/eksik yazı `noindex`; +18 yazı `noindex`, `rating: adult`
+      ve genel kart. Yapay zekâ asistanları için `llms.txt`, `llms-full.txt`.
+- [x] schema.org: ana sayfada Organization + WebSite (SearchAction), yazıda
+      Book/CreativeWork + Person + BreadcrumbList, bölümde Chapter (metin
+      yok), profilde ProfilePage, listede ItemList, alıntıda Quotation.
+- [x] Paylaşım: cihazın paylaşım ekranı, yoksa bağlantıyı kopyala / X /
+      WhatsApp / Telegram / Facebook / e-posta (canonical, izleme eki yok).
+      Okurun seçtiği bölüm parçası "Paylaş" ile `/quote/<id>` herkese açık
+      sayfası olur (metin bölümde gerçekten geçmeli; yalnız açık, +18
+      olmayan yazı); kendi sosyal kartı vardır.
 
 ### Sosyal Yapı
 

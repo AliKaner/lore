@@ -316,3 +316,25 @@ describe("cascade", () => {
     expect((await w.owner.t.query(api.readingLists.mine, {}))[0].bookCount).toBe(0);
   });
 });
+
+describe("readingLists: +18 writings stay listed, marked", () => {
+  test("the list and its cover stack carry each writing's marks and whose it is, for any viewer", async () => {
+    const w = await world();
+    const explicit = await w.writer.t.mutation(api.books.create, { title: "Kızıl", visibility: "public", smut: true });
+    await w.owner.t.mutation(api.readingLists.addBook, { listId: w.list, bookId: w.open });
+    await w.owner.t.mutation(api.readingLists.addBook, { listId: w.list, bookId: w.open2 });
+    await w.owner.t.mutation(api.readingLists.addBook, { listId: w.list, bookId: explicit });
+    const marks = (books: { title: string; adult: boolean; smut: boolean; mine: boolean }[]) => books.map((b) => [b.title, b.adult, b.smut, b.mine]);
+    const expected = [["Açık Kitap", true, false], ["İkinci", false, false], ["Kızıl", true, true]];
+
+    const asReader = await w.stranger.t.query(api.readingLists.get, { listId: w.list });
+    expect(marks(asReader!.books)).toEqual(expected.map((row) => [...row, false]));
+    const asWriter = await w.writer.t.query(api.readingLists.get, { listId: w.list });
+    expect(marks(asWriter!.books)).toEqual(expected.map((row) => [...row, true]));
+    const signedOut = await w.raw.query(api.readingLists.get, { listId: w.list });
+    expect(marks(signedOut!.books)).toEqual(expected.map((row) => [...row, false]));
+
+    const [card] = await w.stranger.t.query(api.readingLists.publicListsByUser, { userId: w.owner.userId });
+    expect(marks(card.covers)).toEqual(expected.map((row) => [...row, false]));
+  });
+});

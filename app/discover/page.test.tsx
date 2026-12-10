@@ -34,6 +34,7 @@ function shelf(answer: (args: Args) => { results: unknown[]; status?: string }) 
 
 beforeEach(() => {
   asked = [];
+  fake.query(api.users.me, null);
   fake.query(api.books.communityStatus, { open: true, bookCount: 120, threshold: 100 });
   fake.query(api.bookTags.popularTags, []);
   fake.query(api.bookTags.searchPublic, (args: Record<string, unknown>) => {
@@ -74,10 +75,28 @@ describe("Discover cards", () => {
     expect(within(going).getByText("4 beğeni · 1 paylaşım")).toBeInTheDocument();
   });
 
-  test("a +18 writing is listed with its badge", () => {
-    shelf(() => ({ results: [book("Yetişkin", { adult: true })] }));
+  test("a +18 writing stays listed with its badges, its cover and blurb blurred until the reader reveals them", async () => {
+    shelf(() => ({ results: [book("Yetişkin", { adult: true, smut: true, description: "gizli özet" })] }));
+    const { user } = renderApp(<Discover />);
+    const card = screen.getByRole("link", { name: /Yetişkin/ });
+    expect(within(card).getByText("+18")).toBeInTheDocument();
+    expect(within(card).getByText("Smut")).toBeInTheDocument();
+    expect(within(card).getByRole("heading", { name: /Yetişkin/ })).toBeVisible();
+    expect(card.querySelectorAll("[inert]")).toHaveLength(2);
+
+    await user.click(within(card).getAllByRole("button", { name: "+18 · içerik gizli" })[0]);
+    await user.click(screen.getByRole("button", { name: /18 yaşındayım/ }));
+    expect(card.querySelectorAll("[inert]")).toHaveLength(0);
+    expect(within(card).getByText("gizli özet")).toBeVisible();
+  });
+
+  test("a writer's own +18 writing is not blurred for them, and a plain one never is", () => {
+    fake.query(api.users.me, { _id: "u1" });
+    shelf(() => ({ results: [book("Benim", { adult: true, description: "açık özet" }), book("Düz", { description: "düz özet" })] }));
     renderApp(<Discover />);
-    expect(within(screen.getByRole("link", { name: /Yetişkin/ })).getByText("+18")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "+18 · içerik gizli" })).not.toBeInTheDocument();
+    expect(screen.getByText("açık özet")).toBeVisible();
+    expect(within(screen.getByRole("link", { name: /Benim/ })).getByText("+18")).toBeInTheDocument();
   });
 });
 

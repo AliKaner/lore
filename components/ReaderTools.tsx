@@ -85,10 +85,13 @@ export default function ReaderTools({
   container,
   chapterId,
   title,
+  shareable,
 }: {
   container: RefObject<HTMLElement | null>;
   chapterId: Id<"chapters">;
   title: string;
+  // Whether a quote from this chapter may become a public page (QuoteCardDialog).
+  shareable: boolean;
 }) {
   const { isAuthenticated } = useConvexAuth();
   const quotes = useQuery(api.quotes.forChapter, isAuthenticated ? { chapterId } : "skip");
@@ -582,7 +585,7 @@ export default function ReaderTools({
         />
       )}
 
-      {card !== null && <QuoteCardDialog quote={card} title={title} onClose={() => setCard(null)} />}
+      {card !== null && <QuoteCardDialog quote={card} title={title} chapterId={chapterId} shareable={shareable} onClose={() => setCard(null)} />}
     </>
   );
 }

@@ -182,6 +182,7 @@ export default function BookCover({
   className,
   placeholder,
   overlay = false,
+  priority = false,
 }: {
   storageId?: Id<"_storage">;
   title: string;
@@ -192,6 +193,8 @@ export default function BookCover({
   // Kept for older callers; the drawn cover replaces the old text box.
   placeholder?: string;
   overlay?: boolean;
+  // The cover is the first thing on the page: fetched at once, not when scrolled to.
+  priority?: boolean;
 }) {
   const url = useQuery(api.files.getUrl, storageId ? { storageId } : "skip");
   const byline = author ?? (placeholder && placeholder !== title ? placeholder : undefined);
@@ -202,7 +205,17 @@ export default function BookCover({
     return (
       <div className={`@container relative overflow-hidden bg-ink ${className ?? ""}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt={title} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
+        <img
+          src={url}
+          alt={title}
+          // A book's cover is 2:3; the box it fills decides the size shown.
+          width={400}
+          height={600}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover object-top"
+        />
         <CoverEdges material={material} swatch={swatch} />
         {overlay && (
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b1230]/95 via-[#0b1230]/75 to-transparent px-[8cqw] pb-[8cqw] pt-[22cqw] text-[#f6f3e7]">

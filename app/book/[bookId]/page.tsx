@@ -131,6 +131,7 @@ export default function BookPage({
           genre={book.genre}
           author={book.classic?.author}
           overlay={!!book.classic}
+          priority
           className="mx-auto aspect-[2/3] w-44 rounded-md sm:w-52"
         />
         <div className="min-w-0 sm:pt-2">
@@ -188,7 +189,13 @@ export default function BookPage({
             ) : (
               <p className="text-sm text-muted">{t("Henüz bir şey yazılmamış.")}</p>
             )}
-            <ShareButton targetType="book" targetId={bookId} shareCount={book.shareCount} />
+            <ShareButton
+              targetType="book"
+              targetId={bookId}
+              shareCount={book.shareCount}
+              path={`/book/${bookId}`}
+              title={book.adult === true || book.smut === true ? t("Yetişkinlere göre bir yazı") : book.title}
+            />
             {communityOpen && <LikeButton targetType="book" targetId={bookId} likeCount={book.likeCount} />}
             {communityOpen && <FavoriteButton targetType="book" targetId={bookId} />}
             {communityOpen && me && <AddToList bookId={bookId} />}

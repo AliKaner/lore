@@ -6,6 +6,7 @@ import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { errorText } from "@/components/entity/shared";
+import { ContentBadges } from "@/components/AdultGate";
 import type { Group } from "@/components/GroupMembers";
 import SharePicker from "@/components/SharePicker";
 import { useToast } from "@/components/Toaster";
@@ -57,7 +58,8 @@ export default function GroupBooks({ group }: { group: Group }) {
                 <Link href={`/book/${book.bookId}`} className="block truncate font-display text-xl leading-snug hover:text-accent">
                   {book.title}
                 </Link>
-                <p className="text-xs text-muted">
+                <p className="flex flex-wrap items-center gap-x-1 text-xs text-muted">
+                  <ContentBadges adult={book.adult} smut={book.smut} />
                   {kinds[book.kind].label} · {book.sharedByName ? `@${book.sharedByName}` : t("Silinmiş hesap")}
                   {now > 0 && <> · {timeAgo(book.sharedAt, now, locale)}</>}
                 </p>

@@ -2,12 +2,13 @@
 import PlusBadge from "@/components/PlusBadge";
 
 import { use, useState } from "react";
-import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import AiImageButton from "@/components/AiImageButton";
 import { ImagePickButton } from "@/components/ImagePickButton";
+import ShareButton from "@/components/ShareButton";
+import ProfileQuotes from "@/components/ProfileQuotes";
 import ProfileShelf from "@/components/ProfileShelf";
 import ReadingListCard from "@/components/ReadingListCard";
 import StoredImage from "@/components/StoredImage";
@@ -23,41 +24,7 @@ import { levelInfo } from "@/lib/levels";
 import { USER_TITLE_INFO } from "@/lib/userTitles";
 import { useCommunityOpen } from "@/lib/community";
 import { buttonPrimary, buttonQuiet, buttonSmall, card, groupGap, inputBase, pageWide, pageY } from "@/lib/ui";
-import { ContentBadges } from "@/components/AdultGate";
-import { useI18n, useT } from "@/lib/i18n";
-
-// Another reader's underlines — read-only here; a visitor manages their own
-// from "Alıntılar" in the header, not from someone else's profile.
-function ProfileQuotes({ userId }: { userId: Id<"users"> }) {
-  const quotes = useQuery(api.quotes.forUser, { userId });
-  const { t } = useI18n();
-  if (!quotes || quotes.length === 0) return null;
-  return (
-    <section className={card}>
-      <h2 className="font-display text-2xl">{t("Alıntılar")}</h2>
-      <ul className="mt-4 flex flex-col gap-3" data-stagger>
-        {quotes.slice(0, 20).map((quote) => (
-          <li key={quote._id} className="rounded-lg border border-border bg-background/60 px-4 py-3">
-            {quote.quote === null ? (
-              <p className="border-l-2 border-sapphire pl-3 text-sm italic text-muted">{t("+18 bir yazıdan alıntı gizlendi.")}</p>
-            ) : (
-              <p className="border-l-2 border-sapphire pl-3 font-display italic leading-snug">“{quote.quote}”</p>
-            )}
-            {quote.bookTitle && (
-              <Link
-                href={`/book/${quote.bookId}/chapter/${quote.chapterId}`}
-                className="link-draw mt-2 block text-xs text-muted hover:text-accent"
-              >
-                {quote.bookTitle}
-                {quote.chapterTitle ? ` · ${quote.chapterTitle}` : ""} <ContentBadges adult={quote.adult} />
-              </Link>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
+import { useT } from "@/lib/i18n";
 
 // The reading lists they made public.
 function ProfileLists({ userId }: { userId: Id<"users"> }) {
@@ -178,6 +145,8 @@ export default function ProfilePage({
         <StoredImage
           storageId={profile.wallpaperStorageId}
           alt={t("Duvar kağıdı")}
+          width={1600}
+          height={256}
           className="h-full w-full"
           fallback={
             <div className="h-full w-full bg-[radial-gradient(circle_at_20%_20%,var(--accent-soft),transparent_42%),linear-gradient(135deg,var(--ink),var(--accent))]" />
@@ -205,6 +174,8 @@ export default function ProfilePage({
               <StoredImage
                 storageId={profile.avatarStorageId}
                 alt={displayName}
+                width={128}
+                height={128}
                 className="h-full w-full"
                 fallback={<OwlAvatar seed={profile._id} />}
               />
@@ -237,11 +208,10 @@ export default function ProfilePage({
             )}
           </div>
 
-          {!profile.classicAuthor && (
-            <div className="shrink-0 pt-1 sm:pt-4">
-              <FollowButton userId={profile._id} />
-            </div>
-          )}
+          <div className="flex shrink-0 items-center gap-2.5 pt-1 sm:pt-4">
+            {!profile.classicAuthor && <FollowButton userId={profile._id} />}
+            <ShareButton targetType="profile" targetId={profile._id} path={`/profile/${profile._id}`} title={displayName} />
+          </div>
         </div>
 
             <div className={`${groupGap} grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]`}>

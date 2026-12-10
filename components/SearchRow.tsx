@@ -5,6 +5,7 @@ import OwlAvatar from "@/components/OwlAvatar";
 import StoredImage from "@/components/StoredImage";
 import type { SearchHit } from "@/lib/searchHits";
 import type { SnippetPart } from "@/convex/searchText";
+import { ContentBadges } from "@/components/AdultGate";
 import { useT } from "@/lib/i18n";
 
 // The headings over each kind of result, as t() keys.
@@ -73,6 +74,7 @@ export function HitText({ hit }: { hit: SearchHit }) {
       <span className="flex items-center gap-1.5">
         <span className="truncate text-sm font-medium text-foreground">{hit.title}</span>
         {hit.locked && <Lock aria-label={t("Özel")} className="h-3 w-3 shrink-0 text-muted" />}
+        <ContentBadges adult={hit.adult} smut={hit.smut} />
       </span>
       {line && <span className="block truncate text-xs text-muted">{line}</span>}
       {hit.snippet && <Snippet parts={hit.snippet} adult={hit.adult === true} />}

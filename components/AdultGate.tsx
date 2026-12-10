@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useT } from "@/lib/i18n";
-import { buttonPrimary, buttonSecondary } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, buttonSmall } from "@/lib/ui";
 
 // The reader says once, on this device, that they are 18 or over.
 const KEY = "booktion:18";
@@ -40,16 +40,122 @@ function useAdultConfirmed() {
   return useSyncExternalStore(subscribe, read, () => false);
 }
 
-// Blurs a +18 writing's cover and description in a list until the reader has
-// confirmed their age (the confirmation is asked on the writing's page). The
-// blurred copy is hidden from assistive technology and cannot be focused.
-export function AdultBlur({ adult, children }: { adult?: boolean; children: ReactNode }) {
+// Remembers on this device that the reader is 18 or over.
+function rememberAdult() {
+  try {
+    window.localStorage.setItem(KEY, "1");
+  } catch {
+    // Blocked storage: the answer lasts until the page is closed.
+  }
+  listeners.forEach((listener) => listener());
+}
+
+interface Reveal {
+  hidden: boolean;
+  asking: boolean;
+  ask: () => void;
+  confirm: () => void;
+  cancel: () => void;
+}
+
+// One +18 item's reveal state. Revealing is per item and resets on reload;
+// the age confirmation behind it is asked once per device.
+function useReveal(adult: boolean, exempt: boolean): Reveal {
   const confirmed = useAdultConfirmed();
-  if (!adult || confirmed) return <>{children}</>;
+  const [revealed, setRevealed] = useState(false);
+  const [asking, setAsking] = useState(false);
+  return {
+    hidden: adult && !exempt && !revealed,
+    asking,
+    ask: () => (confirmed ? setRevealed(true) : setAsking(true)),
+    confirm: () => {
+      rememberAdult();
+      setAsking(false);
+      setRevealed(true);
+    },
+    cancel: () => setAsking(false),
+  };
+}
+
+const ItemContext = createContext<Reveal | null>(null);
+
+// One +18 item in a list (a card, a row, a quote): everything blurred inside
+// it is revealed together by one click. Its writer is never blurred.
+export function AdultItem({ adult, exempt = false, children }: { adult?: boolean; exempt?: boolean; children: ReactNode }) {
+  const reveal = useReveal(adult === true, exempt);
+  return <ItemContext.Provider value={reveal}>{children}</ItemContext.Provider>;
+}
+
+// Blurs a +18 item's cover, description, snippet or quote in a list. The
+// blurred copy is hidden from assistive technology and replaced by a labelled
+// button: a click (or Enter / Space) reveals the item, asking the reader to
+// confirm they are 18 or over first when they have not on this device. Inside
+// an AdultItem the reveal is shared with the rest of that item.
+export function AdultBlur({
+  adult,
+  exempt = false,
+  className = "shrink-0",
+  children,
+}: {
+  adult?: boolean;
+  exempt?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  const t = useT();
+  const own = useReveal(adult === true, exempt);
+  const item = useContext(ItemContext);
+  const reveal = item ?? own;
+  // Inside an item the question shows where it was asked, not on every part.
+  const [asked, setAsked] = useState(false);
+  if (!reveal.hidden) return <>{children}</>;
+
+  // The blurred thing often sits inside a link: the click is this button's.
+  const stop = (event: MouseEvent | KeyboardEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+  };
   return (
-    <div aria-hidden="true" inert className="pointer-events-none shrink-0 select-none blur-md">
-      {children}
-    </div>
+    <span className={`relative block ${className}`}>
+      <span aria-hidden="true" inert className="pointer-events-none block select-none blur-md">
+        {children}
+      </span>
+      <span
+        role="button"
+        tabIndex={0}
+        aria-label={t("+18 · içerik gizli")}
+        onClick={(event) => {
+          stop(event);
+          setAsked(true);
+          reveal.ask();
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          stop(event);
+          setAsked(true);
+          reveal.ask();
+        }}
+        className="absolute inset-0 cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-accent"
+      />
+      {reveal.asking && asked && (
+        <span
+          role="group"
+          aria-label={t("Yaş onayı")}
+          onClick={stop}
+          className="absolute left-0 top-full z-30 mt-1 flex w-56 flex-col gap-2 rounded-xl border border-border bg-surface p-3 text-left text-sm font-normal text-foreground shadow-lg"
+        >
+          <span>{t("Görmek için 18 yaşında ya da daha büyük olduğunu onayla.")}</span>
+          <span className="flex gap-2">
+            <button type="button" onClick={(event) => { stop(event); reveal.confirm(); }} className={`${buttonPrimary} ${buttonSmall}`}>
+              {t("18 yaşındayım ya da daha büyüğüm")}
+            </button>
+            <button type="button" onClick={(event) => { stop(event); reveal.cancel(); }} className={`${buttonSecondary} ${buttonSmall}`}>
+              {t("Vazgeç")}
+            </button>
+          </span>
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -70,12 +176,7 @@ export default function AdultGate({
   if (!adult || exempt || confirmed) return <>{children}</>;
 
   function confirm() {
-    try {
-      window.localStorage.setItem(KEY, "1");
-    } catch {
-      // Blocked storage: the answer lasts until the page is closed.
-    }
-    listeners.forEach((listener) => listener());
+    rememberAdult();
     bump((n) => n + 1);
   }
 

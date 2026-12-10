@@ -24,6 +24,8 @@ export type SearchResults = {
     kind: WritingKind;
     visibility: "public" | "private";
     mine: boolean;
+    adult: boolean;
+    smut: boolean;
     author: string | null;
   }[];
   worlds: { _id: Id<"worlds">; title: string }[];
@@ -77,6 +79,8 @@ export const all = query({
       kind: book.kind ?? "book",
       visibility: book.visibility,
       mine: book.ownerId === viewerId,
+      adult: book.adult === true || book.smut === true,
+      smut: book.smut === true,
       author: authors.get(book.ownerId) ?? null,
     }));
 
@@ -112,6 +116,7 @@ export type TextHit = {
   snippet: SnippetPart[];
   mine: boolean;
   adult: boolean;
+  smut: boolean;
 } & ({ kind: "chapter"; chapterId: Id<"chapters"> } | { kind: "doc"; projectItemId: Id<"projectItems"> });
 
 // Most of the viewer's own projects looked into by a search over everything.
@@ -167,7 +172,7 @@ export const texts = query({
         if (!(await canViewChapter(ctx, chapter, viewerId))) continue;
         const book = await bookOf(chapter.bookId);
         if (book === null || (scope === undefined && book.trashedAt !== undefined)) continue;
-        const adult = book.adult === true;
+        const adult = book.adult === true || book.smut === true;
         const writer = book.ownerId === viewerId || chapter.authorId === viewerId;
         chapterHits.push({
           kind: "chapter",
@@ -178,6 +183,7 @@ export const texts = query({
           snippet: adult && !writer ? [] : snippetOf(chapter.searchText ?? "", text),
           mine: chapter.authorId === viewerId,
           adult,
+          smut: book.smut === true,
         });
       }
     }
@@ -201,7 +207,7 @@ export const texts = query({
         .query("projectItems")
         .withSearchIndex("search_text", (q) => q.search("searchText", text).eq("bookId", book._id))
         .take(limit);
-      const adult = book.adult === true;
+      const adult = book.adult === true || book.smut === true;
       const writer = adult ? await canWriteBook(ctx, book, viewerId) : true;
       for (const item of items) {
         if (docHits.length >= limit) break;
@@ -214,6 +220,7 @@ export const texts = query({
           snippet: adult && !writer ? [] : snippetOf(item.searchText ?? "", text),
           mine: book.ownerId === viewerId,
           adult,
+          smut: book.smut === true,
         });
       }
     }

@@ -9,7 +9,7 @@ import SignInPrompt from "@/components/SignInPrompt";
 import { AVERAGE_WPM, readingTime } from "@/lib/readingTime";
 import { useI18n } from "@/lib/i18n";
 import { buttonSecondary, buttonSmall, groupGap, pageWide, pageY } from "@/lib/ui";
-import { ContentBadges } from "@/components/AdultGate";
+import { AdultBlur, AdultItem, ContentBadges } from "@/components/AdultGate";
 import { timeAgo, useNow } from "@/lib/useNow";
 
 // New chapters by the writers I follow, newest first, with who I follow
@@ -51,12 +51,16 @@ export default function FollowingPage() {
               </div>
             </div>
           ) : (
-            <ul data-stagger className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+            <ul data-stagger className="divide-y divide-border rounded-2xl border border-border bg-surface">
               {feed.items.map((item) => (
                 <li key={item._id} className="flex gap-4 px-4 py-4 sm:px-5">
-                  <Link href={`/book/${item.bookId}`} className="w-14 shrink-0">
-                    <BookCover storageId={item.coverStorageId ?? undefined} title={item.bookTitle} className="aspect-[2/3] w-full rounded shadow-sm" />
-                  </Link>
+                  <AdultItem adult={item.bookAdult}>
+                    <Link href={`/book/${item.bookId}`} className="w-14 shrink-0">
+                      <AdultBlur className="w-full">
+                        <BookCover storageId={item.coverStorageId ?? undefined} title={item.bookTitle} className="aspect-[2/3] w-full rounded shadow-sm" />
+                      </AdultBlur>
+                    </Link>
+                  </AdultItem>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs text-muted">
                       <Link href={`/profile/${item.authorId}`} className="font-medium text-foreground hover:text-accent">
@@ -69,7 +73,7 @@ export default function FollowingPage() {
                       {item.title || t("Adsız bölüm")}
                     </Link>
                     <p className="mt-0.5 truncate text-sm text-muted">
-                      {item.bookTitle} <ContentBadges adult={item.bookAdult} /> · {readingTime(item.words, AVERAGE_WPM, t, num)}
+                      {item.bookTitle} <ContentBadges adult={item.bookAdult} smut={item.bookSmut} /> · {readingTime(item.words, AVERAGE_WPM, t, num)}
                     </p>
                   </div>
                   <Link

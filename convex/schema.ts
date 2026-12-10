@@ -584,6 +584,9 @@ export default defineSchema({
     before: v.string(),
     color: v.optional(markColorValidator),
     createdAt: v.number(),
+    // Set when its reader made it a public permalink (/quote/<id>, see
+    // quotes.share and seo.publicQuote); a quote without it is never public.
+    sharedAt: v.optional(v.number()),
   })
     .index("by_user", ["userId"])
     .index("by_user_and_chapter", ["userId", "chapterId"])

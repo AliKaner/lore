@@ -164,6 +164,17 @@ describe("search inside texts", () => {
     expect(joined(mine[0].snippet)).toContain("Nergis kokulu");
   });
 
+  test("a +18 or smut writing stays in the results with its marks, to everyone", async () => {
+    const { owner, stranger } = await world();
+    await owner.t.mutation(api.books.create, { title: "Pembe Fener", visibility: "public", adult: true });
+    const explicit = await owner.t.mutation(api.books.create, { title: "Kızıl Fener", visibility: "public", smut: true });
+    await owner.t.mutation(api.chapters.create, { bookId: explicit, title: "Bir", content: doc("Mercan kokulu bir akşamdı."), status: "published" });
+    const { books } = await stranger.t.query(api.search.all, { text: "fener" });
+    expect(books.map((b) => [b.title, b.adult, b.smut]).sort()).toEqual([["Kızıl Fener", true, true], ["Pembe Fener", true, false]]);
+    const [hit] = await stranger.t.query(api.search.texts, { text: "mercan" });
+    expect(hit).toMatchObject({ adult: true, smut: true, snippet: [] });
+  });
+
   test("a project's documents are found by the owner, in all or in that project, and by nobody else while it is private", async () => {
     const { t, authApi, owner, stranger } = await world();
     const project = await owner.t.mutation(api.books.create, { title: "Proje", kind: "project", visibility: "private" });

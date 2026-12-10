@@ -167,6 +167,13 @@ export default function ChapterPage({
   const isBookOwner = ownsBook || role === "coauthor";
   const cfg = localizedCfg;
   const chapterPlan = planCards?.find((card) => card.chapterId === chapterId);
+  // A quote from here may become a public page only while anyone may read the passage.
+  const quotable =
+    chapter.status === "published" &&
+    book?.visibility === "public" &&
+    book.trashedAt === undefined &&
+    book.adult !== true &&
+    book.smut !== true;
   const writeNextLabel = isBookOwner
     ? cfg.continueCta
     : (communityOpen || !!book?.classic) && book?.visibility === "public" && book && isOpenToBranches(book)
@@ -304,7 +311,7 @@ export default function ChapterPage({
         />
         {showNames && <MarginCards container={readerRef} bookId={bookId} />}
         <NoteLayer container={readerRef} chapterId={chapterId} />
-        <ReaderTools container={readerRef} chapterId={chapterId} title={chapter.title} />
+        <ReaderTools container={readerRef} chapterId={chapterId} title={chapter.title} shareable={quotable} />
       </div>
       <NotesList container={readerRef} chapterId={chapterId} />
       <section className="mt-12 rounded-2xl border border-accent/25 bg-accent-soft/35 p-6 text-center sm:mt-16">
@@ -335,8 +342,10 @@ export default function ChapterPage({
           targetType="chapter"
           targetId={chapterId}
           shareCount={chapter.shareCount}
+          path={`/book/${bookId}/chapter/${chapterId}`}
+          title={book?.adult === true || book?.smut === true ? t("Yetişkinlere göre bir yazı") : `${chapter.title} — ${book?.title ?? "Booktions"}`}
         />
-        <QuoteCard container={readerRef} title={chapter.title} />
+        <QuoteCard container={readerRef} title={chapter.title} chapterId={chapterId} shareable={quotable} />
         {canBranch && writeNextLabel && (
           <Link
             href={`/book/${bookId}/chapter/${chapterId}/write`}

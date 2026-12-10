@@ -114,6 +114,7 @@ export const feed = query({
         bookId: book._id,
         bookTitle: book.title,
         bookAdult: book.adult === true || book.smut === true,
+        bookSmut: book.smut === true,
         coverStorageId: book.coverStorageId ?? null,
         isBranch: chapter.authorId !== book.ownerId,
       });

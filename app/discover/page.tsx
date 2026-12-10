@@ -12,7 +12,7 @@ import type { Genre, WritingKind } from "@/convex/writingKinds";
 import BookCover from "@/components/BookCover";
 import BookStatusBadge from "@/components/BookStatusBadge";
 import Loading from "@/components/Loading";
-import { AdultBlur, ContentBadges } from "@/components/AdultGate";
+import { AdultBlur, AdultItem, ContentBadges } from "@/components/AdultGate";
 import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, cardHover, cardList, pageStandard, pageY, pillActive, pillInactive, rowScroll, rowWrap } from "@/lib/ui";
 import { GENRE_LABELS, GENRE_ORDER } from "@/lib/genres";
 import { KIND_ORDER } from "@/lib/writingKinds";
@@ -120,39 +120,42 @@ type DiscoverBook = FunctionReturnType<typeof api.books.listPublic>["page"][numb
 function BookCard({ book }: { book: DiscoverBook }) {
   const { t, num } = useI18n();
   const cfg = useKindConfig(book);
+  const me = useQuery(api.users.me);
   return (
     <li className={cardHover}>
-      <Link href={`/book/${book._id}`} className="flex gap-3">
-        <AdultBlur adult={book.adult === true || book.smut === true}>
-          <BookCover
-            storageId={book.coverStorageId}
-            title={book.title}
-            kind={book.kind}
-            genre={book.genre}
-            placeholder={t("kapak yok")}
-            className="h-20 w-14 rounded shrink-0"
-          />
-        </AdultBlur>
-        <div>
-          <p className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-sapphire">
-            {cfg.label}
-            <BookStatusBadge status={book.status} />
-          </p>
-          <h2 className="mt-1 flex flex-wrap items-center gap-2 font-medium">
-            {book.title}
-            <ContentBadges adult={book.adult} smut={book.smut} />
-          </h2>
-          {book.description && (
-            <AdultBlur adult={book.adult === true || book.smut === true}>
-              <p className="text-muted text-sm mt-1">{book.description}</p>
-            </AdultBlur>
-          )}
-          <p className="text-muted text-xs mt-2">
-            {book.author && <>@{book.author} · </>}
-            {t("{n} beğeni", { n: num(book.likeCount) })} · {t("{n} paylaşım", { n: num(book.shareCount) })}
-          </p>
-        </div>
-      </Link>
+      <AdultItem adult={book.adult === true || book.smut === true} exempt={me?._id === book.ownerId}>
+        <Link href={`/book/${book._id}`} className="flex gap-3">
+          <AdultBlur>
+            <BookCover
+              storageId={book.coverStorageId}
+              title={book.title}
+              kind={book.kind}
+              genre={book.genre}
+              placeholder={t("kapak yok")}
+              className="h-20 w-14 rounded shrink-0"
+            />
+          </AdultBlur>
+          <div>
+            <p className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-sapphire">
+              {cfg.label}
+              <BookStatusBadge status={book.status} />
+            </p>
+            <h2 className="mt-1 flex flex-wrap items-center gap-2 font-medium">
+              {book.title}
+              <ContentBadges adult={book.adult} smut={book.smut} />
+            </h2>
+            {book.description && (
+              <AdultBlur className="">
+                <p className="text-muted text-sm mt-1">{book.description}</p>
+              </AdultBlur>
+            )}
+            <p className="text-muted text-xs mt-2">
+              {book.author && <>@{book.author} · </>}
+              {t("{n} beğeni", { n: num(book.likeCount) })} · {t("{n} paylaşım", { n: num(book.shareCount) })}
+            </p>
+          </div>
+        </Link>
+      </AdultItem>
     </li>
   );
 }

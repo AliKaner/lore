@@ -21,7 +21,9 @@ export type SearchHit = {
   // Text rows: the words around the match (empty for a +18 writing the viewer
   // did not write) and whether the writing is +18, so the row can be blurred.
   snippet?: SnippetPart[];
+  // Writings and text rows: the writing's markers.
   adult?: boolean;
+  smut?: boolean;
 };
 
 export const GROUP_ORDER: SearchGroup[] = ["user", "book", "text", "world", "entity"];
@@ -45,6 +47,8 @@ export function toHits(results: SearchResults, texts: TextHit[] = []): SearchHit
       label: KINDS[book.kind].label,
       note: book.mine ? null : book.author,
       locked: book.visibility === "private",
+      adult: book.adult,
+      smut: book.smut,
     })),
     ...texts.map((hit): SearchHit => ({
       group: "text",
@@ -55,6 +59,7 @@ export function toHits(results: SearchResults, texts: TextHit[] = []): SearchHit
       note: hit.bookTitle,
       snippet: hit.snippet,
       adult: hit.adult,
+      smut: hit.smut,
     })),
     ...results.worlds.map((world): SearchHit => ({
       group: "world",

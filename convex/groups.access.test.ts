@@ -294,6 +294,15 @@ describe("access follows the rows it rests on", () => {
     expect(await probe(w, w.ada)).toEqual(READS);
   });
 
+  test("a shared +18 or smut writing stays in the group's list, marked", async () => {
+    const w = await world();
+    const explicit = await w.owner.t.mutation(api.books.create, { title: "Kızıl", visibility: "private", smut: true });
+    await w.owner.t.mutation(api.groups.share, { groupId: w.groupId, bookId: explicit });
+    const group = await w.ada.t.query(api.groups.get, { groupId: w.groupId });
+    expect(group?.books.find((b) => b.title === "Kızıl")).toMatchObject({ adult: true, smut: true });
+    expect(group?.books.find((b) => b.bookId === w.bookId)).toMatchObject({ adult: false, smut: false });
+  });
+
   test("a writing deleted for good leaves its group, closes for everybody and takes no one else's access with it", async () => {
     const w = await world();
     const rest = await w.owner.t.mutation(api.books.create, { title: "Kalan", visibility: "private" });

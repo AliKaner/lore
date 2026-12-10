@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import { ContentBadges } from "@/components/AdultGate";
 import { errorText } from "@/components/entity/shared";
 import { useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
@@ -43,7 +44,10 @@ export default function Invitations() {
         {invitations.map((invite) => (
           <li key={invite.bookId} className="flex flex-wrap items-center gap-3 px-4 py-3.5 sm:px-5">
             <div className="min-w-0 flex-1">
-              <p className="truncate font-display text-xl leading-snug">{invite.title}</p>
+              <p className="flex items-center gap-2 font-display text-xl leading-snug">
+                <span className="truncate">{invite.title}</span>
+                <ContentBadges adult={invite.adult} smut={invite.smut} />
+              </p>
               <p className="text-xs text-muted">
                 {t("@{name} seni ortak yazar olmaya davet etti", { name: invite.ownerName ?? "—" })}
                 {now > 0 && <> · {t("{n} gün kaldı", { n: Math.max(1, Math.ceil((invite.expiresAt - now) / DAY)) })}</>}

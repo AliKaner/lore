@@ -4,6 +4,7 @@ import type { MutationCtx, QueryCtx } from "./lib/functions";
 import type { Doc, Id } from "./_generated/dataModel";
 import { components } from "./_generated/api";
 import { canWriteBook, optionalUserId, publicBook, viewableBook } from "./access";
+import { contentMarks } from "./contentFlags";
 import { rateLimiter } from "./rateLimit";
 import { requireUserId } from "./users";
 import { MAX_BOOKS, MAX_DESCRIPTION, MAX_LISTS, MAX_TITLE } from "./readingListLimits";
@@ -51,6 +52,9 @@ export interface ListCover {
   coverStorageId?: Id<"_storage">;
   kind?: Doc<"books">["kind"];
   genre?: Doc<"books">["genre"];
+  adult: boolean;
+  smut: boolean;
+  mine: boolean;
 }
 
 // A list as a card: its name, size and first covers.
@@ -64,12 +68,14 @@ export interface ReadingListSummary {
   covers: ListCover[];
 }
 
-const cover = (book: Doc<"books">): ListCover => ({
+const cover = (book: Doc<"books">, viewerId: Id<"users"> | null): ListCover => ({
   _id: book._id,
   title: book.title,
   coverStorageId: book.coverStorageId,
   kind: book.kind,
   genre: book.genre,
+  ...contentMarks(book),
+  mine: viewerId !== null && book.ownerId === viewerId,
 });
 
 // The first three writings the viewer can see, for the stack of covers.
@@ -81,7 +87,7 @@ async function firstCovers(ctx: QueryCtx, listId: Id<"readingLists">, viewerId: 
     .take(30);
   for (const row of first) {
     const book = await shownBook(ctx, row.bookId, viewerId);
-    if (book) covers.push(cover(book));
+    if (book) covers.push(cover(book, viewerId));
     if (covers.length === 3) break;
   }
   return covers;
@@ -268,7 +274,7 @@ export const get = query({
     const books = [];
     for (const row of await rows(ctx, list._id)) {
       const book = await shownBook(ctx, row.bookId, viewerId);
-      if (book) books.push(publicBook(book));
+      if (book) books.push({ ...publicBook(book), ...contentMarks(book), mine: viewerId !== null && book.ownerId === viewerId });
     }
     return {
       _id: list._id,

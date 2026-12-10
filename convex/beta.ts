@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { canWriteBook, isBetaReader, optionalUserId } from "./access";
+import { contentMarks } from "./contentFlags";
 import { requireUserId } from "./users";
 import { notify } from "./notifications";
 
@@ -71,6 +72,8 @@ export const invitation = query({
       title: book.title,
       kind: book.kind ?? "book",
       coverStorageId: book.coverStorageId ?? null,
+      ...contentMarks(book),
+      mine: viewerId !== null && viewerId === book.ownerId,
       ownerName: await nameOf(ctx, book.ownerId),
       signedIn: viewerId !== null,
       already: viewerId !== null && (viewerId === book.ownerId || (await canWriteBook(ctx, book, viewerId)) || (await isBetaReader(ctx, book._id, viewerId))),

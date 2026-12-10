@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireUserId } from "./users";
 import { optionalUserId, viewableBook } from "./access";
+import { contentMarks } from "./contentFlags";
 import { entityKindValidator } from "./entityKinds";
 import { ancestorsOf, ensureBookWorld, linkBookEntitiesToWorld, wouldNestInItself, worldsOfBook } from "./worldLinks";
 
@@ -96,7 +97,7 @@ export const get = query({
       // Above it, outermost first, and the worlds directly inside it.
       path: v.array(v.object({ _id: v.id("worlds"), title: v.string() })),
       children: v.array(v.object({ _id: v.id("worlds"), title: v.string() })),
-      books: v.array(v.object({ _id: v.id("books"), title: v.string(), description: v.union(v.string(), v.null()) })),
+      books: v.array(v.object({ _id: v.id("books"), title: v.string(), description: v.union(v.string(), v.null()), adult: v.boolean(), smut: v.boolean() })),
       entities: v.array(v.object({ _id: v.id("entities"), kind: v.string(), name: v.string(), summary: v.union(v.string(), v.null()) })),
     }),
     v.null(),
@@ -123,6 +124,7 @@ export const get = query({
         _id: book._id,
         title: book.title,
         description: book.description ?? null,
+        ...contentMarks(book),
       })),
       entities: entities.filter((entity): entity is NonNullable<typeof entity> => entity !== null).map((entity) => ({
         _id: entity._id,

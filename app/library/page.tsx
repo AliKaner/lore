@@ -6,6 +6,7 @@ import { api } from "@/convex/_generated/api";
 import { levelInfo } from "@/lib/levels";
 import { card, cardList, pageStandard, pageY } from "@/lib/ui";
 import SignInPrompt from "@/components/SignInPrompt";
+import { ContentBadges } from "@/components/AdultGate";
 import Loading from "@/components/Loading";
 import MyReadingLists from "@/components/MyReadingLists";
 import { useT } from "@/lib/i18n";
@@ -54,8 +55,9 @@ export default function LibraryPage() {
             <ul data-stagger className={cardList}>
               {library.map((entry) => (
                 <li key={entry!.book._id} className={`${card} lift`}>
-                  <Link href={`/book/${entry!.book._id}`} className="font-medium hover:text-accent">
+                  <Link href={`/book/${entry!.book._id}`} className="flex flex-wrap items-center gap-2 font-medium hover:text-accent">
                     {entry!.book.title}
+                    <ContentBadges adult={entry!.book.adult} smut={entry!.book.smut} />
                   </Link>
                   <p className="text-muted text-sm mt-1">
                     {t("{n} bölüm okundu", { n: entry!.chaptersRead })}

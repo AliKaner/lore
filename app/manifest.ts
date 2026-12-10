@@ -5,8 +5,10 @@ import { getT } from "@/lib/serverI18n";
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const { t, locale } = await getT();
   return {
+    id: "/",
     name: "Booktions",
     short_name: "Booktions",
+    categories: ["books", "productivity", "education"],
     description: t("Her yazıya kendi masası: roman, öykü, şiir, köşe yazısı, röportaj ve günlük için yazı platformu."),
     start_url: "/my-writing",
     display: "standalone",

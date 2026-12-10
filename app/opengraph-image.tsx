@@ -8,9 +8,10 @@ export const contentType = "image/png";
 const TITLE = "Booktions";
 const TAGLINE = "Her yazıya kendi masası";
 const SUB = "Roman, öykü, şiir, köşe yazısı, röportaj, günlük — A desk for every kind of writing";
+const EYEBROW = "YAZ · DALLANDIR · OKU";
 
 export default async function Image() {
-  const font = await garamond(`${TITLE}${TAGLINE}${SUB}`);
+  const font = await garamond(`${TITLE}${TAGLINE}${SUB}${EYEBROW}`);
   return new ImageResponse(
     (
       <div
@@ -28,7 +29,7 @@ export default async function Image() {
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 30, color: BRAND.caramel, letterSpacing: 6 }}>
           <div style={{ width: 44, height: 2, background: BRAND.caramel }} />
-          YAZ · DALLANDIR · OKU
+          {EYEBROW}
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", alignItems: "flex-end", fontSize: 150, lineHeight: 1, letterSpacing: -2 }}>

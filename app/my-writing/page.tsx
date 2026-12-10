@@ -21,6 +21,7 @@ import { GoalsCard } from "@/components/Goals";
 import Drafts from "@/components/Drafts";
 import { NewBadgeToaster } from "@/components/Badges";
 import { LayoutGrid, Rows3 } from "lucide-react";
+import { ContentBadges } from "@/components/AdultGate";
 
 // Which view "Diğer yazıların" uses, remembered on this device.
 const SHELF_KEY = "booktion:raf-gorunumu";
@@ -425,7 +426,10 @@ export default function MyWritingsPage() {
             {shared.map((book) => (
               <li key={book._id} className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
                 <Link href={`/book/${book._id}`} className="min-w-0 flex-1">
-                  <p className="truncate font-display text-xl leading-snug hover:text-accent">{book.title}</p>
+                  <p className="flex items-center gap-2 font-display text-xl leading-snug hover:text-accent">
+                    <span className="truncate">{book.title}</span>
+                    <ContentBadges adult={book.adult} smut={book.smut} />
+                  </p>
                   <p className="text-xs text-muted">{t("@{name} ile birlikte", { name: book.ownerName ?? "—" })}</p>
                 </Link>
                 <Link href={`/book/${book._id}/board`} className="hidden shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground sm:inline-flex">

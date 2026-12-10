@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { AdultBlur, ContentBadges } from "@/components/AdultGate";
 import BookCover from "@/components/BookCover";
 import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
@@ -50,9 +51,14 @@ export default function BetaInvitationPage({ params }: { params: Promise<{ token
 
   return (
     <main className={`${pageNarrow} ${pageY} flex flex-col items-center text-center`}>
-      <BookCover storageId={invite.coverStorageId ?? undefined} title={invite.title} kind={invite.kind} className="aspect-[2/3] w-36 rounded-md shadow-[0_24px_50px_-24px_rgba(15,25,57,0.6)]" />
+      <AdultBlur adult={invite.adult} exempt={invite.mine}>
+        <BookCover storageId={invite.coverStorageId ?? undefined} title={invite.title} kind={invite.kind} className="aspect-[2/3] w-36 rounded-md shadow-[0_24px_50px_-24px_rgba(15,25,57,0.6)]" />
+      </AdultBlur>
       <p className="mt-8 text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">{t("Beta okuma daveti")}</p>
-      <h1 className="mt-2 font-display text-4xl leading-tight">{invite.title}</h1>
+      <h1 className="mt-2 flex flex-wrap items-center justify-center gap-2 font-display text-4xl leading-tight">
+        {invite.title}
+        <ContentBadges adult={invite.adult} smut={invite.smut} />
+      </h1>
       <p className="mt-3 max-w-md text-muted">
         {t("@{name} bu yazıyı okurlara açmadan önce senin fikrini istiyor. Bölümleri okuyabilir, metinden bir yer seçip not bırakabilirsin; notlarını yalnızca yazarlar görür.", {
           name: invite.ownerName ?? "—",

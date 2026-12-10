@@ -78,4 +78,24 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
 
   // Spelling suggestions a group reader leaves on a chapter (convex/typos.ts).
   typoSuggest: { kind: "token bucket", rate: 60, period: HOUR, capacity: 30 },
+
+  // Account recovery (convex/recovery.ts, convex/email.ts). Mail is the
+  // expensive and abusable part, so it is limited three ways: per address (nobody
+  // can be mail-bombed), per account, and per day for the whole deployment
+  // (emailDaily: its size comes from EMAIL_DAILY_CAP, so it is passed inline).
+  emailPerAddress: { kind: "token bucket", rate: 6, period: HOUR, capacity: 6 },
+  // Verification codes sent for one account.
+  emailPerUser: { kind: "token bucket", rate: 5, period: HOUR, capacity: 5 },
+  // "Forgot password" requests, per typed username or address, and per
+  // account behind it. The first answers the same for known and unknown
+  // names; the second only ever stops a send, silently.
+  resetRequest: { kind: "token bucket", rate: 5, period: HOUR, capacity: 5 },
+  resetPerUser: { kind: "token bucket", rate: 3, period: HOUR, capacity: 3 },
+  // Submissions on one reset link.
+  resetToken: { kind: "token bucket", rate: 10, period: HOUR, capacity: 10 },
+  // Wrong guesses at the verification code of a new recovery address, per account.
+  verifyEmailGuess: { kind: "token bucket", rate: 10, period: HOUR, capacity: 10 },
+  // Wrong recovery codes, per account (or per typed name when there is none, so
+  // the answer doesn't tell the two apart): 5 tries, then one every 3 minutes.
+  recoveryCodeGuess: { kind: "token bucket", rate: 3, period: 10 * MINUTE, capacity: 5 },
 });

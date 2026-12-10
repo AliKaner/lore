@@ -680,7 +680,7 @@ const faqs: { q: string; a: string; only?: "open" | "closed" }[] = [
   },
   {
     q: "Nasıl giriş yaparım?",
-    a: "Bir kullanıcı adı ve şifre seçip hesabını açarsın; sonra aynı bilgilerle her cihazdan girersin. E-posta ya da telefon numarası istemiyoruz.",
+    a: "Bir kullanıcı adı ve şifre seçip hesabını açarsın; sonra aynı bilgilerle her cihazdan girersin. E-posta zorunlu değil: istersen, şifreni unutursan sıfırlayabilmek için bir kurtarma e-postası eklersin; onu başka hiçbir şey için kullanmayız. Telefon numarası istemiyoruz.",
   },
 ];
 

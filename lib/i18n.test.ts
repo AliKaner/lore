@@ -177,6 +177,7 @@ const OWN_BILINGUAL_TEXT = new Set([
   "app/terms/page.tsx", // the terms are written out in both languages
   "lib/site.ts", // SITE_TEXT: a title and description per language
   "lib/globalErrorText.ts", // the layout-less error page's own two-language text
+  "lib/emailTemplates.ts", // the e-mails are written out in both languages (the account's own language picks one on the server)
   "lib/poetry.ts", // rhyme analysis: Turkish suffix lists and scheme names, with their English table
   "lib/poetryExtension.ts", // the editor's rhyme hints, in the poem's language
   "lib/nameGenerator.ts", // name data, not interface text

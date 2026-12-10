@@ -4,6 +4,7 @@ import type { Entry } from "@/lib/translate";
 // an inline error, which translate them).
 export const SERVER: Record<string, Entry> = {
   "Giriş yapmalısın.": "You need to sign in.",
+  "E-posta ile hesap kurtarma bu sunucuda henüz kurulmamış.": "Account recovery by e-mail isn't set up on this server yet.",
   // Projects
   "Bu projeyi düzenleyemezsin.": "You can't edit this project.",
   "Bu öğe bulunamadı.": "This item wasn't found.",

@@ -177,8 +177,8 @@ export const LANDING: Record<string, Entry> = {
   "Hayır. Okurların dal açabildiği türler yalnızca kurmaca ve şiir: kitap, öykü ve şiir. Deneme, köşe yazısı, röportaj, journal ve günlükte yalnızca yazar yazar; okurlar okur, beğenir ve yorum yapar.":
     "No. Readers can branch only in fiction and poetry: books, stories and poems. In essays, columns, interviews, journals and diaries only the author writes; readers read, like and comment.",
   "Nasıl giriş yaparım?": "How do I sign in?",
-  "Bir kullanıcı adı ve şifre seçip hesabını açarsın; sonra aynı bilgilerle her cihazdan girersin. E-posta ya da telefon numarası istemiyoruz.":
-    "You pick a username and a password to open your account, then sign in with them on any device. We don't ask for an email or a phone number.",
+  "Bir kullanıcı adı ve şifre seçip hesabını açarsın; sonra aynı bilgilerle her cihazdan girersin. E-posta zorunlu değil: istersen, şifreni unutursan sıfırlayabilmek için bir kurtarma e-postası eklersin; onu başka hiçbir şey için kullanmayız. Telefon numarası istemiyoruz.":
+    "You pick a username and a password to open your account, then sign in with them on any device. An email is never required: if you like, you can add a recovery email so you can reset a forgotten password, and we use it for nothing else. We don't ask for a phone number.",
   // Closing
   "İlk sayfanı bu akşam yaz.": "Write your first page tonight.",
   "Alt bağlantılar": "Footer links",

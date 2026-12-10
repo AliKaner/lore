@@ -7,6 +7,8 @@ import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import BackupButton from "@/components/BackupButton";
 import DeleteAccount from "@/components/DeleteAccount";
+import RecoveryEmail from "@/components/RecoveryEmail";
+import RecoveryCodes from "@/components/RecoveryCodes";
 import { ThemeGrid } from "@/components/ThemePicker";
 import PlusBadge from "@/components/PlusBadge";
 import Link from "next/link";
@@ -166,6 +168,18 @@ export default function AccountPage() {
         <h2 className="font-display text-2xl">{t("Şifre")}</h2>
         <p className="mt-1 text-sm text-muted">{t("Şifreni değiştirmek için önce şu ankini yaz.")}</p>
         <ChangePassword />
+      </section>
+
+      {/* Recovery e-mail */}
+      <section className={sectionGap}>
+        <h2 className="font-display text-2xl">{t("Kurtarma e-postası")}</h2>
+        <RecoveryEmail />
+      </section>
+
+      {/* Recovery codes */}
+      <section className={sectionGap}>
+        <h2 className="font-display text-2xl">{t("Kurtarma kodları")}</h2>
+        <RecoveryCodes />
       </section>
 
       {/* Backup */}

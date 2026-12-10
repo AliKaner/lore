@@ -42,6 +42,9 @@ export default defineSchema({
     username: v.optional(v.string()),
     // A made-up account from convex/seed.ts, so it can be taken away again.
     mock: v.optional(v.boolean()),
+    // The language they chose for the site ("tr" | "en"); the e-mail we send
+    // them is written in it. Kept by users.setLocale.
+    locale: v.optional(v.union(v.literal("tr"), v.literal("en"))),
   })
     .index("by_classic_author", ["classicAuthor"])
     .searchIndex("search_username", { searchField: "username" }),
@@ -901,4 +904,54 @@ export default defineSchema({
     .index("by_user", ["userId"])
     .index("by_user_and_claimed", ["userId", "claimed"])
     .index("by_claimed_and_created", ["claimed", "createdAt"]),
+
+  // Account recovery (convex/recovery.ts). A row exists only for a VERIFIED
+  // address, so an address nobody has proved is never usable for a reset. One
+  // per account, and an address belongs to one account: `emailLower` (trimmed,
+  // lower case) is looked up before every write, and Convex serialises the
+  // writes that would race.
+  recoveryEmails: defineTable({
+    userId: v.id("users"),
+    emailLower: v.string(),
+    verifiedAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_email", ["emailLower"]),
+
+  // One-time secrets sent by e-mail: the code that verifies a recovery address
+  // and the token in a password-reset link. Only an HMAC of the secret is
+  // kept (convex/lib/secrets.ts); a row is deleted when it is used, replaced
+  // or swept after it expired.
+  emailTokens: defineTable({
+    purpose: v.union(v.literal("verify-email"), v.literal("password-reset")),
+    userId: v.id("users"),
+    // Where it was sent: the address being verified, or the verified address
+    // of the account.
+    emailLower: v.string(),
+    tokenHash: v.string(),
+    expiresAt: v.number(),
+  })
+    .index("by_hash", ["tokenHash"])
+    .index("by_user_and_purpose", ["userId", "purpose"])
+    .index("by_email_and_purpose", ["emailLower", "purpose"])
+    .index("by_expires", ["expiresAt"]),
+
+  // The one-time recovery codes of an account (at most eight), kept as HMACs.
+  // A code that has been used is deleted.
+  recoveryCodes: defineTable({
+    userId: v.id("users"),
+    codeHash: v.string(),
+    createdAt: v.number(),
+  }).index("by_user", ["userId"]),
+
+  // Mail written instead of sent, when no e-mail provider is configured (local
+  // development, tests). Capped; readable only through an internal query, or
+  // the guarded dev query of convex/email.ts when EMAIL_DEV_OUTBOX=1.
+  emailOutbox: defineTable({
+    to: v.string(),
+    template: v.string(),
+    subject: v.string(),
+    body: v.string(),
+    createdAt: v.number(),
+  }).index("by_to_and_created", ["to", "createdAt"]),
 });

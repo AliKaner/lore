@@ -453,6 +453,13 @@ export default function SignInPage() {
                   {error}
                 </p>
               )}
+              {!signingUpNow && (
+                <p className="mt-3 text-sm">
+                  <Link href="/forgot-password" data-testid="forgot-password-link" className="text-muted underline underline-offset-4 decoration-border-hover hover:text-foreground hover:decoration-current">
+                    {t("Şifreni mi unuttun?")}
+                  </Link>
+                </p>
+              )}
 
               <button
                 type="submit"

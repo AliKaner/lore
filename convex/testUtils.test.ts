@@ -2,6 +2,8 @@ import { convexTest } from "convex-test";
 import authCore from "@convex-dev/auth/test";
 import authUsername from "@convex-dev/auth/components/username/test";
 import rateLimiter from "@convex-dev/rate-limiter/test";
+import { defineSchema, defineTable, mutationGeneric } from "convex/server";
+import { v } from "convex/values";
 import schema from "./schema";
 
 // Minted directly on the auth core component, bypassing a real sign-in
@@ -36,8 +38,10 @@ export function setupTest(modules: Record<string, () => Promise<unknown>>) {
   return { t, authApi };
 }
 
+export type TestT = ReturnType<typeof setupTest>["t"];
+
 export async function signInAsNewUser(
-  t: ReturnType<typeof setupTest>["t"],
+  t: TestT,
   authApi: ReturnType<typeof setupTest>["authApi"],
 ) {
   const userId = await t.run((ctx) =>
@@ -51,4 +55,48 @@ export async function signInAsNewUser(
   });
   const signedInT = t.withIdentity(authCore.sessionIdentity(tokens));
   return { userId, t: signedInT };
+}
+
+// A stand-in for @convex-dev/auth's password component, with the two functions
+// the app calls (verifyPassword and _internal_dangerous_setPassword), the same
+// results and a plain-text store. The real one hashes with Argon2 compiled to
+// WebAssembly, which this test runner cannot load, so everything around the
+// hashing (limits, tokens, sessions, mail) is tested against this and the
+// hashing itself is the library's own, covered by its own tests.
+const passwordStubSchema = defineSchema({
+  passwords: defineTable({ userId: v.string(), password: v.string() }).index("by_userId", ["userId"]),
+});
+
+const passwordStubModules = {
+  // convex-test finds the modules' root through a path with "_generated" in it.
+  "./_generated/server.js": async () => ({}),
+  "./public.ts": async () => ({
+    verifyPassword: mutationGeneric({
+      args: { userId: v.string(), password: v.string() },
+      handler: async (ctx, { userId, password }) => {
+        const row = await ctx.db.query("passwords").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
+        if (row === null) throw new Error(`No password stored for userId ${userId}.`);
+        return row.password === password
+          ? { success: true as const }
+          : { success: false as const, userError: { error: "INVALID_CREDENTIALS" as const } };
+      },
+    }),
+    _internal_dangerous_setPassword: mutationGeneric({
+      args: { userId: v.string(), password: v.string(), minimumLength: v.number() },
+      handler: async (ctx, { userId, password, minimumLength }) => {
+        if ([...password].length < minimumLength) {
+          return { success: false as const, userError: { error: "PASSWORD_TOO_SHORT" as const, minimumLength } };
+        }
+        if (password === "passwordpassword") return { success: false as const, userError: { error: "PASSWORD_TOO_COMMON" as const } };
+        const row = await ctx.db.query("passwords").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
+        if (row === null) await ctx.db.insert("passwords", { userId, password });
+        else await ctx.db.patch(row._id, { password });
+        return { success: true as const };
+      },
+    }),
+  }),
+};
+
+export function registerPasswordStub(t: TestT) {
+  t.registerComponent("authPassword", passwordStubSchema, passwordStubModules);
 }

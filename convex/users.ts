@@ -17,6 +17,8 @@ import { hasPlus, requirePlus } from "./plus";
 import { cancelStripeSubscription, signedInUser } from "./billing";
 import { deleteOwnedBlob } from "./uploads";
 import { rateLimiter } from "./rateLimit";
+import { revokeAllSessions } from "./lib/sessions";
+import { dropRecoveryOf } from "./recovery";
 
 export const createUser = internalMutation({
   args: {
@@ -106,6 +108,20 @@ export const setTheme = mutation({
   },
 });
 
+// The language they chose, so what we mail them is written in it. Called when
+// they change it while signed in, and once after sign-in if none is stored yet.
+export const setLocale = mutation({
+  args: { locale: v.union(v.literal("tr"), v.literal("en")) },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Giriş yapmalısın.");
+    const user = await ctx.db.get(userId);
+    if (user && user.locale !== args.locale) await ctx.db.patch(userId, { locale: args.locale });
+    return null;
+  },
+});
+
 export const updateProfile = mutation({
   args: { bio: v.optional(v.string()) },
   handler: async (ctx, args) => {
@@ -166,10 +182,10 @@ async function eraseAccount(ctx: MutationCtx, userId: Id<"users">) {
   const membership = await ctx.db.query("memberships").withIndex("by_user", (q) => q.eq("userId", userId)).unique();
   if (membership) await ctx.db.delete(membership._id);
   await ctx.runMutation(components.authUsername.public.deleteUsername, { userId });
-  const sessions = await ctx.runQuery(components.auth.public.listSessions, { userId });
-  if (sessions.length > 0) {
-    await ctx.runMutation(components.auth.public.revokeSessions, { sessionIds: sessions.map((s) => s.sessionId) });
-  }
+  await revokeAllSessions(ctx, userId);
+  // Their recovery address, codes and any link in flight go at once, so nothing
+  // can reset the password of a deleted account.
+  await dropRecoveryOf(ctx, userId);
   await ctx.scheduler.runAfter(0, internal.cleanup.purgeUser, { userId, chapterCursor: null });
 }
 

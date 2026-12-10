@@ -457,26 +457,29 @@ aynı tanımla doğrular. Yeni bir tür ya da alan eklemek = o dosyaya bir satı
 
 ### Güven
 
-- [ ] **Şifre kurtarma (e-posta)** — hazırlık: Convex Auth'un
-      `email-password` yöntemi (aynı `authPassword` bileşeni) e-posta
-      doğrulama ve 10 dakikalık sıfırlama bağlantısı sağlıyor; e-postayı
-      yalnızca **Resend** ile gönderiyor (`@convex-dev/resend` bileşeni).
-      Kullanıcı adıyla açılmış hesap da Hesap sayfasında e-posta ekleyebilir
-      (`startChangeEmail` oturum + mevcut şifreyle çalışır), sonra "Şifremi
-      unuttum" → `startPasswordRecovery` → `/reset-password` sayfası →
-      `completePasswordRecovery`. Gerekenler: (1) Resend hesabı, (2)
-      booktions.com'u Resend'de doğrulama (DNS kayıtları), (3)
-      `npx convex env set RESEND_API_KEY …` ve `SITE_URL` (dev ve prod),
-      (4) `authEmail` ve `resend` bileşenlerini bağlamak, Hesap ve giriş
-      sayfalarına akışı eklemek
+- [x] **Şifre kurtarma** (`convex/recovery.ts`, `convex/email.ts`). İsteğe
+      bağlı, Hesap sayfasında: doğrulanmış **kurtarma e-postası** (30 dakikalık
+      tek kullanımlık kod; değiştirme/kaldırma şifre ister ve eski adrese
+      bildirim gider; bir adres tek hesaba bağlı) ve **8 tek kullanımlık
+      kurtarma kodu** (bir kez gösterilir, yeniden oluşturunca eskiler geçersiz).
+      Giriş sayfasındaki "Şifreni mi unuttun?" → `/forgot-password` (kullanıcı
+      adı ya da e-posta; hesap olsun olmasın aynı yanıt) → e-postadaki 30
+      dakikalık tek kullanımlık bağlantı → `/reset-password`; şifre değişince
+      bütün oturumlar kapanır ve "şifren değişti" bildirimi gider. Jetonlar ve
+      kodlar yalnızca HMAC olarak saklanır (`EMAIL_TOKEN_PEPPER`). E-posta
+      **Resend**'e, Convex içindeki bir action'dan `fetch` ile gider
+      (`@convex-dev/resend` bileşeni bilerek kullanılmadı: gönderilecek
+      e-postaların metnini günlerce veritabanında açık tutuyor); anahtar yoksa
+      yerel `emailOutbox` tablosuna yazılır. Mailin dili hesabın kendi dil
+      seçiminden gelir (`users.locale`). Kurulum için ortam değişkenleri:
+      README.md "Account recovery and e-mail". Kalan: Resend hesabı ve
+      booktions.com alan adı doğrulaması (DNS), canlıda ortam değişkenleri
 
 - [x] **Kullanıcı adı + şifre ile giriş** (`convex/auth.ts`,
       @convex-dev/auth `username-password` yöntemi). `/sign-in`'de "Giriş yap" /
       "Hesap aç" sekmeleri; yeni şifre en az 10 karakter ve çok yaygın şifreler
       reddedilir. `/account`'ta şifre değiştirme (diğer cihazlardaki oturumları
       kapatma seçeneğiyle). Passkey ve cihaz/anahtar yönetimi kaldırıldı.
-      E-posta ile şifre sıfırlama yok; ileride `email-password` yöntemiyle
-      eklenebilir
 - [x] **İngilizce adresler**: `/book/…/chapter/…/write`, `/world`,
       `/my-writing`, `/sign-in`… Eski Türkçe adresler (`/kitap`, `/evren`,
       `/giris`…) `next.config.ts` içinde kalıcı yönlendirmeyle yenisine gider

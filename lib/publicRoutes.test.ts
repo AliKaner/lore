@@ -10,6 +10,8 @@ describe("pages a signed-out visitor may open", () => {
     "/books",
     "/search",
     "/sign-in",
+    "/forgot-password",
+    "/reset-password",
     "/book/b1",
     "/book/b1/chapter/c1",
     "/book/b1/world/e1",
@@ -39,6 +41,8 @@ describe("pages a signed-out visitor may open", () => {
     "/worlds",
     "/groups/g1",
     "/admin/support",
+    "/reset-password/extra",
+    "/forgot-password/x",
   ])("%s is the writer's desk: sign-in first", (path) => expect(isPublicPage(path)).toBe(false));
 });
 
@@ -69,6 +73,7 @@ describe("files crawlers and link previews may fetch without signing in", () => 
     "/offline.html",
     "/covers/a.png",
     "/sounds/rain.mp3",
+    "/email/logo@2x.jpg",
   ])("%s", (path) => expect(OPEN_FILES.test(path)).toBe(true));
 
   test.each([
@@ -83,5 +88,7 @@ describe("files crawlers and link previews may fetch without signing in", () => 
     "/sitemaps/secret.xml",
     "/sitemap/0.xml",
     "/book/b1/sitemap.xml",
+    "/emails/logo.jpg",
+    "/email",
   ])("%s is not open", (path) => expect(OPEN_FILES.test(path)).toBe(false));
 });

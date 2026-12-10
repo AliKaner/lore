@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { pageNarrow, pageY } from "@/lib/ui";
 
-const UPDATED = { tr: "30 Kasım 2026", en: "30 November 2026" };
+const UPDATED = { tr: "10 Aralık 2026", en: "10 December 2026" };
 
 const TEXT = {
   tr: {
@@ -15,8 +15,16 @@ const TEXT = {
       {
         h: "Hesabın",
         p: [
-          "Booktions'a katılmak için yalnızca bir kullanıcı adı ve şifre istenir; e-posta adresi istemeyiz. Şifren düz metin olarak hiçbir yerde saklanmaz; kimlik doğrulama altyapımız (Convex Auth) onu tek yönlü olarak hashler.",
+          "Booktions'a katılmak için yalnızca bir kullanıcı adı ve şifre istenir; e-posta adresi isteğe bağlıdır ve yalnızca şifre kurtarma için kullanılır (aşağıdaki “Kurtarma e-postası” bölümüne bak). Şifren düz metin olarak hiçbir yerde saklanmaz; kimlik doğrulama altyapımız (Convex Auth) onu tek yönlü olarak hashler.",
           "İstersen profiline bir biyografi, profil fotoğrafı ve bir arka plan görseli ekleyebilirsin; bunlar yalnızca sen ekleyip kaldırana kadar durur.",
+        ],
+      },
+      {
+        h: "Kurtarma e-postası (isteğe bağlı)",
+        p: [
+          "Hesap > Kurtarma e-postası bölümünden bir kurtarma e-postası ekleyebilirsin. Tamamen isteğe bağlıdır; Booktions'u kullanmak için hiçbir zaman gerekmez. Eklersen normalleştirilmiş adresi ve doğruladığın zamanı saklarız. Tek kullanımlık doğrulama kodları ve kurtarma kodların yalnızca hash olarak tutulur, okunabilir hâlde asla saklanmaz. Adresi başka hiçbir şey için kullanmayız: reklam yok, bülten yok, takip yok.",
+          "Adresi yalnızca şifre sıfırlama bağlantılarını ve kurtarma e-postan, şifren ya da kurtarma kodların değiştiğinde güvenlik bildirimlerini göndermek için kullanırız. E-postalar, e-posta sağlayıcısı Resend üzerinden gönderilir; yani adres ve ileti Resend'e ulaşır.",
+          "Silmek için Hesap > Kurtarma e-postası bölümünden kaldırabilir ya da hesabını silebilirsin; her şey birlikte gider.",
         ],
       },
       {
@@ -81,8 +89,16 @@ const TEXT = {
       {
         h: "Your account",
         p: [
-          "Joining Booktions only asks for a username and a password; we never ask for an email address. Your password is never stored as plain text anywhere; our authentication layer (Convex Auth) hashes it one-way.",
+          "Joining Booktions only asks for a username and a password; an email address is optional and only ever used for password recovery (see “Optional recovery email” below). Your password is never stored as plain text anywhere; our authentication layer (Convex Auth) hashes it one-way.",
           "You can optionally add a bio, a profile picture and a background image to your profile; these stay until you remove them yourself.",
+        ],
+      },
+      {
+        h: "Optional recovery email",
+        p: [
+          "You can add a recovery email in Account > Recovery email. It is entirely optional and never required to use Booktions. If you add one, we store the normalized address and the time you verified it. The one-time verification codes and your recovery codes are kept only as hashes, never in readable form. We don't use the address for anything else: no marketing, no newsletters, no tracking.",
+          "We use it only to send password-reset links, and security notices when your recovery email, password or recovery codes change. Mail is sent through the email provider Resend, which therefore receives the address and the message.",
+          "To delete it, remove it in Account > Recovery email, or delete your account, and everything goes with it.",
         ],
       },
       {

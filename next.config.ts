@@ -44,6 +44,14 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: SECURITY_HEADERS },
       // A beta invitation's address is a secret: it must not leak in a Referer.
       { source: "/beta/:token", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+      // So is a password-reset link's token: no Referer, and no caching of the page.
+      {
+        source: "/reset-password",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "no-store" },
+        ],
+      },
     ];
   },
   turbopack: {

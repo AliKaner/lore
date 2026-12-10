@@ -19,6 +19,7 @@ import { TYPO_REVIEW } from "@/lib/i18n/typoReview";
 import { LISTS } from "@/lib/i18n/lists";
 import { DISCOVER } from "@/lib/i18n/discover";
 import { SEO } from "@/lib/i18n/seo";
+import { RECOVERY } from "@/lib/i18n/recovery";
 
 // English for every Turkish string of the interface, keyed by the Turkish.
 export const EN: Record<string, Entry> = {
@@ -42,4 +43,5 @@ export const EN: Record<string, Entry> = {
   ...LISTS,
   ...DISCOVER,
   ...SEO,
+  ...RECOVERY,
 };

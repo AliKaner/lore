@@ -14,6 +14,7 @@ import ServiceWorker from "@/components/ServiceWorker";
 import ToastProvider from "@/components/Toaster";
 import ScrollLock from "@/components/ScrollLock";
 import { ThemeSync } from "@/components/ThemePicker";
+import LocaleSync from "@/components/LocaleSync";
 import { THEME_BOOT_SCRIPT } from "@/lib/themes";
 import { cookies, headers } from "next/headers";
 import { I18nProvider } from "@/lib/i18n";
@@ -86,6 +87,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <ToastProvider>
                 <OwlTransitionProvider>
                   <ThemeSync />
+                  <LocaleSync />
                   <ScrollLock />
                   <ImageFade />
                   <Header />

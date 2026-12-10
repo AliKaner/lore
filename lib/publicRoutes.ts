@@ -8,6 +8,9 @@
 export const PUBLIC_PAGES = [
   /^\/$/,
   /^\/sign-in$/,
+  // Getting back into an account: reached by someone who is signed out.
+  /^\/forgot-password$/,
+  /^\/reset-password$/,
   /^\/discover$/,
   /^\/books$/,
   // Search: what a signed-out visitor finds is only what is public.
@@ -30,8 +33,8 @@ export const PUBLIC_PAGES = [
 ];
 
 // Files for crawlers and link previews (WhatsApp, X…), static sounds, word
-// lists, spelling dictionaries, cover pictures and the offline worker with
-// its fallback page: never behind sign-in. The preview cards are matched
+// lists, spelling dictionaries, cover pictures, the logo in our e-mails and the
+// offline worker with its fallback page: never behind sign-in. The preview cards are matched
 // exactly (the site's and those of a writing, chapter, world entry, writer,
 // list and quote), so no other path ending in "opengraph-image" slips past
 // sign-in. The sitemap is one index (/sitemap.xml) and its parts.
@@ -45,7 +48,7 @@ export const OPEN_FILES = new RegExp(
     `^/(?:profile|lists|quote)/[^/]+/${CARD}$`,
     "^/(?:icon\\.svg|apple-icon|manifest\\.webmanifest|sitemap\\.xml|robots\\.txt|llms(?:-full)?\\.txt|sw\\.js|offline\\.html)$",
     "^/sitemaps/sitemap/[^/]+\\.xml$",
-    "^/(?:sounds|words|dict|covers)/",
+    "^/(?:sounds|words|dict|covers|email)/",
   ].join("|"),
   "u",
 );

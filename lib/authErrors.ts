@@ -15,6 +15,12 @@ export const AUTH_MESSAGES: Record<string, string> = {
   USERNAME_HAS_INVALID_CHARACTERS: "Kullanıcı adında kullanılamayan karakterler var.",
   USERNAME_HAS_SURROUNDING_WHITESPACE: "Kullanıcı adının başında ya da sonunda boşluk olamaz.",
   NOT_LOGGED_IN: "Oturumun kapanmış; tekrar giriş yap.",
+  INVALID_TOKEN: "Bu bağlantı geçersiz ya da süresi dolmuş. Yeni bir tane iste.",
+  INVALID_CODE: "Kod geçersiz ya da süresi dolmuş.",
+  INVALID_EMAIL: "Bu e-posta adresi geçerli görünmüyor.",
+  SAME_EMAIL: "Bu adres zaten kurtarma e-postan.",
+  EMAIL_TAKEN: "Bu e-posta adresi kullanılamıyor. Başka bir adres dene.",
+  SEND_FAILED: "E-posta şu an gönderilemedi. Biraz sonra tekrar dene.",
   OTHER_ERROR: "Giriş şu an yapılamıyor. Biraz sonra tekrar dene.",
 };
 

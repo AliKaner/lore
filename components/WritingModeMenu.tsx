@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Feather } from "lucide-react";
+import { Keyboard } from "lucide-react";
 import { playKey, preloadSound } from "@/lib/typingSounds";
 import { SOUNDS, isPlusSound, type WritingModes } from "@/lib/writingModes";
 import { useRouter } from "next/navigation";
@@ -14,7 +14,7 @@ import { iconButton } from "@/lib/ui";
 type PrimaryMode = "typewriter" | "focus" | "arcade" | "editorial" | "zen";
 
 const PRIMARY_MODES: { id: PrimaryMode; label: string; hint: string }[] = [
-  { id: "typewriter", label: "Daktilo", hint: "Yazdığın satır ekranda hep aynı yerde durur, yazı yukarı akar." },
+  { id: "typewriter", label: "Daktilo", hint: "Karanlık bir sahnede daktilo: yazdığın satır hep aynı yerde durur; tarih, yazma sesi ve süre sayacı eşlik eder." },
   { id: "focus", label: "Odak", hint: "Yalnızca üzerinde çalıştığın paragraf belirgin kalır." },
   { id: "arcade", label: "Arcade modu", hint: "Her yeni kelimede +1 kazanırsın; yazı piksel oyun havasına bürünür." },
   { id: "editorial", label: "Editoryal mod", hint: "Baskı düzenini, bölüm başlangıçlarını ve kitap tipografisini hazırlamaya odaklanır." },
@@ -125,7 +125,7 @@ export default function WritingModeMenu({
         }}
         className={`${iconButton} relative ${open || active ? "!bg-accent-soft/70 !text-foreground" : ""}`}
       >
-        <Feather aria-hidden="true" className="h-4 w-4" />
+        <Keyboard aria-hidden="true" className="h-4 w-4" />
         <span className="sr-only">{t("Yazma modu")}</span>
       </button>
       {open && (

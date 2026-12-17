@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Columns2, History as HistoryIcon, Rows2, Scissors, Sparkles, StickyNote } from "lucide-react";
+import { ArrowLeft, BookOpen, Columns2, History as HistoryIcon, ListChecks, Rows2, Scissors, Sparkles, StickyNote } from "lucide-react";
 import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, iconButton } from "@/lib/ui";
 import WritingSprint from "@/components/WritingSprint";
 import { RoomHeartbeat } from "@/components/WritingRoom";
@@ -28,6 +28,7 @@ import RhymeMenu from "@/components/RhymeMenu";
 import PaperPicker from "@/components/PaperPicker";
 import SideBoards, { useBoardsHidden } from "@/components/SideBoards";
 import WritingModeMenu from "@/components/WritingModeMenu";
+import TypewriterStage from "@/components/TypewriterStage";
 import EditorialSettings from "@/components/EditorialSettings";
 import { isPlusSound, useWritingModes } from "@/lib/writingModes";
 import { useWritingLook, lookColumnWidth, lookStyle } from "@/lib/writingLook";
@@ -277,6 +278,19 @@ export default function ChapterForm({
     setSplit(next);
     writeSplit(next);
   }
+  // The Daktilo mode is a scene of its own: the plain sheet in the typewriter's
+  // face, with the backdrop, rail and dock. The page view and a second page
+  // have their own layouts, so it stands aside for them.
+  const stage = modes.typewriter && !paper && split === "off";
+  const [caret, setCaret] = useState<{ left: number; top: number } | null>(null);
+  const [openedAt] = useState(() => Date.now());
+  const handleCursorRect = useCallback(
+    (position: { top: number; left: number }) => {
+      updateArcadePosition(position);
+      setCaret(position);
+    },
+    [updateArcadePosition],
+  );
   const poemLang = (book?.language ?? locale) === "en" ? "en" : "tr";
   const verse = kind === "poetry" || kind === "lyrics";
 
@@ -570,8 +584,13 @@ export default function ChapterForm({
     quiet: "bg-border-hover",
   }[status.tone];
 
-  // The writer's own type applies to the plain sheet only.
-  const lookApplies = !paper && !modes.editorial;
+  // The writer's own type applies to the plain sheet only (the typewriter's stage sets its own).
+  const lookApplies = !paper && !modes.editorial && !stage;
+  const stageDate = new Date(existingChapter?._creationTime ?? openedAt).toLocaleDateString(intlLocale(locale), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
   // With no width limit the text runs from board to board, so it is told how much room that is.
   const [boardsHidden] = useBoardsHidden();
   const boardsOn = !!me && split !== "side" && !boardsHidden && viewportWidth >= 1120;
@@ -582,11 +601,22 @@ export default function ChapterForm({
   return (
     <div
       style={lookApplies ? lookStyle(look, columnPx) : undefined}
-      className={`min-h-screen ${paper ? "bg-background" : "bg-surface"} ${lookApplies ? "write-look" : ""} ${lookApplies && look.paragraph === "indent" ? "look-indent" : ""} ${modes.arcade ? "arcade-mode" : ""} ${modes.editorial ? "editorial-mode" : ""} ${modes.zen ? "zen-mode" : ""}`}>
+      data-stage={stage ? modes.stage : undefined}
+      className={`min-h-screen ${stage ? "typewriter-stage" : paper ? "bg-background" : "bg-surface"} ${lookApplies ? "write-look" : ""} ${lookApplies && look.paragraph === "indent" ? "look-indent" : ""} ${modes.arcade ? "arcade-mode" : ""} ${modes.editorial ? "editorial-mode" : ""} ${modes.zen ? "zen-mode" : ""}`}>
+      {stage && (
+        <TypewriterStage
+          modes={modes}
+          onChange={changeModes}
+          words={words}
+          caret={caret}
+          columnRef={pageContentRef}
+          onExit={() => changeModes({ typewriter: false })}
+        />
+      )}
       {/* Top bar */}
       <header
         className={`sticky top-0 z-40 border-b bg-surface/85 backdrop-blur-md transition-[opacity,border-color] duration-500 ${
-          modes.zen || calm ? "border-transparent opacity-[0.18] hover:opacity-100 focus-within:opacity-100" : "border-border/70 opacity-100"
+          modes.zen || stage || calm ? "border-transparent opacity-[0.18] hover:opacity-100 focus-within:opacity-100" : "border-border/70 opacity-100"
         }`}
       >
         <div className="relative mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
@@ -672,10 +702,7 @@ export default function ChapterForm({
               aria-label={t("Hikâye özeti ve adımları")}
               className={iconButton}
             >
-              <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 4.5h12M4 9.5h8M4 14.5h5" />
-                <path d="m13.5 13.5 1.5 1.5 3-3" />
-              </svg>
+              <ListChecks aria-hidden="true" className="h-4 w-4" />
             </button>
           )}
           {modes.editorial && <EditorialSettings />}
@@ -821,7 +848,7 @@ export default function ChapterForm({
       <div className={split === "side" ? "flex items-start" : undefined}>
       <main
         data-writing-canvas
-        className={`${split === "side" ? "min-w-0 flex-1 " : ""}${paper ? "overflow-x-clip px-4 pt-8 sm:pt-12" : `mx-auto ${modes.zen ? "max-w-[36rem]" : lookApplies ? "max-w-[var(--look-width)]" : "max-w-[42rem]"} px-6 pt-12 sm:pt-20`} ${
+        className={`${split === "side" ? "min-w-0 flex-1 " : ""}${stage ? "stage-sheet " : ""}${paper ? "overflow-x-clip px-4 pt-8 sm:pt-12" : `mx-auto ${modes.zen ? "max-w-[36rem]" : lookApplies ? "max-w-[var(--look-width)]" : "max-w-[42rem]"} px-6 pt-12 sm:pt-20`} ${
           // Room below the last line, so the typewriter can keep it mid-screen.
           split === "stack" ? "pb-12" : modes.typewriter ? "pb-[62vh]" : "pb-40"
         }`}
@@ -862,7 +889,8 @@ export default function ChapterForm({
                   : undefined
               }
             >
-              {eyebrow && !paper && (
+              {stage && !cfg.datedTitle && <p className="stage-date">{stageDate}</p>}
+              {eyebrow && !paper && !stage && (
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-sapphire">{eyebrow}</p>
               )}
               <textarea
@@ -881,14 +909,18 @@ export default function ChapterForm({
                   paper ? "text-[2.1em]" : "mt-3 text-[2.4rem] sm:text-[3.1rem]"
                 }`}
               />
-              {intro && !paper && <p className="mt-4 text-[15px] leading-relaxed text-muted">{intro}</p>}
-              <div
-                aria-hidden="true"
-                className={`flex items-center gap-3 text-caramel/80 ${paper ? "mb-[1.4em] mt-[0.9em]" : "mb-9 mt-7"}`}
-              >
-                <span className="h-px w-10 bg-caramel/60" />
-                <span className="h-1.5 w-1.5 rotate-45 bg-caramel" />
-              </div>
+              {intro && !paper && !stage && <p className="mt-4 text-[15px] leading-relaxed text-muted">{intro}</p>}
+              {stage ? (
+                <div aria-hidden="true" className="stage-rule" />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className={`flex items-center gap-3 text-caramel/80 ${paper ? "mb-[1.4em] mt-[0.9em]" : "mb-9 mt-7"}`}
+                >
+                  <span className="h-px w-10 bg-caramel/60" />
+                  <span className="h-1.5 w-1.5 rotate-45 bg-caramel" />
+                </div>
+              )}
                 {modes.arcade && wordGain > 0 && arcadePosition && (
                   <span
                     key={arcadeScoreId}
@@ -910,7 +942,7 @@ export default function ChapterForm({
                 content={content}
                 onChange={setContent}
                 onWordCount={handleWordCount}
-                onCursorRect={updateArcadePosition}
+                onCursorRect={handleCursorRect}
                 onNotesChange={setNotes}
                 names={names}
                 onAddName={isOwner ? addName : undefined}
@@ -933,7 +965,7 @@ export default function ChapterForm({
           </div>
         </div>
 
-        <div className={paper ? "mx-auto max-w-[42rem]" : undefined}>
+        <div className={`${paper ? "mx-auto max-w-[42rem]" : ""} ${stage ? "stage-hide" : ""}`}>
           <p className="mt-16 text-xs leading-relaxed text-muted/80">
             {t("Seç ya da sağ tıkla: biçim, not, karakter, mekan, ülke…")} · <kbd className="font-sans">##</kbd>{" "}
             {t("ara başlık")} · <kbd className="font-sans">&gt;</kbd> {t("alıntı")} · <kbd className="font-sans">-</kbd>{" "}
@@ -992,7 +1024,7 @@ export default function ChapterForm({
           onClose={() => setOverviewOpen(false)}
         />
       )}
-      {me && split !== "side" && (
+      {me && split !== "side" && !stage && (
         <SideBoards
           bookId={bookId}
           contentWidth={paper ? sheetWidth * scale : modes.zen ? 576 : lookApplies ? columnPx : 672}

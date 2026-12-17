@@ -9,7 +9,7 @@ import type { WritingModes } from "@/lib/writingModes";
 
 vi.mock("@/lib/typingSounds", () => ({ playKey: vi.fn(), preloadSound: vi.fn() }));
 
-const base: WritingModes = { typewriter: false, focus: false, sound: "none", volume: 0.6, complete: true, spell: true, poetry: true, arcade: false, editorial: false, zen: false };
+const base: WritingModes = { typewriter: false, focus: false, sound: "none", volume: 0.6, complete: true, spell: true, poetry: true, arcade: false, editorial: false, zen: false, stage: "night", stageMinutes: 15 };
 
 async function open(modes: Partial<WritingModes> = {}, plus = false) {
   fake.query(api.plus.mine, { isPlus: plus });

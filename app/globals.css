@@ -1310,6 +1310,360 @@ h1, h2, h3 {
   font-synthesis-weight: none;
 }
 
+/* ---------- The typewriter stage ----------
+   The Daktilo writing mode as a scene (components/TypewriterStage.tsx): a
+   backdrop, the plain sheet as paper in the typewriter's face, a lamp over the
+   typed line, a rail under it whose carriage follows the caret, and a dock.
+   The scene's palette is set on the writing screen's root by data-stage; the
+   fixed layers read it from there. The typed line rests at --stage-line (the
+   same 42% useTypewriter in components/Editor.tsx scrolls it to); the lamp and
+   the rail are placed from it. */
+
+.typewriter-stage {
+  --stage-line: 42vh;
+  --stage-face: var(--font-typewriter), "Courier New", monospace;
+  --stage-size: 1.18rem;
+  --stage-leading: 2.1rem;
+  --stage-ink: #0f1939;
+  --stage-muted: #5f678a;
+  --stage-rule: rgba(15, 25, 57, 0.2);
+  --stage-caret: #9a6a22;
+  --stage-tick: rgba(15, 25, 57, 0.5);
+}
+@supports (height: 1dvh) {
+  .typewriter-stage {
+    --stage-line: 42dvh;
+  }
+}
+.typewriter-stage[data-stage="night"] {
+  --stage-backdrop: radial-gradient(90% 60% at 50% 0%, rgba(81, 106, 200, 0.28), transparent 70%),
+    linear-gradient(180deg, #111c4a 0%, #0c1436 55%, #070b22 100%);
+  --stage-paper: #f6f3e7;
+  --stage-paper-shadow: 0 0 0 1px rgba(246, 243, 231, 0.06), 0 50px 100px -30px rgba(0, 0, 0, 0.7);
+  --stage-lamp: rgba(255, 214, 150, 0.2);
+  --stage-vignette: rgba(6, 10, 30, 0.24);
+  --stage-chrome: #f6f3e7;
+  --stage-chrome-muted: rgba(246, 243, 231, 0.62);
+  --stage-chrome-hover: rgba(246, 243, 231, 0.12);
+  --stage-dock: rgba(8, 13, 36, 0.86);
+  --stage-dock-edge: rgba(246, 243, 231, 0.14);
+  --stage-rail: rgba(246, 243, 231, 0.3);
+  --stage-accent: #e3af64;
+}
+.typewriter-stage[data-stage="dusk"] {
+  --stage-backdrop: radial-gradient(80% 45% at 50% 108%, rgba(227, 175, 100, 0.45), transparent 70%),
+    linear-gradient(180deg, #2f4ea6 0%, #20367f 40%, #101b49 100%);
+  --stage-paper: #f6f3e7;
+  --stage-paper-shadow: 0 0 0 1px rgba(246, 243, 231, 0.08), 0 50px 100px -30px rgba(6, 10, 30, 0.7);
+  --stage-lamp: rgba(255, 214, 150, 0.2);
+  --stage-vignette: rgba(6, 10, 30, 0.22);
+  --stage-chrome: #f6f3e7;
+  --stage-chrome-muted: rgba(246, 243, 231, 0.7);
+  --stage-chrome-hover: rgba(246, 243, 231, 0.14);
+  --stage-dock: rgba(12, 20, 58, 0.84);
+  --stage-dock-edge: rgba(246, 243, 231, 0.18);
+  --stage-rail: rgba(246, 243, 231, 0.34);
+  --stage-accent: #e3af64;
+}
+.typewriter-stage[data-stage="day"] {
+  --stage-backdrop: linear-gradient(180deg, #efe7d1 0%, #e1d6b8 100%);
+  --stage-paper: #fffdf6;
+  --stage-paper-shadow: 0 0 0 1px rgba(15, 25, 57, 0.08), 0 40px 80px -36px rgba(15, 25, 57, 0.4);
+  --stage-lamp: rgba(255, 214, 150, 0.22);
+  --stage-vignette: rgba(15, 25, 57, 0.07);
+  --stage-chrome: #0f1939;
+  --stage-chrome-muted: rgba(15, 25, 57, 0.62);
+  --stage-chrome-hover: rgba(15, 25, 57, 0.08);
+  --stage-dock: rgba(255, 253, 246, 0.9);
+  --stage-dock-edge: rgba(15, 25, 57, 0.12);
+  --stage-rail: rgba(15, 25, 57, 0.26);
+  --stage-accent: #9a6a22;
+}
+
+.stage-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--stage-backdrop);
+}
+/* Light over the typed line, and the room dimming away from it: a soft warm
+   pool with a vignette beyond, so the paper looks lit rather than stained. */
+.stage-lamp {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  background:
+    radial-gradient(46rem 22rem at 50% calc(var(--stage-line) + 1rem), var(--stage-lamp), transparent 70%),
+    radial-gradient(130% 95% at 50% var(--stage-line), transparent 34%, var(--stage-vignette) 100%);
+}
+
+/* The paper: the plain sheet, held to a narrow column, set with its own
+   colours so the writing screen's theme does not reach into the scene. The top
+   margin lets the first line rest where every later line will. */
+.typewriter-stage .stage-sheet {
+  --foreground: var(--stage-ink);
+  --muted: var(--stage-muted);
+  --surface: var(--stage-paper);
+  --background: var(--stage-paper);
+  --border: var(--stage-rule);
+  --border-hover: var(--stage-ink);
+  --accent: var(--stage-ink);
+  --accent-soft: rgba(15, 25, 57, 0.08);
+  position: relative;
+  z-index: 10;
+  width: calc(100% - 1.5rem);
+  max-width: 46rem;
+  margin: max(1.5rem, calc(var(--stage-line) - 12.1rem)) auto 0;
+  padding: 1.5rem clamp(1.25rem, 6vw, 4.5rem) 62vh;
+  border-radius: 6px 6px 0 0;
+  background: var(--stage-paper);
+  box-shadow: var(--stage-paper-shadow);
+  color: var(--stage-ink);
+}
+.typewriter-stage .stage-date {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0;
+  font-family: var(--stage-face);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--stage-muted);
+}
+.typewriter-stage .stage-date::after {
+  content: "";
+  width: 4.5rem;
+  height: 1px;
+  background: var(--stage-rule);
+}
+.typewriter-stage .stage-sheet .chapter-title {
+  margin-top: 0.75rem;
+  font-family: var(--stage-face);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.005em;
+}
+.typewriter-stage .stage-rule {
+  margin: 1.1rem 0 1.6rem;
+  border-top: 2px dotted var(--stage-rule);
+}
+.typewriter-stage .stage-sheet .writing-surface {
+  font-family: var(--stage-face);
+  font-size: var(--stage-size);
+  line-height: var(--stage-leading);
+  color: var(--stage-ink);
+}
+.typewriter-stage .stage-sheet .writing-surface .ProseMirror {
+  caret-color: var(--stage-caret);
+}
+.typewriter-stage .stage-sheet .writing-surface .ProseMirror p {
+  margin-bottom: 0.6em;
+}
+.typewriter-stage .stage-sheet .writing-surface :is(h2, blockquote) {
+  font-family: var(--stage-face);
+  font-size: 1.1em;
+  font-weight: 700;
+}
+.typewriter-stage .stage-sheet .writing-surface .is-editor-empty:first-child::before {
+  font-style: normal;
+}
+.typewriter-stage .stage-hide {
+  display: none;
+}
+
+/* The rail under the typed line: a hairline across the screen, and over the
+   text column a ruler (a tick for every character, taller at 5 and 10) with a
+   margin stop at each end and the carriage, which is where the caret is. */
+.stage-rail {
+  position: fixed;
+  inset-inline: 0;
+  top: calc(var(--stage-line) + 1.5rem);
+  z-index: 25;
+  height: 0;
+  pointer-events: none;
+}
+.stage-rail-line {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: var(--stage-rail);
+}
+.stage-ruler {
+  position: absolute;
+  top: 0;
+  height: 0.9rem;
+  border-top: 1px solid var(--stage-tick);
+  font-family: var(--stage-face);
+  font-size: var(--stage-size);
+  background-image:
+    repeating-linear-gradient(90deg, var(--stage-tick) 0 1px, transparent 1px 10ch),
+    repeating-linear-gradient(90deg, var(--stage-tick) 0 1px, transparent 1px 5ch),
+    repeating-linear-gradient(90deg, var(--stage-tick) 0 1px, transparent 1px 1ch);
+  background-size: 100% 0.55rem, 100% 0.4rem, 100% 0.22rem;
+  background-repeat: no-repeat;
+}
+.stage-stop {
+  position: absolute;
+  top: -0.5rem;
+  width: 0;
+  height: 0;
+  border-inline: 0.32rem solid transparent;
+  border-top: 0.5rem solid var(--stage-caret);
+}
+.stage-stop-left {
+  left: -0.32rem;
+}
+.stage-stop-right {
+  right: -0.32rem;
+}
+.stage-carriage {
+  position: absolute;
+  top: 0;
+  width: 1.7rem;
+  height: 0.7rem;
+  margin-left: -0.85rem;
+  border-radius: 0 0 4px 4px;
+  background: var(--stage-ink);
+  box-shadow: inset 0 -2px 0 var(--stage-caret);
+  transition: left 0.09s linear;
+}
+
+/* The dock: scene, sound, session timer, and the way out. */
+.stage-dock {
+  position: fixed;
+  inset-inline: 0;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: max-content;
+  max-width: calc(100vw - 1rem);
+  margin-inline: auto;
+  padding: 0.25rem;
+  border: 1px solid var(--stage-dock-edge);
+  border-radius: 1rem;
+  background: var(--stage-dock);
+  color: var(--stage-chrome-muted);
+  opacity: 0.8;
+  backdrop-filter: blur(14px);
+  transition: opacity 0.25s;
+}
+.stage-dock:hover,
+.stage-dock:focus-within {
+  opacity: 1;
+}
+.stage-btn {
+  color: var(--stage-chrome-muted);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.stage-btn:hover:not(:disabled),
+.stage-btn:focus-visible,
+.stage-btn[aria-pressed="true"] {
+  color: var(--stage-chrome);
+}
+.stage-btn:hover:not(:disabled),
+.stage-btn:focus-visible {
+  background: var(--stage-chrome-hover);
+}
+.stage-time {
+  font-family: var(--stage-face);
+  color: var(--stage-chrome);
+}
+.stage-time:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.stage-written {
+  font-size: 0.75rem;
+  color: var(--stage-accent);
+}
+.stage-sep {
+  width: 1px;
+  height: 1.5rem;
+  margin-inline: 0.25rem;
+  background: var(--stage-dock-edge);
+}
+.stage-volume {
+  width: 4.5rem;
+  accent-color: var(--stage-accent);
+}
+.stage-progress {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 44;
+  height: 2px;
+  pointer-events: none;
+  background: var(--stage-dock-edge);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.stage-progress[data-on="true"] {
+  opacity: 1;
+}
+.stage-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--stage-accent);
+  transition: width 1s linear;
+}
+.stage-done {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 5.5rem;
+  z-index: 50;
+  width: min(20rem, calc(100vw - 2rem));
+  margin-inline: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--stage-dock-edge);
+  border-radius: 1rem;
+  background: var(--stage-dock);
+  backdrop-filter: blur(16px);
+  color: var(--stage-chrome);
+  text-align: center;
+}
+.stage-done-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--stage-accent);
+}
+.stage-done-number {
+  margin-top: 0.5rem;
+  font-family: var(--stage-face);
+  font-size: 2.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.stage-done-note {
+  font-size: 0.875rem;
+  color: var(--stage-chrome-muted);
+}
+@media (max-width: 640px) {
+  .typewriter-stage {
+    --stage-size: 1.05rem;
+    --stage-leading: 1.9rem;
+  }
+  .stage-volume {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-carriage,
+  .stage-progress > span,
+  .stage-dock {
+    transition: none;
+  }
+}
+
 .print-book .editorial-copy .ProseMirror {
   font-family: var(--editorial-body-font, var(--font-literata)), Georgia, serif;
   font-size: var(--editorial-font-size, 11pt);

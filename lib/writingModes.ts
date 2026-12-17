@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { DEFAULT_SESSION_MINUTES, DEFAULT_STAGE, isSessionMinutes, isStageId, type StageId } from "@/lib/typewriter";
 
 // How the writing screen behaves while typing, remembered on this device.
 
@@ -25,6 +26,10 @@ export type WritingModes = {
   editorial: boolean;
   // Zen mode keeps the writing surface quiet and the chrome recessed.
   zen: boolean;
+  // The typewriter's stage: the scene behind the paper, and how many minutes
+  // the session timer on it runs.
+  stage: StageId;
+  stageMinutes: number;
 };
 
 // `plus`: the sounds that come with Booktions Plus. Silence, the typewriter,
@@ -43,12 +48,31 @@ export const SOUNDS: { id: TypingSound; label: string; hint: string; plus?: true
 
 export const isPlusSound = (id: TypingSound) => SOUNDS.some((sound) => sound.id === id && sound.plus);
 
-const DEFAULTS: WritingModes = { typewriter: false, focus: false, sound: "none", volume: 0.6, complete: true, spell: true, poetry: true, arcade: false, editorial: false, zen: false };
+const DEFAULTS: WritingModes = {
+  typewriter: false,
+  focus: false,
+  sound: "none",
+  volume: 0.6,
+  complete: true,
+  spell: true,
+  poetry: true,
+  arcade: false,
+  editorial: false,
+  zen: false,
+  stage: DEFAULT_STAGE,
+  stageMinutes: DEFAULT_SESSION_MINUTES,
+};
 const KEY = "booktion:yazma-modu";
 const listeners = new Set<() => void>();
 let cached: { raw: string | null; value: WritingModes } | null = null;
 
-function normalize(value: WritingModes): WritingModes {
+function normalize(input: WritingModes): WritingModes {
+  // A saved scene or length that is no longer offered gives the default.
+  const value = {
+    ...input,
+    stage: isStageId(input.stage) ? input.stage : DEFAULTS.stage,
+    stageMinutes: isSessionMinutes(input.stageMinutes) ? input.stageMinutes : DEFAULTS.stageMinutes,
+  };
   if (value.editorial) return { ...value, typewriter: false, focus: false, arcade: false, zen: false };
   if (value.zen) return { ...value, typewriter: false, focus: false, arcade: false, editorial: false };
   if (value.arcade) return { ...value, typewriter: false, focus: false, editorial: false, zen: false };

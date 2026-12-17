@@ -4,6 +4,7 @@ import {
   Cinzel,
   Cinzel_Decorative,
   Cormorant_Garamond,
+  Courier_Prime,
   EB_Garamond,
   Exo_2,
   Grenze_Gotisch,
@@ -39,6 +40,15 @@ const literata = Literata({
   variable: "--font-literata",
 });
 
+// The typewriter's face: the Daktilo writing mode and the "Daktilo" font choice.
+const courierPrime = Courier_Prime({
+  preload: false,
+  display: "swap",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-typewriter",
+});
 const cormorant = Cormorant_Garamond({
   preload: false,
   display: "swap",
@@ -153,6 +163,7 @@ const audiowide = Audiowide({
 export const fontVariables = [
   garamond,
   literata,
+  courierPrime,
   cormorant,
   playfair,
   marcellus,

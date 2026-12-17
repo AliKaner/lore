@@ -32,7 +32,7 @@ export const FONTS = [
   { id: "garamond", label: "Garamond", css: "var(--font-garamond), Garamond, Georgia, serif", group: "reading", scale: 1.12 },
   { id: "serif", label: "Klasik serif", css: "Georgia, 'Times New Roman', serif", group: "reading", scale: 1 },
   { id: "sans", label: "Sade (sans)", css: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif", group: "reading", scale: 0.95 },
-  { id: "mono", label: "Daktilo", css: "ui-monospace, 'Courier New', monospace", group: "reading", scale: 0.9 },
+  { id: "mono", label: "Daktilo", css: "var(--font-typewriter), 'Courier New', monospace", group: "reading", scale: 0.9 },
 
   { id: "cormorant", label: "Cormorant Garamond", css: "var(--font-cormorant), 'Cormorant Garamond', Garamond, Georgia, serif", group: "elegant", scale: 1.18 },
   { id: "playfair", label: "Playfair Display", css: "var(--font-playfair), 'Playfair Display', Georgia, serif", group: "elegant", scale: 0.95 },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { FileText } from "lucide-react";
 import { PAPERS, type Paper, type PaperId } from "@/lib/paper";
 import { usePopupPosition } from "@/lib/popupPosition";
 import { useT } from "@/lib/i18n";
@@ -72,7 +73,7 @@ export default function PaperPicker({
         onClick={() => setOpen((o) => !o)}
         className={`${iconButton} !w-auto gap-1.5 px-2.5 ${open || paper ? "!bg-accent-soft/70 !text-foreground" : ""}`}
       >
-        <SheetIcon paper={paper} />
+        <FileText aria-hidden="true" className="h-4 w-4" />
         {paper && <span className="hidden text-xs tabular-nums text-muted xl:inline">{t("{n} sayfa", { n: pages })}</span>}
       </button>
       {open && (

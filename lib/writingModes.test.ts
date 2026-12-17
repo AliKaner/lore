@@ -74,6 +74,39 @@ describe("stored writing modes", () => {
   });
 });
 
+describe("the typewriter's stage", () => {
+  test("nothing stored gives the night scene and a 15 minute session", async () => {
+    const { mod } = await fresh();
+    expect(mod.useWritingModes()[0]).toMatchObject({ stage: "night", stageMinutes: 15 });
+  });
+
+  test("a stored scene and length are kept", async () => {
+    const { mod } = await fresh({ stage: "dusk", stageMinutes: 25 });
+    expect(mod.useWritingModes()[0]).toMatchObject({ stage: "dusk", stageMinutes: 25 });
+  });
+
+  test("a scene or length that is not offered gives the default", async () => {
+    const { mod } = await fresh({ stage: "noon", stageMinutes: 7 });
+    expect(mod.useWritingModes()[0]).toMatchObject({ stage: "night", stageMinutes: 15 });
+    const bad = await fresh({ stage: 4, stageMinutes: "15" });
+    expect(bad.mod.useWritingModes()[0]).toMatchObject({ stage: "night", stageMinutes: 15 });
+  });
+
+  test("changing the scene or the length is saved, and leaves the mode alone", async () => {
+    const { mod, storage } = await fresh({ typewriter: true });
+    mod.useWritingModes()[1]({ stage: "day", stageMinutes: 45 });
+    expect(mod.useWritingModes()[0]).toMatchObject({ typewriter: true, stage: "day", stageMinutes: 45 });
+    expect(JSON.parse(storage.data.get(KEY)!)).toMatchObject({ stage: "day", stageMinutes: 45 });
+  });
+
+  test("a change to something that is not offered is dropped, not stored", async () => {
+    const { mod, storage } = await fresh({ typewriter: true });
+    mod.useWritingModes()[1]({ stage: "midnight" as never, stageMinutes: 3 });
+    expect(mod.useWritingModes()[0]).toMatchObject({ stage: "night", stageMinutes: 15 });
+    expect(JSON.parse(storage.data.get(KEY)!)).toMatchObject({ stage: "night", stageMinutes: 15 });
+  });
+});
+
 describe("changing modes", () => {
   test("a change is saved to storage and seen by the next read", async () => {
     const { mod, storage } = await fresh();

@@ -15,7 +15,7 @@ import Loading from "@/components/Loading";
 import { AdultBlur, AdultItem, ContentBadges } from "@/components/AdultGate";
 import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, cardHover, cardList, pageStandard, pageY, pillActive, pillInactive, rowScroll, rowWrap } from "@/lib/ui";
 import { GENRE_LABELS, GENRE_ORDER } from "@/lib/genres";
-import { KIND_ORDER } from "@/lib/writingKinds";
+import { CREATABLE_KINDS } from "@/lib/writingKinds";
 import { useKindConfig, useWritingKinds } from "@/lib/localized";
 import { useI18n, useT } from "@/lib/i18n";
 
@@ -217,7 +217,7 @@ export default function Home() {
     <main className={`${pageStandard} ${pageY}`}>
       <h1 className="mb-2 text-2xl font-semibold">{t("Keşfet")}</h1>
       <p className="mb-8 text-sm text-muted">
-        {t("Herkese açık kitaplar, öyküler, şiirler, köşe yazıları ve röportajlar. Oku, beğen, yorum yap — kurmacada istediğin yerden kendi dalını yaz.")}
+        {t("Herkese açık kitaplar, şiirler ve projeler. Oku, beğen, yorum yap — kurmacada istediğin yerden kendi dalını yaz.")}
       </p>
       <TagSearch key={tag} value={tag} onChange={setTag} />
       <PopularTags active={tag} onPick={setTag} />
@@ -240,7 +240,7 @@ export default function Home() {
           if (next !== undefined && next !== "book" && next !== "story") setGenre(undefined);
         }}
         last={!fiction}
-        options={[{ value: undefined, label: t("Tümü") }, ...KIND_ORDER.map((value) => ({ value, label: kinds[value].label }))]}
+        options={[{ value: undefined, label: t("Tümü") }, ...CREATABLE_KINDS.map((value) => ({ value, label: kinds[value].label }))]}
       />
       {fiction && (
         <Pills<Genre>

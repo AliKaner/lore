@@ -11,7 +11,7 @@ import SignInPrompt from "@/components/SignInPrompt";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { guessLanguage, guessSplit, parseFile, splitChapters, textOf, type Parsed, type SplitMode } from "@/lib/importDoc";
 import type { BookLanguage } from "@/convex/writingKinds";
-import { KIND_ORDER } from "@/lib/writingKinds";
+import { CREATABLE_KINDS } from "@/lib/writingKinds";
 import { useWritingKinds } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
 import { buttonPrimary, buttonSecondary, buttonSmall, groupGap, inputBase, pageStandard, pageY } from "@/lib/ui";
@@ -166,7 +166,7 @@ export default function ImportPage() {
             <label className="text-sm">
               {t("Türü")}
               <select value={kind} onChange={(e) => setKind(e.target.value as WritingKind)} className={field}>
-                {KIND_ORDER.map((k) => (
+                {CREATABLE_KINDS.map((k) => (
                   <option key={k} value={k}>
                     {kinds[k].label}
                   </option>

@@ -2,6 +2,8 @@ import type { Entry } from "@/lib/translate";
 import { count, one } from "@/lib/i18n/plural";
 
 export const COMMON: Record<string, Entry> = {
+  "Açık temaya geç": "Switch to light",
+  "Koyu temaya geç": "Switch to dark",
   "Yazılarım": "My writing",
   "Yeni yazı": "New writing",
   "Evren": "World",
@@ -90,7 +92,6 @@ export const COMMON: Record<string, Entry> = {
   "Tekrar dene": "Try again",
   "Bu sayfa bulunamadı": "This page wasn't found",
   "Bugün ne yazmak istiyorsun?": "What do you want to write today?",
-  "Her tür kendi masasıyla gelir: şablonu, başlığı, kimin görebileceği ve okurların neler yapabileceği ona göre ayarlanır.": "Each kind comes with its own desk: the template, the title, who can see it and what readers can do are set to match.",
   "Yazıya dön": "Back to the writing",
   "Yazmaya başlamak için giriş yap": "Sign in to start writing",
   "Bölüme dön": "Back to the chapter",
@@ -156,7 +157,7 @@ export const COMMON: Record<string, Entry> = {
   "Keşfet, beğeniler, yorumlar ve okur dalları Booktions'ta {n} yazı olduğunda açılacak. O zamana kadar bir yazı yalnızca yazarının paylaştığı bağlantıyla okunur.": "Discover, likes, comments and reader branches open once Booktions has {n} writings. Until then a writing is read only through a link its author shares.",
   "Şu an {count}/{total}.": "Currently {count}/{total}.",
   "Sen de bir yazı başlat": "Start a writing yourself",
-  "Herkese açık kitaplar, öyküler, şiirler, köşe yazıları ve röportajlar. Oku, beğen, yorum yap — kurmacada istediğin yerden kendi dalını yaz.": "Open books, stories, poems, columns and interviews. Read, like, comment — and in fiction, write your own branch from anywhere.",
+  "Herkese açık kitaplar, şiirler ve projeler. Oku, beğen, yorum yap — kurmacada istediğin yerden kendi dalını yaz.": "Open books, poems and projects. Read, like, comment — and in fiction, write your own branch from anywhere.",
   "Okumak için hesaba gerek yok.": "No account needed to read.",
   "— beğenmek, yorum yapmak veya kendi hikayeni yazmak istediğinde gerekecek.": "— you'll need one to like, comment or write your own story.",
   "Kitaplar yükleniyor…": "Loading books…",

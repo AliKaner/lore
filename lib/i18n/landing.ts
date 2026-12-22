@@ -60,27 +60,8 @@ export const LANDING: Record<string, Entry> = {
   "Teknenin kimin elinde olduğunu ben yazacağım, bekleyin.": "I'm going to write who has the boat. Just wait.",
   "Fırtına dalından buraya bağlansa çok iyi olur.": "It'd be great if the Storm branch led here.",
   // Interview mock
-  "Röportaj şablonu: en üstte konuk bilgisi, altında soru ve cevaplar":
-    "The interview template: the guest at the top, questions and answers below",
   "Röportaj": "Interview",
-  "“Liman şehirleri unutmaz”": "“Harbour towns never forget”",
-  "Konuk:": "Guest:",
-  "Nermin Ata, fener bekçisi, 64": "Nermin Ata, lighthouse keeper, 64",
-  "S:": "Q:",
-  "Kırk yıl aynı ışığı yakmak nasıl bir şey?": "What is it like to light the same lamp for forty years?",
-  "C:": "A:",
-  "Her gece başka bir gemi geçiyor. Işık aynı, deniz hiç aynı değil.":
-    "Every night a different ship goes by. The light is the same; the sea never is.",
   // Journal mock
-  "Journal sayfası: başlık olarak bugünün tarihi, üç soru ve yalnızca sen etiketi":
-    "A journal page: today's date as the title, three questions and an only-you label",
-  "Yalnızca sen": "Only you",
-  "25 Kasım 2026 Çarşamba": "Wednesday 25 November 2026",
-  "Bugün aklımı ne meşgul etti?": "What was on my mind today?",
-  "Sabah sisi ve bitmeyen o cümle.": "The morning fog, and that sentence that won't end.",
-  "Neye minnettarım?": "What am I grateful for?",
-  "Annemin telefonu, sıcak çay.": "A call from my mother, hot tea.",
-  "Yarın için tek bir niyet": "One intention for tomorrow",
   // Header
   "Booktions ana sayfa": "Booktions home",
   "Sayfa bölümleri": "Page sections",
@@ -91,11 +72,11 @@ export const LANDING: Record<string, Entry> = {
   "SSS": "FAQ",
   "Ücretsiz başla": "Start free",
   // Hero
-  "Kitaptan günlüğe, her yazar için": "From novels to diaries, for every writer",
+  "Romandan şiire, her yazar için": "From novels to poems, for every writer",
   "Her yazıya kendi": "A desk for",
   "masası.": "every kind of writing.",
-  "Romanını, köşe yazını, röportajını ya da günlüğünü Booktions'ta yaz. Her tür kendi şablonuyla, kendi düzeniyle gelir — kurmacada ise hikâyen dallanır.":
-    "Write your novel, column, interview or diary on Booktions. Each kind comes with its own template and its own order — and in fiction, your story branches.",
+  "Romanını, şiirlerini ya da projeni Booktions'ta yaz. Her tür kendi düzeniyle gelir — kurmacada ise hikâyen dallanır.":
+    "Write your novel, your poems or your project on Booktions. Each kind comes with its own order — and in fiction, your story branches.",
   "Ücretsiz yazmaya başla": "Start writing for free",
   "Okumaya göz at": "Browse what to read",
   "Yazı türlerine bak": "See the kinds of writing",
@@ -103,22 +84,12 @@ export const LANDING: Record<string, Entry> = {
   "Ana hat seçildi": "Main line chosen",
   "Bölüm 3 · Dönüş": "Chapter 3 · Return",
   // Kinds section
-  "Dokuz tür, dokuz ayrı masa.": "Nine kinds, nine desks.",
+  "Üç tür, üç ayrı masa.": "Three kinds, three desks.",
   "Ne yazacağını seçtiğin an şablon, başlık, kimin görebileceği ve okurların neler yapabileceği ona göre ayarlanır. Ayar menüsü yok — doğrudan yazarsın.":
     "The moment you choose what to write, the template, the title, who can see it and what readers can do are set to match. No settings menu — you just write.",
   // Columns and journals
-  "Köşe yazarları ve muhabirler için": "For columnists and reporters",
-  "Röportajın": "Your interview opens with",
-  "soru–cevapla": "questions and answers",
-  ", köşe yazın spotla açılır.": ", your column with a standfirst.",
-  "Röportaj, konuğu en üstte tanıtan soru–cevap şablonuyla başlar; köşe yazısı bir spot satırıyla. Bütün yazıların tek bir köşede, sırayla durur. Kimse izinsiz ekleme yapamaz — yazının sesi yalnızca senin.":
-    "An interview starts from a question-and-answer template that introduces the guest at the top; a column starts with a standfirst. All your pieces sit in one column, in order. Nobody can add to them — the voice is yours alone.",
-  "Günlük ve journal tutanlar için": "For diarists and journal keepers",
-  "Her gün, kimsenin görmediği bir sayfa.": "Every day, a page nobody else sees.",
-  "Yeni sayfa başlığını bugünün tarihinden alır. Journal üç soruyla açılır: seni ne meşgul etti, neye minnettarsın, yarın için tek bir niyet. İkisi de gizli başlar; paylaşmak tamamen senin kararın.":
-    "A new page takes today's date as its title. The journal opens with three questions: what was on your mind, what you're grateful for, one intention for tomorrow. Both start private; sharing is entirely up to you.",
   // Fiction
-  "Kitap, öykü ve şiir için": "For books, stories and poetry",
+  "Kitap ve şiir için": "For books and poetry",
   "Kurmacada hikâye dallanır. Haritayı Booktions tutar.": "In fiction the story branches. Booktions keeps the map.",
   "Okur dalları, beğeniler ve yorumlar Booktions'ta {n} yazı olduğunda açılacak. O zamana kadar dalları sen yazarsın, okurların paylaştığın bağlantıyla okur.":
     "Reader branches, likes and comments open once Booktions has {n} writings. Until then you write the branches and readers read through the link you share.",
@@ -151,7 +122,7 @@ export const LANDING: Record<string, Entry> = {
   "Okumak ücretsiz.": "Reading is free.",
   "Yazmak da.": "So is writing.",
   "Ücretsiz": "Free",
-  "Dokuz yazı türünün hepsi": "All nine kinds of writing",
+  "Üç yazı türünün hepsi": "All three kinds of writing",
   "Sınırsız okuma, beğeni ve yorum": "Unlimited reading, likes and comments",
   "İstediğin kadar yazı ve bölüm": "As many writings and chapters as you like",
   "Herkese açık kitaplardan dal açma": "Branching from open books",
@@ -168,14 +139,11 @@ export const LANDING: Record<string, Entry> = {
   "Şimdilik bir yazıyı yalnızca yazarının paylaştığı bağlantıyla okuyabilirsin. Keşfet, beğeniler, yorumlar ve okur dalları Booktions'ta {n} yazı olduğunda açılacak.":
     "For now you can read a writing only through the link its author shares. Discover, likes, comments and reader branches open once Booktions has {n} writings.",
   "Başkası kitabımdan dal açabilir mi?": "Can someone else branch from my book?",
-  "Herkese açık kitap, öykü ve şiirlerde, yayınlanmış bir bölümden herkes kendi dalını açabilir — bu Booktions'ın kalbi. Ana hattı yalnızca sen belirlersin; uygunsuz bir dalı gizleyebilir, bildirimleri moderasyon ekranından yönetebilirsin.":
-    "In open books, stories and poems, anyone can branch from a published chapter — that's the heart of Booktions. Only you set the main line; you can hide an unsuitable branch and handle reports in moderation.",
-  "Günlüğümü ve taslaklarımı kim görebilir?": "Who can see my diary and drafts?",
+  "Herkese açık kitap ve şiirlerde, yayınlanmış bir bölümden herkes kendi dalını açabilir — bu Booktions'ın kalbi. Ana hattı yalnızca sen belirlersin; uygunsuz bir dalı gizleyebilir, bildirimleri moderasyon ekranından yönetebilirsin.":
+    "In open books and poems, anyone can branch from a published chapter — that's the heart of Booktions. Only you set the main line; you can hide an unsuitable branch and handle reports in moderation.",
+  "Taslaklarımı kim görebilir?": "Who can see my drafts?",
   "Yalnızca sen. Her yeni yazı gizli başlar; görünürlüğü ne zaman açacağına sen karar verirsin.":
     "Only you. Every new writing starts private; you decide when to open it.",
-  "Köşe yazıma ya da röportajıma başkası ekleme yapabilir mi?": "Can someone else add to my column or interview?",
-  "Hayır. Okurların dal açabildiği türler yalnızca kurmaca ve şiir: kitap, öykü ve şiir. Deneme, köşe yazısı, röportaj, journal ve günlükte yalnızca yazar yazar; okurlar okur, beğenir ve yorum yapar.":
-    "No. Readers can branch only in fiction and poetry: books, stories and poems. In essays, columns, interviews, journals and diaries only the author writes; readers read, like and comment.",
   "Nasıl giriş yaparım?": "How do I sign in?",
   "Bir kullanıcı adı ve şifre seçip hesabını açarsın; sonra aynı bilgilerle her cihazdan girersin. E-posta zorunlu değil: istersen, şifreni unutursan sıfırlayabilmek için bir kurtarma e-postası eklersin; onu başka hiçbir şey için kullanmayız. Telefon numarası istemiyoruz.":
     "You pick a username and a password to open your account, then sign in with them on any device. An email is never required: if you like, you can add a recovery email so you can reset a forgotten password, and we use it for nothing else. We don't ask for a phone number.",

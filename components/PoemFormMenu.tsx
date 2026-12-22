@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Feather } from "lucide-react";
+import { ScrollText } from "lucide-react";
 import { usePopupPosition } from "@/lib/popupPosition";
 import { useT } from "@/lib/i18n";
 import { POEM_FORMS, POEM_SCHEMES, type PoemForm } from "@/lib/poemForms";
@@ -75,7 +75,7 @@ export default function PoemFormMenu({
             : `${iconButton} !w-auto gap-1.5 px-2.5 text-sm ${open || chosen ? "!bg-accent-soft/70 !text-foreground" : ""}`
         }
       >
-        <Feather aria-hidden="true" className={bar ? "h-3.5 w-3.5" : "h-4 w-4"} />
+        <ScrollText aria-hidden="true" className={bar ? "h-3.5 w-3.5" : "h-4 w-4"} />
         {bar ? (
           <span>{chosen ? t(form.label) : t("Serbest")}{scheme ? ` · ${scheme}` : ""}</span>
         ) : (

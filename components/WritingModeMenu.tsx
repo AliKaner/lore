@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Feather } from "lucide-react";
+import { Keyboard } from "lucide-react";
 import { playKey, preloadSound } from "@/lib/typingSounds";
 import { SOUNDS, isPlusSound, type WritingModes } from "@/lib/writingModes";
 import { useRouter } from "next/navigation";
@@ -125,7 +125,7 @@ export default function WritingModeMenu({
         }}
         className={`${iconButton} relative ${open || active ? "!bg-accent-soft/70 !text-foreground" : ""}`}
       >
-        <Feather aria-hidden="true" className="h-4 w-4" />
+        <Keyboard aria-hidden="true" className="h-4 w-4" />
         <span className="sr-only">{t("Yazma modu")}</span>
       </button>
       {open && (

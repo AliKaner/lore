@@ -2,6 +2,25 @@ import type { Entry } from "@/lib/translate";
 import { count, one } from "@/lib/i18n/plural";
 
 export const WRITING: Record<string, Entry> = {
+  // The new-writing page and its desk preview.
+  "Bir tür seç; masanın nasıl görüneceğini yanında gör. Seçtiğin an o masayla başlarsın.":
+    "Pick a kind and see its desk beside it. Choose one and you start at that desk.",
+  "Liman şiirleri": "Harbour poems",
+  "Liman evreni": "Harbour world",
+  "Her gece başka bir gemi geçer": "Every night another ship goes by",
+  "ışık aynı kalır, deniz değişir": "the light stays, the sea changes",
+  "ben de öyle beklerim seni": "and so I wait for you",
+  "dönmeyeceğini bile bile": "knowing you will not come back",
+  "{n} nazire": (v) => (String(v.n) === "1" ? "1 reply poem" : `${v.n} reply poems`),
+  "Rıhtım": "The quay",
+  "Kış limanı": "Winter harbour",
+  "Eski liman": "Old harbour",
+  "Notlar": "Notes",
+  "Fener bekçisinin kızı. Limandan ayrılan ilk kişi, geri dönen son kişi.":
+    "The lighthouse keeper's daughter. The first to leave the harbour, the last to come back.",
+  "Tekne sabaha karşı limana girdiğinde rıhtımda kimse yoktu. Selin halatı tuttu, bir an bekledi; sis, fenerin ışığını ikiye bölüyordu.":
+    "When the boat came into the harbour before dawn, the quay was empty. Selin held the rope and waited a moment; the fog split the lighthouse beam in two.",
+  "Geri dönmek, gitmekten daha zordu.": "Coming back was harder than leaving.",
   "Bu ayrım hakkında sorular": "Questions about this split",
   "Bu ayrım hakkında bir şey sor…": "Ask something about this split…",
   "Sor": "Ask",

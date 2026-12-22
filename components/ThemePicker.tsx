@@ -10,12 +10,14 @@ import {
   applyTheme,
   storeTheme,
   storedTheme,
+  storeMode,
+  type Mode,
   type Theme,
   type ThemeId,
 } from "@/lib/themes";
 import ThemeIcon from "@/components/ThemeIcons";
 import { OwlFrame, owlThemeStyle, type FrameName } from "@/components/Owl";
-import { Check } from "lucide-react";
+import { Check, Moon, Sun } from "lucide-react";
 import { usePopupPosition } from "@/lib/popupPosition";
 import { useRouter } from "next/navigation";
 import { PlusSeal } from "@/components/PlusBadge";
@@ -57,10 +59,53 @@ export function useTheme() {
       router.push("/membership?for=theme");
       return;
     }
+    // Picking the default theme from the list gives its light palette: the
+    // list already has a dark theme, and the moon button darkens this one.
+    if (id === DEFAULT_THEME) storeMode("light");
     set(id, true, origin);
     if (isAuthenticated) void save({ theme: id }).catch(() => {});
   }
-  return [theme, choose, isPlus] as const;
+  // Light or dark by hand: the default theme's palette, pinned.
+  function chooseMode(mode: Mode, origin?: { x: number; y: number }) {
+    storeMode(mode);
+    set(DEFAULT_THEME, true, origin);
+    if (isAuthenticated && theme !== DEFAULT_THEME) void save({ theme: DEFAULT_THEME }).catch(() => {});
+  }
+  return [theme, choose, isPlus, chooseMode] as const;
+}
+
+// Whether the page is light or dark right now, as <html data-scheme> says.
+function readScheme(): Mode | null {
+  const scheme = document.documentElement.getAttribute("data-scheme");
+  return scheme === "dark" || scheme === "light" ? scheme : null;
+}
+
+function subscribeScheme(listener: () => void) {
+  const observer = new MutationObserver(listener);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-scheme"] });
+  return () => observer.disconnect();
+}
+
+// A sun or a moon that turns the page light or dark in one click: for the
+// landing and sign-in pages, the header and the writing screen. A colour
+// theme in use gives way to the default one, light or dark.
+export function ModeButton({ className = "" }: { className?: string }) {
+  const [, , , chooseMode] = useTheme();
+  const scheme = useSyncExternalStore(subscribeScheme, readScheme, () => null);
+  const t = useT();
+  const label = scheme === "dark" ? t("Açık temaya geç") : t("Koyu temaya geç");
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      onClick={(event) => chooseMode(scheme === "dark" ? "light" : "dark", { x: event.clientX, y: event.clientY })}
+      className={`${iconButton} ${className}`}
+    >
+      {/* Before hydration the scheme is unknown: the moon holds the place. */}
+      {scheme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+    </button>
+  );
 }
 
 // Mounted once in the layout: follows the system's light/dark setting for

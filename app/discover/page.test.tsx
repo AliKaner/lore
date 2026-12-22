@@ -150,12 +150,12 @@ describe("Discover filters", () => {
     shelf(() => ({ results: [book("Bir")] }));
     const { user } = renderApp(<Discover />);
     await user.click(within(sortGroup()).getByRole("button", { name: "Popüler" }));
-    await user.click(within(kindGroup()).getByRole("button", { name: "Öykü" }));
+    await user.click(within(kindGroup()).getByRole("button", { name: "Kitap" }));
     await user.click(within(genreGroup()!).getByRole("button", { name: "Fantastik" }));
-    expect(lastAsk()).toEqual({ sort: "popular", kind: "story", genre: "fantasy" });
+    expect(lastAsk()).toEqual({ sort: "popular", kind: "book", genre: "fantasy" });
 
     await user.click(within(genreGroup()!).getByRole("button", { name: "Tümü" }));
-    expect(lastAsk()).toEqual({ sort: "popular", kind: "story" });
+    expect(lastAsk()).toEqual({ sort: "popular", kind: "book" });
     await user.click(within(kindGroup()).getByRole("button", { name: "Tümü" }));
     expect(lastAsk()).toEqual({ sort: "popular" });
   });

@@ -19,7 +19,7 @@ import NotificationBell from "@/components/NotificationBell";
 import WritingRoom from "@/components/WritingRoom";
 import HelpGuide from "@/components/HelpGuide";
 import OwlAvatar from "@/components/OwlAvatar";
-import { ThemeButton } from "@/components/ThemePicker";
+import { ModeButton, ThemeButton } from "@/components/ThemePicker";
 import SearchBox from "@/components/SearchBox";
 import { LanguageSwitch, useT } from "@/lib/i18n";
 import { signOutAndPurge } from "@/lib/offlineCopies";
@@ -262,6 +262,7 @@ export default function Header() {
             </div>
           </Authenticated>
           <LanguageSwitch />
+          <ModeButton />
           <ThemeButton />
           <HelpGuide />
           <AuthLoading>

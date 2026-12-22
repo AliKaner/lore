@@ -47,13 +47,35 @@ function fontPair(theme: Theme): [string | null, string | null] {
 export const isPremiumTheme = (id: ThemeId) => !isFreeTheme(id);
 export const DEFAULT_THEME: ThemeId = "booktion";
 export const THEME_STORAGE_KEY = "booktion:tema";
+// Light or dark, picked by hand for the default theme. Unset follows the system.
+export const MODE_STORAGE_KEY = "booktion:gorunum";
+export type Mode = "light" | "dark";
 
 export function isThemeId(value: unknown): value is ThemeId {
   return THEMES.some((theme) => theme.id === value);
 }
 
-function systemScheme() {
+function systemScheme(): Mode {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+export function storedMode(): Mode | null {
+  try {
+    const value = window.localStorage.getItem(MODE_STORAGE_KEY);
+    return value === "light" || value === "dark" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+// null forgets the choice, and the default theme follows the system again.
+export function storeMode(mode: Mode | null) {
+  try {
+    if (mode) window.localStorage.setItem(MODE_STORAGE_KEY, mode);
+    else window.localStorage.removeItem(MODE_STORAGE_KEY);
+  } catch {
+    // Blocked storage: the mode still applies for this visit.
+  }
 }
 
 // Puts a theme on <html>: data-theme picks the palette, data-scheme drives
@@ -67,12 +89,16 @@ export function applyTheme(
   const paint = () => {
     if (theme.id === DEFAULT_THEME) root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", theme.id);
+    // data-mode pins the default theme's palette to light or dark (globals.css).
+    const mode = theme.id === DEFAULT_THEME ? storedMode() : null;
+    if (mode) root.setAttribute("data-mode", mode);
+    else root.removeAttribute("data-mode");
     const [bodyFont, displayFont] = fontPair(theme);
     if (bodyFont) root.style.setProperty("--theme-body-font", bodyFont);
     else root.style.removeProperty("--theme-body-font");
     if (displayFont) root.style.setProperty("--theme-display-font", displayFont);
     else root.style.removeProperty("--theme-display-font");
-    root.setAttribute("data-scheme", theme.scheme === "system" ? systemScheme() : theme.scheme);
+    root.setAttribute("data-scheme", theme.scheme === "system" ? (mode ?? systemScheme()) : theme.scheme);
   };
 
   // A click's point becomes the centre of a wave that floods the new colours
@@ -125,6 +151,8 @@ export const THEME_BOOT_SCRIPT = `(function(){try{var ids=${JSON.stringify(
   Object.fromEntries(THEMES.map((t) => [t.id, fontPair(t)])),
 )};var id=null;try{id=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})}catch(e){}if(!Object.prototype.hasOwnProperty.call(ids,id))id=${JSON.stringify(
   DEFAULT_THEME,
-)};var r=document.documentElement;var s=ids[id];if(s==="system")s=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(id!==${JSON.stringify(
+)};var m=null;try{m=localStorage.getItem(${JSON.stringify(MODE_STORAGE_KEY)})}catch(e){}if(m!=="light"&&m!=="dark"||id!==${JSON.stringify(
+  DEFAULT_THEME,
+)})m=null;var r=document.documentElement;if(m)r.setAttribute("data-mode",m);else r.removeAttribute("data-mode");var s=ids[id];if(s==="system")s=m||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(id!==${JSON.stringify(
   DEFAULT_THEME,
 )})r.setAttribute("data-theme",id);else r.removeAttribute("data-theme");var f=fonts[id]||[];if(f[0])r.style.setProperty("--theme-body-font",f[0]);else r.style.removeProperty("--theme-body-font");if(f[1])r.style.setProperty("--theme-display-font",f[1]);else r.style.removeProperty("--theme-display-font");r.setAttribute("data-scheme",s)}catch(e){}})();`;

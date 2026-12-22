@@ -13,10 +13,13 @@ export default function NewBookButton({
   className,
   children,
   kind = "book",
+  onPreview,
 }: {
   className?: string;
   children: ReactNode;
   kind?: WritingKind;
+  // Pointer or keyboard focus resting on the button, before any click.
+  onPreview?: () => void;
 }) {
   const me = useQuery(api.users.me);
   const createBook = useMutation(api.books.create);
@@ -49,7 +52,13 @@ export default function NewBookButton({
   }
 
   return (
-    <button onClick={() => void handleClick()} disabled={creating} className={className}>
+    <button
+      onClick={() => void handleClick()}
+      onMouseEnter={onPreview}
+      onFocus={onPreview}
+      disabled={creating}
+      className={className}
+    >
       {creating ? t("Oluşturuluyor…") : children}
     </button>
   );

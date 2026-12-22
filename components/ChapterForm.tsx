@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Columns2, History as HistoryIcon, Rows2, Scissors, Sparkles, StickyNote } from "lucide-react";
+import { ArrowLeft, BookOpen, Columns2, History as HistoryIcon, Orbit, Rows2, Scissors, StickyNote } from "lucide-react";
 import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, iconButton } from "@/lib/ui";
 import WritingSprint from "@/components/WritingSprint";
 import { RoomHeartbeat } from "@/components/WritingRoom";
@@ -50,7 +50,7 @@ import { FREE_FORM, stanzaHtml, type PoemForm } from "@/lib/poemForms";
 import SplitPane from "@/components/SplitPane";
 import { readSplit, writeSplit, type SplitLayout } from "@/lib/splitView";
 import { PetChip } from "@/components/Pet";
-import { ThemeButton } from "@/components/ThemePicker";
+import { ModeButton, ThemeButton } from "@/components/ThemePicker";
 import { WritingGoalBadge } from "@/components/Goals";
 import WritingInsights from "@/components/WritingInsights";
 import WritingNudge from "@/components/WritingNudge";
@@ -715,7 +715,7 @@ export default function ChapterForm({
               aria-label={t("Evren")}
               className={`${iconButton} relative`}
             >
-              <Sparkles aria-hidden="true" className="h-4 w-4 text-sapphire" />
+              <Orbit aria-hidden="true" className="h-4 w-4 text-sapphire" />
               {names.length > 0 && (
                 <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-sapphire-soft px-1.5 text-center text-[11px] font-semibold text-foreground">
                   {names.length}
@@ -760,6 +760,7 @@ export default function ChapterForm({
               <Scissors aria-hidden="true" className="h-4 w-4" />
             </button>
           )}
+          <ModeButton />
           <ThemeButton />
           {isOwner && book && <BookSettingsButton book={book} />}
           </div>

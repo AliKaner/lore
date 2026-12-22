@@ -1,5 +1,6 @@
 "use client";
 
+import { ModeButton } from "@/components/ThemePicker";
 import SegmentTrack from "@/components/SegmentTrack";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
@@ -307,7 +308,7 @@ export default function SignInPage() {
 
         <div className="relative bg-[linear-gradient(to_top,var(--caramel-soft)_45%,transparent)] px-10 pb-10 pt-16 xl:px-14">
           <p className="anim-rise max-w-md font-display text-[1.7rem] leading-snug text-foreground" style={delay(0.3)}>
-            {t("Romanın, köşe yazın, günlüğün —")}{" "}
+            {t("Romanın, şiirin, projen —")}{" "}
             <em className="text-accent">{t("her birinin kendi masası var.")}</em>
           </p>
         </div>
@@ -319,9 +320,12 @@ export default function SignInPage() {
           <Link href="/" className="text-2xl lg:hidden">
             <Wordmark owl="away" />
           </Link>
-          <Link href="/" className="link-draw whitespace-nowrap text-sm text-muted transition-colors hover:text-foreground">
-            ← {t("Booktions'ı tanı")}
-          </Link>
+          <div className="flex items-center gap-3">
+            <ModeButton />
+            <Link href="/" className="link-draw whitespace-nowrap text-sm text-muted transition-colors hover:text-foreground">
+              ← {t("Booktions'ı tanı")}
+            </Link>
+          </div>
         </div>
 
         <div className="flex flex-1 items-center justify-center py-12">

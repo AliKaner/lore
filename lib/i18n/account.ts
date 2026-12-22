@@ -93,7 +93,7 @@ export const ACCOUNT: Record<string, Entry> = {
   "Önce bir kullanıcı adı yaz.": "Type a username first.",
   "Kullanıcı adı @ ile başlayamaz.": "A username can't start with @.",
   "Booktions'ta yazmak": "Writing on Booktions",
-  "Romanın, köşe yazın, günlüğün —": "Your novel, your column, your diary —",
+  "Romanın, şiirin, projen —": "Your novel, your poems, your project —",
   "her birinin kendi masası var.": "each has a desk of its own.",
   "Kaldığın yere dönmek için": "To get back to where you were",
   "Giriş ya da kayıt": "Sign in or sign up",

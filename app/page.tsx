@@ -6,8 +6,9 @@ import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import Wordmark from "@/components/Wordmark";
 import BranchField from "@/components/BranchField";
-import { KIND_ORDER, KINDS } from "@/lib/writingKinds";
+import { CREATABLE_KINDS, KINDS } from "@/lib/writingKinds";
 import { LanguageSwitch } from "@/lib/i18n";
+import { ModeButton } from "@/components/ThemePicker";
 import { getT, type T } from "@/lib/serverI18n";
 import JsonLd from "@/components/JsonLd";
 import { siteJsonLd } from "@/lib/jsonLd";
@@ -542,67 +543,6 @@ function WorldMock({ t }: { t: T }) {
   );
 }
 
-function InterviewMock({ t }: { t: T }) {
-  return (
-    <div
-      role="img"
-      aria-label={t("Röportaj şablonu: en üstte konuk bilgisi, altında soru ve cevaplar")}
-      className={mockCard}
-    >
-      <div className="flex items-center justify-between gap-3 text-[11px]">
-        <span className="uppercase tracking-wider text-muted">{t("Röportaj")}</span>
-        <span className="rounded-full border border-border px-2.5 py-1 text-muted">{t("Taslak")}</span>
-      </div>
-      <div className="mt-4 font-display text-3xl leading-tight">{t("“Liman şehirleri unutmaz”")}</div>
-      <div className="mt-5 flex flex-col gap-3 font-serif text-[15px] leading-relaxed text-foreground/90">
-        <p>
-          <strong className="font-semibold">{t("Konuk:")}</strong> {t("Nermin Ata, fener bekçisi, 64")}
-        </p>
-        <p>
-          <strong className="font-semibold text-sapphire">{t("S:")}</strong> {t("Kırk yıl aynı ışığı yakmak nasıl bir şey?")}
-        </p>
-        <p>
-          <strong className="font-semibold text-accent">{t("C:")}</strong> {t("Her gece başka bir gemi geçiyor. Işık aynı, deniz hiç aynı değil.")}
-        </p>
-        <p>
-          <strong className="font-semibold text-sapphire">{t("S:")}</strong>
-          <span className="ml-1 anim-blink inline-block h-4 w-px translate-y-0.5 bg-accent" />
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function JournalMock({ t }: { t: T }) {
-  return (
-    <div
-      role="img"
-      aria-label={t("Journal sayfası: başlık olarak bugünün tarihi, üç soru ve yalnızca sen etiketi")}
-      className={mockCard}
-    >
-      <div className="flex items-center justify-between gap-3 text-[11px]">
-        <span className="uppercase tracking-wider text-muted">Journal</span>
-        <span className="rounded-full bg-caramel-soft px-2.5 py-1 font-semibold text-foreground">{t("Yalnızca sen")}</span>
-      </div>
-      <div className="mt-4 font-display text-3xl leading-tight">{t("25 Kasım 2026 Çarşamba")}</div>
-      <div className="mt-5 flex flex-col gap-4">
-        {[
-          ["Bugün aklımı ne meşgul etti?", "Sabah sisi ve bitmeyen o cümle."],
-          ["Neye minnettarım?", "Annemin telefonu, sıcak çay."],
-          ["Yarın için tek bir niyet", ""],
-        ].map(([prompt, answer]) => (
-          <div key={prompt} className="flex flex-col gap-1">
-            <span className="font-display text-lg text-sapphire">{t(prompt)}</span>
-            <span className="min-h-5 font-serif text-[15px] text-foreground/85">
-              {(answer && t(answer)) || <span className="anim-blink inline-block h-4 w-px translate-y-0.5 bg-accent" />}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function FeatureRow({
   label,
   title,
@@ -667,16 +607,11 @@ const faqs: { q: string; a: string; only?: "open" | "closed" }[] = [
   {
     only: "open",
     q: "Başkası kitabımdan dal açabilir mi?",
-    a: "Herkese açık kitap, öykü ve şiirlerde, yayınlanmış bir bölümden herkes kendi dalını açabilir — bu Booktions'ın kalbi. Ana hattı yalnızca sen belirlersin; uygunsuz bir dalı gizleyebilir, bildirimleri moderasyon ekranından yönetebilirsin.",
+    a: "Herkese açık kitap ve şiirlerde, yayınlanmış bir bölümden herkes kendi dalını açabilir — bu Booktions'ın kalbi. Ana hattı yalnızca sen belirlersin; uygunsuz bir dalı gizleyebilir, bildirimleri moderasyon ekranından yönetebilirsin.",
   },
   {
-    q: "Günlüğümü ve taslaklarımı kim görebilir?",
+    q: "Taslaklarımı kim görebilir?",
     a: "Yalnızca sen. Her yeni yazı gizli başlar; görünürlüğü ne zaman açacağına sen karar verirsin.",
-  },
-  {
-    only: "open",
-    q: "Köşe yazıma ya da röportajıma başkası ekleme yapabilir mi?",
-    a: "Hayır. Okurların dal açabildiği türler yalnızca kurmaca ve şiir: kitap, öykü ve şiir. Deneme, köşe yazısı, röportaj, journal ve günlükte yalnızca yazar yazar; okurlar okur, beğenir ve yorum yapar.",
   },
   {
     q: "Nasıl giriş yaparım?",
@@ -727,6 +662,7 @@ export default async function Landing() {
           </nav>
           <div className="flex shrink-0 items-center gap-3 text-sm sm:gap-5">
             <LanguageSwitch />
+            <ModeButton className="-mx-1.5" />
             <Link href="/sign-in" className="link-draw hidden whitespace-nowrap text-muted transition-colors hover:text-foreground sm:inline">
               {t("Giriş yap")}
             </Link>
@@ -759,7 +695,7 @@ export default async function Landing() {
             />
           </div>
           <div className={`${container} flex flex-col items-center text-center`}>
-            <span className={`${eyebrow} anim-rise`}>{t("Kitaptan günlüğe, her yazar için")}</span>
+            <span className={`${eyebrow} anim-rise`}>{t("Romandan şiire, her yazar için")}</span>
             <h1 className="mt-6 max-w-4xl font-display text-[54px] leading-[0.98] font-normal tracking-[-0.01em] sm:text-[88px]">
               {t("Her yazıya kendi").split(" ").map((word, i) => (
                 <span
@@ -779,7 +715,7 @@ export default async function Landing() {
               className="anim-rise mt-7 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl"
               style={{ animationDelay: "0.55s" }}
             >
-              {t("Romanını, köşe yazını, röportajını ya da günlüğünü Booktions'ta yaz. Her tür kendi şablonuyla, kendi düzeniyle gelir — kurmacada ise hikâyen dallanır.")}
+              {t("Romanını, şiirlerini ya da projeni Booktions'ta yaz. Her tür kendi düzeniyle gelir — kurmacada ise hikâyen dallanır.")}
             </p>
             <div
               className="anim-rise mt-10 flex w-full max-w-xs flex-col justify-center gap-3 sm:w-auto sm:max-w-none sm:flex-row"
@@ -806,10 +742,10 @@ export default async function Landing() {
               style={{ animationDelay: "0.9s" }}
             >
               <ul aria-label={t("Yazı türleri")} className="anim-marquee flex w-max gap-2 py-1">
-                {[...KIND_ORDER, ...KIND_ORDER].map((kind, i) => (
+                {[...CREATABLE_KINDS, ...CREATABLE_KINDS].map((kind, i) => (
                   <li
                     key={`${kind}-${i}`}
-                    aria-hidden={i >= KIND_ORDER.length ? true : undefined}
+                    aria-hidden={i >= CREATABLE_KINDS.length ? true : undefined}
                     className="whitespace-nowrap rounded-full border border-border bg-surface/80 px-4 py-1.5 font-display text-[18px] text-foreground/85"
                   >
                     {t(KINDS[kind].label)}
@@ -856,14 +792,14 @@ export default async function Landing() {
             <div className="reveal flex max-w-3xl flex-col gap-5">
               <span className={eyebrow}>{t("Yazı türleri")}</span>
               <h2 className="font-display text-5xl leading-[1.02] font-normal sm:text-6xl">
-                {t("Dokuz tür, dokuz ayrı masa.")}
+                {t("Üç tür, üç ayrı masa.")}
               </h2>
               <p className="max-w-2xl text-lg leading-relaxed text-muted">
                 {t("Ne yazacağını seçtiğin an şablon, başlık, kimin görebileceği ve okurların neler yapabileceği ona göre ayarlanır. Ayar menüsü yok — doğrudan yazarsın.")}
               </p>
             </div>
-            <ul className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
-              {KIND_ORDER.map((kind) => {
+            <ul className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3">
+              {CREATABLE_KINDS.map((kind) => {
                 const cfg = KINDS[kind];
                 return (
                   <li
@@ -885,32 +821,11 @@ export default async function Landing() {
           </div>
         </section>
 
-        <section className="bg-surface pb-24 sm:pb-32">
-          <SectionThread />
-          <div className={`${container} mt-12 flex flex-col gap-24 sm:gap-32`}>
-            <FeatureRow
-              label={t("Köşe yazarları ve muhabirler için")}
-              title={<>{t("Röportajın")} <em>{t("soru–cevapla")}</em>{t(", köşe yazın spotla açılır.")}</>}
-              visual={<InterviewMock t={t} />}
-            >
-              {t("Röportaj, konuğu en üstte tanıtan soru–cevap şablonuyla başlar; köşe yazısı bir spot satırıyla. Bütün yazıların tek bir köşede, sırayla durur. Kimse izinsiz ekleme yapamaz — yazının sesi yalnızca senin.")}
-            </FeatureRow>
-            <FeatureRow
-              label={t("Günlük ve journal tutanlar için")}
-              title={t("Her gün, kimsenin görmediği bir sayfa.")}
-              visual={<JournalMock t={t} />}
-              flip
-            >
-              {t("Yeni sayfa başlığını bugünün tarihinden alır. Journal üç soruyla açılır: seni ne meşgul etti, neye minnettarsın, yarın için tek bir niyet. İkisi de gizli başlar; paylaşmak tamamen senin kararın.")}
-            </FeatureRow>
-          </div>
-        </section>
-
         <section id="kurmaca" className="scroll-mt-6 pb-24 sm:pb-32">
           <SectionThread />
           <div className={`${container} mt-12 flex flex-col gap-24 sm:gap-32`}>
             <div className="reveal flex max-w-3xl flex-col gap-5">
-              <span className={eyebrow}>{t("Kitap, öykü ve şiir için")}</span>
+              <span className={eyebrow}>{t("Kitap ve şiir için")}</span>
               <h2 className="font-display text-5xl leading-[1.02] font-normal sm:text-6xl">
                 {t("Kurmacada hikâye dallanır. Haritayı Booktions tutar.")}
               </h2>
@@ -1043,14 +958,14 @@ export default async function Landing() {
                 <ul className="flex flex-col gap-3 text-[15px] text-foreground/85">
                   {(community.open
                     ? [
-                        "Dokuz yazı türünün hepsi",
+                        "Üç yazı türünün hepsi",
                         "Sınırsız okuma, beğeni ve yorum",
                         "İstediğin kadar yazı ve bölüm",
                         "Herkese açık kitaplardan dal açma",
                         "Karakter ve mekân paketleri",
                       ]
                     : [
-                        "Dokuz yazı türünün hepsi",
+                        "Üç yazı türünün hepsi",
                         "İstediğin kadar yazı ve bölüm",
                         "Bağlantıyla paylaşma",
                         "Karakter ve mekân paketleri",

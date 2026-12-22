@@ -6,6 +6,7 @@ import {
   DEFAULT_THEME,
   THEME_BOOT_SCRIPT,
   THEME_STORAGE_KEY,
+  MODE_STORAGE_KEY,
   THEMES,
   applyTheme,
   isPremiumTheme,
@@ -243,6 +244,32 @@ describe("THEME_BOOT_SCRIPT (runs before paint) agrees with applyTheme", () => {
         vi.unstubAllGlobals();
       }
     }
+  });
+
+  test("a light or dark picked by hand boots the same as applyTheme, and only pins the default theme", () => {
+    for (const theme of THEMES) {
+      for (const mode of ["light", "dark", "bogus"]) {
+        for (const dark of [false, true]) {
+          const stored = { [THEME_STORAGE_KEY]: theme.id, [MODE_STORAGE_KEY]: mode };
+          const viaScript = boot(fakeStorage(stored), dark);
+          const viaApply = setup({ dark, storage: fakeStorage(stored) });
+          applyTheme(theme.id);
+          expect(Object.fromEntries(viaScript.attrs)).toEqual(Object.fromEntries(viaApply.attrs));
+          if (theme.id === DEFAULT_THEME && mode !== "bogus") {
+            expect(viaScript.attrs.get("data-mode")).toBe(mode);
+            expect(viaScript.attrs.get("data-scheme")).toBe(mode);
+          } else {
+            expect(viaScript.attrs.has("data-mode")).toBe(false);
+          }
+          vi.unstubAllGlobals();
+        }
+      }
+    }
+  });
+
+  test("the pinned palette is in globals.css: dark by hand, and light by hand overriding a dark system", () => {
+    expect(css).toContain(':root[data-mode="dark"]:not([data-theme])');
+    expect(css).toContain(':root:not([data-theme]):not([data-mode="light"])');
   });
 
   test("with nothing stored, an unknown id, or unreadable storage it boots the default theme", () => {

@@ -27,7 +27,7 @@ export default function FollowButton({ userId }: { userId: Id<"users"> }) {
       <span className="font-medium tabular-nums text-foreground">{num(status.followingCount)}</span> {t("takip edilen")}
     </span>
   );
-  if (status.isMe) return <div className="mb-4">{counts}</div>;
+  if (status.isMe) return <div className="flex h-8 items-center">{counts}</div>;
 
   async function flip() {
     setBusy(true);
@@ -41,7 +41,7 @@ export default function FollowButton({ userId }: { userId: Id<"users"> }) {
   }
 
   return (
-    <div className="mb-4 flex items-center gap-3">
+    <div className="flex items-center gap-3">
       {!status.signedIn ? (
         <Link href="/sign-in" className={`${buttonPrimary} ${buttonSmall}`}>
           {t("Takip et")}
@@ -54,7 +54,7 @@ export default function FollowButton({ userId }: { userId: Id<"users"> }) {
           onClick={() => void flip()}
           onMouseEnter={() => setHover(true)}
           onMouseLeave={() => setHover(false)}
-          className={`${pillInactive} !h-10 min-w-[7.5rem] justify-center !px-4 hover:!border-red-300 hover:text-red-700 disabled:opacity-50`}
+          className={`${pillInactive} min-w-[7.5rem] justify-center hover:!border-red-300 hover:text-red-700 disabled:opacity-50`}
         >
           {hover ? t("Takibi bırak") : t("Takip ediliyor")}
         </button>

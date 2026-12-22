@@ -152,7 +152,7 @@ export function LanguageSwitch({ className = "" }: { className?: string }) {
                 >
                   <span className="min-w-0 flex-1 truncate">{language.name}</span>
                   {selected && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" />}
-                  {!language.ready && <SoonBadge className="!-right-0 !-top-1.5" />}
+                  {!language.ready && <SoonBadge inline />}
                 </button>
               </li>
             );

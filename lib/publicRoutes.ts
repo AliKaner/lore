@@ -46,7 +46,7 @@ export const OPEN_FILES = new RegExp(
     `^/book/[^/]+/chapter/[^/]+/${CARD}$`,
     `^/book/[^/]+/world/[^/]+/${CARD}$`,
     `^/(?:profile|lists|quote)/[^/]+/${CARD}$`,
-    "^/(?:icon\\.svg|apple-icon|manifest\\.webmanifest|sitemap\\.xml|robots\\.txt|llms(?:-full)?\\.txt|sw\\.js|offline\\.html)$",
+    "^/(?:icon\\.svg|icon-(?:192|512)\\.png|apple-icon|manifest\\.webmanifest|sitemap\\.xml|robots\\.txt|llms(?:-full)?\\.txt|sw\\.js|offline\\.html)$",
     "^/sitemaps/sitemap/[^/]+\\.xml$",
     "^/(?:sounds|words|dict|covers|email)/",
   ].join("|"),

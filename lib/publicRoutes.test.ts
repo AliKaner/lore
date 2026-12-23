@@ -69,6 +69,8 @@ describe("files crawlers and link previews may fetch without signing in", () => 
     "/manifest.webmanifest",
     "/icon.svg",
     "/apple-icon",
+    "/icon-192.png",
+    "/icon-512.png",
     "/sw.js",
     "/offline.html",
     "/covers/a.png",

@@ -647,8 +647,8 @@ export default async function Landing() {
     <div className="bg-background text-foreground">
       <JsonLd data={siteJsonLd()} />
       <header className="border-b border-border">
-        <div className={`${container} flex h-[72px] items-center justify-between gap-6`}>
-          <Link href="/" className="text-[28px]" aria-label={t("Booktions ana sayfa")}>
+        <div className={`${container} flex h-[72px] items-center justify-between gap-3 sm:gap-6`}>
+          <Link href="/" className="text-[20px] min-[360px]:text-[24px] sm:text-[28px]" aria-label={t("Booktions ana sayfa")}>
             <Wordmark />
           </Link>
           <nav aria-label={t("Sayfa bölümleri")} className="hidden items-center gap-8 text-sm text-muted md:flex">
@@ -660,15 +660,15 @@ export default async function Landing() {
             <a href="#fiyatlar" className="link-draw transition-colors hover:text-foreground">{t("Fiyatlar")}</a>
             <a href="#sss" className="link-draw transition-colors hover:text-foreground">{t("SSS")}</a>
           </nav>
-          <div className="flex shrink-0 items-center gap-3 text-sm sm:gap-5">
+          <div className="flex shrink-0 items-center gap-1 text-sm min-[360px]:gap-2 sm:gap-5">
             <LanguageSwitch />
-            <ModeButton className="-mx-1.5" />
+            <ModeButton className="-mx-1.5 max-[339px]:hidden" />
             <Link href="/sign-in" className="link-draw hidden whitespace-nowrap text-muted transition-colors hover:text-foreground sm:inline">
               {t("Giriş yap")}
             </Link>
             <Link
               href="/sign-in"
-              className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-lg bg-accent px-4 font-medium text-accent-contrast transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97]"
+              className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-lg bg-accent px-2.5 text-[13px] font-medium min-[360px]:px-3 min-[360px]:text-sm sm:px-4 text-accent-contrast transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97]"
             >
               {t("Ücretsiz başla")}
             </Link>

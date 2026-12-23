@@ -66,7 +66,17 @@ function layout(tree: Tree): Person[][] {
   return rows;
 }
 
-type Line = { d: string; kind: "spouse" | "child" };
+// `people` are those the line ties, so pointing at one of them lights it.
+type Line = { d: string; kind: "spouse" | "child"; people: string[]; knot?: { x: number; y: number } };
+
+// Down from the parents, along, and down to the child, with rounded corners.
+function elbow(from: { x: number; y: number }, to: { x: number; y: number }, mid: number) {
+  const dx = to.x - from.x;
+  const r = Math.min(10, Math.abs(dx) / 2);
+  if (r < 1) return `M${from.x},${from.y} V${to.y}`;
+  const way = Math.sign(dx);
+  return `M${from.x},${from.y} V${mid - r} Q${from.x},${mid} ${from.x + way * r},${mid} H${to.x - way * r} Q${to.x},${mid} ${to.x},${mid + r} V${to.y}`;
+}
 
 export default function FamilyTree({
   entityId,
@@ -83,6 +93,7 @@ export default function FamilyTree({
   const box = useRef<HTMLDivElement>(null);
   const [lines, setLines] = useState<Line[]>([]);
   const [size, setSize] = useState({ w: 0, h: 0 });
+  const [hover, setHover] = useState<string | null>(null);
 
   useLayoutEffect(() => {
     const root = box.current;
@@ -101,7 +112,7 @@ export default function FamilyTree({
         const rb = rect(b);
         if (!ra || !rb) continue;
         const [l, r] = ra.cx < rb.cx ? [ra, rb] : [rb, ra];
-        out.push({ kind: "spouse", d: `M${l.right},${l.cy} H${r.left}` });
+        out.push({ kind: "spouse", people: [a, b], d: `M${l.right},${l.cy} H${r.left}`, knot: { x: (l.right + r.left) / 2, y: l.cy } });
       }
       const parentsOf = new Map<string, string[]>();
       for (const { parent, child } of tree.parentOf) parentsOf.set(child, [...(parentsOf.get(child) ?? []), parent]);
@@ -114,7 +125,7 @@ export default function FamilyTree({
           ? { x: (rps[0].cx + rps[1].cx) / 2, y: rps[0].cy }
           : { x: rps[0].cx, y: rps[0].bottom };
         const mid = rc.top - 18;
-        out.push({ kind: "child", d: `M${from.x},${from.y} V${mid} H${rc.cx} V${rc.top}` });
+        out.push({ kind: "child", people: [child, ...ps], d: elbow(from, { x: rc.cx, y: rc.top }, mid) });
       }
       setLines(out);
       setSize({ w: root.scrollWidth, h: root.scrollHeight });
@@ -131,21 +142,24 @@ export default function FamilyTree({
     <section>
       <h2 className="border-b border-border pb-2 font-display text-2xl">{t("Soy ağacı")}</h2>
       <div className="mt-4 overflow-x-auto rounded-2xl border border-border bg-[radial-gradient(circle_at_50%_0%,var(--caramel-soft),transparent_70%)] p-6">
-        <div ref={box} className="relative mx-auto flex w-max min-w-full flex-col items-center gap-12">
+        <div ref={box} className="relative mx-auto flex w-max min-w-full flex-col items-center gap-14">
           <svg aria-hidden="true" className="pointer-events-none absolute inset-0" width={size.w} height={size.h}>
-            {lines.map((line, i) => (
-              <path
-                key={i}
-                d={line.d}
-                fill="none"
-                stroke={line.kind === "spouse" ? "var(--caramel)" : "var(--border-hover)"}
-                strokeWidth={line.kind === "spouse" ? 2 : 1.5}
-                strokeLinejoin="round"
-              />
-            ))}
+            {/* The lit lines last, so nothing runs over them. */}
+            {[...lines]
+              .sort((x, y) => Number(x.people.includes(hover ?? "")) - Number(y.people.includes(hover ?? "")))
+              .map((line) => {
+                const lit = hover !== null && line.people.includes(hover);
+                const color = lit || line.kind === "spouse" ? "var(--caramel)" : "var(--border-hover)";
+                return (
+                  <g key={`${line.kind}:${line.people.join(":")}`} opacity={hover !== null && !lit ? 0.35 : 1} className="transition-opacity duration-200">
+                    <path d={line.d} fill="none" stroke={color} strokeWidth={lit || line.kind === "spouse" ? 2.5 : 2} strokeLinecap="round" />
+                    {line.knot && <circle cx={line.knot.x} cy={line.knot.y} r={5} fill="var(--surface)" stroke="var(--caramel)" strokeWidth={2} />}
+                  </g>
+                );
+              })}
           </svg>
           {rows.map((row, i) => (
-            <div key={i} className="relative flex items-center justify-center gap-8">
+            <div key={i} className="relative flex items-center justify-center gap-10">
               {row.map((person) => {
                 const body = (
                   <>
@@ -161,22 +175,23 @@ export default function FamilyTree({
                     {person.birthYear && <span className="block text-xs text-muted">{person.birthYear}</span>}
                   </>
                 );
+                const point = { onPointerEnter: () => setHover(person._id), onPointerLeave: () => setHover(null) };
                 const cls = `relative z-10 flex w-28 flex-col items-center rounded-2xl border bg-surface px-2 py-2.5 text-center transition-colors ${
                   person.root ? "border-caramel shadow-[0_0_0_3px_var(--caramel-soft)]" : "border-border hover:border-border-hover"
                 }`;
                 if (person.root) {
                   return (
-                    <div key={person._id} data-person={person._id} className={cls}>
+                    <div key={person._id} data-person={person._id} className={cls} {...point}>
                       {body}
                     </div>
                   );
                 }
                 return bookId ? (
-                  <Link key={person._id} data-person={person._id} href={`/book/${bookId}/world/${person._id}`} className={`${cls} hover:text-accent`}>
+                  <Link key={person._id} data-person={person._id} {...point} href={`/book/${bookId}/world/${person._id}`} className={`${cls} hover:text-accent`}>
                     {body}
                   </Link>
                 ) : (
-                  <button key={person._id} type="button" data-person={person._id} onClick={() => onOpen?.(person._id)} className={`${cls} hover:text-accent`}>
+                  <button key={person._id} type="button" data-person={person._id} {...point} onClick={() => onOpen?.(person._id)} className={`${cls} hover:text-accent`}>
                     {body}
                   </button>
                 );

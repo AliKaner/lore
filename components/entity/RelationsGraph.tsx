@@ -9,6 +9,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useT } from "@/lib/i18n";
 import { iconButton, pillInactive } from "@/lib/ui";
+import { fitView, layoutGraph, NODE_H, NODE_W, route, type Point } from "@/lib/graphLayout";
 
 type Web = NonNullable<FunctionReturnType<typeof api.family.web>>;
 
@@ -27,8 +28,9 @@ const KINDS: Record<string, { label: string; color: string; dash?: string; direc
 const kindOf = (role: string) => (role === "father" || role === "mother" ? "parent" : role);
 
 type Edge = { from: string; to: string; kind: string; mutual: boolean };
-type Point = { x: number; y: number };
 const pairKey = (e: Edge) => [e.from, e.to].sort().join("|");
+// Ties that put one person a generation above the other.
+const HIERARCHY = new Set(["parent", "mentors"]);
 
 // Pairs drawn once; a love returned becomes one line with both arrows.
 function mergeEdges(web: Web): Edge[] {
@@ -51,62 +53,6 @@ function mergeEdges(web: Web): Edge[] {
     out.push(edge);
   }
   return out;
-}
-
-// A small force layout: everyone pushes everyone away, links pull, and
-// the middle holds. Deterministic, so the picture doesn't jump.
-function layout(ids: string[], edges: Edge[], width: number, height: number, root?: string): Map<string, Point> {
-  const pos = new Map<string, Point>();
-  const n = ids.length;
-  ids.forEach((id, i) => {
-    const angle = (i / Math.max(1, n)) * Math.PI * 2;
-    const r = Math.min(width, height) * 0.32;
-    pos.set(id, id === root ? { x: width / 2, y: height / 2 } : { x: width / 2 + Math.cos(angle) * r, y: height / 2 + Math.sin(angle) * r });
-  });
-  const k = Math.sqrt((width * height) / Math.max(1, n)) * 0.75;
-  for (let step = 0; step < 300; step++) {
-    const force = new Map(ids.map((id) => [id, { x: 0, y: 0 }]));
-    for (let i = 0; i < n; i++) {
-      for (let j = i + 1; j < n; j++) {
-        const a = pos.get(ids[i])!;
-        const b = pos.get(ids[j])!;
-        const dx = a.x - b.x;
-        const dy = a.y - b.y;
-        const d = Math.max(1, Math.hypot(dx, dy));
-        const f = (k * k) / d;
-        force.get(ids[i])!.x += (dx / d) * f;
-        force.get(ids[i])!.y += (dy / d) * f;
-        force.get(ids[j])!.x -= (dx / d) * f;
-        force.get(ids[j])!.y -= (dy / d) * f;
-      }
-    }
-    for (const e of edges) {
-      const a = pos.get(e.from);
-      const b = pos.get(e.to);
-      if (!a || !b) continue;
-      const dx = a.x - b.x;
-      const dy = a.y - b.y;
-      const d = Math.max(1, Math.hypot(dx, dy));
-      const f = (d * d) / k;
-      force.get(e.from)!.x -= (dx / d) * f;
-      force.get(e.from)!.y -= (dy / d) * f;
-      force.get(e.to)!.x += (dx / d) * f;
-      force.get(e.to)!.y += (dy / d) * f;
-    }
-    const temp = (1 - step / 300) * k * 0.5;
-    for (const id of ids) {
-      if (id === root) continue;
-      const p = pos.get(id)!;
-      const f = force.get(id)!;
-      // Gravity towards the middle.
-      f.x += (width / 2 - p.x) * 0.05;
-      f.y += (height / 2 - p.y) * 0.05;
-      const len = Math.max(1, Math.hypot(f.x, f.y));
-      p.x = Math.min(width - 50, Math.max(50, p.x + (f.x / len) * Math.min(len, temp)));
-      p.y = Math.min(height - 40, Math.max(36, p.y + (f.y / len) * Math.min(len, temp)));
-    }
-  }
-  return pos;
 }
 
 export default function RelationsGraph({
@@ -132,12 +78,39 @@ export default function RelationsGraph({
   const [hover, setHover] = useState<string | null>(null);
   // The picture can be zoomed and moved: scale and offset of everything drawn.
   const svg = useRef<SVGSVGElement>(null);
-  const [view, setView] = useState({ x: 0, y: 0, k: 1 });
+  // Null until the reader moves or zooms: everything fitted in the frame.
+  const [moved, setMoved] = useState<{ x: number; y: number; k: number } | null>(null);
   const dragged = useRef(false);
 
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => setWidth(Math.max(320, el.clientWidth)));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [web]);
+
+  const edges = useMemo(() => (web ? mergeEdges(web) : []), [web]);
+  // Placed from every tie, hidden kinds too, so switching one off moves nobody.
+  const pos = useMemo(
+    () =>
+      web
+        ? layoutGraph(
+            web.nodes.map((n) => n._id as string),
+            edges.map((e) => ({ from: e.from, to: e.to, hierarchy: HIERARCHY.has(e.kind) })),
+            width / height,
+            entityId,
+          )
+        : new Map<string, Point>(),
+    [web, edges, width, height, entityId],
+  );
+  const fitted = useMemo(() => fitView([...pos.values()], width, height), [pos, width, height]);
+  const view = moved ?? fitted;
+
   function zoomAt(factor: number, cx: number, cy: number) {
-    setView((v) => {
-      const k = Math.min(3, Math.max(0.4, v.k * factor));
+    setMoved((current) => {
+      const v = current ?? fitted;
+      const k = Math.min(3, Math.max(Math.min(0.3, fitted.k), v.k * factor));
       const r = k / v.k;
       return { k, x: cx - (cx - v.x) * r, y: cy - (cy - v.y) * r };
     });
@@ -167,7 +140,7 @@ export default function RelationsGraph({
       const dy = e.clientY - start.y;
       if (!dragged.current && Math.hypot(dx, dy) < 4) return;
       dragged.current = true;
-      setView((v) => ({ ...v, x: start.vx + dx, y: start.vy + dy }));
+      setMoved({ k: view.k, x: start.vx + dx, y: start.vy + dy });
     };
     const up = () => {
       window.removeEventListener("pointermove", move);
@@ -179,25 +152,28 @@ export default function RelationsGraph({
     window.addEventListener("pointerup", up);
   }
 
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const observer = new ResizeObserver(() => setWidth(Math.max(320, el.clientWidth)));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [web]);
-
-  const edges = useMemo(() => (web ? mergeEdges(web) : []), [web]);
-  const pos = useMemo(
-    () => (web ? layout(web.nodes.map((n) => n._id as string), edges, width, height, entityId) : new Map<string, Point>()),
-    [web, edges, width, height, entityId],
-  );
-
   if (web === undefined) return null;
   if (!web || web.edges.length === 0) return <>{empty}</>;
   const present = [...new Set(edges.map((e) => e.kind))];
   const shown = edges.filter((e) => !hidden.has(e.kind));
   const near = (id: string) => !hover || hover === id || shown.some((e) => (e.from === hover && e.to === id) || (e.to === hover && e.from === id));
+  const describe = (o: Edge) => `${t(KINDS[o.kind].label)}${o.mutual && KINDS[o.kind].directed ? ` (${t("karşılıklı")})` : ""}`;
+  const faded = (e: Edge) => hover !== null && e.from !== hover && e.to !== hover;
+  const cards = [...pos.values()];
+  // Each pair's ties fan out side by side and share one caption.
+  const pairs = new Map<string, Edge[]>();
+  for (const e of shown) pairs.set(pairKey(e), [...(pairs.get(pairKey(e)) ?? []), e]);
+  const drawn = [...pairs.values()].flatMap((ties) =>
+    ties.flatMap((e, rank) => {
+      const a = pos.get(e.from);
+      const b = pos.get(e.to);
+      if (!a || !b) return [];
+      const line = route(a, b, rank - (ties.length - 1) / 2, cards);
+      return [{ e, line, caption: rank === 0 ? { at: route(a, b, 0, cards).mid, text: ties.map(describe).join(" · "), color: KINDS[e.kind].color } : null }];
+    }),
+  );
+  // In a crowded web the captions wait for the pointer.
+  const alwaysCaption = pairs.size <= 16;
 
   return (
     <section>
@@ -229,13 +205,13 @@ export default function RelationsGraph({
           );
         })}
       </div>
-      <div ref={box} className="relative mt-4 overflow-hidden rounded-2xl border border-border bg-[radial-gradient(circle_at_50%_40%,var(--surface),var(--background))]">
+      <div ref={box} className="relative mt-4 overflow-hidden rounded-2xl border border-border bg-background">
         <div className="absolute right-2 top-2 z-10 flex gap-1">
           {(
             [
               [t("Yakınlaştır"), ZoomIn, () => zoomAt(1.25, width / 2, height / 2)],
               [t("Uzaklaştır"), ZoomOut, () => zoomAt(0.8, width / 2, height / 2)],
-              [t("Görünümü sıfırla"), Maximize2, () => setView({ x: 0, y: 0, k: 1 })],
+              [t("Görünümü sıfırla"), Maximize2, () => setMoved(null)],
             ] as const
           ).map(([label, Icon, run]) => (
             <button key={label} type="button" title={label} aria-label={label} onClick={run} className={`${iconButton} !h-8 !w-8 border border-border bg-surface/90 backdrop-blur`}>
@@ -256,123 +232,122 @@ export default function RelationsGraph({
               event.preventDefault();
             }
           }}
-          className="cursor-grab touch-pan-y active:cursor-grabbing"
+          className="cursor-grab touch-pan-y select-none active:cursor-grabbing"
         >
           <defs>
             {Object.entries(KINDS).map(([kind, spec]) => (
-              <marker key={kind} id={`arrow-${kind}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0,0 L10,5 L0,10 z" fill={spec.color} />
+              <marker key={kind} id={`arrow-${kind}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                <path d="M0,0.5 L10,5 L0,9.5 L2.5,5 z" fill={spec.color} />
               </marker>
             ))}
             <clipPath id="node-clip">
-              <circle r="22" />
+              <circle r="19" />
             </clipPath>
+            <pattern id="graph-dots" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform={`translate(${view.x},${view.y}) scale(${view.k})`}>
+              <circle cx="1.5" cy="1.5" r="1.1" fill="var(--border-hover)" opacity="0.55" />
+            </pattern>
           </defs>
+          <rect width={width} height={height} fill="url(#graph-dots)" />
           <g transform={`translate(${view.x},${view.y}) scale(${view.k})`}>
-          {shown.map((e, i) => {
-            const a = pos.get(e.from);
-            const b = pos.get(e.to);
-            if (!a || !b) return null;
-            const spec = KINDS[e.kind];
-            // Stop the line at the edge of each circle.
-            const d = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
-            const ux = (b.x - a.x) / d;
-            const uy = (b.y - a.y) / d;
-            // Links between the same two people fan out around the straight line.
-            const pair = pairKey(e);
-            const siblings = shown.filter((o) => pairKey(o) === pair);
-            const rank = siblings.indexOf(e);
-            // Measured on one fixed direction per pair, so the fan stays put.
-            const flip = e.from < e.to ? 1 : -1;
-            const bow = (rank - (siblings.length - 1) / 2) * 40 * flip;
-            const sx = a.x + ux * 25;
-            const sy = a.y + uy * 25;
-            const ex = b.x - ux * 27;
-            const ey = b.y - uy * 27;
-            const mx = (sx + ex) / 2 - uy * bow;
-            const my = (sy + ey) / 2 + ux * bow;
-            const faded = hover && e.from !== hover && e.to !== hover;
-            const describe = (o: Edge) => `${t(KINDS[o.kind].label)}${o.mutual && KINDS[o.kind].directed ? ` (${t("karşılıklı")})` : ""}`;
-            const label = describe(e);
-            // One caption per pair, at the middle of the fan.
-            const caption = rank === 0 ? siblings.map(describe).join(" · ") : null;
-            const cx = siblings.length > 1 ? (sx + ex) / 2 : (sx + 2 * mx + ex) / 4;
-            const cy = siblings.length > 1 ? (sy + ey) / 2 : (sy + 2 * my + ey) / 4;
-            return (
-              <g key={i} opacity={faded ? 0.12 : 1}>
+            {drawn.map(({ e, line }) => {
+              const spec = KINDS[e.kind];
+              const lit = hover !== null && !faded(e);
+              return (
                 <path
-                  d={`M${sx},${sy} Q${mx},${my} ${ex},${ey}`}
+                  key={`${e.kind}:${e.from}:${e.to}`}
+                  d={line.d}
                   fill="none"
                   stroke={spec.color}
-                  strokeWidth={e.kind === "loves" || e.kind === "spouse" ? 2.4 : 1.8}
+                  strokeWidth={lit ? 3 : 2}
+                  strokeLinecap="round"
                   strokeDasharray={spec.dash}
+                  opacity={faded(e) ? 0.12 : 1}
+                  className="transition-[opacity,stroke-width] duration-200"
                   markerEnd={spec.directed ? `url(#arrow-${e.kind})` : undefined}
                   markerStart={spec.directed && e.mutual ? `url(#arrow-${e.kind})` : undefined}
                 >
-                  <title>{label}</title>
+                  <title>{describe(e)}</title>
                 </path>
-                {hover && !faded && caption && (
-                  <text
-                    x={cx}
-                    y={cy}
-                    dy="0.35em"
-                    textAnchor="middle"
-                    stroke="var(--background)"
-                    strokeWidth={3}
-                    paintOrder="stroke"
-                    className="fill-[var(--muted)] text-[10px]"
-                  >
-                    {caption}
+              );
+            })}
+            {web.nodes.map((node) => {
+              const p = pos.get(node._id);
+              if (!p) return null;
+              const kinds = [...new Set(shown.filter((e) => e.from === node._id || e.to === node._id).map((e) => e.kind))];
+              const body = (
+                <g
+                  transform={`translate(${p.x},${p.y})`}
+                  opacity={near(node._id) ? 1 : 0.25}
+                  onMouseEnter={() => setHover(node._id)}
+                  onMouseLeave={() => setHover(null)}
+                  className="cursor-pointer transition-opacity duration-200"
+                >
+                  <rect x={-NODE_W / 2} y={-NODE_H / 2 + 4} width={NODE_W} height={NODE_H} rx={14} fill="var(--foreground)" opacity={0.06} />
+                  <rect
+                    x={-NODE_W / 2}
+                    y={-NODE_H / 2}
+                    width={NODE_W}
+                    height={NODE_H}
+                    rx={14}
+                    fill="var(--surface)"
+                    stroke={node.root || hover === node._id ? "var(--caramel)" : "var(--border)"}
+                    strokeWidth={node.root ? 2.5 : 1.5}
+                  />
+                  <g transform={`translate(${-NODE_W / 2 + 28},0)`}>
+                    <circle r={19} fill="var(--caramel-soft)" />
+                    {node.coverUrl ? (
+                      <image href={node.coverUrl} x={-19} y={-19} width={38} height={38} clipPath="url(#node-clip)" preserveAspectRatio="xMidYMid slice" />
+                    ) : (
+                      <text textAnchor="middle" dy="0.35em" className="fill-[var(--caramel-strong)] font-display text-lg">
+                        {node.name.slice(0, 1)}
+                      </text>
+                    )}
+                  </g>
+                  <text x={-NODE_W / 2 + 56} y={kinds.length > 0 ? -2 : 5} className="fill-[var(--foreground)] text-[13px] font-medium">
+                    <title>{node.name}</title>
+                    {node.name.length > 14 ? `${node.name.slice(0, 13)}…` : node.name}
                   </text>
-                )}
-              </g>
-            );
-          })}
-          {web.nodes.map((node) => {
-            const p = pos.get(node._id);
-            if (!p) return null;
-            const body = (
-              <g
-                transform={`translate(${p.x},${p.y})`}
-                opacity={near(node._id) ? 1 : 0.25}
-                onMouseEnter={() => setHover(node._id)}
-                onMouseLeave={() => setHover(null)}
-                className="cursor-pointer"
-              >
-                <circle r={node.root ? 27 : 24} fill="var(--surface)" stroke={node.root ? "var(--caramel)" : "var(--border-hover)"} strokeWidth={node.root ? 3 : 1.5} />
-                {node.coverUrl ? (
-                  <image href={node.coverUrl} x={-22} y={-22} width={44} height={44} clipPath="url(#node-clip)" preserveAspectRatio="xMidYMid slice" />
-                ) : (
-                  <text textAnchor="middle" dy="0.35em" className="fill-[var(--caramel-strong)] font-display text-lg">
-                    {node.name.slice(0, 1)}
-                  </text>
-                )}
-                <text y={node.root ? 44 : 40} textAnchor="middle" stroke="var(--background)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke" className="fill-[var(--foreground)] text-[12px] font-medium">
-                  {node.name.length > 18 ? `${node.name.slice(0, 17)}…` : node.name}
-                </text>
-              </g>
-            );
-            if (node.root) return <g key={node._id}>{body}</g>;
-            if (bookId) {
+                  {/* One dot for each kind of tie this person has. */}
+                  {kinds.map((kind, i) => (
+                    <circle key={kind} cx={-NODE_W / 2 + 60 + i * 11} cy={12} r={3.5} fill={KINDS[kind].color} />
+                  ))}
+                </g>
+              );
+              if (node.root) return <g key={node._id}>{body}</g>;
+              if (bookId) {
+                return (
+                  <Link key={node._id} href={`/book/${bookId}/world/${node._id}`}>
+                    {body}
+                  </Link>
+                );
+              }
+              if (onOpen) {
+                return (
+                  <g key={node._id} onClick={() => onOpen(node._id)}>
+                    {body}
+                  </g>
+                );
+              }
               return (
-                <Link key={node._id} href={`/book/${bookId}/world/${node._id}`}>
+                <Link key={node._id} href={`/world/${node._id}`}>
                   {body}
                 </Link>
               );
-            }
-            if (onOpen) {
+            })}
+            {drawn.map(({ e, caption }) => {
+              if (!caption || (hover === null ? !alwaysCaption : faded(e))) return null;
+              // About the width of the words at this size.
+              const w = caption.text.length * 6 + 26;
               return (
-                <g key={node._id} onClick={() => onOpen(node._id)}>
-                  {body}
+                <g key={pairKey(e)} transform={`translate(${caption.at.x},${caption.at.y})`} className="pointer-events-none">
+                  <rect x={-w / 2} y={-10} width={w} height={20} rx={10} fill="var(--surface)" stroke="var(--border)" />
+                  <circle cx={-w / 2 + 10} r={3} fill={caption.color} />
+                  <text x={6} dy="0.35em" textAnchor="middle" className="fill-[var(--muted)] text-[11px]">
+                    {caption.text}
+                  </text>
                 </g>
               );
-            }
-            return (
-              <Link key={node._id} href={`/world/${node._id}`}>
-                {body}
-              </Link>
-            );
-          })}
+            })}
           </g>
         </svg>
       </div>

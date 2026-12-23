@@ -12,7 +12,7 @@ import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { laneColor } from "@/components/ChapterTree";
 import { useI18n } from "@/lib/i18n";
-import { buttonSecondary, pageStandard, pageY } from "@/lib/ui";
+import { buttonSecondary, pageStandard, pageY, pageTitle } from "@/lib/ui";
 
 type Chapter = ChapterSummary;
 // A branch: the chapters written one after another from where it left the
@@ -123,7 +123,7 @@ export default function FanFicPage({ params }: { params: Promise<{ bookId: Id<"b
         <ArrowLeft aria-hidden="true" className="h-4 w-4" />
         {book.title}
       </Link>
-      <h1 className="mt-4 font-display text-4xl tracking-tight">{t("Fan-fic")}</h1>
+      <h1 className={`mt-4 ${pageTitle}`}>{t("Fan-fic")}</h1>
       <p className="mt-2 max-w-xl text-muted">
         {t("Ana hattın dışında yazılan bölümler: okurların ve yazarın açtığı dallar.")}
       </p>

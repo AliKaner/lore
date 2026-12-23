@@ -102,13 +102,14 @@ export default function ChapterTree({
   if (branchCount === 0) {
     const list = expanded || rows.length <= 14 ? rows : rows.slice(0, 12);
     return (
-      <div className="overflow-hidden rounded-2xl border border-border bg-surface">
-        <ol data-stagger className="grid sm:grid-cols-2">
+      // Two columns only when the list itself is wide enough for whole titles.
+      <div className="@container overflow-hidden rounded-2xl border border-border bg-surface">
+        <ol data-stagger className="grid @3xl:grid-cols-2">
           {list.map((r, i) => {
             const done = read?.has(r.chapter._id);
             const minutes = Math.max(1, Math.round((r.chapter.words ?? 0) / 220));
             return (
-              <li key={r.chapter._id} className="border-b border-border/60 sm:odd:border-r">
+              <li key={r.chapter._id} className="border-b border-border/60 @3xl:odd:border-r">
                 <Link href={`/book/${bookId}/chapter/${r.chapter._id}`} {...linkProps} className="group flex items-baseline gap-4 px-5 py-4 transition-colors hover:bg-accent-soft/40">
                   <span className="w-7 shrink-0 text-right font-display text-sm tabular-nums text-muted">{num(i + 1)}</span>
                   <span className={`min-w-0 flex-1 truncate group-hover:text-accent ${done ? "text-muted" : ""}`}>

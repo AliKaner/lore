@@ -189,9 +189,12 @@ function Swatch({ theme, size = "sm", frame = "idle" }: { theme: Theme; size?: "
   );
 }
 
-// A small button that opens the theme list; for headers and toolbars.
+// A small button that opens the theme list; for headers and toolbars. Light
+// or dark sits at the top of the list, so no separate sun/moon is needed
+// beside it.
 export function ThemeButton({ className = "" }: { className?: string }) {
-  const [theme, choose, isPlus] = useTheme();
+  const [theme, choose, isPlus, chooseMode] = useTheme();
+  const scheme = useSyncExternalStore(subscribeScheme, readScheme, () => null);
   const t = useT();
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -232,6 +235,27 @@ export function ThemeButton({ className = "" }: { className?: string }) {
           className="menu-pop fixed z-[60] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-surface p-1.5 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
           style={{ ...popupPosition, transformOrigin: "100% 0" }}
         >
+          <div role="group" aria-label={t("Açık ya da koyu")} className="mb-2 grid grid-cols-2 gap-1 rounded-xl bg-background p-1">
+            {(["light", "dark"] as const).map((mode) => {
+              const on = theme === DEFAULT_THEME && scheme === mode;
+              const Icon = mode === "light" ? Sun : Moon;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={on}
+                  onClick={(event) => chooseMode(mode, { x: event.clientX, y: event.clientY })}
+                  className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg text-xs transition-colors ${
+                    on ? "bg-surface font-medium text-foreground shadow-sm ring-1 ring-border" : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+                  {mode === "light" ? t("Açık") : t("Koyu")}
+                </button>
+              );
+            })}
+          </div>
           <p className="px-0.5 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Tema")}</p>
           <div data-stagger className="grid grid-cols-4 gap-1.5">
             {THEMES.map((option) => (

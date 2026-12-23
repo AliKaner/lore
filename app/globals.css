@@ -1265,9 +1265,16 @@ h1, h2, h3 {
      horizontally-scrolling icon row) would otherwise force their own text
      onto one line instead of wrapping. */
   white-space: normal;
-  /* A hard ceiling regardless of each popup's own requested width/height. */
-  max-width: min(28rem, calc(100vw - 1rem));
-  max-height: min(85dvh, calc(100dvh - 5rem));
+}
+/* A ceiling for the floating popups only (menus, popovers), in a layer below
+   the utilities so a popup or dialog that asks for its own max-w-* keeps it.
+   The same entrance is used on in-page boxes (empty states, forms, confirm
+   bars), which must keep the page's width. */
+@layer components {
+  .menu-pop:is(.fixed, .absolute) {
+    max-width: min(28rem, calc(100vw - 1rem));
+    max-height: min(85dvh, calc(100dvh - 5rem));
+  }
 }
 .menu-item {
   animation: menu-item 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;

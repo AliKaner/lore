@@ -12,7 +12,7 @@ import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { timeAgo, useNow } from "@/lib/useNow";
 import { useI18n } from "@/lib/i18n";
 import { Trash2 } from "lucide-react";
-import { groupGap, iconButton, pageStandard, pageY } from "@/lib/ui";
+import { groupGap, iconButton, pageStandard, pageY, pageTitle } from "@/lib/ui";
 import { MARK_LOOK } from "@/lib/markColors";
 
 type Quote = FunctionReturnType<typeof api.quotes.mine>[number];
@@ -92,7 +92,7 @@ export default function MyQuotesPage() {
 
   return (
     <main className={`${pageStandard} ${pageY}`}>
-      <h1 className="font-display text-5xl tracking-tight">{t("Alıntılarım")}</h1>
+      <h1 className={`${pageTitle}`}>{t("Alıntılarım")}</h1>
       <p className="mt-3 max-w-xl text-muted">
         {t("Okurken altını çizdiğin satırlar ve bıraktığın postitler, hep burada.")}
       </p>

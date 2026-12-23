@@ -1,5 +1,6 @@
 "use client";
 
+import { Trophy } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
@@ -429,8 +430,9 @@ export function ChallengeCard({ showLink = true }: { showLink?: boolean }) {
     return (
       <section className={`${groupGap} rounded-2xl border border-border bg-surface px-5 py-4`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="font-display text-xl">
-            🏆 {t("{month} meydan okuması", { month: monthName })}
+          <p className="inline-flex items-center gap-2 font-display text-xl">
+            <Trophy aria-hidden="true" className="h-4 w-4 text-caramel" />
+            {t("{month} meydan okuması", { month: monthName })}
           </p>
           {data.participants > 0 && (
             <span className="text-xs text-muted">
@@ -456,8 +458,9 @@ export function ChallengeCard({ showLink = true }: { showLink?: boolean }) {
       className={`${groupGap} rounded-2xl border px-5 py-4 ${done ? "border-caramel/60 bg-caramel-soft/40" : "border-border bg-surface"}`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="font-display text-xl">
-          🏆 {t("{month} meydan okuması", { month: monthName })}
+        <p className="inline-flex items-center gap-2 font-display text-xl">
+          <Trophy aria-hidden="true" className="h-4 w-4 text-caramel" />
+          {t("{month} meydan okuması", { month: monthName })}
         </p>
         <span className="text-xs text-muted">
           {t("{n} yazar katıldı", { n: num(data.participants) })} ·{" "}

@@ -31,7 +31,7 @@ export const KIND_ORDER: WritingKind[] = [
 
 // The kinds a writer can start today. The others stay readable and
 // writable for writings made before, but are no longer offered.
-export const CREATABLE_KINDS: WritingKind[] = ["book", "poetry", "project"];
+export const CREATABLE_KINDS: WritingKind[] = ["book", "poetry", "diary", "project"];
 
 export const KINDS: Record<WritingKind, KindConfig> = {
   book: {

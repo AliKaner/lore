@@ -1,4 +1,5 @@
 import { v, type Infer } from "convex/values";
+import { sheetValueKeys } from "./characterSheets";
 
 // The named things of a writer's world. Every kind shares one table
 // (`entities`); what differs is the form, described here and read by both the
@@ -554,6 +555,8 @@ export function valueKeysOf(kind: EntityKind): Map<string, "text" | "longtext"> 
       keys.set("birthYear", "text");
     }
   }
+  // A character may also carry a game sheet (convex/characterSheets.ts).
+  if (kind === "character") for (const [key, type] of sheetValueKeys()) keys.set(key, type);
   return keys;
 }
 

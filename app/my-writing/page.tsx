@@ -13,7 +13,7 @@ import Invitations from "@/components/Invitations";
 import BookSpine, { spineWidth } from "@/components/BookSpine";
 import SignInPrompt from "@/components/SignInPrompt";
 import EmptyState from "@/components/EmptyState";
-import { buttonPrimary, buttonSecondary, buttonSmall, groupGap, inputBase, pageWide, pageY, sectionGap } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, buttonSmall, groupGap, inputBase, pageWide, pageY, sectionGap, pageTitle } from "@/lib/ui";
 import { useWritingKinds } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
 import { KINDS, type KindConfig } from "@/lib/writingKinds";
@@ -197,7 +197,8 @@ function ContinueCard({ book, now }: { book: DeskBook; now: number }) {
             href={continueHref(book)}
             className={`${buttonPrimary} group !h-12 !px-7 text-[15px]`}
           >
-            {book.lastChapter ? t("Devam et") : t("Yazmaya başla")}
+            {/* A project is opened, not started; a diary is written today. */}
+            {book.kind === "project" ? t("Projeyi aç") : book.lastChapter ? t("Devam et") : book.kind === "diary" ? t("Bugünü yaz") : t("Yazmaya başla")}
             <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
               →
             </span>
@@ -286,7 +287,7 @@ export default function MyWritingsPage() {
               {me.username ? `${t(greeting(now))}, @${me.username}` : t(greeting(now))}
             </p>
           )}
-          <h1 className="mt-2 font-display text-4xl leading-tight">{t("Yazılarım")}</h1>
+          <h1 className={`mt-2 ${pageTitle}`}>{t("Yazılarım")}</h1>
           {books && books.length > 0 && (
             <p className="mt-1 text-sm tabular-nums text-muted">
               {t("{n} yazı", { n: books.length })} · {t("{n} kelime", { n: num(totalWords) })}

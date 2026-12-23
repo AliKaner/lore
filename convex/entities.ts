@@ -16,6 +16,7 @@ import {
   valueKeysOf,
   type EntityKind,
 } from "./entityKinds";
+import { SHEET_KEY, sheetValueError, type SheetSystem } from "./characterSheets";
 
 /* ---------- Helpers ---------- */
 
@@ -314,10 +315,20 @@ export const get = query({
 
 /* ---------- Mutations ---------- */
 
+// A game sheet a new character starts with (see characterSheets.ts).
+export const sheetSystemValidator = v.union(
+  v.literal("dnd2014"),
+  v.literal("dnd2024"),
+  v.literal("pf2e"),
+  v.literal("coc7"),
+  v.literal("wod"),
+);
+
 type NewEntity = {
   kind: EntityKind;
   name: string;
   summary?: string;
+  sheet?: SheetSystem;
   bookId?: Id<"books">;
   worldId?: Id<"worlds">;
 };
@@ -327,12 +338,13 @@ export async function createEntity(ctx: MutationCtx, userId: Id<"users">, args: 
   if (args.bookId !== undefined) await ownBook(ctx, args.bookId, userId);
   if (args.worldId !== undefined) await ownWorld(ctx, args.worldId, userId);
   await checkWorldBook(ctx, args.worldId, args.bookId);
+  if (args.sheet !== undefined && args.kind !== "character") throw new Error("Yalnızca bir karakterin oyun sayfası olabilir.");
   const now = Date.now();
   const entityId = await ctx.db.insert("entities", {
     kind: args.kind,
     name: cleanName(args.name),
     summary: args.summary === undefined ? undefined : cleanSummary(args.summary),
-    fields: {},
+    fields: args.sheet === undefined ? {} : { [SHEET_KEY]: args.sheet },
     custom: [],
     images: [],
     creatorId: userId,
@@ -349,6 +361,7 @@ export const create = mutation({
     kind: entityKindValidator,
     name: v.string(),
     summary: v.optional(v.string()),
+    sheet: v.optional(sheetSystemValidator),
     // Made while writing: it becomes part of that writing.
     bookId: v.optional(v.id("books")),
     worldId: v.optional(v.id("worlds")),
@@ -378,6 +391,8 @@ export const update = mutation({
         if (type === undefined) throw new Error("Bilinmeyen bir alan.");
         const value = raw.trim();
         if (value.length > LIMITS[type]) throw new Error("Bu alan çok uzun.");
+        const sheetError = value.length > 0 ? sheetValueError(key, value) : null;
+        if (sheetError) throw new Error(sheetError);
         if (value.length === 0) delete fields[key];
         else fields[key] = value;
       }

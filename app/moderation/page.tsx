@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { buttonLink, buttonSecondary, card, cardList, pageNarrow, pageY } from "@/lib/ui";
+import { buttonLink, buttonSecondary, card, cardList, pageNarrow, pageY, pageTitle } from "@/lib/ui";
 import SignInPrompt from "@/components/SignInPrompt";
 import Loading from "@/components/Loading";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
@@ -47,7 +47,7 @@ export default function ModerationPage() {
 
   return (
     <main className={`${pageNarrow} ${pageY}`}>
-      <h1 className="font-display text-4xl tracking-tight">{t("Moderasyon")}</h1>
+      <h1 className={`${pageTitle}`}>{t("Moderasyon")}</h1>
       <p className="mb-8 mt-2 text-sm text-muted">
         {t("Kitaplarındaki bölümler veya kitapların hakkında yapılan bildirimler.")}
       </p>

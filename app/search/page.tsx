@@ -11,7 +11,7 @@ import { GROUP_TITLE, HitMark, HitText } from "@/components/SearchRow";
 import { useI18n } from "@/lib/i18n";
 import { useDebounce } from "@/lib/useDebounce";
 import { GROUP_ORDER, toHits } from "@/lib/searchHits";
-import { pageStandard, pageY } from "@/lib/ui";
+import { pageStandard, pageY, pageTitle } from "@/lib/ui";
 
 const MIN = 2;
 const PER_GROUP = 20;
@@ -49,7 +49,7 @@ function SearchResults() {
 
   return (
     <main className={`${pageStandard} ${pageY}`}>
-      <h1 className="font-display text-3xl sm:text-4xl">{t("Ara")}</h1>
+      <h1 className={`${pageTitle}`}>{t("Ara")}</h1>
       <form
         className="relative mt-6"
         onSubmit={(event) => {
@@ -73,7 +73,11 @@ function SearchResults() {
         />
       </form>
 
-      {query.length < MIN ? (
+      {query.length === 0 ? (
+        <EmptyState art="blank" compact title={t("Ne arıyorsun?")}>
+          {t("Bir yazar adı, yazı başlığı, evrendeki bir karakter ya da metnin içinden bir cümle yaz.")}
+        </EmptyState>
+      ) : query.length < MIN ? (
         <p className="mt-8 text-sm text-muted">{t("Aramak için en az 2 harf yaz.")}</p>
       ) : searching && hits.length === 0 ? (
         <p className="mt-8 text-sm text-muted">{t("Aranıyor…")}</p>

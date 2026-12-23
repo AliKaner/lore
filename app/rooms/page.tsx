@@ -12,7 +12,7 @@ import OwlAvatar from "@/components/OwlAvatar";
 import StoredImage from "@/components/StoredImage";
 import { useI18n } from "@/lib/i18n";
 import { roomColor } from "@/lib/roomColors";
-import { buttonPrimary, buttonSecondary, buttonSmall, inputBase, pageStandard, pageY } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, buttonSmall, inputBase, pageStandard, pageY, pageTitle } from "@/lib/ui";
 
 const IDLE_MS = 45_000;
 // A few empty tables stay on the page, so there is always somewhere to sit
@@ -99,7 +99,11 @@ function RoomCard({
     }`}>
       {!empty && <AvatarStack members={room.members} now={now} />}
       {empty ? (
-        <p className="text-sm text-muted">{t("Boş masa")}</p>
+        // An empty desk says what it is for, not just that it is empty.
+        <div>
+          <p className="text-sm font-medium">{t("Boş masa")}</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted">{t("Aç ve ilk sen otur; en fazla beş kişi birlikte yazar.")}</p>
+        </div>
       ) : (
         <>
           <p className="flex items-center gap-1.5 text-sm font-medium">
@@ -193,7 +197,7 @@ export default function PublicRoomsPage() {
     <main className={`${pageStandard} ${pageY}`}>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-4">
         <div>
-          <h1 className="mb-1 font-display text-2xl">{t("Herkese açık odalar")}</h1>
+          <h1 className={`mb-1 ${pageTitle}`}>{t("Herkese açık odalar")}</h1>
           <p className="text-sm text-muted">
             {t("Şu an açık masalardan birine otur; kimse ne yazdığını görmez, yalnızca ilerlemeni.")}
           </p>

@@ -85,6 +85,8 @@ export const rowScroll = "flex items-center gap-2.5 overflow-x-auto [scrollbar-w
 export const pageNarrow = "mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8";
 export const pageStandard = "mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8";
 export const pageWide = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
+// Every section page opens with the same title size, whatever its width.
+export const pageTitle = "font-display text-4xl leading-[1.08] tracking-tight sm:text-5xl";
 // The usual space above and below a page's content.
 export const pageY = "py-10 sm:py-14";
 export const sectionGap = "mt-12 sm:mt-16";

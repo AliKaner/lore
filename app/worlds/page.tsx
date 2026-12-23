@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { buttonPrimary, buttonQuiet, cardHover, pageWide, pageY } from "@/lib/ui";
+import { buttonPrimary, buttonQuiet, cardHover, pageWide, pageY, pageTitle } from "@/lib/ui";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import SignInPrompt from "@/components/SignInPrompt";
 import { useI18n } from "@/lib/i18n";
@@ -41,7 +41,7 @@ export default function WorldsPage() {
       <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-caramel">{t("Büyük sarmallar")}</p>
-          <h1 className="mt-2 font-display text-5xl tracking-tight">{t("Dünyaların")}</h1>
+          <h1 className={`mt-2 ${pageTitle}`}>{t("Dünyaların")}</h1>
           <p className="mt-3 max-w-xl text-muted">{t("Kitaplarını, karakterlerini ve zaman çizelgelerini daha büyük dünyalarda bir araya getir. Her kitap tek başına da yaşayabilir.")}</p>
         </div>
         {!adding && <button type="button" onClick={() => setAdding(true)} className={buttonPrimary}>{t("+ Dünya oluştur")}</button>}

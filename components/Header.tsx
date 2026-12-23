@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Plus } from "lucide-react";
+import { ChevronDown, Ellipsis, Plus } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useOwlLeave } from "@/components/OwlTransition";
 import { PlusSeal } from "@/components/PlusBadge";
@@ -19,7 +19,7 @@ import NotificationBell from "@/components/NotificationBell";
 import WritingRoom from "@/components/WritingRoom";
 import HelpGuide from "@/components/HelpGuide";
 import OwlAvatar from "@/components/OwlAvatar";
-import { ModeButton, ThemeButton } from "@/components/ThemePicker";
+import { ThemeButton } from "@/components/ThemePicker";
 import SearchBox from "@/components/SearchBox";
 import { LanguageSwitch, useT } from "@/lib/i18n";
 import { signOutAndPurge } from "@/lib/offlineCopies";
@@ -118,7 +118,7 @@ function UserBadge() {
   }, [open]);
 
   if (!me) return null;
-  const { badge, title } = levelInfo(me.level, me.xp);
+  const { title } = levelInfo(me.level, me.xp);
   const name = me.username ?? t("Profilim");
   const item =
     "flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-foreground transition-colors hover:bg-accent-soft/60";
@@ -144,7 +144,7 @@ function UserBadge() {
             />
           </span>
           {unread ? <span aria-hidden="true" className="h-2 w-2 rounded-full bg-caramel" /> : null}
-          <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
+          <ChevronDown aria-hidden="true" className={`hidden h-3.5 w-3.5 text-muted transition-transform sm:block ${open ? "rotate-180" : ""}`} />
         </button>
         {open && (
           <div
@@ -157,7 +157,7 @@ function UserBadge() {
                 title={t(title)}
                 className="px-3 pb-2 pt-1.5 text-xs text-muted"
               >
-                {badge} {t("Seviye {n}", { n: me.level })} · {t(title)}
+                {t("Seviye {n}", { n: me.level })} · {t(title)}
               </p>
             )}
             <Link role="menuitem" href={`/profile/${me._id}`} onClick={() => setOpen(false)} className={item}>
@@ -224,37 +224,57 @@ export default function Header() {
   const pathname = usePathname();
   const { isAuthenticated } = useConvexAuth();
   const t = useT();
+  // On a phone the tools (room, language, theme, help) fold into a "⋯" menu.
+  // They stay mounted while folded, so an open help guide or room survives.
+  const [tools, setTools] = useState(false);
+  const toolsRef = useRef<HTMLDivElement>(null);
+  const toolsButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!tools) return;
+    const onDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (!toolsRef.current?.contains(target) && !toolsButton.current?.contains(target)) setTools(false);
+    };
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setTools(false);
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [tools]);
   // The landing and sign-in pages carry their own wordmark, and the writing
   // screen has its own slim bar so nothing else competes with the text.
   if (pathname === "/" || pathname === "/sign-in" || WRITING_SCREEN.test(pathname)) return null;
   // One row on a wide screen: wordmark, tabs (which scroll if crowded), tools,
-  // then you. On a phone it settles into two even rows instead: wordmark and
-  // you on top, tabs and tools below.
+  // then you. On a phone: wordmark, "⋯" and you on top, the tabs across the
+  // whole width below.
   return (
-    <header className="border-b border-border">
+    <header className="relative border-b border-border">
       <div
-        className={`${pageWide} grid items-center gap-x-4 gap-y-2.5 py-3 ${
+        className={`${pageWide} grid items-center gap-x-3 gap-y-2 py-3 md:gap-x-4 ${
           isAuthenticated
             ? "grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(0,1fr)_auto_auto]"
-            : "grid-cols-[minmax(0,1fr)_auto]"
+            : "grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_auto_auto]"
         }`}
       >
-        <div className="col-start-1 row-start-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2 justify-self-start">
-          <Link href={isAuthenticated ? "/my-writing" : "/"} className="shrink-0 text-2xl">
+        <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-x-1.5 justify-self-start sm:gap-x-2">
+          <Link href={isAuthenticated ? "/my-writing" : "/"} className="shrink-0 text-xl sm:text-2xl">
             <Wordmark />
           </Link>
           <SearchBox />
         </div>
         {/* The desk's pages are for signed-in writers only. */}
         <Authenticated>
-          <div className="col-start-1 row-start-2 min-w-0 md:col-start-2 md:row-start-1">
+          <div className="col-span-2 col-start-1 row-start-2 min-w-0 md:col-span-1 md:col-start-2 md:row-start-1">
             <NavLinks />
           </div>
         </Authenticated>
         <div
-          className={`flex items-center justify-end gap-1 ${
-            isAuthenticated ? "col-start-2 row-start-2 md:col-start-3 md:row-start-1" : "col-start-2 row-start-1"
-          }`}
+          ref={toolsRef}
+          role="group"
+          aria-label={t("Araçlar")}
+          className={`${tools ? "flex" : "hidden"} items-center justify-end gap-1 max-md:absolute max-md:right-4 max-md:top-[3.75rem] max-md:z-50 max-md:rounded-2xl max-md:border max-md:border-border max-md:bg-surface max-md:p-1.5 max-md:shadow-[0_24px_60px_-28px_rgba(15,25,57,0.55)] md:flex ${isAuthenticated ? "md:col-start-3" : "md:col-start-2"} md:row-start-1`}
         >
           <Authenticated>
             <div>
@@ -262,22 +282,32 @@ export default function Header() {
             </div>
           </Authenticated>
           <LanguageSwitch />
-          <ModeButton />
           <ThemeButton />
           <HelpGuide />
           <AuthLoading>
             <span className="px-2 text-muted">…</span>
           </AuthLoading>
+        </div>
+        <div className={`col-start-2 row-start-1 flex items-center justify-end gap-1 sm:gap-1.5 ${isAuthenticated ? "md:col-start-4" : "md:col-start-3"}`}>
+          <button
+            ref={toolsButton}
+            type="button"
+            aria-expanded={tools}
+            aria-label={t("Araçlar")}
+            title={t("Araçlar")}
+            onClick={() => setTools((value) => !value)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground md:hidden"
+          >
+            <Ellipsis aria-hidden="true" className="h-5 w-5" />
+          </button>
           <Unauthenticated>
             {pathname !== "/sign-in" && (
-              <Link href="/sign-in" className={`${buttonSecondary} ${buttonSmall} ml-1.5`}>
+              <Link href="/sign-in" className={`${buttonSecondary} ${buttonSmall} ml-0.5`}>
                 {t("Giriş yap")}
               </Link>
             )}
           </Unauthenticated>
-        </div>
-        <Authenticated>
-          <div className="col-start-2 row-start-1 flex items-center justify-end gap-1.5 md:col-start-4">
+          <Authenticated>
             <Link
               href="/new"
               aria-label={t("+ Yeni yazı")}
@@ -287,8 +317,8 @@ export default function Header() {
               <Plus aria-hidden="true" className="h-4 w-4" />
             </Link>
             <UserBadge />
-          </div>
-        </Authenticated>
+          </Authenticated>
+        </div>
       </div>
     </header>
   );

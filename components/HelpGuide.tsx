@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useConvexAuth } from "convex/react";
@@ -246,7 +247,8 @@ export default function HelpGuide() {
       >
         <CircleHelp aria-hidden="true" className="h-5 w-5" />
       </button>
-      {open && <HelpPanel onClose={() => setOpen(false)} />}
+      {/* On the page itself, so a folded "⋯" tools menu on a phone can't hide it. */}
+      {open && createPortal(<HelpPanel onClose={() => setOpen(false)} />, document.body)}
     </>
   );
 }

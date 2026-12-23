@@ -814,6 +814,28 @@ export default defineSchema({
     .index("by_stripe_customer", ["stripeCustomerId"])
     .index("by_stripe_subscription", ["stripeSubscriptionId"]),
 
+  // Gift codes for Booktions Plus (convex/giftCodes.ts). `code` is kept
+  // upper-case with no dashes or spaces; `days` is how long Plus lasts from the
+  // day it is redeemed (none: no end); `maxUses` people may each use it once.
+  giftCodes: defineTable({
+    code: v.string(),
+    days: v.optional(v.number()),
+    maxUses: v.number(),
+    uses: v.number(),
+    note: v.optional(v.string()),
+    // The last moment the code can still be redeemed.
+    validUntil: v.optional(v.number()),
+    disabledAt: v.optional(v.number()),
+    createdAt: v.number(),
+  }).index("by_code", ["code"]),
+
+  // Who redeemed which gift code, so nobody uses one twice.
+  giftRedemptions: defineTable({
+    codeId: v.id("giftCodes"),
+    userId: v.id("users"),
+    redeemedAt: v.number(),
+  }).index("by_code_and_user", ["codeId", "userId"]),
+
   // Stripe webhook event ids already applied (see plus.applySubscription), so
   // a redelivered event does nothing. Old rows are pruned as new ones arrive.
   stripeEvents: defineTable({

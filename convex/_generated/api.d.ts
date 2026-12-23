@@ -34,6 +34,7 @@ import type * as exports from "../exports.js";
 import type * as family from "../family.js";
 import type * as files from "../files.js";
 import type * as follows from "../follows.js";
+import type * as giftCodes from "../giftCodes.js";
 import type * as goals from "../goals.js";
 import type * as groups from "../groups.js";
 import type * as http from "../http.js";
@@ -123,6 +124,7 @@ declare const fullApi: ApiFromModules<{
   family: typeof family;
   files: typeof files;
   follows: typeof follows;
+  giftCodes: typeof giftCodes;
   goals: typeof goals;
   groups: typeof groups;
   http: typeof http;

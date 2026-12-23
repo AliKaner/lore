@@ -8,6 +8,7 @@ import { useAction, useConvexAuth, useQuery } from "convex/react";
 import { Check, Headphones, MessageCircle, Palette } from "lucide-react";
 import { useEffect } from "react";
 import { api } from "@/convex/_generated/api";
+import GiftCodeBox from "@/components/GiftCodeBox";
 import PlusBadge, { PlusSeal } from "@/components/PlusBadge";
 import { Busy, ListSkeleton } from "@/components/Skeleton";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
@@ -56,6 +57,7 @@ function Membership() {
   const [busy, setBusy] = useState(false);
   const reason = params.get("for");
   const justPaid = params.get("paid") === "1";
+  const giftCode = params.get("code") ?? "";
 
   useEffect(() => {
     let alive = true;
@@ -186,6 +188,9 @@ function Membership() {
           </div>
         )}
       </section>
+
+      {/* A gift code opens Plus without paying. */}
+      {!plus?.isPlus && !isLoading && <GiftCodeBox initialCode={giftCode} signedIn={isAuthenticated} />}
 
       {/* What it holds. */}
       <section className={sectionGap}>

@@ -59,6 +59,10 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
   // and room: 5 tries, then one more every two minutes.
   roomPassword: { kind: "token bucket", rate: 5, period: 10 * MINUTE, capacity: 5 },
 
+  // Redeeming a Plus gift code (convex/giftCodes.ts): wrong guesses are
+  // counted per writer, 5 tries, then one more every two minutes.
+  giftCodeGuess: { kind: "token bucket", rate: 5, period: 10 * MINUTE, capacity: 5 },
+
   // Messages in a writing room's chat (convex/rooms.ts): 20 a minute per
   // writer.
   roomChat: { kind: "token bucket", rate: 20, period: MINUTE, capacity: 20 },

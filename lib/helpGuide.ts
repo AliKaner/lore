@@ -215,6 +215,12 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         how: "Üst menüdeki zil ikonuna tıkla; yeni beğeni, yorum ve takip bildirimlerini oradan okursun.",
       },
       {
+        id: "gift-code",
+        href: "/membership",
+        title: "Hediye kodunu kullan",
+        how: "Elinde bir Booktions Plus hediye kodu (BOOK-XXXX-XXXX) varsa Plus sayfasını aç, “Hediye kodun var mı?” kutusuna yaz ve “Kodu kullan”a bas; Plus hemen açılır, kodun süresi bitince kendiliğinden kapanır. Kodu ana sayfanın altındaki “Davet ya da hediye kodun var mı?” kutusuna da yazabilirsin. Bir kod her hesapta bir kez, kodun kullanım hakkı bitene kadar geçer; elinde Plus varsa yeni kod süreye eklenir.",
+      },
+      {
         id: "language",
         title: "Dili değiştir",
         how: "Üst menüdeki dil düğmesiyle Türkçe ve İngilizce arasında geçiş yap.",

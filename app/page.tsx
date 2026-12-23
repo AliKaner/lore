@@ -6,6 +6,7 @@ import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import Wordmark from "@/components/Wordmark";
 import BranchField from "@/components/BranchField";
+import LandingCodeForm from "@/components/LandingCodeForm";
 import { CREATABLE_KINDS, KINDS } from "@/lib/writingKinds";
 import { LanguageSwitch } from "@/lib/i18n";
 import { ModeButton } from "@/components/ThemePicker";
@@ -1007,6 +1008,7 @@ export default async function Landing() {
                 </Link>
               </div>
             </div>
+            <LandingCodeForm />
           </div>
         </section>
 

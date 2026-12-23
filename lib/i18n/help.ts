@@ -6,6 +6,9 @@ import type { Entry } from "@/lib/translate";
 // checks this content the same way it checks KINDS and ENTITY_KINDS.
 export const HELP_EN: Record<string, Entry> = {
   "Birlikte yazma": "Writing together",
+  "Hediye kodunu kullan": "Use a gift code",
+  "Elinde bir Booktions Plus hediye kodu (BOOK-XXXX-XXXX) varsa Plus sayfasını aç, “Hediye kodun var mı?” kutusuna yaz ve “Kodu kullan”a bas; Plus hemen açılır, kodun süresi bitince kendiliğinden kapanır. Kodu ana sayfanın altındaki “Davet ya da hediye kodun var mı?” kutusuna da yazabilirsin. Bir kod her hesapta bir kez, kodun kullanım hakkı bitene kadar geçer; elinde Plus varsa yeni kod süreye eklenir.":
+    "If you have a Booktions Plus gift code (BOOK-XXXX-XXXX), open the Plus page, type it into the “Have a gift code?” box and press “Use code”; Plus opens at once and closes by itself when the code runs out. You can also type it into the “Have an invitation or gift code?” box near the bottom of the home page. A code works once per account until its uses run out; if you already have gifted Plus, a new code adds to it.",
   "Dünya kurgusu": "Worldbuilding",
   "Keşif ve sosyal": "Discover & social",
   "Hesap ve yönetim": "Account & management",

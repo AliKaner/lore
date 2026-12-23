@@ -7,6 +7,7 @@ import { requireUserId } from "./users";
 import { notify } from "./notifications";
 import { wordsIn } from "./versions";
 import { READ_RESERVE_BYTES, takeBounded } from "./lib/bounded";
+import { DEFAULT_TZ_OFFSET, dayKey, previousDay } from "./goals";
 
 // Following a writer: their new chapters reach you as notifications and in
 // the "Takip" feed.
@@ -143,5 +144,53 @@ export const myFollowing = query({
       out.push({ _id: user._id, name, avatarStorageId: user.avatarStorageId ?? null });
     }
     return out;
+  },
+});
+
+// How many words I and the writers I follow wrote yesterday, today and over
+// the last seven days, for the "who wrote how much" board. Only counts, never
+// text; a writer who turned sharing off (users.shareWriting) is not on it.
+// Each person's days are their own (their time zone).
+const BOARD_PEOPLE = 60;
+
+async function wordsLately(ctx: { db: import("./lib/functions").QueryCtx["db"] }, user: Doc<"users">, now: number) {
+  const today = dayKey(now, user.tzOffset ?? DEFAULT_TZ_OFFSET);
+  const yesterday = previousDay(today);
+  let weekStart = today;
+  for (let i = 0; i < 6; i++) weekStart = previousDay(weekStart);
+  const rows = await ctx.db
+    .query("dailyActivity")
+    .withIndex("by_user_and_day", (q) => q.eq("userId", user._id).gte("day", weekStart).lte("day", today))
+    .take(8);
+  const on = (day: string) => Math.max(0, rows.find((row) => row.day === day)?.wordsWritten ?? 0);
+  return { today: on(today), yesterday: on(yesterday), week: rows.reduce((sum, row) => sum + Math.max(0, row.wordsWritten), 0) };
+}
+
+export const writingBoard = query({
+  args: {},
+  handler: async (ctx) => {
+    const me = await optionalUserId(ctx);
+    if (me === null) return null;
+    const self = await ctx.db.get(me);
+    if (!self) return null;
+    const now = Date.now();
+    const follows = await ctx.db
+      .query("follows")
+      .withIndex("by_follower", (q) => q.eq("followerId", me))
+      .take(BOARD_PEOPLE);
+    const people = [];
+    for (const follow of follows) {
+      const user = await ctx.db.get(follow.followeeId);
+      if (!user || user.deletedAt !== undefined || user.classicAuthor !== undefined || user.shareWriting === false) continue;
+      const name = (await ctx.runQuery(components.authUsername.public.getUsername, { userId: user._id })) as string | null;
+      people.push({ _id: user._id, name, avatarStorageId: user.avatarStorageId ?? null, ...(await wordsLately(ctx, user, now)) });
+    }
+    people.sort((a, b) => b.week - a.week || b.yesterday - a.yesterday);
+    return {
+      following: follows.length,
+      sharing: self.shareWriting !== false,
+      me: { _id: self._id, avatarStorageId: self.avatarStorageId ?? null, ...(await wordsLately(ctx, self, now)) },
+      people,
+    };
   },
 });

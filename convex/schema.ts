@@ -26,6 +26,10 @@ export default defineSchema({
     writingGoal: v.optional(v.number()),
     readingGoal: v.optional(v.number()),
     tzOffset: v.optional(v.number()),
+    // Whether the people who follow them can see how many words they wrote
+    // each day (never what). Unset means yes; false hides them from the
+    // "who wrote how much" board. See follows.writingBoard.
+    shareWriting: v.optional(v.boolean()),
     xp: v.number(),
     level: v.number(),
     // An account that stands for the author of public-domain books (no

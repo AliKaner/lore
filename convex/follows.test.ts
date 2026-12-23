@@ -2,6 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { api, components } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
+import { dayKey, previousDay } from "./goals";
 import { setupTest, signInAsNewUser } from "./testUtils.test";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -299,5 +300,67 @@ describe("follows.myFollowing", () => {
     expect((await w.me.t.query(api.follows.myFollowing, {})).map((f) => f._id)).toEqual([w.other.userId]);
     await w.t.run((ctx) => ctx.db.delete(w.other.userId));
     expect(await w.me.t.query(api.follows.myFollowing, {})).toEqual([]);
+  });
+});
+
+describe("follows.writingBoard", () => {
+  const OFFSET = 180;
+  const days = () => {
+    const today = dayKey(Date.now(), OFFSET);
+    return { today, yesterday: previousDay(today), longAgo: previousDay(previousDay(previousDay(previousDay(previousDay(previousDay(previousDay(today))))))) };
+  };
+  const wrote = (w: Awaited<ReturnType<typeof setup>>, userId: Id<"users">, day: string, wordsWritten: number) =>
+    w.t.run((ctx) => ctx.db.insert("dailyActivity", { userId, day, wordsWritten, secondsRead: 0 }));
+
+  test("signed out gets nothing", async () => {
+    const w = await setup();
+    expect(await w.t.query(api.follows.writingBoard, {})).toBeNull();
+  });
+
+  test("shows yesterday, today and the week for me and the writers I follow, most this week first", async () => {
+    const w = await setup();
+    const { today, yesterday, longAgo } = days();
+    await w.follow(w.me.userId, w.writer.userId);
+    await w.follow(w.me.userId, w.other.userId);
+    await wrote(w, w.me.userId, yesterday, 400);
+    await wrote(w, w.writer.userId, yesterday, 1000);
+    await wrote(w, w.writer.userId, today, 250);
+    await wrote(w, w.other.userId, yesterday, 3000);
+    await wrote(w, w.other.userId, longAgo, 9999);
+    const board = await w.me.t.query(api.follows.writingBoard, {});
+    expect(board?.me).toMatchObject({ today: 0, yesterday: 400, week: 400 });
+    expect(board?.people.map((p) => [p.name, p.yesterday, p.today, p.week])).toEqual([
+      ["diger", 3000, 0, 3000],
+      ["yazar", 1000, 250, 1250],
+    ]);
+    expect(board?.sharing).toBe(true);
+  });
+
+  test("people I do not follow are not on it", async () => {
+    const w = await setup();
+    const { yesterday } = days();
+    await wrote(w, w.writer.userId, yesterday, 500);
+    expect((await w.me.t.query(api.follows.writingBoard, {}))?.people).toEqual([]);
+  });
+
+  test("a writer who turned sharing off is left out; I can turn mine off and on", async () => {
+    const w = await setup();
+    const { yesterday } = days();
+    await w.follow(w.me.userId, w.writer.userId);
+    await wrote(w, w.writer.userId, yesterday, 500);
+    await w.writer.t.mutation(api.goals.setShareWriting, { share: false });
+    expect((await w.me.t.query(api.follows.writingBoard, {}))?.people).toEqual([]);
+    await w.writer.t.mutation(api.goals.setShareWriting, { share: true });
+    expect((await w.me.t.query(api.follows.writingBoard, {}))?.people).toHaveLength(1);
+    await w.me.t.mutation(api.goals.setShareWriting, { share: false });
+    expect((await w.me.t.query(api.follows.writingBoard, {}))?.sharing).toBe(false);
+  });
+
+  test("a day of cuts counts as zero, never negative", async () => {
+    const w = await setup();
+    const { yesterday } = days();
+    await w.follow(w.me.userId, w.writer.userId);
+    await wrote(w, w.writer.userId, yesterday, -300);
+    expect((await w.me.t.query(api.follows.writingBoard, {}))?.people[0]).toMatchObject({ yesterday: 0, week: 0 });
   });
 });

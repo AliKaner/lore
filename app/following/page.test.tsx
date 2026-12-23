@@ -23,6 +23,7 @@ const item = (id: string, over: Record<string, unknown> = {}) => ({
 
 beforeEach(() => {
   fake.query(api.follows.myFollowing, []);
+  fake.query(api.follows.writingBoard, null);
   fake.query(api.files.getUrl, null);
 });
 

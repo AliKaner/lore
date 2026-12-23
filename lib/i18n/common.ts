@@ -532,6 +532,13 @@ export const COMMON: Record<string, Entry> = {
   "Bölümler arasında": "Between chapters",
   "Not: {note}": "Note: {note}",
   "Her yazıya kendi masası": "A desk for every kind of writing",
+  "Yazma panosu": "Writing board",
+  "Takip ettiklerin ve sen: kaç kelime yazdınız. Yalnızca sayılar görünür, metinler değil.": "You and the writers you follow: how many words each of you wrote. Only the numbers show, never the text.",
+  "7 gün": "7 days",
+  "{name} dün {n} kelime yazdı, sen {me}.": "{name} wrote {n} words yesterday, you wrote {me}.",
+  "{name} dün {n} kelime yazdı; sen yazmadın.": "{name} wrote {n} words yesterday; you did not write.",
+  "Yazdığım kelime sayısını beni takip edenler görsün": "Let my followers see how many words I write",
+  "Takip ettiklerinden henüz kimse kelime sayısını paylaşmıyor.": "None of the writers you follow share their word counts yet.",
   "Her yazıya kendi masası: roman, şiir ve projeler için yazı platformu. Hikâyen dallanır; yazmak da okumak da ücretsiz.":
     "A desk for every kind of writing: a writing platform for novels, poems and projects. Stories branch; writing and reading are free.",
   "{byline} — Booktions'ta oku.": "{byline} — read it on Booktions.",

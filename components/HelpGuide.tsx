@@ -21,6 +21,13 @@ const QUICK_LINKS: { href: string; label: string }[] = [
   { href: "/account", label: "Hesap" },
 ];
 
+// Whether a help link points at the page the reader is on already (the path
+// only: a query or a hash does not make it another page).
+export function isHere(href: string, pathname: string) {
+  const path = (value: string) => value.split(/[?#]/u)[0].replace(/\/+$/u, "") || "/";
+  return path(href) === path(pathname);
+}
+
 const OWL_W = 84;
 const OWL_H = Math.round((OWL_W * 222) / 212);
 
@@ -203,7 +210,7 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
                           {itemOpen && (
                             <div className="px-3 pb-2.5 pt-0.5">
                               <p className="text-sm leading-relaxed text-muted">{item.how}</p>
-                              {item.href && isAuthenticated && (
+                              {item.href && isAuthenticated && !isHere(item.href, pathname) && (
                                 <Link
                                   href={item.href}
                                   onClick={() => go(item.href!)}

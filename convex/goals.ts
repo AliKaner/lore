@@ -39,6 +39,8 @@ export function streak(met: (day: string) => boolean, today: string) {
   return count;
 }
 
+export const DEFAULT_TZ_OFFSET = DEFAULT_OFFSET;
+
 async function todayRow(ctx: MutationCtx, userId: Id<"users">, now: number) {
   const user = await ctx.db.get(userId);
   const day = dayKey(now, user?.tzOffset ?? DEFAULT_OFFSET);
@@ -116,6 +118,16 @@ export const setGoals = mutation({
       patch.readingGoal = args.readingGoal === null ? undefined : check(args.readingGoal, LIMITS.reading);
     }
     await ctx.db.patch(userId, patch);
+    return null;
+  },
+});
+
+// Show (or hide) my daily word count from the people who follow me.
+export const setShareWriting = mutation({
+  args: { share: v.boolean() },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    await ctx.db.patch(userId, { shareWriting: args.share });
     return null;
   },
 });

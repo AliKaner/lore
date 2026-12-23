@@ -6,6 +6,7 @@ import { api } from "@/convex/_generated/api";
 import BookCover from "@/components/BookCover";
 import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
+import WritingBoard from "@/components/WritingBoard";
 import { AVERAGE_WPM, readingTime } from "@/lib/readingTime";
 import { useI18n } from "@/lib/i18n";
 import { buttonSecondary, buttonSmall, groupGap, pageWide, pageY } from "@/lib/ui";
@@ -39,6 +40,7 @@ export default function FollowingPage() {
 
       <div className={`${groupGap} grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start`}>
         <section>
+          <WritingBoard />
           {feed.items.length === 0 ? (
             <div className="menu-pop rounded-2xl border border-dashed border-border px-6 py-14 text-center text-muted">
               {feed.following === 0

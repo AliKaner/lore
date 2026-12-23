@@ -11,7 +11,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { KindGlyph, errorText, eyebrow, type Chip } from "@/components/entity/shared";
 import Loading from "@/components/Loading";
 import { useToast } from "@/components/Toaster";
-import { buttonLink, buttonPrimary, buttonQuiet, iconButton, inputBase, pageStandard, pageY } from "@/lib/ui";
+import { buttonLink, buttonPrimary, buttonQuiet, iconButton, inputBase, pageStandard, pageY, pageTitle } from "@/lib/ui";
 import { useI18n } from "@/lib/i18n";
 import { useEntityKinds } from "@/lib/localized";
 
@@ -327,7 +327,7 @@ function TimelinePage() {
       <div className="mt-4 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className={`${eyebrow} text-caramel`}>{t("Evrenin")}</p>
-          <h1 className="mt-1 font-display text-5xl leading-tight">{t("Zaman çizelgesi")}</h1>
+          <h1 className={`mt-1 ${pageTitle}`}>{t("Zaman çizelgesi")}</h1>
           <p className="mt-2 max-w-xl text-muted">
             {t("Ne zaman ne oldu, kimler oradaydı, hangi bölümde anlatılıyor. Doğum yılı girdiğin karakterlerin o günkü yaşı kendiliğinden yazılır.")}
           </p>

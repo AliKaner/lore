@@ -50,7 +50,7 @@ import { FREE_FORM, stanzaHtml, type PoemForm } from "@/lib/poemForms";
 import SplitPane from "@/components/SplitPane";
 import { readSplit, writeSplit, type SplitLayout } from "@/lib/splitView";
 import { PetChip } from "@/components/Pet";
-import { ModeButton, ThemeButton } from "@/components/ThemePicker";
+import { ThemeButton } from "@/components/ThemePicker";
 import { WritingGoalBadge } from "@/components/Goals";
 import WritingInsights from "@/components/WritingInsights";
 import WritingNudge from "@/components/WritingNudge";
@@ -760,7 +760,6 @@ export default function ChapterForm({
               <Scissors aria-hidden="true" className="h-4 w-4" />
             </button>
           )}
-          <ModeButton />
           <ThemeButton />
           {isOwner && book && <BookSettingsButton book={book} />}
           </div>

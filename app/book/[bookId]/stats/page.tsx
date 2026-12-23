@@ -8,7 +8,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { intlLocale, useI18n } from "@/lib/i18n";
-import { pageStandard, pageY, sectionGap } from "@/lib/ui";
+import { pageStandard, pageY, sectionGap, pageTitle } from "@/lib/ui";
 
 const DAYS = 30;
 
@@ -76,7 +76,7 @@ export default function BookStatsPage({ params }: { params: Promise<{ bookId: st
         ← {stats.bookTitle}
       </Link>
       <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">{t("Yazar araçları")}</p>
-      <h1 className="mt-2 font-display text-4xl tracking-tight sm:text-5xl">{t("Okur istatistikleri")}</h1>
+      <h1 className={`mt-2 ${pageTitle}`}>{t("Okur istatistikleri")}</h1>
       <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
         {t("Giriş yapmış okurların açtığı bölümler sayılır; senin ve bölümü yazanın kendi ziyaretleri sayılmaz.")}
       </p>

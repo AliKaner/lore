@@ -6,7 +6,7 @@ import { canWriteBook, optionalUserId, viewableBook } from "./access";
 import { wordsIn } from "./versions";
 import { searchTextOf } from "./searchText";
 import { recordWriting } from "./goals";
-import { cleanName, createEntity, deleteEntity, detachEntity } from "./entities";
+import { cleanName, createEntity, deleteEntity, detachEntity, sheetSystemValidator } from "./entities";
 import { cleanEventTitle, createEvent, deleteEvent } from "./events";
 import { MAX_ITEMS, deleteItem, itemsOf, refreshStats } from "./projectRecords";
 import { isProjectColor, isProjectIcon, isProjectPreset, projectRecordValidator } from "./projectStyle";
@@ -175,9 +175,12 @@ export const create = mutation({
     // Makes the document a real record (a character, a place, an event…)
     // named `title`, instead of a page of text.
     record: v.optional(projectRecordValidator),
+    // A character record can start with a game sheet (D&D, Pathfinder…).
+    sheet: v.optional(sheetSystemValidator),
   },
   handler: async (ctx, args) => {
     const { userId } = await writableProject(ctx, args.bookId);
+    if (args.sheet !== undefined && args.record !== "character") throw new Error("Yalnızca bir karakterin oyun sayfası olabilir.");
     const style = cleanStyle(args);
     if (args.record !== undefined && args.type !== "doc") throw new Error("Yalnızca bir belge kayıt olabilir.");
     const content = args.type === "doc" && args.record === undefined ? (args.content ?? "") : "";
@@ -199,7 +202,7 @@ export const create = mutation({
     } else if (args.record !== undefined) {
       // The same entity the world page makes: part of this writing and its worlds.
       title = cleanName(args.title);
-      record = { recordKind: args.record, entityId: await createEntity(ctx, userId, { kind: args.record, name: title, bookId: args.bookId }) };
+      record = { recordKind: args.record, entityId: await createEntity(ctx, userId, { kind: args.record, name: title, bookId: args.bookId, sheet: args.sheet }) };
     }
     const siblings = items.filter((item) => item.parentId === args.parentId);
     const now = Date.now();

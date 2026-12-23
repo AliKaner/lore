@@ -7,8 +7,8 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import BookCover from "@/components/BookCover";
 import { useI18n } from "@/lib/i18n";
-import { AVERAGE_WPM, FLOW_WPM, readingTime } from "@/lib/readingTime";
-import { groupGap, pageStandard, pageY, pillActive, pillInactive, rowScroll, sectionGap } from "@/lib/ui";
+import { AVERAGE_WPM, readingTime } from "@/lib/readingTime";
+import { groupGap, pageStandard, pageY, pillActive, pillInactive, rowScroll, sectionGap, pageTitle } from "@/lib/ui";
 
 type Category = "all" | "classics" | "book" | "story";
 
@@ -32,7 +32,7 @@ export default function BooksPage() {
 
   return (
     <main className={`${pageStandard} ${pageY}`}>
-      <h1 className="font-display text-5xl leading-tight sm:text-6xl">{t("Kitaplar")}</h1>
+      <h1 className={`${pageTitle}`}>{t("Kitaplar")}</h1>
       <p className="mt-3 max-w-2xl text-[17px] text-muted">
         {t("Bölüm bölüm oku; istediğin bölümden kendi dalını aç ve hikâyeyi sen devam ettir.")}
       </p>
@@ -103,9 +103,6 @@ export default function BooksPage() {
               </p>
               <p className="mt-1 text-xs tabular-nums text-muted">
                 {t("{n} bölüm", { n: num(book.chapters) })} · {readingTime(book.words, AVERAGE_WPM, t, num)}
-              </p>
-              <p className="text-xs tabular-nums text-muted" title={t("Akış modunda, dakikada {n} kelime", { n: FLOW_WPM })}>
-                {t("Hızlı okumada {time}", { time: readingTime(book.words, FLOW_WPM, t, num) })}
               </p>
             </li>
           ))}

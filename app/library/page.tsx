@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { levelInfo } from "@/lib/levels";
-import { card, cardList, pageStandard, pageY } from "@/lib/ui";
+import { buttonPrimary, card, cardList, pageStandard, pageY, pageTitle } from "@/lib/ui";
+import EmptyState from "@/components/EmptyState";
 import SignInPrompt from "@/components/SignInPrompt";
 import { ContentBadges } from "@/components/AdultGate";
 import Loading from "@/components/Loading";
@@ -18,7 +19,7 @@ export default function LibraryPage() {
 
   return (
     <main className={`${pageStandard} ${pageY}`}>
-      <h1 className="mb-2 text-2xl font-semibold">{t("Kütüphanem")}</h1>
+      <h1 className={`mb-2 ${pageTitle}`}>{t("Kütüphanem")}</h1>
 
       {me === undefined ? (
         <Loading />
@@ -28,11 +29,11 @@ export default function LibraryPage() {
         <>
           <div className="mb-8 mt-1">
             {(() => {
-              const { badge, title, progressPercent } = levelInfo(me.level, me.xp);
+              const { title, progressPercent } = levelInfo(me.level, me.xp);
               return (
                 <>
                   <p className="text-muted text-sm">
-                    {badge} {t(title)} · {t("Seviye {n}", { n: me.level })} · {me.xp} XP
+                    {t(title)} · {t("Seviye {n}", { n: me.level })} · {me.xp} XP
                   </p>
                   <div className="mt-2 h-1.5 w-48 rounded-full bg-border">
                     <div
@@ -48,9 +49,18 @@ export default function LibraryPage() {
           {library === undefined ? (
             <Loading />
           ) : library.length === 0 ? (
-            <p className="menu-pop text-sm text-muted">
-              {t("Henüz bir bölüm okumadın. Sana paylaşılan bir bağlantıdan okumaya başla.")}
-            </p>
+            <EmptyState
+              art="blank"
+              compact
+              title={t("Henüz bir bölüm okumadın")}
+              actions={
+                <Link href="/books" className={buttonPrimary}>
+                  {t("Klasikleri oku")}
+                </Link>
+              }
+            >
+              {t("Kitaplar'daki klasiklerden birini aç ya da sana paylaşılan bir bağlantıdan başla.")}
+            </EmptyState>
           ) : (
             <ul data-stagger className={cardList}>
               {library.map((entry) => (

@@ -11,7 +11,7 @@ import SignInPrompt from "@/components/SignInPrompt";
 import { Busy, ListSkeleton } from "@/components/Skeleton";
 import { useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
-import { buttonPrimary, cardHover, groupGap, inputBase, pageStandard, pageY } from "@/lib/ui";
+import { buttonPrimary, cardHover, groupGap, inputBase, pageStandard, pageY, pageTitle } from "@/lib/ui";
 
 const NAME_MAX = 60;
 const DESCRIPTION_MAX = 300;
@@ -23,7 +23,7 @@ export default function GroupsPage() {
 
   return (
     <main className={`${pageStandard} ${pageY}`}>
-      <h1 className="font-display text-4xl leading-tight">{t("Okuma grupları")}</h1>
+      <h1 className={`${pageTitle}`}>{t("Okuma grupları")}</h1>
       <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
         {t("Yazılarını bir grupla paylaş; üyeler okuyup yazım hatalarını bildirir. Bir grupta en fazla 12 kişi olur ve herkes yalnızca yayınlanmış bölümleri görür.")}
       </p>
@@ -118,9 +118,13 @@ function CreateGroup() {
           className={inputBase}
         />
       </label>
-      <button type="submit" disabled={busy || !name.trim()} className={`${buttonPrimary} mt-5`}>
-        {busy ? t("Kuruluyor…") : t("Grubu kur")}
-      </button>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <button type="submit" disabled={busy || !name.trim()} className={buttonPrimary}>
+          {busy ? t("Kuruluyor…") : t("Grubu kur")}
+        </button>
+        {/* Why the button waits, instead of a silently pale button. */}
+        {!name.trim() && <span className="text-xs text-muted">{t("Önce gruba bir ad ver.")}</span>}
+      </div>
     </form>
   );
 }

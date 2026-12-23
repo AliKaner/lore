@@ -17,7 +17,7 @@ export const THEMES: Theme[] = [
   { id: "kurbaga", label: "Kurbağa", scheme: "light", swatch: ["#f1f6ea", "#3b7a29", "#d9b836"] },
   { id: "at", label: "At", scheme: "light", swatch: ["#f5eee4", "#8a4b22", "#c99a4b"] },
   { id: "gokyuzu", label: "Gökyüzü", scheme: "light", swatch: ["#edf5fc", "#1d6aab", "#f2b544"] },
-  { id: "karanlik", label: "Karanlık", scheme: "dark", swatch: ["#0f1939", "#e3af64", "#8fa2e6"] },
+  { id: "karanlik", label: "Gece yarısı", scheme: "dark", swatch: ["#0f1939", "#e3af64", "#8fa2e6"] },
   { id: "gul", label: "Gül", scheme: "light", swatch: ["#f8f0f0", "#9a4757", "#66836a"] },
   { id: "ates", label: "Ateş", scheme: "dark", swatch: ["#1a0f0c", "#ff7a2f", "#ffc247"] },
   { id: "pembik", label: "PEMBİK", scheme: "light", swatch: ["#fff0f7", "#c4217c", "#9461dc"] },

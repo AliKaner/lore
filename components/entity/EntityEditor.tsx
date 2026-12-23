@@ -19,6 +19,8 @@ import AiImageButton from "@/components/AiImageButton";
 import MentionText from "@/components/entity/MentionText";
 import FamilyTree from "@/components/entity/FamilyTree";
 import RelationsGraph from "@/components/entity/RelationsGraph";
+import { CharacterSheet, SheetPicker, sheetOf } from "@/components/entity/CharacterSheet";
+import { isSheetKey } from "@/convex/characterSheets";
 import EntityEvents from "@/components/entity/EntityEvents";
 import { toDisplay, toStored } from "@/lib/mentions";
 import { EntityChip, IMAGE_ACCEPT, KindGlyph, errorText, eyebrow, useImageUpload, type Chip } from "@/components/entity/shared";
@@ -231,8 +233,11 @@ function Gallery({
   onUpload,
   onRemove,
   onMakeCover,
+  compact,
 }: {
   entity: Entity;
+  // In a project document or the world panel an empty gallery is one slim line.
+  compact?: boolean;
   onUpload: (files: File[]) => Promise<void>;
   onRemove: (storageId: Id<"_storage">) => void;
   onMakeCover: (storageId: Id<"_storage">) => void;
@@ -284,6 +289,13 @@ function Gallery({
             </button>
           </div>
         </figure>
+      ) : compact ? (
+        <label className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border-hover bg-surface px-3 py-2 text-left transition-colors hover:border-accent hover:bg-accent-soft/30">
+          <KindGlyph kind={entity.kind} />
+          <span className="text-sm font-medium">{busy ? t("Yükleniyor…") : t("Görsel ekle")}</span>
+          <span className="hidden min-w-0 truncate text-xs text-muted sm:inline">{t("Birden fazla seçebilir ya da buraya sürükleyebilirsin. İlki kapak olur.")}</span>
+          {picker}
+        </label>
       ) : (
         <label className="flex aspect-[16/10] w-full cursor-pointer flex-col sm:aspect-[4/5] items-center justify-center gap-3 rounded-2xl border border-dashed border-border-hover bg-surface text-center transition-colors hover:border-accent hover:bg-accent-soft/30">
           <KindGlyph kind={entity.kind} size="lg" />
@@ -327,9 +339,11 @@ function Gallery({
         </ul>
       )}
 
-      <div className="mt-3">
-        <AiImageButton subject="picture" />
-      </div>
+      {!(compact && !portrait) && (
+        <div className="mt-3">
+          <AiImageButton subject="picture" />
+        </div>
+      )}
     </div>
   );
 }
@@ -404,7 +418,8 @@ function EditorBody({
   const createdNow = useRef<Chip[]>([]);
   const mentionable = [...(candidates ?? []), ...created];
   const longKeys = new Set(
-    [...valueKeysOf(entity.kind)].filter(([, type]) => type === "longtext").map(([key]) => key),
+    // A game sheet's notes are plain text; only the story fields take "@" names.
+    [...valueKeysOf(entity.kind)].filter(([key, type]) => type === "longtext" && !isSheetKey(key)).map(([key]) => key),
   );
 
   // Long texts are edited with names ("@Aras") and stored with ids.
@@ -554,16 +569,17 @@ function EditorBody({
   const otherWorlds = (myWorlds ?? []).filter((world) => !entity.worlds.some((ew) => ew._id === world._id));
 
   return (
-    <div className={compact ? "flex flex-col gap-8" : "grid gap-10 lg:grid-cols-[17rem_1fr] lg:gap-14"}>
+    <div className={compact ? "flex flex-col gap-6" : "grid gap-10 lg:grid-cols-[17rem_1fr] lg:gap-14"}>
       <aside
         className={
           compact
-            ? "mx-auto w-full max-w-[14rem]"
+            ? `mx-auto w-full ${entity.images.some((image) => image.slot === null) ? "max-w-[14rem]" : ""}`
             : "mx-auto w-full max-w-[18rem] lg:sticky lg:top-8 lg:max-w-none lg:self-start"
         }
       >
         <Gallery
           entity={entity}
+          compact={compact}
           onUpload={(files) => uploadInto(files)}
           onRemove={(storageId) => void run(() => removeImage({ entityId: entity._id, storageId }))}
           onMakeCover={(storageId) => void run(() => makeCover({ entityId: entity._id, storageId }))}
@@ -576,7 +592,10 @@ function EditorBody({
             <KindGlyph kind={entity.kind} />
             {config.label}
           </p>
-          <SaveBadge state={state} error={error} />
+          <div className="flex items-center gap-3">
+            <SaveBadge state={state} error={error} />
+            {entity.kind === "character" && <SheetPicker values={draft.fields} onChange={setField} />}
+          </div>
         </div>
         <input
           value={draft.name}
@@ -605,6 +624,9 @@ function EditorBody({
         />
 
         <div className="mt-12 flex flex-col gap-12">
+          {entity.kind === "character" && sheetOf(draft.fields) && (
+            <CharacterSheet system={sheetOf(draft.fields)!} values={draft.fields} onChange={setField} />
+          )}
           {config.sections.map((section) => {
             const filled = filledCount(section, entity, draft);
             const isOpen = !section.folded || unfolded[section.title] || false;

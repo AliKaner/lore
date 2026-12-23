@@ -199,7 +199,10 @@ export default function ChapterBookmark({
         <BookmarkIcon aria-hidden="true" className="h-3.5 w-3.5" style={{ color: armed ? undefined : look.color }} fill={armed ? "none" : "currentColor"} />
         {armed ? t("Metinde bir yere tıkla…") : bookmark ? t("Ayracına git") : t("Ayraç koy")}
       </button>
-      <span role="radiogroup" aria-label={t("Ayraç türü")} className="inline-flex items-center gap-0.5">
+      {/* The kinds of bookmark show while placing one, not as a row of
+          unexplained coloured icons above every chapter. */}
+      {armed && (
+        <span role="radiogroup" aria-label={t("Ayraç türü")} className="inline-flex items-center gap-0.5">
         {BOOKMARK_STYLES.map((option) => {
           const Option = BOOKMARK_LOOK[option];
           const active = option === style;
@@ -218,7 +221,8 @@ export default function ChapterBookmark({
             </button>
           );
         })}
-      </span>
+        </span>
+      )}
       {marker}
     </span>
   );

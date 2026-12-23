@@ -308,7 +308,7 @@ export default function SignInPage() {
 
         <div className="relative bg-[linear-gradient(to_top,var(--caramel-soft)_45%,transparent)] px-10 pb-10 pt-16 xl:px-14">
           <p className="anim-rise max-w-md font-display text-[1.7rem] leading-snug text-foreground" style={delay(0.3)}>
-            {t("Romanın, şiirin, projen —")}{" "}
+            {t("Romanın, şiirin, günlüğün, projen —")}{" "}
             <em className="text-accent">{t("her birinin kendi masası var.")}</em>
           </p>
         </div>

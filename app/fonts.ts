@@ -8,14 +8,17 @@ import {
   Exo_2,
   Grenze_Gotisch,
   Great_Vibes,
+  Jim_Nightshade,
   Literata,
   Marcellus,
   Metamorphous,
   Michroma,
+  My_Soul,
   Oxanium,
   Pinyon_Script,
   Pirata_One,
   Playfair_Display,
+  Sancreek,
   Texturina,
 } from "next/font/google";
 
@@ -149,6 +152,28 @@ const audiowide = Audiowide({
   variable: "--font-audiowide",
 });
 
+const sancreek = Sancreek({
+  preload: false,
+  display: "swap",
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  variable: "--font-sancreek",
+});
+const jimNightshade = Jim_Nightshade({
+  preload: false,
+  display: "swap",
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  variable: "--font-jim-nightshade",
+});
+const mySoul = My_Soul({
+  preload: false,
+  display: "swap",
+  subsets: ["latin", "latin-ext", "vietnamese"],
+  weight: "400",
+  variable: "--font-my-soul",
+});
+
 // The class that defines every family's CSS variable, for the <html> element.
 export const fontVariables = [
   garamond,
@@ -169,6 +194,9 @@ export const fontVariables = [
   oxanium,
   michroma,
   audiowide,
+  sancreek,
+  jimNightshade,
+  mySoul,
 ]
   .map((font) => font.variable)
   .join(" ");

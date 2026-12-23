@@ -58,8 +58,8 @@ describe("sitemap entries", () => {
     backend["seo:sitemapLists"] = paged([{ id: "l1", updatedAt: day(4) }], 100);
     const { sitemapEntries } = await load();
     const urls = (await sitemapEntries()).map((entry) => entry.url);
-    expect(urls.slice(0, 6)).toEqual([`${SITE}/`, `${SITE}/discover`, `${SITE}/books`, `${SITE}/terms`, `${SITE}/privacy`, `${SITE}/llms.txt`]);
-    expect(urls.slice(6)).toEqual([`${SITE}/book/b1`, `${SITE}/book/b1/chapter/c1`, `${SITE}/profile/u1`, `${SITE}/lists/l1`]);
+    expect(urls.slice(0, 7)).toEqual([`${SITE}/`, `${SITE}/discover`, `${SITE}/books`, `${SITE}/terms`, `${SITE}/privacy`, `${SITE}/llms.txt`, `${SITE}/llms-full.txt`]);
+    expect(urls.slice(7)).toEqual([`${SITE}/book/b1`, `${SITE}/book/b1/chapter/c1`, `${SITE}/profile/u1`, `${SITE}/lists/l1`]);
   });
 
   test("pages that must stay out of search engines are not listed", async () => {

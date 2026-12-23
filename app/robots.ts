@@ -49,7 +49,12 @@ export default function robots(): MetadataRoute.Robots {
       // AI assistants: welcome to the open pages and the guide, never to
       // anyone's private writing.
       {
-        userAgent: ["GPTBot", "ChatGPT-User", "OAI-SearchBot", "ClaudeBot", "Claude-User", "PerplexityBot", "Google-Extended"],
+        userAgent: [
+          "GPTBot", "ChatGPT-User", "OAI-SearchBot",
+          "ClaudeBot", "Claude-User", "Claude-SearchBot",
+          "PerplexityBot", "Perplexity-User",
+          "Google-Extended", "Applebot-Extended", "DuckAssistBot", "Amazonbot", "meta-externalagent",
+        ],
         allow: OPEN,
         disallow: PRIVATE_PATHS,
       },

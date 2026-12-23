@@ -28,6 +28,7 @@ const STATIC_PAGES: { path: string; changeFrequency: Entry["changeFrequency"]; p
   { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
   { path: "/llms.txt", changeFrequency: "monthly", priority: 0.3 },
+  { path: "/llms-full.txt", changeFrequency: "monthly", priority: 0.3 },
 ];
 
 // How many rows one request asks for, how many writings' chapters are read at

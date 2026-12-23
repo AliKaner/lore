@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/lib/locale";
-import { SITE_NAME, absoluteUrl } from "@/lib/site";
+import { SITE_NAME, SITE_TEXT, absoluteUrl } from "@/lib/site";
 
 // Pieces shared by every page's <head>: what a search engine may do with the
 // page, a description of the right length, and the structured data that is
@@ -68,7 +68,7 @@ export function pageMetadata({ title, description, path, locale, type = "website
   // writing).
   const full = absoluteTitle ? title : `${title} | ${SITE_NAME}`;
   // A page that sets `openGraph` itself does not inherit the root layout's card.
-  const card = { url: "/opengraph-image", width: 1200, height: 630, alt: SITE_NAME };
+  const card = { url: "/opengraph-image", width: 1200, height: 630, alt: `${SITE_NAME} — ${SITE_TEXT.en.title.split(" — ")[1]}` };
   return {
     title: { absolute: full },
     description: text,

@@ -40,8 +40,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description: text.description,
     applicationName: SITE_NAME,
     keywords: [
-      "yazı", "roman yaz", "şiir", "proje",
-      "yazar", "hikâye", "dallanan hikâye", "writing app", "novel writing", "worldbuilding",
+      "writing app", "novel writing", "write a novel", "poetry", "worldbuilding", "branching story",
+      "story map", "character profiles", "writing platform", "free writing software",
+      "roman yaz", "şiir yaz", "dallanan hikâye", "yazı platformu",
     ],
     openGraph: {
       type: "website",

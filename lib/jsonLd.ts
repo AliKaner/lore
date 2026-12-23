@@ -30,7 +30,7 @@ export function siteJsonLd(): JsonLdGraph {
         "@id": ORGANIZATION_ID,
         name: SITE_NAME,
         url: SITE_URL,
-        logo: absoluteUrl("/apple-icon"),
+        logo: absoluteUrl("/icon-512.png"),
         description: SITE_TEXT.en.description,
       },
       {

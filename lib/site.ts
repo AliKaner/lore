@@ -17,11 +17,11 @@ export const SITE_TEXT = {
   tr: {
     title: "Booktions — Her yazıya kendi masası",
     description:
-      "Romanını, köşe yazını, röportajını ya da günlüğünü yaz; her tür kendi şablonuyla gelir. Kurmacada okurların hikâyeni dallandırır.",
+      "Romanını, şiirini ya da projeni yaz; her tür kendi düzeniyle gelir. Hikâyen dallanır, karakterlerin her kitapta seninle. Yazmak da okumak da ücretsiz.",
   },
   en: {
     title: "Booktions — A desk for every kind of writing",
     description:
-      "Write your novel, column, interview or diary; every kind comes with its own template. In fiction, readers branch your story.",
+      "Write a novel, a poem or a project, each with its own layout. Stories branch and characters travel from book to book. Free to write and read.",
   },
 };

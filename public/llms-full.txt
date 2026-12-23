@@ -4,17 +4,13 @@ Booktions (https://booktions.com) is a writing platform: "a desk for every kind 
 
 ## Kinds of writing
 
-Each kind has its own template and words:
+A writer can start three kinds today; each has its own layout and words:
 
-- Book (Kitap): novels and long narratives. Chapters branch; a story map shows every path. Readers can open their own branch.
-- Short story (Öykü): read in one sitting; readers can write other endings.
-- Poetry (Şiir): a poetry collection; each poem on its own page; readers answer with a "nazire" (a reply poem).
-- Song lyrics (Şarkı sözü): verse–chorus–bridge template; chords written in brackets ([Am]) float above the syllable when read; syllable and rhyme help while writing.
-- Essay (Deneme): a single-author piece that follows one thought.
-- Column (Köşe yazısı): the writer's own column; each piece opens with a standfirst.
-- Interview (Röportaj): question–answer template with the guest introduced at the top.
-- Journal: a daily page opening with three questions.
-- Diary (Günlük): dated pages that stay private unless shared.
+- Book (Kitap): novels and long narratives. Chapters branch; a story map shows every path, and the writer chooses the main line. Readers can open their own branch once the community opens (see Community).
+- Poem (Şiir): a poem collection; each poem on its own page; readers answer with a "nazire" (a reply poem).
+- Project (Proje): no order, a tree: folders, single documents and notes that link to each other (type [[ to link a document), with a link map of the whole project. Characters, places and events can be made right from the folders.
+
+Writings made earlier as a short story, song lyrics, essay, column, interview, journal or diary stay readable and writable, but those kinds are no longer offered for new writings.
 
 ## Writing screen
 
@@ -25,7 +21,7 @@ Each kind has its own template and words:
 - Page view: A5, B5, A4, B4, A3 or B3. The text is laid out on real paper sizes with matching margins and type; a line that doesn't fit moves to the next page, so one page on screen is one printed page.
 - Side boards on the left and right of the page: notes, checklists, pinned world entries and pictures.
 - Writing modes: typewriter (the current line stays at the same height while the text scrolls up), focus (other paragraphs fade), and typing sounds (silent, typewriter, mechanical keyboard, soft keys, pencil) with a volume control.
-- Nine colour themes: Booktions (follows the system), Strawberry, Frog, Horse, Sky, Dark, Rose, Fire and Pinky.
+- Colour themes, including a light and a dark one, with a one-click light/dark switch. More themes and all writing sounds come with the optional Plus plan.
 
 ## World (Evren)
 
@@ -46,7 +42,7 @@ A writer's world is a set of linked entries:
 
 ## Privacy and accounts
 
-- Sign-in with a username and password (no email needed); the password can be changed on the account page. All writing can be downloaded as a zip backup.
+- Sign-in with a username and password. An email address is optional and is used only to recover a password (reset links and recovery codes); the password can be changed on the account page. All writing can be downloaded as a zip backup.
 - Private writings and diaries are visible only to their author. A writing its author opened to everyone has public pages (the writing, its published chapters, the writer's profile, reading lists that contain it, and quotes readers share from it) that search engines and AI assistants may read; they are listed in https://booktions.com/sitemap.xml and carry schema.org data and a social card. A writing marked +18 or explicit is never listed or previewed: its pages say "noindex" and its link preview is a generic card. Private writings, drafts and writings in the trash are never public.
 
 ## Export

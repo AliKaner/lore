@@ -532,8 +532,8 @@ export const COMMON: Record<string, Entry> = {
   "Bölümler arasında": "Between chapters",
   "Not: {note}": "Note: {note}",
   "Her yazıya kendi masası": "A desk for every kind of writing",
-  "Her yazıya kendi masası: roman, öykü, şiir, köşe yazısı, röportaj ve günlük için yazı platformu.":
-    "A desk for every kind of writing: a writing platform for novels, stories, poems, columns, interviews and diaries.",
+  "Her yazıya kendi masası: roman, şiir ve projeler için yazı platformu. Hikâyen dallanır; yazmak da okumak da ücretsiz.":
+    "A desk for every kind of writing: a writing platform for novels, poems and projects. Stories branch; writing and reading are free.",
   "{byline} — Booktions'ta oku.": "{byline} — read it on Booktions.",
   "Yetişkinlere göre bir yazı": "A writing for adults",
   "Bu yazı +18 içerik barındırabilir. Okumak için Booktions'ta yaşını onayla.":

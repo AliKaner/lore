@@ -197,4 +197,9 @@ export const WORLD: Record<string, Entry> = {
   "Spoiler uyarısı": "Spoiler alert",
   "Karakterler, olaylar ve ilişkiler hikâyeden ipuçları verebilir.": "Characters, events and relationships can give away parts of the story.",
   "Yine de göster": "Show anyway",
+  // The list's sort box (app/world/page.tsx).
+  "Son düzenlenen": "Recently edited",
+  "En eski düzenlenen": "Least recently edited",
+  "Ada göre (A–Z)": "Name (A–Z)",
+  "Ada göre (Z–A)": "Name (Z–A)",
 };

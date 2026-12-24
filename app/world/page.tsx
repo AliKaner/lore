@@ -11,12 +11,20 @@ import EmptyState from "@/components/EmptyState";
 import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import { useToast } from "@/components/Toaster";
-import { buttonLink, buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, inputBase, pageWide, pageY, pillActive, pillInactive } from "@/lib/ui";
+import { buttonLink, buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, inputBase, pageWide, pageY } from "@/lib/ui";
 import { parseHeightMeters } from "@/lib/entityHeight";
 import { useT } from "@/lib/i18n";
 import { useEntityKinds } from "@/lib/localized";
 
 const lower = (text: string) => text.toLocaleLowerCase("tr-TR");
+
+type Sort = "recent" | "oldest" | "az" | "za";
+const ORDER: Record<Sort, (a: { name: string; updatedAt: number }, b: { name: string; updatedAt: number }) => number> = {
+  recent: (a, b) => b.updatedAt - a.updatedAt,
+  oldest: (a, b) => a.updatedAt - b.updatedAt,
+  az: (a, b) => a.name.localeCompare(b.name, "tr"),
+  za: (a, b) => b.name.localeCompare(a.name, "tr"),
+};
 
 function NewEntity({ initialKind, onClose }: { initialKind: EntityKind; onClose: () => void }) {
   const createEntity = useMutation(api.entities.create);
@@ -94,6 +102,7 @@ function Universe() {
   const t = useT();
   const kinds = useEntityKinds();
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<Sort>("recent");
   const [creating, setCreating] = useState(params.get("new") !== null || params.get("yeni") !== null);
   const [gender, setGender] = useState("");
   const [hair, setHair] = useState("");
@@ -121,6 +130,7 @@ function Universe() {
     }
     return true;
   });
+  shown.sort(ORDER[sort]);
 
   function pick(next: EntityKind | null) {
     router.replace(next ? `/world?kind=${ENTITY_KINDS[next].slug}` : "/world", { scroll: false });
@@ -165,34 +175,40 @@ function Universe() {
 
       {creating && <NewEntity initialKind={kind ?? "character"} onClose={() => setCreating(false)} />}
 
-      <div className="mt-10 flex flex-col gap-3 border-b border-border pb-4 md:flex-row md:items-center md:justify-between">
-        <nav aria-label={t("Türler")} className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+      <div className="mt-10 flex flex-wrap items-center gap-2.5 border-b border-border pb-4">
+        <select
+          value={kind ?? ""}
+          onChange={(event) => pick((event.target.value || null) as EntityKind | null)}
+          aria-label={t("Türler")}
+          className={`${inputBase} !h-10 !w-full !py-0 sm:!w-52`}
+        >
           {[null, ...ENTITY_KIND_ORDER].map((option) => {
             const count = option === null ? (all?.length ?? 0) : (counts.get(option) ?? 0);
-            const active = option === kind;
             return (
-              <button
-                key={option ?? "all"}
-                type="button"
-                aria-current={active ? "page" : undefined}
-                onClick={() => pick(option)}
-                className={active ? pillActive : pillInactive}
-              >
+              <option key={option ?? "all"} value={option ?? ""}>
                 {option === null ? t("Tümü") : kinds[option].plural}
-                {count > 0 && <span className={`text-xs tabular-nums ${active ? "text-on-ink/60" : "text-muted/70"}`}>{count}</span>}
-              </button>
+                {count > 0 ? ` (${count})` : ""}
+              </option>
             );
           })}
-        </nav>
+        </select>
         {(all?.length ?? 0) > 0 && (
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t("Ada göre ara")}
-            aria-label={t("Ada göre ara")}
-            className={`${inputBase} !h-10 !py-0 md:w-60 md:shrink-0`}
-          />
+          <>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t("Ada göre ara")}
+              aria-label={t("Ada göre ara")}
+              className={`${inputBase} !h-10 !w-full !py-0 sm:!w-auto sm:min-w-0 sm:flex-1`}
+            />
+            <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} aria-label={t("Sırala")} className={`${inputBase} !h-10 !w-full !py-0 sm:!w-52`}>
+              <option value="recent">{t("Son düzenlenen")}</option>
+              <option value="oldest">{t("En eski düzenlenen")}</option>
+              <option value="az">{t("Ada göre (A–Z)")}</option>
+              <option value="za">{t("Ada göre (Z–A)")}</option>
+            </select>
+          </>
         )}
       </div>
 

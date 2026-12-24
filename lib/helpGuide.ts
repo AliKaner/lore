@@ -62,11 +62,6 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         title: "Kurgu panosunda planla",
         how: "Kitabın pano sekmesinden kork tahtasına kart ekle; ortak yazarların varsa onlar da aynı panoyu görür ve düzenler.",
       },
-      {
-        id: "split-chapter",
-        title: "Bölümü ikiye böl",
-        how: "Bölüm içinde imlecin durduğu yerden makas ikonuna (“Bölümü buradan böl”) tıkla; metin orada iki bölüme ayrılır.",
-      },
     ],
   },
   {

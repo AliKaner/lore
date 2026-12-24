@@ -746,4 +746,5 @@ export const WRITING: Record<string, Entry> = {
   "Ceviz": "Walnut",
   "Çelik": "Steel",
   "Porselen": "Porcelain",
+  "Diğer araçlar": "More tools",
 };

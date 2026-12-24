@@ -190,7 +190,6 @@ export const COMMON: Record<string, Entry> = {
   "{n} bölüm": (v) => `${v.n} ${String(v.n) === "1" ? "chapter" : "chapters"}`,
   "Klasik · Kamu malı": "Classic · Public domain",
   "İstediğin bölümden kendi dalını açıp hikâyeyi devam ettirebilirsin; ana hat özgün metin olarak kalır.": "Open your own branch from any chapter and carry the story on; the main line stays the original text.",
-  "Bölümü buradan böl": "Split the chapter here",
   "Bu bölümü yalnızca yazarı bölebilir.": "Only the chapter's author can split it.",
   "Bölünecek bir yer seç: imleç metnin başında ya da sonunda.": "Pick a place to split: the cursor is at the very start or end of the text.",
   "Kitap yok.": "No such book.",

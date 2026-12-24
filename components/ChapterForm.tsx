@@ -12,11 +12,10 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Columns2, History as HistoryIcon, Orbit, Rows2, Scissors, StickyNote } from "lucide-react";
+import { ArrowLeft, BookOpen, Columns2, History as HistoryIcon, Orbit, Rows2, StickyNote, ListChecks, NotebookPen } from "lucide-react";
 import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, iconButton } from "@/lib/ui";
 import WritingSprint from "@/components/WritingSprint";
 import { RoomHeartbeat } from "@/components/WritingRoom";
-import { errorText } from "@/components/entity/shared";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -28,6 +27,7 @@ import RhymeMenu from "@/components/RhymeMenu";
 import PaperPicker from "@/components/PaperPicker";
 import SideBoards, { useBoardsHidden } from "@/components/SideBoards";
 import WritingModeMenu from "@/components/WritingModeMenu";
+import MoreToolsMenu from "@/components/MoreToolsMenu";
 import EditorialSettings from "@/components/EditorialSettings";
 import { isPlusSound, useWritingModes } from "@/lib/writingModes";
 import { useWritingLook, lookColumnWidth, lookStyle } from "@/lib/writingLook";
@@ -50,7 +50,7 @@ import { FREE_FORM, stanzaHtml, type PoemForm } from "@/lib/poemForms";
 import SplitPane from "@/components/SplitPane";
 import { readSplit, writeSplit, type SplitLayout } from "@/lib/splitView";
 import { PetChip } from "@/components/Pet";
-import { ModeButton, ThemeButton } from "@/components/ThemePicker";
+import { ThemeButton } from "@/components/ThemePicker";
 import { WritingGoalBadge } from "@/components/Goals";
 import WritingInsights from "@/components/WritingInsights";
 import WritingNudge from "@/components/WritingNudge";
@@ -266,8 +266,6 @@ export default function ChapterForm({
     existingChapter?._id,
   );
   const [calm, setCalm] = useState(false);
-  const [splitting, setSplitting] = useState(false);
-  const splitChapter = useMutation(api.chapters.splitAt);
   const editorRef = useRef<ChapterEditorHandle>(null);
   const [poemForm, setPoemForm] = useState<PoemForm>(FREE_FORM);
   const [poemScheme, setPoemScheme] = useState<string | null>(null);
@@ -488,23 +486,6 @@ export default function ChapterForm({
     router.push(`/book/${bookId}/chapter/${chapterId}`);
   }
 
-  // Everything after the cursor becomes the next chapter.
-  async function splitHere() {
-    const chapterId = chapterIdRef.current;
-    const parts = editorRef.current?.splitAtCursor();
-    if (!chapterId || !parts) return;
-    setSplitting(true);
-    setError(null);
-    try {
-      const tailId = await splitChapter({ chapterId, head: parts.head, tail: parts.tail, tailTitle: `${title.trim() || fallbackTitle} (2)` });
-      clearBackup(backupKey(bookId, chapterId, parentChapterId));
-      router.push(`/book/${bookId}/chapter/${tailId}/edit`);
-    } catch (err) {
-      setError(t(errorText(err)));
-      setSplitting(false);
-    }
-  }
-
   function restore() {
     if (!restorable) return;
     setTitle(restorable.title);
@@ -627,16 +608,6 @@ export default function ChapterForm({
           <PaperPicker paper={paper} pages={pageLayout.pages} onChoose={choosePaper} />
           <WritingLookMenu look={look} onChange={changeLook} onReset={resetLook} applies={lookApplies} />
           <WritingModeMenu modes={modes} onChange={changeModes} />
-          <button
-            type="button"
-            onClick={() => chooseSplit(split === "off" ? "side" : split === "side" ? "stack" : "off")}
-            title={split === "off" ? t("İkinci sayfa aç (yan yana)") : split === "side" ? t("Alt alta yap") : t("İkinci sayfayı kapat")}
-            aria-label={t("İkinci sayfa")}
-            aria-pressed={split !== "off"}
-            className={`${iconButton} ${split !== "off" ? "!bg-accent-soft/70 !text-foreground" : ""}`}
-          >
-            {split === "stack" ? <Rows2 aria-hidden="true" className="h-4 w-4" /> : <Columns2 aria-hidden="true" className="h-4 w-4" />}
-          </button>
           {kind === "poetry" && (
             <PoemFormMenu
               form={poemForm}
@@ -664,32 +635,7 @@ export default function ChapterForm({
             />
           )}
           {verse && poemEditor && <RhymeMenu editor={poemEditor} lang={poemLang} />}
-          {isOwner && book && (
-            <button
-              type="button"
-              onClick={() => setOverviewOpen(true)}
-              title={t("Hikâye özeti ve adımları")}
-              aria-label={t("Hikâye özeti ve adımları")}
-              className={iconButton}
-            >
-              <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 4.5h12M4 9.5h8M4 14.5h5" />
-                <path d="m13.5 13.5 1.5 1.5 3-3" />
-              </svg>
-            </button>
-          )}
           {modes.editorial && <EditorialSettings />}
-          {isOwner && (book?.kind === "diary" || book?.kind === "journal") && (
-            <button
-              type="button"
-              onClick={() => setWorkDiaryOpen(true)}
-              title={t("İş günlüğü")}
-              aria-label={t("İş günlüğü")}
-              className={iconButton}
-            >
-              <BookOpen aria-hidden="true" className="h-4 w-4" />
-            </button>
-          )}
           <span className="hidden px-1 text-xs tabular-nums text-muted xl:inline">
             {t("{n} kelime", { n: num(words) })}
           </span>
@@ -723,44 +669,19 @@ export default function ChapterForm({
               )}
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setHistoryOpen(true)}
-            title={t("Sürüm geçmişi")}
-            aria-label={t("Sürüm geçmişi")}
-            className={iconButton}
-          >
-            <HistoryIcon aria-hidden="true" className="h-4 w-4" />
-          </button>
-          {savedChapterId && (
-            <button
-              type="button"
-              onClick={() => void openReading()}
-              disabled={submitting !== null}
-              title={
-                liveEdit && dirty
-                  ? t("Okurların gördüğü yayındaki metni aç. Değişikliklerin bu cihazda bekler.")
-                  : t("Bu bölümü okurların gördüğü gibi aç")
-              }
-              aria-label={t("Oku")}
-              className={`${iconButton} disabled:opacity-50`}
-            >
-              <BookOpen aria-hidden="true" className="h-4 w-4" />
-            </button>
-          )}
-          {savedChapterId && (
-            <button
-              type="button"
-              onClick={() => void splitHere()}
-              disabled={splitting || submitting !== null}
-              title={t("Bölümü buradan böl")}
-              aria-label={t("Bölümü buradan böl")}
-              className={`${iconButton} disabled:opacity-50`}
-            >
-              <Scissors aria-hidden="true" className="h-4 w-4" />
-            </button>
-          )}
-          <ModeButton />
+          <MoreToolsMenu
+            tools={[
+              {
+                label: split === "off" ? t("İkinci sayfa aç (yan yana)") : split === "side" ? t("Alt alta yap") : t("İkinci sayfayı kapat"),
+                icon: split === "stack" ? <Rows2 aria-hidden="true" /> : <Columns2 aria-hidden="true" />,
+                run: () => chooseSplit(split === "off" ? "side" : split === "side" ? "stack" : "off"),
+              },
+              { label: t("Hikâye özeti ve adımları"), icon: <ListChecks aria-hidden="true" />, run: () => setOverviewOpen(true), hidden: !(isOwner && book) },
+              { label: t("İş günlüğü"), icon: <NotebookPen aria-hidden="true" />, run: () => setWorkDiaryOpen(true), hidden: !(isOwner && (book?.kind === "diary" || book?.kind === "journal")) },
+              { label: t("Sürüm geçmişi"), icon: <HistoryIcon aria-hidden="true" />, run: () => setHistoryOpen(true) },
+              { label: t("Oku"), hint: liveEdit && dirty ? t("Okurların gördüğü yayındaki metni aç. Değişikliklerin bu cihazda bekler.") : t("Bu bölümü okurların gördüğü gibi aç"), icon: <BookOpen aria-hidden="true" />, run: () => void openReading(), disabled: submitting !== null, hidden: !savedChapterId },
+            ]}
+          />
           <ThemeButton />
           {isOwner && book && <BookSettingsButton book={book} />}
           </div>

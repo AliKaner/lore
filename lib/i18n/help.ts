@@ -34,9 +34,6 @@ export const HELP_EN: Record<string, Entry> = {
   "Kurgu panosunda planla": "Plan on the story board",
   "Kitabın pano sekmesinden kork tahtasına kart ekle; ortak yazarların varsa onlar da aynı panoyu görür ve düzenler.":
     "Add cards to the corkboard from the book's board tab; any co-authors see and edit the same board.",
-  "Bölümü ikiye böl": "Split a chapter in two",
-  "Bölüm içinde imlecin durduğu yerden makas ikonuna (“Bölümü buradan böl”) tıkla; metin orada iki bölüme ayrılır.":
-    "Click the scissors icon (“Split the chapter here”) where your cursor sits in the chapter; the text splits into two chapters there.",
 
   // ---------- Writing together ----------
   "Yazma odası aç ya da katıl": "Open or join a writing room",

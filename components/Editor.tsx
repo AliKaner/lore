@@ -338,8 +338,6 @@ export type ChapterEditorHandle = {
   insertAtCursor: (html: string) => void;
   // A link chip to another project document, where the cursor is.
   insertDocLink: (id: string, title: string) => void;
-  // The text before and after the cursor, for splitting a chapter there.
-  splitAtCursor: () => { head: string; tail: string } | null;
 };
 
 export function ChapterEditor({
@@ -486,15 +484,6 @@ export function ChapterEditor({
         .focus()
         .insertContent([{ type: "docLink", attrs: { href: `#doc-${id}`, title } }, { type: "text", text: " " }])
         .run();
-    },
-    splitAtCursor: () => {
-      if (!editor) return null;
-      const { doc, selection } = editor.state;
-      const pos = selection.from;
-      return {
-        head: JSON.stringify(doc.cut(0, pos).toJSON()),
-        tail: JSON.stringify(doc.cut(pos).toJSON()),
-      };
     },
   }));
 

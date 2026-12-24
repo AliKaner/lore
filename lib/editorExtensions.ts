@@ -4,6 +4,7 @@ import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { markStyleOf, type EntityKind } from "@/convex/entityKinds";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 import type { EditorState } from "@tiptap/pm/state";
+import { changedBlocks } from "@/lib/docChanges";
 import { completeWord, loadedWords, personalWords, type Lang } from "@/lib/completion";
 
 /* ---------- Author notes ---------- */
@@ -117,13 +118,10 @@ export function bionicSplit(length: number) {
   return length <= 3 ? 1 : Math.ceil(length * 0.5);
 }
 
-function buildDecorations(doc: PMNode, names: NameEntry[], bionic: boolean) {
-  const needles = needlesFor(names);
+function decorationsIn(doc: PMNode, needles: Needle[], bionic: boolean, from = 0, to = doc.content.size) {
   const decorations: Decoration[] = [];
-  if (needles.length === 0 && !bionic) return DecorationSet.empty;
 
-  doc.descendants((node, pos) => {
-    if (!node.isTextblock) return true;
+  doc.nodesBetween(from, to, (node, pos) => {    if (!node.isTextblock) return true;
     const text = blockText(node);
     const start = pos + 1;
 
@@ -172,7 +170,12 @@ function buildDecorations(doc: PMNode, names: NameEntry[], bionic: boolean) {
     return false;
   });
 
-  return DecorationSet.create(doc, decorations);
+  return decorations;
+}
+
+function buildDecorations(doc: PMNode, needles: Needle[], bionic: boolean) {
+  if (needles.length === 0 && !bionic) return DecorationSet.empty;
+  return DecorationSet.create(doc, decorationsIn(doc, needles, bionic));
 }
 
 export type ReadingAidsSettings = { names: NameEntry[]; bionic: boolean };
@@ -210,15 +213,26 @@ export const ReadingAids = Extension.create({
   },
   addProseMirrorPlugins() {
     const settings = () => this.storage as ReadingAidsSettings;
+    let made: { names: NameEntry[]; needles: Needle[] } | null = null;
+    const needles = () => {
+      const { names } = settings();
+      if (made?.names !== names) made = { names, needles: needlesFor(names) };
+      return made.needles;
+    };
     return [
       new Plugin<DecorationSet>({
         key: readingAidsKey,
         state: {
-          init: (_, { doc }) => buildDecorations(doc, settings().names, settings().bionic),
-          apply: (tr, previous) =>
-            tr.docChanged || tr.getMeta(readingAidsKey)
-              ? buildDecorations(tr.doc, settings().names, settings().bionic)
-              : previous.map(tr.mapping, tr.doc),
+          init: (_, { doc }) => buildDecorations(doc, needles(), settings().bionic),
+          apply: (tr, previous, old) => {
+            if (tr.getMeta(readingAidsKey)) return buildDecorations(tr.doc, needles(), settings().bionic);
+            const set = previous.map(tr.mapping, tr.doc);
+            const changed = tr.docChanged && (needles().length > 0 || settings().bionic) ? changedBlocks(old.doc, tr.doc) : null;
+            if (!changed) return set;
+            // Only the edited blocks are read again.
+            const stale = set.find(changed.from, changed.to).filter((d) => d.from >= changed.from && d.to <= changed.to);
+            return set.remove(stale).add(tr.doc, decorationsIn(tr.doc, needles(), settings().bionic, changed.from, changed.to));
+          },
         },
         props: {
           decorations: (state) => readingAidsKey.getState(state),

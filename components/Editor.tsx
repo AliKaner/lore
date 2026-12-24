@@ -12,7 +12,9 @@ import { Focus, Placeholder } from "@tiptap/extensions";
 import { keyKind, playKey, preloadSound } from "@/lib/typingSounds";
 import { loadWords, type Lang } from "@/lib/completion";
 import { SpellCheck } from "@/lib/spellExtension";
-import { PoemBlock, PoetryAid } from "@/lib/poetryExtension";
+import { PoemBlock, PoetryAid, poetryKey } from "@/lib/poetryExtension";
+import { changedBlocks } from "@/lib/docChanges";
+import type { Transaction } from "@tiptap/pm/state";
 import { EditablePoemBlock } from "@/components/PoemBlockView";
 import type { PoemFormId } from "@/lib/poemForms";
 import { LyricsMarks } from "@/lib/lyrics";
@@ -82,12 +84,15 @@ function lineStart(view: EditorView, pos: number) {
   if (!$pos.parent.isTextblock) return pos;
   const blockStart = $pos.start();
   const top = view.coordsAtPos(pos, 1).top;
-  let p = pos;
-  for (let i = 0; i < 2000 && p > blockStart; i++) {
-    if (Math.abs(view.coordsAtPos(p - 1, 1).top - top) > 2) break;
-    p -= 1;
+  // Halving, not walking back a character at a time: each look costs a layout read.
+  let low = blockStart;
+  let high = pos;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (view.coordsAtPos(middle, 1).top < top - 2) low = middle + 1;
+    else high = middle;
   }
-  return p;
+  return low;
 }
 
 // The first line, at or below the page boundary, that doesn't end on the
@@ -141,6 +146,11 @@ function usePagination(editor: Editor | null, view: PageView | undefined) {
     };
     let frame = 0;
     let last = "";
+    let timer = 0;
+    let width = 0;
+    // Pages above the first edit stay as they were: only the rest is measured.
+    let done: (PageBreak & { lineTop: number })[] = [];
+    let dirty = 0;
 
     const measure = () => {
       frame = 0;
@@ -154,9 +164,10 @@ function usePagination(editor: Editor | null, view: PageView | undefined) {
       const left = root.getBoundingClientRect().left + 2;
       const lastBlock = root.lastElementChild as HTMLElement | null;
       const end = lastBlock ? (lastBlock.getBoundingClientRect().bottom - top) / scale : 0;
-      const breaks: PageBreak[] = [];
-      let start = 0;
-      let page = 1;
+      const breaks = done.filter((b) => b.pos < dirty);
+      dirty = Number.POSITIVE_INFINITY;
+      let start = breaks.at(-1)?.lineTop ?? 0;
+      let page = breaks.length + 1;
       while (start + pageHeight < end - 0.5 && page < 2000) {
         const boundary = start + pageHeight;
         const found = firstLineOver(pm, left, top, scale, boundary, end);
@@ -168,12 +179,13 @@ function usePagination(editor: Editor | null, view: PageView | undefined) {
         }
         // Negative when a paragraph gap already runs past the boundary: the
         // bottom margin shrinks by that much so the page keeps its size.
-        breaks.push({ pos: found.pos, blank: boundary - found.lineTop, page });
+        breaks.push({ pos: found.pos, blank: boundary - found.lineTop, page, lineTop: found.lineTop });
         start = found.lineTop;
         page += 1;
       }
       root.classList.remove("pagination-measuring");
       if (window.scrollY !== scrollY) window.scrollTo(window.scrollX, scrollY);
+      done = breaks;
       const key = JSON.stringify(breaks);
       if (key !== last) {
         last = key;
@@ -183,19 +195,44 @@ function usePagination(editor: Editor | null, view: PageView | undefined) {
     };
 
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
+      window.clearTimeout(timer);
+      // A long text waits for a pause in the typing.
+      const wait = editor.state.doc.content.size > 60_000 ? 250 : 0;
+      timer = window.setTimeout(() => {
+        if (!frame) frame = requestAnimationFrame(measure);
+      }, wait);
+    };
+    const all = () => {
+      dirty = 0;
+      schedule();
+    };
+    const edited = ({ transaction }: { transaction: Transaction }) => {
+      // A poem's labels change line heights without changing the text.
+      if (transaction.getMeta(poetryKey)) return all();
+      if (!transaction.docChanged) return;
+      const changed = changedBlocks(transaction.before, editor.state.doc);
+      if (changed) dirty = Math.min(transaction.mapping.map(dirty === Number.POSITIVE_INFINITY ? editor.state.doc.content.size : dirty), changed.from);
+      else dirty = 0;
+      schedule();
     };
     schedule();
-    editor.on("update", schedule);
-    const observer = new ResizeObserver(schedule);
+    editor.on("transaction", edited);
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width !== width) {
+        width = entry.contentRect.width;
+        dirty = 0;
+      }
+      schedule();
+    });
     if (content.current) observer.observe(content.current);
-    void document.fonts?.ready.then(schedule);
-    window.addEventListener("resize", schedule);
+    void document.fonts?.ready.then(all);
+    window.addEventListener("resize", all);
     return () => {
       cancelAnimationFrame(frame);
-      editor.off("update", schedule);
+      window.clearTimeout(timer);
+      editor.off("transaction", edited);
       observer.disconnect();
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", all);
       if (!editor.isDestroyed) editor.commands.setPageBreaks([], null);
     };
   }, [editor, paper, scale, content]);

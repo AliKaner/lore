@@ -1,12 +1,18 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { textInsights } from "@/lib/textInsights";
 import { useI18n } from "@/lib/i18n";
 
 export default function WritingInsights({ content }: { content: string }) {
   const { t, num } = useI18n();
-  const insights = useMemo(() => textInsights(content), [content]);
+  // Counted when the typing pauses: a long text takes a while to read through.
+  const [settled, setSettled] = useState(content);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(content), 800);
+    return () => window.clearTimeout(timer);
+  }, [content]);
+  const insights = useMemo(() => textInsights(settled), [settled]);
   if (insights.words < 20) return null;
 
   return (

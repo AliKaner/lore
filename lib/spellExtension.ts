@@ -3,6 +3,7 @@ import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { isCommonWord, loadWords, lowerIn, type Lang } from "@/lib/completion";
+import { blocksAround, changedBlocks } from "@/lib/docChanges";
 import { ownWords, spellChecker } from "@/lib/spellClient";
 
 // Spell checking: words the dictionary doesn't know get a wavy line. A click
@@ -19,6 +20,8 @@ type SpellStorage = SpellSettings & {
   known: Map<string, boolean>;
   ignored: Set<string>;
   nameSet: Set<string>;
+  // Word → worth checking? Emptied when the names or dictionary change.
+  candidates: Map<string, boolean>;
   // Set by the plugin's view: check the document now.
   kick: (() => void) | null;
 };
@@ -53,12 +56,19 @@ function candidate(word: string, store: SpellStorage, lang: Lang) {
   return true;
 }
 
-// Every word worth checking, with where it is.
-function words(doc: PMNode, store: SpellStorage, lang: Lang) {
-  const found: { from: number; to: number; word: string }[] = [];
-  doc.descendants((node, pos) => {
-    if (!node.isText || !node.text) return;
-    if (node.marks.some((m) => m.type.name === "code")) return;
+type Found = { from: number; to: number; word: string };
+
+// A paragraph's words, at offsets inside it. Nodes never change, so a long
+// text is only read once, plus the paragraphs being edited.
+const wordCache = new WeakMap<PMNode, Found[]>();
+function wordsOf(block: PMNode): Found[] {
+  let found = wordCache.get(block);
+  if (found) return found;
+  found = [];
+  for (let i = 0, offset = 0; i < block.childCount; offset += block.child(i).nodeSize, i++) {
+    const node = block.child(i);
+    if (!node.isText || !node.text) continue;
+    if (node.marks.some((m) => m.type.name === "code")) continue;
     // Anything in square brackets is markup, not prose: chords ("[Am]"),
     // song sections ("[Nakarat]"), editorial notes.
     const bracketed = [...node.text.matchAll(/\[[^\]\n]{0,40}\]/gu)].map((m) => [m.index, m.index + m[0].length]);
@@ -67,31 +77,56 @@ function words(doc: PMNode, store: SpellStorage, lang: Lang) {
       // A word cut by a chord ("ya[G]nıma") is only a piece of a word.
       const end = match.index + match[0].length;
       if (node.text[match.index - 1] === "]" || node.text[end] === "[") continue;
-      const word = normal(match[0]);
-      if (!candidate(word, store, lang)) continue;
-      found.push({ from: pos + match.index, to: pos + match.index + match[0].length, word });
+      found.push({ from: offset + match.index, to: offset + end, word: normal(match[0]) });
     }
+  }
+  wordCache.set(block, found);
+  return found;
+}
+
+// Every word worth checking in a stretch of the text, with where it is.
+function words(doc: PMNode, store: SpellStorage, lang: Lang, from = 0, to = doc.content.size) {
+  const found: Found[] = [];
+  doc.nodesBetween(from, to, (node, pos) => {
+    if (!node.isTextblock) return true;
+    for (const w of wordsOf(node)) {
+      let worth = store.candidates.get(w.word);
+      if (worth === undefined) store.candidates.set(w.word, (worth = candidate(w.word, store, lang)));
+      if (worth) found.push({ from: pos + 1 + w.from, to: pos + 1 + w.to, word: w.word });
+    }
+    return false;
   });
   return found;
 }
 
-function build(state: EditorState, store: SpellStorage, typing: boolean): DecorationSet {
-  if (!store.enabled || !store.lang) return DecorationSet.empty;
+function marksIn(state: EditorState, store: SpellStorage, lang: Lang, typing: boolean, from?: number, to?: number) {
   const head = state.selection.head;
   const marks: Decoration[] = [];
-  for (const w of words(state.doc, store, store.lang)) {
+  for (const w of words(state.doc, store, lang, from, to)) {
     if (store.known.get(w.word) !== false) continue;
     // Not the word still being written.
     if (typing && head >= w.from && head <= w.to) continue;
     marks.push(Decoration.inline(w.from, w.to, { class: "spell-error" }, { word: w.word }));
   }
-  return DecorationSet.create(state.doc, marks);
+  return marks;
+}
+
+function build(state: EditorState, store: SpellStorage, typing: boolean): DecorationSet {
+  if (!store.enabled || !store.lang) return DecorationSet.empty;
+  return DecorationSet.create(state.doc, marksIn(state, store, store.lang, typing));
+}
+
+// The same, for some blocks only; the rest of the marks stay.
+function rebuild(set: DecorationSet, state: EditorState, store: SpellStorage, typing: boolean, range: { from: number; to: number }) {
+  if (!store.enabled || !store.lang) return DecorationSet.empty;
+  const old = set.find(range.from, range.to).filter((d) => d.from >= range.from && d.to <= range.to);
+  return set.remove(old).add(state.doc, marksIn(state, store, store.lang, typing, range.from, range.to));
 }
 
 export const SpellCheck = Extension.create({
   name: "spellCheck",
   addStorage(): SpellStorage {
-    return { enabled: false, lang: null, names: [], known: new Map(), ignored: new Set(), nameSet: new Set(), kick: null };
+    return { enabled: false, lang: null, names: [], known: new Map(), ignored: new Set(), nameSet: new Set(), candidates: new Map(), kick: null };
   },
   addCommands() {
     return {
@@ -103,6 +138,7 @@ export const SpellCheck = Extension.create({
           store.enabled = settings.enabled;
           store.lang = settings.lang;
           store.names = settings.names;
+          store.candidates = new Map();
           const lang = settings.lang ?? "tr";
           store.nameSet = new Set(
             settings.names.flatMap((name) => [lowerIn(lang, name), ...name.split(/\s+/u).map((part) => lowerIn(lang, part))]),
@@ -123,6 +159,7 @@ export const SpellCheck = Extension.create({
         ({ tr, dispatch }) => {
           const store = this.storage as SpellStorage;
           store.ignored.add(lowerIn(store.lang ?? "tr", word));
+          store.candidates = new Map();
           if (dispatch) tr.setMeta(spellKey, { refresh: true, open: null });
           return true;
         },
@@ -142,13 +179,23 @@ export const SpellCheck = Extension.create({
         key: spellKey,
         state: {
           init: () => ({ decorations: DecorationSet.empty, open: null }),
-          apply: (tr, previous, _old, state) => {
-            const meta = tr.getMeta(spellKey) as { refresh?: boolean; open?: SpellOpen } | undefined;
+          apply: (tr, previous, old, state) => {
+            const meta = tr.getMeta(spellKey) as { refresh?: boolean; here?: boolean; open?: SpellOpen } | undefined;
             const open = meta && "open" in meta ? (meta.open ?? null) : tr.docChanged ? null : previous.open;
-            if (tr.docChanged || meta?.refresh || tr.selectionSet) {
-              return { decorations: build(state, store(), tr.docChanged), open };
+            let set = previous.decorations;
+            if (meta?.refresh) set = build(state, store(), tr.docChanged);
+            else if (tr.docChanged || tr.selectionSet || meta?.here) {
+              set = set.map(tr.mapping, tr.doc);
+              const changed = tr.docChanged ? changedBlocks(old.doc, state.doc) : null;
+              if (changed) set = rebuild(set, state, store(), true, changed);
+              // Where the caret was: the word left there is finished now.
+              const left = tr.mapping.map(old.selection.head);
+              if (!changed || left < changed.from || left > changed.to) {
+                set = rebuild(set, state, store(), tr.docChanged, blocksAround(state.doc, left, left));
+              }
+              if (meta?.here) set = rebuild(set, state, store(), false, blocksAround(state.doc, state.selection.head, state.selection.head));
             }
-            return open === previous.open ? previous : { ...previous, open };
+            return set === previous.decorations && open === previous.open ? previous : { decorations: set, open };
           },
         },
         props: {
@@ -169,6 +216,9 @@ export const SpellCheck = Extension.create({
         view: (initial) => {
           let timer = 0;
           let alive = true;
+          const here = () => {
+            if (!editor.isDestroyed) editor.view.dispatch(editor.state.tr.setMeta(spellKey, { here: true }));
+          };
           const run = async (state: EditorState) => {
             const s = store();
             if (!s.enabled || !s.lang) return;
@@ -178,16 +228,20 @@ export const SpellCheck = Extension.create({
             if (!checker || !alive) return;
             const unseen = [...new Set(words(state.doc, s, lang).map((w) => w.word))].filter((w) => !s.known.has(w));
             if (unseen.length === 0) {
-              if (!editor.isDestroyed) editor.commands.refreshSpelling();
+              here();
               return;
             }
+            let found = false;
             for (let i = 0; i < unseen.length; i += 400) {
               const batch = unseen.slice(i, i + 400);
               const wrong = new Set(await checker.check(batch));
               if (!alive || s.lang !== lang) return;
               for (const word of batch) s.known.set(word, !wrong.has(word));
+              found ||= wrong.size > 0;
             }
-            if (!editor.isDestroyed) editor.commands.refreshSpelling();
+            // Only a new mistake can change marks away from the caret.
+            if (!found) here();
+            else if (!editor.isDestroyed) editor.commands.refreshSpelling();
           };
           const schedule = (state: EditorState, delay: number) => {
             window.clearTimeout(timer);

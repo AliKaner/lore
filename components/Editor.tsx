@@ -22,6 +22,7 @@ import SpellMenu from "@/components/SpellMenu";
 import SpellFixAll from "@/components/SpellFixAll";
 import { FlashChanges } from "@/lib/flashExtension";
 import type { WritingModes } from "@/lib/writingModes";
+import TypewriterCarriage from "@/components/TypewriterCarriage";
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, type Ref, type RefObject } from "react";
 import type { EditorView } from "@tiptap/pm/view";
 import { MM, type Paper } from "@/lib/paper";
@@ -503,7 +504,8 @@ export function ChapterEditor({
 
   return (
     <>
-      <EditorContent editor={editor} className={`${writingProse} ${modes?.focus ? "focus-mode" : ""}`} />
+      <EditorContent editor={editor} className={`${writingProse} ${modes?.focus ? "focus-mode" : ""} ${modes?.typewriter ? "typewriter-mode" : ""}`} />
+      {modes?.typewriter && <TypewriterCarriage editor={editor} style={modes.carriage ?? "auto"} />}
       {docs && <DocLinkMenu editor={editor} docs={docs} mentions={mentions} />}
       <SelectionMenu ref={menuRef} editor={editor} names={names} onAddName={onAddName} />
       {lang && modes?.spell && <SpellMenu editor={editor} lang={lang} />}

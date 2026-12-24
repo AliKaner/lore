@@ -740,4 +740,10 @@ export const WRITING: Record<string, Entry> = {
   "Kart masa": "Card desk",
   "Defter": "Notebook",
   "Mürekkep": "Ink",
+  // The typewriter carriage finishes (components/TypewriterCarriage.tsx).
+  "Daktilo modeli": "Typewriter style",
+  "Temaya uygun": "Match theme",
+  "Ceviz": "Walnut",
+  "Çelik": "Steel",
+  "Porselen": "Porcelain",
 };

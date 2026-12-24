@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Keyboard } from "lucide-react";
 import { playKey, preloadSound } from "@/lib/typingSounds";
-import { SOUNDS, isPlusSound, type WritingModes } from "@/lib/writingModes";
+import { CARRIAGE_STYLES, SOUNDS, isPlusSound, type WritingModes } from "@/lib/writingModes";
+import { CARRIAGES } from "@/components/TypewriterCarriage";
 import { useRouter } from "next/navigation";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -154,6 +155,23 @@ export default function WritingModeMenu({
             <p className="mt-1.5 text-xs leading-snug text-muted">
               {primary === "none" ? "" : t(PRIMARY_MODES.find((mode) => mode.id === primary)!.hint)}
             </p>
+            {modes.typewriter && (
+              <div role="radiogroup" aria-label={t("Daktilo modeli")} className="mt-2.5 grid max-h-52 grid-cols-3 gap-1.5 overflow-y-auto">
+                {CARRIAGE_STYLES.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={(modes.carriage ?? "auto") === id}
+                    onClick={() => onChange({ carriage: id })}
+                    className={`flex flex-col items-center gap-1 rounded-lg border px-1 py-1.5 text-[11px] ${(modes.carriage ?? "auto") === id ? "border-accent bg-accent-soft/60" : "border-border hover:border-border-hover"}`}
+                  >
+                    <span aria-hidden="true" className="h-3.5 w-9 rounded border border-black/20" style={{ background: CARRIAGES[id].swatch }} />
+                    {t(CARRIAGES[id].label)}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <div className="my-1.5 h-px bg-border" />
           <p className="px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Yazı yardımcıları")}</p>

@@ -1,14 +1,22 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { THEMES, type ThemeId } from "@/lib/themes";
 
 // How the writing screen behaves while typing, remembered on this device.
 
 export type TypingSound = "none" | "daktilo" | "mekanik" | "tiklama" | "yumusak" | "kalem" | "arcade" | "piyano" | "glitch";
 
+// "auto" wears the colours of the theme in use; the materials and one finish
+// for each theme follow.
+export const CARRIAGE_STYLES: ("auto" | "walnut" | "steel" | "porcelain" | ThemeId)[] = ["auto", "walnut", "steel", "porcelain", ...THEMES.map((theme) => theme.id)];
+export type CarriageStyle = (typeof CARRIAGE_STYLES)[number];
+
 export type WritingModes = {
   // The line being written stays at the same height; the text scrolls up.
   typewriter: boolean;
+  // The finish of the typewriter's carriage; unset is "auto".
+  carriage?: CarriageStyle;
   // Paragraphs other than the one being written fade back.
   focus: boolean;
   sound: TypingSound;

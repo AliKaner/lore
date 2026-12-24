@@ -10,4 +10,7 @@ crons.interval("sweep orphaned files", { hours: 6 }, internal.uploads.sweepOrpha
 // One-time recovery links and codes nobody used (convex/recovery.ts).
 crons.interval("sweep expired recovery tokens", { hours: 1 }, internal.recovery.sweepExpired, {});
 
+// Writing tables left idle for a day (convex/rooms.ts).
+crons.interval("close idle writing rooms", { hours: 1 }, internal.rooms.sweepIdle, {});
+
 export default crons;

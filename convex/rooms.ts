@@ -1,4 +1,6 @@
 import { mutation, query, type MutationCtx, type QueryCtx } from "./lib/functions";
+import { internalMutation } from "./_generated/server";
+import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -21,6 +23,9 @@ const PBKDF2_ITERATIONS = 50_000;
 // Chat: how many messages a room keeps, and how many the panel gets.
 const MESSAGES_KEPT = 100;
 const MESSAGES_SHOWN = 50;
+// A table where nobody has written for this long is closed (crons.ts).
+export const IDLE_ROOM_MS = 24 * 60 * 60 * 1000;
+const ROOMS_PER_SWEEP = 50;
 
 function randomHex(length: number) {
   const bytes = new Uint8Array(length);
@@ -116,6 +121,29 @@ async function removeMember(ctx: MutationCtx, member: { _id: Id<"roomMembers">; 
   if (remaining.length === 0) await deleteRoom(ctx, member.roomId);
 }
 
+// Closes the tables nobody has written at for a day, seats and chat with
+// them. The writings themselves live in their books and are not touched.
+export const sweepIdle = internalMutation({
+  args: { cursor: v.optional(v.string()) },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const page = await ctx.db.query("writingRooms").paginate({ numItems: ROOMS_PER_SWEEP, cursor: args.cursor ?? null });
+    const limit = Date.now() - IDLE_ROOM_MS;
+    for (const room of page.page) {
+      if (room._creationTime > limit) continue;
+      const members = await ctx.db
+        .query("roomMembers")
+        .withIndex("by_room", (q) => q.eq("roomId", room._id))
+        .take(MAX_MEMBERS);
+      if (members.some((m) => (m.wroteAt ?? m.lastSeenAt) > limit)) continue;
+      for (const member of members) await ctx.db.delete(member._id);
+      await deleteRoom(ctx, room._id);
+    }
+    if (!page.isDone) await ctx.scheduler.runAfter(0, internal.rooms.sweepIdle, { cursor: page.continueCursor });
+    return null;
+  },
+});
+
 // Shared by join-by-code and join-from-the-public-list: swap out any
 // membership the writer already has, enforce the room's capacity, and seat
 // them.
@@ -146,6 +174,7 @@ async function enterRoom(
     startWords: words,
     words,
     lastSeenAt: now,
+    wroteAt: now,
   });
   return { roomId: room._id, code: room.code };
 }
@@ -182,6 +211,7 @@ async function createRoom(
     startWords: words,
     words,
     lastSeenAt: now,
+    wroteAt: now,
   });
   return { roomId, code };
 }
@@ -283,7 +313,9 @@ export const heartbeat = mutation({
     const userId = await requireUserId(ctx);
     const existing = await myMembership(ctx, userId);
     if (!existing) return null;
-    await ctx.db.patch(existing._id, { words: args.words, lastSeenAt: Date.now() });
+    const now = Date.now();
+    // An open editor keeps beating; only a changed count is writing.
+    await ctx.db.patch(existing._id, { words: args.words, lastSeenAt: now, ...(args.words !== existing.words && { wroteAt: now }) });
     return null;
   },
 });

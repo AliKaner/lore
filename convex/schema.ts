@@ -745,6 +745,8 @@ export default defineSchema({
     startWords: v.number(),
     words: v.number(),
     lastSeenAt: v.number(),
+    // When their count last changed. Unset on seats taken before it was kept.
+    wroteAt: v.optional(v.number()),
   })
     .index("by_room", ["roomId"])
     .index("by_user", ["userId"]),

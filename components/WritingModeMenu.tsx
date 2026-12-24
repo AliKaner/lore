@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Keyboard } from "lucide-react";
+import { ChevronDown, Keyboard } from "lucide-react";
 import { playKey, preloadSound } from "@/lib/typingSounds";
-import { CARRIAGE_STYLES, SOUNDS, isPlusSound, type WritingModes } from "@/lib/writingModes";
+import { CARRIAGE_STYLES, SOUNDS, isPlusSound, type CarriageStyle, type WritingModes } from "@/lib/writingModes";
 import { CARRIAGES } from "@/components/TypewriterCarriage";
 import { useRouter } from "next/navigation";
 import { useQuery } from "convex/react";
@@ -24,6 +24,44 @@ const PRIMARY_MODES: { id: PrimaryMode; label: string; hint: string }[] = [
 
 const selectClass =
   "w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent";
+
+// A native select can't draw colours, so the finishes get their own list, each
+// with its swatch on the left.
+function CarriagePicker({ value, onChange }: { value: CarriageStyle; onChange: (value: CarriageStyle) => void }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const chosen = CARRIAGES[value] ?? CARRIAGES.auto;
+  const swatch = (background: string) => <span aria-hidden="true" className="h-5 w-8 shrink-0 rounded border border-black/20" style={{ background }} />;
+  return (
+    <div className="mt-2.5">
+      <button type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={`${t("Daktilo modeli")}: ${t(chosen.label)}`} onClick={() => setOpen((o) => !o)} className={`${selectClass} flex items-center gap-3 text-left`}>
+        {swatch(chosen.swatch)}
+        <span className="flex-1">{t(chosen.label)}</span>
+        <ChevronDown aria-hidden="true" className={`h-4 w-4 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div role="listbox" aria-label={t("Daktilo modeli")} className="mt-1 max-h-52 overflow-y-auto rounded-xl border border-border bg-background p-1">
+          {CARRIAGE_STYLES.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="option"
+              aria-selected={id === value}
+              onClick={() => {
+                onChange(id);
+                setOpen(false);
+              }}
+              className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-left text-sm ${id === value ? "bg-accent-soft/70" : "hover:bg-accent-soft/40"}`}
+            >
+              {swatch(CARRIAGES[id].swatch)}
+              {t(CARRIAGES[id].label)}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Toggle({
   on,
@@ -155,23 +193,7 @@ export default function WritingModeMenu({
             <p className="mt-1.5 text-xs leading-snug text-muted">
               {primary === "none" ? "" : t(PRIMARY_MODES.find((mode) => mode.id === primary)!.hint)}
             </p>
-            {modes.typewriter && (
-              <div role="radiogroup" aria-label={t("Daktilo modeli")} className="mt-2.5 grid max-h-52 grid-cols-3 gap-1.5 overflow-y-auto">
-                {CARRIAGE_STYLES.map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="radio"
-                    aria-checked={(modes.carriage ?? "auto") === id}
-                    onClick={() => onChange({ carriage: id })}
-                    className={`flex flex-col items-center gap-1 rounded-lg border px-1 py-1.5 text-[11px] ${(modes.carriage ?? "auto") === id ? "border-accent bg-accent-soft/60" : "border-border hover:border-border-hover"}`}
-                  >
-                    <span aria-hidden="true" className="h-3.5 w-9 rounded border border-black/20" style={{ background: CARRIAGES[id].swatch }} />
-                    {t(CARRIAGES[id].label)}
-                  </button>
-                ))}
-              </div>
-            )}
+            {modes.typewriter && <CarriagePicker value={modes.carriage ?? "auto"} onChange={(carriage) => onChange({ carriage })} />}
           </div>
           <div className="my-1.5 h-px bg-border" />
           <p className="px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Yazı yardımcıları")}</p>

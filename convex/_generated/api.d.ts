@@ -73,6 +73,7 @@ import type * as search from "../search.js";
 import type * as searchText from "../searchText.js";
 import type * as seed from "../seed.js";
 import type * as seo from "../seo.js";
+import type * as shelfStyle from "../shelfStyle.js";
 import type * as social from "../social.js";
 import type * as stats from "../stats.js";
 import type * as stripeSignature from "../stripeSignature.js";
@@ -163,6 +164,7 @@ declare const fullApi: ApiFromModules<{
   searchText: typeof searchText;
   seed: typeof seed;
   seo: typeof seo;
+  shelfStyle: typeof shelfStyle;
   social: typeof social;
   stats: typeof stats;
   stripeSignature: typeof stripeSignature;

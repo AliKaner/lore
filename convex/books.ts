@@ -10,6 +10,7 @@ import { bookLanguageValidator, bookStatusValidator, genreValidator, writingKind
 import { rateLimiter } from "./rateLimit";
 import { ensureBookWorld, followBookTitle } from "./worldLinks";
 import { contentFlagsArgs, normalizeFlags } from "./contentFlags";
+import { searchTextOf } from "./searchText";
 
 const MAX_TITLE = 160;
 const MAX_DESCRIPTION = 4000;
@@ -189,6 +190,7 @@ export const listPublicByOwner = query({
         title: b.title,
         kind: b.kind,
         genre: b.genre,
+        coverStorageId: b.coverStorageId,
         adult: b.adult,
         smut: b.smut,
         wordCount: b.wordCount ?? 0,
@@ -230,6 +232,8 @@ export const myDesk = query({
         return {
           ...publicBook(book),
           lastChapter: last ? { _id: last._id, title: last.title, status: last.status } : null,
+          // The first words of that chapter, for the desk under the shelf.
+          excerpt: last ? (last.searchText ?? searchTextOf(last.content)).slice(0, 220).trim() : "",
         };
       }),
     );

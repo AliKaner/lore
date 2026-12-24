@@ -15,6 +15,7 @@ import ShareButton from "@/components/ShareButton";
 import FavoriteButton from "@/components/FavoriteButton";
 import AddToList from "@/components/AddToList";
 import BookCover from "@/components/BookCover";
+import ShelfCover from "@/components/ShelfCover";
 import BookStatusBadge from "@/components/BookStatusBadge";
 import BookTitleEditor from "@/components/BookTitleEditor";
 import ImageUploader from "@/components/ImageUploader";
@@ -58,6 +59,8 @@ export default function BookPage({
   const cfg = useKindConfig(book);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const reads = useQuery(api.reading.readInBook, { bookId });
+  // The cover is drawn as the book's owner chose to have their books look.
+  const owner = useQuery(api.users.publicProfile, book ? { userId: book.ownerId } : "skip");
   if (book === undefined) return <PageLoading width="wide" variant="book" />;
   if (book === null) {
     return (
@@ -124,16 +127,20 @@ export default function BookPage({
       {isOwner && book.trashedAt !== undefined && <TrashBanner bookId={bookId} trashedAt={book.trashedAt} />}
       {/* The book itself: cover, name, who wrote it, how long, read it. */}
       <section className="relative grid gap-8 sm:grid-cols-[13rem_1fr] sm:gap-12">
-        <BookCover
-          storageId={book.coverStorageId}
-          title={book.title}
-          kind={book.kind}
-          genre={book.genre}
-          author={book.classic?.author}
-          overlay={!!book.classic}
-          priority
-          className="mx-auto aspect-[2/3] w-44 rounded-md sm:w-52"
-        />
+        {owner?.shelfStyle ? (
+          <ShelfCover book={book} model={owner.shelfStyle.book} className="mx-auto w-44 self-start sm:w-52" />
+        ) : (
+          <BookCover
+            storageId={book.coverStorageId}
+            title={book.title}
+            kind={book.kind}
+            genre={book.genre}
+            author={book.classic?.author}
+            overlay={!!book.classic}
+            priority
+            className="mx-auto aspect-[2/3] w-44 rounded-md sm:w-52"
+          />
+        )}
         <div className="min-w-0 sm:pt-2">
           <p className="flex flex-wrap items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-sapphire">
             {cfg.label}

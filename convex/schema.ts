@@ -9,6 +9,7 @@ import { bookLanguageValidator, bookStatusValidator, genreValidator, writingKind
 import { entityKindValidator } from "./entityKinds";
 import { projectRecordValidator } from "./projectStyle";
 import { themeValidator } from "./themes";
+import { shelfStyleValidator } from "./shelfStyle";
 import { userTitleValidator } from "./userTitleKinds";
 
 export default defineSchema({
@@ -21,6 +22,8 @@ export default defineSchema({
     featuredBadges: v.optional(v.array(v.string())),
     // The colour theme they picked; follows them to every device.
     theme: v.optional(themeValidator),
+    // The look of their books and shelf (convex/shelfStyle.ts); others see it.
+    shelfStyle: v.optional(shelfStyleValidator),
     // Daily goals (words written, minutes read) and the device's UTC offset
     // in minutes, so a day is the writer's own day.
     writingGoal: v.optional(v.number()),

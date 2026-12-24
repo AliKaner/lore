@@ -7,7 +7,6 @@ import Link from "next/link";
 import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
-import BookCover from "@/components/BookCover";
 import TrashBookButton from "@/components/TrashBookButton";
 import Invitations from "@/components/Invitations";
 import BookSpine, { spineWidth } from "@/components/BookSpine";
@@ -20,7 +19,11 @@ import { KINDS, type KindConfig } from "@/lib/writingKinds";
 import { GoalsCard } from "@/components/Goals";
 import Drafts from "@/components/Drafts";
 import { NewBadgeToaster } from "@/components/Badges";
-import { LayoutGrid, Rows3 } from "lucide-react";
+import { LayoutGrid, Plus, Rows3 } from "lucide-react";
+import ShelfCover from "@/components/ShelfCover";
+import { Shelf, ShelfDesk, ShelfSlot } from "@/components/Shelf";
+import ShelfStyleButton from "@/components/ShelfStyleButton";
+import { DEFAULT_SHELF_STYLE, type ShelfStyle } from "@/convex/shelfStyle";
 import { ContentBadges } from "@/components/AdultGate";
 
 // Which view "Diğer yazıların" uses, remembered on this device.
@@ -138,7 +141,7 @@ function BookIcon() {
 }
 
 // The writing the writer was last in, front and centre.
-function ContinueCard({ book, now }: { book: DeskBook; now: number }) {
+function ContinueCard({ book, now, model }: { book: DeskBook; now: number; model: ShelfStyle["book"] }) {
   const cfg = useCfg()(book);
   const i18n = useI18n();
   const { t, locale } = i18n;
@@ -150,14 +153,7 @@ function ContinueCard({ book, now }: { book: DeskBook; now: number }) {
       />
       <TrashBookButton bookId={book._id} title={book.title} words={book.wordCount ?? 0} className="absolute right-3 top-3 z-10" />
       <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
-        <BookCover
-          storageId={book.coverStorageId}
-          title={book.title}
-          kind={book.kind}
-          genre={book.genre}
-          placeholder={cfg.label}
-          className="hidden h-36 w-24 shrink-0 rounded-md shadow-[0_12px_30px_-18px_rgba(15,25,57,0.6)] sm:block"
-        />
+        <ShelfCover book={book} model={model} className="hidden w-24 shrink-0 sm:block" />
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-caramel">
             {t("Kaldığın yerden devam et")}
@@ -218,49 +214,65 @@ function ContinueCard({ book, now }: { book: DeskBook; now: number }) {
   );
 }
 
-function DeskRow({ book, now }: { book: DeskBook; now: number }) {
-  const cfg = useCfg()(book);
+// The shelf of the other writings, with the desk of the one picked under it.
+function MyShelf({ books, style, now }: { books: DeskBook[]; style: ShelfStyle; now: number }) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const book = books.find((b) => b._id === picked) ?? books[0];
+  const kinds = useCfg();
   const i18n = useI18n();
   const { t, locale } = i18n;
   const read = readHref(book);
   return (
-    <li className="group">
-      <div className="relative">
-        <Link href={`/book/${book._id}`} className="block">
-          <BookCover
-            storageId={book.coverStorageId}
-            title={book.title}
-            kind={book.kind}
-            genre={book.genre}
-            className="aspect-[2/3] w-full rounded-md shadow-[0_18px_36px_-22px_rgba(15,25,57,0.6)] transition-transform duration-300 group-hover:-translate-y-1"
-          />
-        </Link>
-        {/* On hover: the trash can in the corner. */}
-        <div className="absolute right-2 top-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
-          <TrashBookButton bookId={book._id} title={book.title} words={book.wordCount ?? 0} className="bg-surface/95 shadow-md" />
-        </div>
-        {/* On hover: carry on writing, or read it as readers do. */}
-        <div className="pointer-events-none absolute inset-x-2 bottom-2 flex gap-1.5 opacity-0 transition-[opacity,transform] duration-300 group-hover:-translate-y-1 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:-translate-y-1 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
-          <Link href={continueHref(book)} className="flex-1 whitespace-nowrap rounded-xl bg-accent py-1.5 text-center text-xs font-medium text-accent-contrast shadow-lg transition-colors hover:bg-accent-hover">
-            {book.lastChapter ? t("Devam et") : t("Başla")}
+    <div>
+      <Shelf model={style.shelf}>
+        {books.map((item) => (
+          <ShelfSlot key={item._id} model={style.shelf}>
+            <button
+              type="button"
+              aria-pressed={item._id === book._id}
+              aria-label={item.title}
+              onClick={() => setPicked(item._id)}
+              className={`block w-full text-left transition-transform duration-300 ${item._id === book._id ? "-translate-y-3" : "hover:-translate-y-1"}`}
+            >
+              <ShelfCover book={item} model={style.book} />
+            </button>
+          </ShelfSlot>
+        ))}
+        <ShelfSlot model={style.shelf}>
+          <Link href="/new" className="flex aspect-[2/3] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-current text-sm opacity-60 transition-opacity hover:opacity-100">
+            <Plus aria-hidden="true" className="h-5 w-5" /> {t("Yeni yazı")}
           </Link>
-          {read && (
-            <Link href={read} className="shrink-0 whitespace-nowrap rounded-xl bg-surface/95 px-3 py-1.5 text-xs shadow-lg transition-colors hover:text-accent">
-              {t("Oku")}
+        </ShelfSlot>
+      </Shelf>
+      {/* Stays in reach while a long shelf is scrolled. */}
+      <ShelfDesk
+        model={style.desk}
+        title={book.title}
+        href={`/book/${book._id}`}
+        excerpt={book.excerpt || (book.wordCount ? "" : t("Henüz bir şey yazılmamış."))}
+        meta={
+          <>
+            <span className="font-semibold uppercase tracking-[0.14em]">{kinds(book).label}</span>
+            <span>{stats(book, i18n)}</span>
+            {book.lastEditedAt && now > 0 && <span>{timeAgo(book.lastEditedAt, now, locale)}</span>}
+            <Visibility book={book} />
+          </>
+        }
+        actions={
+          <>
+            <Link href={continueHref(book)} className={buttonPrimary}>
+              {book.lastChapter ? t("Devam et") : t("Başla")}
             </Link>
-          )}
-        </div>
-      </div>
-      <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-sapphire">{cfg.label}</p>
-      <Link href={`/book/${book._id}`} className="mt-0.5 line-clamp-2 block font-display text-lg leading-snug hover:text-accent">
-        {book.title}
-      </Link>
-      <p className="mt-1 text-xs tabular-nums text-muted">{stats(book, i18n)}</p>
-      <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
-        {book.lastEditedAt && now > 0 && <span>{timeAgo(book.lastEditedAt, now, locale)}</span>}
-        <Visibility book={book} />
-      </p>
-    </li>
+            {read && (
+              <Link href={read} className={buttonSecondary}>
+                {t("Oku")}
+              </Link>
+            )}
+            <TrashBookButton key={book._id} bookId={book._id} title={book.title} words={book.wordCount ?? 0} />
+          </>
+        }
+      />
+    </div>
   );
 }
 
@@ -272,6 +284,7 @@ export default function MyWritingsPage() {
   const { t, num } = useI18n();
   const [shelfView, setShelfView] = useShelfView();
   const [bookFilter, setBookFilter] = useState("");
+  const style = me?.shelfStyle ?? DEFAULT_SHELF_STYLE;
 
   const totalWords = (books ?? []).reduce((sum, b) => sum + (b.wordCount ?? 0), 0);
   const [first, ...rest] = books ?? [];
@@ -326,7 +339,7 @@ export default function MyWritingsPage() {
         <>
           {/* The desk uses the width: what you are writing on the left, the day's goals in a column on the right. */}
           <div className={`${groupGap} grid gap-x-8 gap-y-6 xl:grid-cols-[minmax(0,1fr)_21rem]`}>
-            {first && <ContinueCard book={first} now={now} />}
+            {first && <ContinueCard book={first} now={now} model={style.book} />}
             <div className="xl:col-start-2 xl:row-span-2 xl:row-start-1">
               <div className="xl:sticky xl:top-6">
                 <GoalsCard stacked />
@@ -342,6 +355,7 @@ export default function MyWritingsPage() {
                   {t("Diğer yazıların")}
                 </h2>
                 <div className="flex items-center gap-2.5">
+                  <ShelfStyleButton value={style} />
                   <input
                     type="search"
                     value={bookFilter}
@@ -381,11 +395,7 @@ export default function MyWritingsPage() {
               {shownRest.length === 0 ? (
                 <p className="text-sm text-muted">{t("Bu adla bir yazı yok.")}</p>
               ) : shelfView === "covers" ? (
-                <ul data-stagger className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
-                  {shownRest.map((book) => (
-                    <DeskRow key={book._id} book={book} now={now} />
-                  ))}
-                </ul>
+                <MyShelf books={shownRest} style={style} now={now} />
               ) : (
                 <div className="overflow-x-auto rounded-2xl border border-border bg-surface px-4 pb-3 pt-6">
                   <div className="flex items-end gap-1">

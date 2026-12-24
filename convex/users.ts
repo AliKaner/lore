@@ -13,6 +13,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { isFreeTheme, themeValidator } from "./themes";
+import { shelfStyleValidator } from "./shelfStyle";
 import { hasPlus, requirePlus } from "./plus";
 import { cancelStripeSubscription, signedInUser } from "./billing";
 import { deleteOwnedBlob } from "./uploads";
@@ -91,6 +92,8 @@ export const publicProfile = query({
       xp: user.xp,
       featuredBadges: user.featuredBadges,
       classicAuthor: user.classicAuthor,
+      // Their books and shelf are shown to others as they chose them.
+      shelfStyle: user.shelfStyle ?? null,
       isPlus: await hasPlus(ctx, args.userId),
       createdAt: user._creationTime,
     };
@@ -104,6 +107,17 @@ export const setTheme = mutation({
     if (userId === null) throw new Error("Giriş yapmalısın.");
     if (!isFreeTheme(args.theme)) await requirePlus(ctx, userId);
     await ctx.db.patch(userId, { theme: args.theme });
+    return null;
+  },
+});
+
+export const setShelfStyle = mutation({
+  args: { style: shelfStyleValidator },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Giriş yapmalısın.");
+    await ctx.db.patch(userId, { shelfStyle: args.style });
     return null;
   },
 });

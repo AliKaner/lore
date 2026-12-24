@@ -24,7 +24,7 @@ const FAILURES: Record<string, string> = {
 // The shape of a code, shown greyed in the field.
 const CODE_HINT = "BOOK-XXXX-XXXX";
 
-export default function GiftCodeBox({ initialCode = "", signedIn }: { initialCode?: string; signedIn: boolean }) {
+export default function GiftCodeBox({ initialCode = "", signedIn, compact }: { initialCode?: string; signedIn: boolean; compact?: boolean }) {
   const { t } = useI18n();
   const redeem = useMutation(api.giftCodes.redeem);
   const showToast = useToast();
@@ -54,8 +54,8 @@ export default function GiftCodeBox({ initialCode = "", signedIn }: { initialCod
   }
 
   return (
-    <section id="kod" aria-labelledby="gift-code-title" className="mx-auto mt-6 max-w-3xl rounded-2xl border border-border bg-surface p-5 sm:p-6">
-      <h2 id="gift-code-title" className="flex items-center gap-2 font-display text-2xl">
+    <section id="kod" aria-labelledby="gift-code-title" className={compact ? "rounded-2xl border border-border bg-background/60 p-5" : "mx-auto mt-6 max-w-3xl rounded-2xl border border-border bg-surface p-5 sm:p-6"}>
+      <h2 id="gift-code-title" className={`flex items-center gap-2 font-display ${compact ? "text-lg" : "text-2xl"}`}>
         <Gift aria-hidden="true" className="h-5 w-5 text-caramel" />
         {t("Hediye kodun var mı?")}
       </h2>

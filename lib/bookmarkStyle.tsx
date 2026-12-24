@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Bookmark, Feather, Flag, Heart, Star, type LucideIcon } from "lucide-react";
+import { MARK_COLORS, type MarkColor } from "@/convex/markColors";
 import { BOOKMARK_STYLES, DEFAULT_BOOKMARK_STYLE, type BookmarkStyle } from "@/convex/bookmarkStyles";
 
 // How each bookmark looks: an icon and a colour. The reader's last choice is
@@ -48,6 +49,44 @@ export function useBookmarkStyle(): [BookmarkStyle, (style: BookmarkStyle) => vo
       } catch {
         // Blocked storage: the choice lasts until the page is closed.
         unsaved = next;
+      }
+      listeners.forEach((listener) => listener());
+    },
+  ];
+}
+
+// A Plus member's own bookmark colour, null for the look's own.
+const COLOR_KEY = "booktion:ayrac-rengi";
+let unsavedColor: MarkColor | null | undefined;
+
+function readColor(): MarkColor | null {
+  if (unsavedColor !== undefined) return unsavedColor;
+  try {
+    const value = window.localStorage.getItem(COLOR_KEY);
+    return MARK_COLORS.find((color) => color === value) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function useBookmarkColor(): [MarkColor | null, (color: MarkColor | null) => void] {
+  const color = useSyncExternalStore(
+    (onChange) => {
+      listeners.add(onChange);
+      return () => listeners.delete(onChange);
+    },
+    readColor,
+    () => null,
+  );
+  return [
+    color,
+    (next) => {
+      try {
+        if (next) window.localStorage.setItem(COLOR_KEY, next);
+        else window.localStorage.removeItem(COLOR_KEY);
+        unsavedColor = undefined;
+      } catch {
+        unsavedColor = next;
       }
       listeners.forEach((listener) => listener());
     },

@@ -163,6 +163,7 @@ export default function ChapterPage({
 
   const canBranch = me !== null && me !== undefined;
   const isAuthor = me?._id === chapter.authorId;
+  const quoteSource = [book?.title, book?.classic?.author].filter(Boolean).join(" · ");
   // The owner decides the main line; co-authors write on as the owner does.
   const ownsBook = me?._id === book?.ownerId;
   const isBookOwner = ownsBook || role === "coauthor";
@@ -312,7 +313,7 @@ export default function ChapterPage({
         />
         {showNames && <MarginCards container={readerRef} bookId={bookId} />}
         <NoteLayer container={readerRef} chapterId={chapterId} />
-        <ReaderTools container={readerRef} chapterId={chapterId} title={chapter.title} shareable={quotable} />
+        <ReaderTools container={readerRef} chapterId={chapterId} title={chapter.title} source={quoteSource} shareable={quotable} />
       </div>
       <NotesList container={readerRef} chapterId={chapterId} />
       <section className="mt-12 rounded-2xl border border-accent/25 bg-accent-soft/35 p-6 text-center sm:mt-16">
@@ -346,7 +347,7 @@ export default function ChapterPage({
           path={`/book/${bookId}/chapter/${chapterId}`}
           title={book?.adult === true || book?.smut === true ? t("Yetişkinlere göre bir yazı") : `${chapter.title} — ${book?.title ?? "Booktions"}`}
         />
-        <QuoteCard container={readerRef} title={chapter.title} chapterId={chapterId} shareable={quotable} />
+        <QuoteCard container={readerRef} title={chapter.title} source={quoteSource} chapterId={chapterId} shareable={quotable} />
         {canBranch && writeNextLabel && (
           <Link
             href={`/book/${bookId}/chapter/${chapterId}/write`}

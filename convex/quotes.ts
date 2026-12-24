@@ -2,7 +2,8 @@ import { mutation, query } from "./lib/functions";
 import { v } from "convex/values";
 import { requireUserId } from "./users";
 import { canViewChapter, optionalUserId } from "./access";
-import { LEGACY_QUOTE_COLOR, markColorValidator } from "./markColors";
+import { LEGACY_QUOTE_COLOR, isPlusColor, markColorValidator } from "./markColors";
+import { requirePlus } from "./plus";
 import { isIndexableBook } from "./seo";
 import { searchTextOf } from "./searchText";
 
@@ -38,6 +39,7 @@ export const add = mutation({
     const quote = args.quote.trim().slice(0, MAX_ANCHOR);
     if (!quote) throw new Error("Altını çizecek bir yer seç.");
     const before = args.before.trim().slice(0, MAX_ANCHOR);
+    if (args.color && isPlusColor(args.color)) await requirePlus(ctx, userId);
     const existing = await ctx.db
       .query("quotes")
       .withIndex("by_user_and_chapter", (q) => q.eq("userId", userId).eq("chapterId", args.chapterId))
@@ -74,6 +76,7 @@ export const recolor = mutation({
     const userId = await requireUserId(ctx);
     const row = await ctx.db.get(args.quoteId);
     if (!row || row.userId !== userId) throw new Error("Bu alıntıyı değiştiremezsin.");
+    if (isPlusColor(args.color)) await requirePlus(ctx, userId);
     await ctx.db.patch(args.quoteId, { color: args.color });
     return null;
   },

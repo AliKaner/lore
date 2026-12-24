@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { render, renderHook } from "@testing-library/react";
 import { OwlTransitionProvider, useOwlLeave, useOwlTransition } from "@/components/OwlTransition";
+import { reloadAt } from "@/lib/reload";
+
+vi.mock("@/lib/reload", () => ({ reloadAt: vi.fn() }));
 import { router } from "@/components/testing/router";
 
 function reducedMotion(on: boolean) {
@@ -41,18 +44,18 @@ describe("OwlTransitionProvider contract", () => {
   test("with reduced motion, leaving runs the action first, then replaces the page", async () => {
     reducedMotion(true);
     const order: string[] = [];
-    router.replace.mockImplementation(() => order.push("replace"));
+    vi.mocked(reloadAt).mockImplementation(() => void order.push("replace"));
     const { result } = renderHook(() => useOwlLeave(), { wrapper });
     await result.current(async () => void order.push("action"), "/");
     expect(order).toEqual(["action", "replace"]);
-    expect(router.replace).toHaveBeenCalledWith("/");
+    expect(reloadAt).toHaveBeenCalledWith("/");
   });
 
   test("a failing action (sign-out error) still leaves the page rather than trapping the writer", async () => {
     reducedMotion(true);
     const { result } = renderHook(() => useOwlLeave(), { wrapper });
     await result.current(() => Promise.reject(new Error("offline")), "/");
-    expect(router.replace).toHaveBeenCalledWith("/");
+    expect(reloadAt).toHaveBeenCalledWith("/");
   });
 
   test("with motion, starting covers the page at once (the overlay mounts and the root is flagged) but does not navigate until the owl is in the middle", () => {

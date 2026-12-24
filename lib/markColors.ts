@@ -13,6 +13,10 @@ export const MARK_LOOK: Record<MarkColor, { label: string; color: string; paper:
   sapphire: { label: "Safir", color: "var(--sapphire)", paper: "border-sapphire/40 bg-[color-mix(in_srgb,var(--sapphire)_16%,var(--surface))]" },
   rose: { label: "Gül", color: "#d9667f", paper: "border-[#d9667f]/45 bg-[color-mix(in_srgb,#d9667f_20%,var(--surface))]" },
   sage: { label: "Adaçayı", color: "#6f9c7d", paper: "border-[#6f9c7d]/50 bg-[color-mix(in_srgb,#6f9c7d_22%,var(--surface))]" },
+  coral: { label: "Mercan", color: "#e8734a", paper: "border-[#e8734a]/45 bg-[color-mix(in_srgb,#e8734a_20%,var(--surface))]" },
+  teal: { label: "Turkuaz", color: "#2a9d9f", paper: "border-[#2a9d9f]/45 bg-[color-mix(in_srgb,#2a9d9f_20%,var(--surface))]" },
+  violet: { label: "Menekşe", color: "#8b6fd1", paper: "border-[#8b6fd1]/45 bg-[color-mix(in_srgb,#8b6fd1_20%,var(--surface))]" },
+  crimson: { label: "Nar", color: "#c0392f", paper: "border-[#c0392f]/45 bg-[color-mix(in_srgb,#c0392f_20%,var(--surface))]" },
 };
 
 // The colour the next underline or post-it gets: the reader's last choice,

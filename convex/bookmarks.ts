@@ -3,6 +3,8 @@ import { v } from "convex/values";
 import { requireUserId } from "./users";
 import { canViewChapter, optionalUserId } from "./access";
 import { bookmarkStyleValidator } from "./bookmarkStyles";
+import { markColorValidator } from "./markColors";
+import { requirePlus } from "./plus";
 
 const MAX_ANCHOR = 400;
 
@@ -25,13 +27,15 @@ export const mine = query({
 // Drop it wherever the reader clicked: replaces any earlier bookmark in
 // this chapter, since there is only ever one.
 export const set = mutation({
-  args: { chapterId: v.id("chapters"), quote: v.string(), before: v.string(), style: v.optional(bookmarkStyleValidator) },
+  args: { chapterId: v.id("chapters"), quote: v.string(), before: v.string(), style: v.optional(bookmarkStyleValidator), color: v.optional(markColorValidator) },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
     const chapter = await ctx.db.get(args.chapterId);
     if (!chapter || !(await canViewChapter(ctx, chapter, userId))) {
       throw new Error("Bölüm bulunamadı.");
     }
+    // A colour of one's own is part of Plus; without one the look keeps its colour.
+    if (args.color) await requirePlus(ctx, userId);
     const quote = args.quote.trim().slice(0, MAX_ANCHOR);
     if (!quote) throw new Error("Ayracı koyacağın bir yer seç.");
     const before = args.before.trim().slice(0, MAX_ANCHOR);
@@ -40,7 +44,7 @@ export const set = mutation({
       .withIndex("by_user_and_chapter", (q) => q.eq("userId", userId).eq("chapterId", args.chapterId))
       .unique();
     if (existing) {
-      await ctx.db.patch(existing._id, { quote, before, createdAt: Date.now(), ...(args.style ? { style: args.style } : {}) });
+      await ctx.db.patch(existing._id, { quote, before, createdAt: Date.now(), color: args.color, ...(args.style ? { style: args.style } : {}) });
       return existing._id;
     }
     return await ctx.db.insert("bookmarks", {
@@ -50,6 +54,7 @@ export const set = mutation({
       quote,
       before,
       style: args.style,
+      color: args.color,
       createdAt: Date.now(),
     });
   },
@@ -57,15 +62,16 @@ export const set = mutation({
 
 // Changes how an existing bookmark looks, leaving it where it is.
 export const restyle = mutation({
-  args: { chapterId: v.id("chapters"), style: bookmarkStyleValidator },
+  args: { chapterId: v.id("chapters"), style: bookmarkStyleValidator, color: v.optional(markColorValidator) },
   returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
+    if (args.color) await requirePlus(ctx, userId);
     const existing = await ctx.db
       .query("bookmarks")
       .withIndex("by_user_and_chapter", (q) => q.eq("userId", userId).eq("chapterId", args.chapterId))
       .unique();
-    if (existing) await ctx.db.patch(existing._id, { style: args.style });
+    if (existing) await ctx.db.patch(existing._id, { style: args.style, color: args.color });
     return null;
   },
 });

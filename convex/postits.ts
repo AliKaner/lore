@@ -2,7 +2,8 @@ import { mutation, query } from "./lib/functions";
 import { v } from "convex/values";
 import { requireUserId } from "./users";
 import { canViewChapter, optionalUserId } from "./access";
-import { markColorValidator } from "./markColors";
+import { isPlusColor, markColorValidator } from "./markColors";
+import { requirePlus } from "./plus";
 
 // A reader's own sticky notes on a passage: a colour, a short name, and
 // optionally a few words — capped per reader across every writing, since
@@ -44,6 +45,7 @@ export const add = mutation({
     if (!quote) throw new Error("Postiti koyacağın bir yer seç.");
     const name = args.name.trim().slice(0, MAX_NAME);
     if (!name) throw new Error("Postite bir ad ver.");
+    if (isPlusColor(args.color)) await requirePlus(ctx, userId);
     const before = args.before.trim().slice(0, MAX_ANCHOR);
     const body = args.body?.trim().slice(0, MAX_BODY) || undefined;
     const existing = await ctx.db

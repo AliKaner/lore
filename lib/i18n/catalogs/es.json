@@ -3455,5 +3455,22 @@
  "Bu alan bir tam sayı olmalı.": "Este campo debe ser un número entero.",
  "Bu sayı izin verilen aralığın dışında.": "Este número está fuera de rango.",
  "Bu alan yalnızca işaretlenebilir.": "Este campo solo se puede marcar.",
- "Bu seçenek bu alanda yok.": "Esta opción no está disponible en este campo."
+ "Bu seçenek bu alanda yok.": "Esta opción no está disponible en este campo.",
+ "Kâğıt": "Papel",
+ "Gece": "Noche",
+ "Siyah": "Negro",
+ "Görsel hazırlanamadı.": "No se pudo crear la imagen.",
+ "Görsel panoya kopyalandı.": "Imagen copiada al portapapeles.",
+ "Görsel kopyalanamadı. İndirip ekleyebilirsin.": "No se pudo copiar la imagen. Puedes descargarla.",
+ "Görsel panoda: X'te gönderiye yapıştırabilirsin.": "La imagen está en el portapapeles: pégala en tu publicación de X.",
+ "Kart rengi": "Color de la tarjeta",
+ "Görsel boyutu": "Tamaño de imagen",
+ "İndir": "Descargar",
+ "Görseli kopyala": "Copiar imagen",
+ "X'te paylaş": "Publicar en X",
+ "Mercan": "Coral",
+ "Nar": "Granada",
+ "Ayracın kendi rengi": "Color propio del marcador",
+ "Bu renk Booktions Plus üyelerine özel.": "Este color es de Booktions Plus.",
+ "Ayracın rengi": "Color del marcador"
 }

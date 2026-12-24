@@ -10,6 +10,7 @@ import MarkPopover, { ActionNotice, type OpenMark } from "@/components/MarkPopov
 import PostitComposer from "@/components/PostitComposer";
 import PostitPins from "@/components/PostitPins";
 import { QUOTE_CARD_MAX, QuoteCardDialog } from "@/components/QuoteCard";
+import { cutQuote } from "@/lib/quoteImage";
 import SelectionToolbar from "@/components/SelectionToolbar";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import TypoPopover from "@/components/TypoPopover";
@@ -18,7 +19,8 @@ import { anchorOfRange } from "@/lib/floatingPosition";
 import { MARK_LOOK, useMarkColor } from "@/lib/markColors";
 import { anchorForRange, lineRangeAtY, locate, markAtPoint, MAX_ANCHOR_CHARS, surface, textMap } from "@/lib/textAnchor";
 import { Bookmark as BookmarkIcon, StickyNote, Underline as UnderlineIcon } from "lucide-react";
-import { BOOKMARK_LOOK, useBookmarkStyle } from "@/lib/bookmarkStyle";
+import { BOOKMARK_LOOK, useBookmarkColor, useBookmarkStyle } from "@/lib/bookmarkStyle";
+import { isPlusColor } from "@/convex/markColors";
 
 // Marking up the page while reading. Select words and a small toolbar rises
 // at them: underline exactly those words, leave a post-it on them, or make a
@@ -85,11 +87,14 @@ export default function ReaderTools({
   container,
   chapterId,
   title,
+  source,
   shareable,
 }: {
   container: RefObject<HTMLElement | null>;
   chapterId: Id<"chapters">;
   title: string;
+  // The writing and its writer, for the quote card.
+  source?: string;
   // Whether a quote from this chapter may become a public page (QuoteCardDialog).
   shareable: boolean;
 }) {
@@ -106,7 +111,12 @@ export default function ReaderTools({
   const removePostit = useMutation(api.postits.remove);
   const addTypo = useMutation(api.typos.add);
   const [chosenStyle] = useBookmarkStyle();
-  const [color, setColor] = useMarkColor();
+  const [picked, setColor] = useMarkColor();
+  const [pickedBookmarkColor] = useBookmarkColor();
+  const isPlus = useQuery(api.plus.mine, {})?.isPlus === true;
+  // A Plus colour chosen while a member is not sent once Plus has ended.
+  const color = isPlus || !isPlusColor(picked) ? picked : "caramel";
+  const bookmarkColor = isPlus ? (pickedBookmarkColor ?? undefined) : undefined;
   const showToast = useToast();
   const { t } = useI18n();
 
@@ -465,7 +475,7 @@ export default function ReaderTools({
               type="button"
               onClick={() =>
                 void attempt(async () => {
-                  await setBookmark({ chapterId, ...shownRuler.target.anchor, style: chosenStyle });
+                  await setBookmark({ chapterId, ...shownRuler.target.anchor, style: chosenStyle, color: bookmarkColor });
                   showToast(t("Ayraç buraya kondu."), "success");
                 })
               }
@@ -473,7 +483,7 @@ export default function ReaderTools({
               aria-label={t("Buraya ayraç koy")}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-muted shadow-sm transition-[border-color,color,transform] duration-150 hover:scale-110 hover:border-accent hover:text-accent active:scale-95"
             >
-              <BookmarkIcon aria-hidden="true" className="h-4 w-4" style={{ color: BOOKMARK_LOOK[chosenStyle].color }} />
+              <BookmarkIcon aria-hidden="true" className="h-4 w-4" style={{ color: bookmarkColor ? MARK_LOOK[bookmarkColor].color : BOOKMARK_LOOK[chosenStyle].color }} />
             </button>
             <button
               type="button"
@@ -513,7 +523,7 @@ export default function ReaderTools({
             setMode({ step: "postit", target: selected });
           }}
           onCard={() => {
-            setCard(selected.range.toString().replace(/\s+/gu, " ").trim().slice(0, QUOTE_CARD_MAX));
+            setCard(cutQuote(selected.range.toString().replace(/\s+/gu, " ").trim(), QUOTE_CARD_MAX));
             window.getSelection()?.removeAllRanges();
             setSelected(null);
           }}
@@ -585,7 +595,7 @@ export default function ReaderTools({
         />
       )}
 
-      {card !== null && <QuoteCardDialog quote={card} title={title} chapterId={chapterId} shareable={shareable} onClose={() => setCard(null)} />}
+      {card !== null && <QuoteCardDialog quote={card} title={title} source={source} chapterId={chapterId} shareable={shareable} onClose={() => setCard(null)} />}
     </>
   );
 }

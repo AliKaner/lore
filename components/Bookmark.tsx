@@ -8,7 +8,10 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { BOOKMARK_STYLES, DEFAULT_BOOKMARK_STYLE, type BookmarkStyle } from "@/convex/bookmarkStyles";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
-import { BOOKMARK_LOOK, useBookmarkStyle } from "@/lib/bookmarkStyle";
+import MarkColorDots from "@/components/MarkColorDots";
+import { BOOKMARK_LOOK, useBookmarkColor, useBookmarkStyle } from "@/lib/bookmarkStyle";
+import { MARK_LOOK } from "@/lib/markColors";
+import type { MarkColor } from "@/convex/markColors";
 import { useI18n } from "@/lib/i18n";
 import { pillActive, pillInactive } from "@/lib/ui";
 import { anchorAtPoint, locate, surface, textMap } from "@/lib/textAnchor";
@@ -37,12 +40,16 @@ export default function ChapterBookmark({
   const showToast = useToast();
   const { t } = useI18n();
   const [chosen, chooseStyle] = useBookmarkStyle();
+  const [picked, chooseColor] = useBookmarkColor();
+  const isPlus = useQuery(api.plus.mine, {})?.isPlus === true;
   const [armed, setArmed] = useState(false);
   const [spot, setSpot] = useState<Spot | null>(null);
   const [flash, setFlash] = useState(false);
 
   const style: BookmarkStyle = bookmark ? (bookmark.style ?? DEFAULT_BOOKMARK_STYLE) : chosen;
   const look = BOOKMARK_LOOK[style];
+  const own = bookmark ? (bookmark.color ?? null) : isPlus ? picked : null;
+  const tone = own ? MARK_LOOK[own].color : look.color;
 
   // Where the bookmark sits on the page, kept in sync as it re-renders.
   useEffect(() => {
@@ -97,7 +104,7 @@ export default function ChapterBookmark({
         showToast(t("Oraya bir ayraç koyamadım, başka bir yer dene."));
         return;
       }
-      void setBookmark({ chapterId, ...anchor, style: chosen }).catch((err) => showToast(toastErrorMessage(err)));
+      void setBookmark({ chapterId, ...anchor, style: chosen, color: isPlus ? (picked ?? undefined) : undefined }).catch((err) => showToast(toastErrorMessage(err)));
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setArmed(false);
@@ -108,7 +115,7 @@ export default function ChapterBookmark({
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("keydown", onKey);
     };
-  }, [armed, container, chapterId, chosen, setBookmark, showToast, t]);
+  }, [armed, container, chapterId, chosen, picked, isPlus, setBookmark, showToast, t]);
 
   function jumpToBookmark() {
     if (!spot) return;
@@ -130,7 +137,17 @@ export default function ChapterBookmark({
     chooseStyle(next);
     if (!bookmark) return;
     try {
-      await restyle({ chapterId, style: next });
+      await restyle({ chapterId, style: next, color: own ?? undefined });
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    }
+  }
+
+  async function paint(next: MarkColor | null) {
+    chooseColor(next);
+    if (!bookmark) return;
+    try {
+      await restyle({ chapterId, style, color: next ?? undefined });
     } catch (err) {
       showToast(toastErrorMessage(err));
     }
@@ -146,9 +163,9 @@ export default function ChapterBookmark({
             {/* The exact spot that was clicked: a thin pin with a head. */}
             <span
               className="absolute"
-              style={{ left: spot.pointLeft - 1, top: -4, width: 2, height: spot.height + 8, background: look.color, borderRadius: 1 }}
+              style={{ left: spot.pointLeft - 1, top: -4, width: 2, height: spot.height + 8, background: tone, borderRadius: 1 }}
             >
-              <span className="absolute -left-[3px] -top-1.5 h-2 w-2 rounded-full" style={{ background: look.color }} />
+              <span className="absolute -left-[3px] -top-1.5 h-2 w-2 rounded-full" style={{ background: tone }} />
             </span>
             {/* The marked line, tinted so it can be found at a glance. */}
             <span
@@ -158,8 +175,8 @@ export default function ChapterBookmark({
                 width: spot.textWidth + 12,
                 height: spot.height + 4,
                 top: -2,
-                background: `color-mix(in srgb, ${look.color} ${flash ? 34 : 22}%, transparent)`,
-                borderLeft: `3px solid ${look.color}`,
+                background: `color-mix(in srgb, ${tone} ${flash ? 34 : 22}%, transparent)`,
+                borderLeft: `3px solid ${tone}`,
               }}
             />
             <div className="group pointer-events-auto absolute" style={{ left: Math.max(4, spot.textLeft - 44), top: -10 }}>
@@ -169,7 +186,7 @@ export default function ChapterBookmark({
                 title={t("Ayracına git")}
                 aria-label={t("Ayracına git")}
                 className={`flex h-9 w-9 items-center justify-center transition-transform group-hover:opacity-0 ${flash ? "scale-125" : ""}`}
-                style={{ color: look.color, filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.35))" }}
+                style={{ color: tone, filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.35))" }}
               >
                 <MainIcon aria-hidden="true" className="h-8 w-8" fill="currentColor" strokeWidth={1.5} />
               </button>
@@ -196,7 +213,7 @@ export default function ChapterBookmark({
         title={armed ? t("Vazgeçmek için Esc") : undefined}
         className={armed ? pillActive : pillInactive}
       >
-        <BookmarkIcon aria-hidden="true" className="h-3.5 w-3.5" style={{ color: armed ? undefined : look.color }} fill={armed ? "none" : "currentColor"} />
+        <BookmarkIcon aria-hidden="true" className="h-3.5 w-3.5" style={{ color: armed ? undefined : tone }} fill={armed ? "none" : "currentColor"} />
         {armed ? t("Metinde bir yere tıkla…") : bookmark ? t("Ayracına git") : t("Ayraç koy")}
       </button>
       {/* The kinds of bookmark show while placing one, not as a row of
@@ -223,6 +240,7 @@ export default function ChapterBookmark({
         })}
         </span>
       )}
+      {armed && <MarkColorDots value={own} onChange={(next) => void paint(next)} own={look.color} label={t("Ayracın rengi")} />}
       {marker}
     </span>
   );

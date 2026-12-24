@@ -1,5 +1,6 @@
 import "@/lib/i18n/catalogs/server";
 import { DEFAULT_LOCALE } from "@/lib/locale";
+import { unquote } from "@/lib/quoteImage";
 import { OG_SIZE, cardImage } from "@/lib/og";
 import { authorLabel, quoteForShare } from "@/lib/shareMeta";
 import { translate } from "@/lib/translate";
@@ -20,7 +21,7 @@ export default async function Image({ params }: { params: Promise<{ quoteId: str
   if (!quote) return cardImage({ eyebrow: t("Her yazıya kendi masası"), title: "Booktions" }, locale);
   const byline = authorLabel(quote);
   return cardImage(
-    { eyebrow: t("Alıntı"), title: quote.quote, footer: byline ? `${quote.bookTitle} · ${byline}` : quote.bookTitle, quote: true },
+    { eyebrow: t("Alıntı"), title: unquote(quote.quote), footer: byline ? `${quote.bookTitle} · ${byline}` : quote.bookTitle, quote: true },
     locale,
   );
 }

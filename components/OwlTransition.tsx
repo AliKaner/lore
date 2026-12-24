@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { reloadAt } from "@/lib/reload";
 import { OwlFrame, type FrameName } from "@/components/Owl";
 import { boxOf, flightFrame, flightKeyframes, type Box } from "@/lib/owlFlight";
 
@@ -40,7 +41,6 @@ const TAKEOFF_MS = 750;
 const LAND_MS = 850;
 const MIN_LOADING_MS = 450;
 const GIVE_UP_MS = 8000;
-const LEAVE_WAIT_MS = 3000;
 const CENTER_W = 132;
 const CENTER_H = Math.round((CENTER_W * 222) / 212);
 const FLAP_MS = 140;
@@ -145,14 +145,14 @@ export function OwlTransitionProvider({ children }: { children: ReactNode }) {
   );
 
   // Leaving the signed-in pages (signing out): the screen turns one colour
-  // with the owl waiting in the middle, the action runs, the page changes,
-  // and the owl lands in the new page's logo.
+  // with the owl waiting in the middle, the action runs and the new page is
+  // loaded afresh.
   const leave = useCallback<Leave>(
     async (action, href) => {
       if (phaseRef.current !== "idle") return;
       if (reduced()) {
         await action().catch(() => undefined);
-        router.replace(href);
+        reloadAt(href);
         return;
       }
       document.documentElement.setAttribute("data-owl-transit", "");
@@ -176,16 +176,9 @@ export function OwlTransitionProvider({ children }: { children: ReactNode }) {
       window.setTimeout(covered.resolve, 30 + COVER_MS);
       await covered.promise;
       await action().catch(() => undefined);
-      const target = new URL(href, window.location.origin).pathname;
-      // Already there (same path): the colour still lifts after a short wait.
-      origin.current = target === pathname ? "__same__" : pathname;
-      loadingSince.current = performance.now();
-      // The page left for is a plain one (the front page): don't wait long.
-      maxWait.current = LEAVE_WAIT_MS;
-      go("loading");
-      router.replace(href);
+      reloadAt(href);
     },
-    [router, pathname, go, later, hover, finish],
+    [go, later, hover, finish],
   );
 
   // Loading → landing: the new page is in place, with its logo, and nothing

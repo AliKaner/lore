@@ -757,4 +757,23 @@ export const WRITING: Record<string, Entry> = {
   "Çelik": "Steel",
   "Porselen": "Porcelain",
   "Diğer araçlar": "More tools",
+  // Marking colours, some of them part of Plus.
+  "Mercan": "Coral",
+  "Nar": "Pomegranate",
+  "Ayracın kendi rengi": "Bookmark's own colour",
+  "Bu renk Booktions Plus üyelerine özel.": "This colour comes with Booktions Plus.",
+  "Ayracın rengi": "Bookmark colour",
+  // The quote picture (components/QuoteCard.tsx).
+  "Kâğıt": "Paper",
+  "Gece": "Night",
+  "Siyah": "Black",
+  "Görsel hazırlanamadı.": "The image couldn't be made.",
+  "Görsel panoya kopyalandı.": "Image copied to clipboard.",
+  "Görsel kopyalanamadı. İndirip ekleyebilirsin.": "The image couldn't be copied. You can download it instead.",
+  "Görsel panoda: X'te gönderiye yapıştırabilirsin.": "The image is on your clipboard: paste it into your post on X.",
+  "Kart rengi": "Card colour",
+  "Görsel boyutu": "Image size",
+  "İndir": "Download",
+  "Görseli kopyala": "Copy image",
+  "X'te paylaş": "Post on X",
 };

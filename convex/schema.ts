@@ -577,6 +577,8 @@ export default defineSchema({
     before: v.string(),
     // How the reader dressed it; unset on older bookmarks (the default look).
     style: v.optional(bookmarkStyleValidator),
+    // A Plus member's own colour for it; unset keeps the look's colour.
+    color: v.optional(markColorValidator),
     createdAt: v.number(),
   })
     .index("by_user_and_chapter", ["userId", "chapterId"])

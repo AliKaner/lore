@@ -3125,5 +3125,22 @@
  "Bu alan bir tam sayı olmalı.": "此项必须是整数。",
  "Bu sayı izin verilen aralığın dışında.": "数字超出允许范围。",
  "Bu alan yalnızca işaretlenebilir.": "此项只能勾选。",
- "Bu seçenek bu alanda yok.": "此项没有该选项。"
+ "Bu seçenek bu alanda yok.": "此项没有该选项。",
+ "Kâğıt": "纸张",
+ "Gece": "夜色",
+ "Siyah": "黑色",
+ "Görsel hazırlanamadı.": "无法生成图片。",
+ "Görsel panoya kopyalandı.": "图片已复制到剪贴板。",
+ "Görsel kopyalanamadı. İndirip ekleyebilirsin.": "无法复制图片，可以下载后添加。",
+ "Görsel panoda: X'te gönderiye yapıştırabilirsin.": "图片已在剪贴板：粘贴到你的 X 帖子里即可。",
+ "Kart rengi": "卡片颜色",
+ "Görsel boyutu": "图片尺寸",
+ "İndir": "下载",
+ "Görseli kopyala": "复制图片",
+ "X'te paylaş": "发布到 X",
+ "Mercan": "珊瑚",
+ "Nar": "石榴红",
+ "Ayracın kendi rengi": "书签原色",
+ "Bu renk Booktions Plus üyelerine özel.": "此颜色为 Booktions Plus 专属。",
+ "Ayracın rengi": "书签颜色"
 }

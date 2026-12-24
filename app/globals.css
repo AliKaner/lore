@@ -612,6 +612,26 @@ body {
   text-decoration: underline 3px #6f9c7d;
   text-underline-offset: 3px;
 }
+::highlight(booktions-quote-coral) {
+  background-color: rgba(232, 115, 74, 0.16);
+  text-decoration: underline 3px #e8734a;
+  text-underline-offset: 3px;
+}
+::highlight(booktions-quote-teal) {
+  background-color: rgba(42, 157, 159, 0.16);
+  text-decoration: underline 3px #2a9d9f;
+  text-underline-offset: 3px;
+}
+::highlight(booktions-quote-violet) {
+  background-color: rgba(139, 111, 209, 0.16);
+  text-decoration: underline 3px #8b6fd1;
+  text-underline-offset: 3px;
+}
+::highlight(booktions-quote-crimson) {
+  background-color: rgba(192, 57, 47, 0.16);
+  text-decoration: underline 3px #c0392f;
+  text-underline-offset: 3px;
+}
 /* Lines other readers underlined, never attributed to anyone — a quieter,
    dotted line so it never reads as the reader's own mark. */
 ::highlight(booktions-quote-popular) {
@@ -632,6 +652,18 @@ body {
 }
 ::highlight(booktions-postit-sage) {
   background-color: rgba(111, 156, 125, 0.5);
+}
+::highlight(booktions-postit-coral) {
+  background-color: rgba(232, 115, 74, 0.5);
+}
+::highlight(booktions-postit-teal) {
+  background-color: rgba(42, 157, 159, 0.5);
+}
+::highlight(booktions-postit-violet) {
+  background-color: rgba(139, 111, 209, 0.5);
+}
+::highlight(booktions-postit-crimson) {
+  background-color: rgba(192, 57, 47, 0.5);
 }
 /* The post-it whose pin (or words) the reader is pointing at. */
 ::highlight(booktions-postit-active) {

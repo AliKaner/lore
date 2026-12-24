@@ -151,3 +151,14 @@ describe("content bounds", () => {
     expect((await owner.t.query(api.postits.mine, {})).map((p) => p.name)).toEqual(["ikinci", "ilk"]);
   });
 });
+
+describe("the Plus colours", () => {
+  test("a post-it or a bookmark takes one only with Plus", async () => {
+    const { owner, published, note } = await cast();
+    const plus = "Booktions Plus";
+    await expect(owner.t.mutation(api.postits.add, { ...note(published), color: "coral" })).rejects.toThrow(plus);
+    await expect(owner.t.mutation(api.bookmarks.set, { chapterId: published, quote: "Rüzgâr", before: "", color: "sage" })).rejects.toThrow(plus);
+    await expect(owner.t.mutation(api.quotes.add, { chapterId: published, quote: "Rüzgâr", before: "", color: "teal" })).rejects.toThrow(plus);
+    await owner.t.mutation(api.quotes.add, { chapterId: published, quote: "Rüzgâr", before: "", color: "sage" });
+  });
+});

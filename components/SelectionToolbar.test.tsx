@@ -1,7 +1,9 @@
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import SelectionToolbar from "@/components/SelectionToolbar";
+import { fake } from "@/components/testing/convex";
 import { renderApp } from "@/components/testing/render";
+import { api } from "@/convex/_generated/api";
 import { MARK_COLORS } from "@/convex/markColors";
 
 function setup(props: Partial<Parameters<typeof SelectionToolbar>[0]> = {}) {
@@ -21,6 +23,17 @@ function setup(props: Partial<Parameters<typeof SelectionToolbar>[0]> = {}) {
 }
 
 describe("SelectionToolbar", () => {
+  beforeEach(() => fake.query(api.plus.mine, { isPlus: true }));
+
+  test("a Plus colour is locked to everyone else", async () => {
+    fake.query(api.plus.mine, { isPlus: false });
+    const { user, onColor } = setup();
+    await user.click(screen.getByRole("radio", { name: "Mercan · Plus" }));
+    expect(onColor).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("radio", { name: "Safir" }));
+    expect(onColor).toHaveBeenCalledWith("sapphire");
+  });
+
   test("each tool reports its own action", async () => {
     const { user, onUnderline, onPostit, onCard } = setup();
     await user.click(screen.getByRole("button", { name: "Altını çiz" }));

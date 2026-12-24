@@ -3503,5 +3503,22 @@
  "Bu alan bir tam sayı olmalı.": "В этом поле должно быть целое число.",
  "Bu sayı izin verilen aralığın dışında.": "Число вне допустимого диапазона.",
  "Bu alan yalnızca işaretlenebilir.": "Это поле можно только отметить.",
- "Bu seçenek bu alanda yok.": "Такого варианта в этом поле нет."
+ "Bu seçenek bu alanda yok.": "Такого варианта в этом поле нет.",
+ "Kâğıt": "Бумага",
+ "Gece": "Ночь",
+ "Siyah": "Чёрный",
+ "Görsel hazırlanamadı.": "Не удалось создать изображение.",
+ "Görsel panoya kopyalandı.": "Изображение скопировано.",
+ "Görsel kopyalanamadı. İndirip ekleyebilirsin.": "Не удалось скопировать изображение. Его можно скачать.",
+ "Görsel panoda: X'te gönderiye yapıştırabilirsin.": "Изображение в буфере обмена: вставьте его в пост в X.",
+ "Kart rengi": "Цвет карточки",
+ "Görsel boyutu": "Размер изображения",
+ "İndir": "Скачать",
+ "Görseli kopyala": "Копировать картинку",
+ "X'te paylaş": "Опубликовать в X",
+ "Mercan": "Коралловый",
+ "Nar": "Гранатовый",
+ "Ayracın kendi rengi": "Свой цвет закладки",
+ "Bu renk Booktions Plus üyelerine özel.": "Этот цвет доступен в Booktions Plus.",
+ "Ayracın rengi": "Цвет закладки"
 }

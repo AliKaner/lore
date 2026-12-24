@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
 import ShareButton from "@/components/ShareButton";
 import { quotationJsonLd } from "@/lib/jsonLd";
+import { unquote } from "@/lib/quoteImage";
 import { HIDDEN, pageMetadata, trimDescription } from "@/lib/seo";
 import { getT } from "@/lib/serverI18n";
 import { quoteForShare } from "@/lib/shareMeta";
@@ -39,7 +40,7 @@ export default async function QuotePage({ params }: { params: Promise<{ quoteId:
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">{t("Alıntı")}</p>
       <figure className="mt-4 rounded-2xl bg-accent px-6 py-10 text-accent-contrast sm:px-10 sm:py-12">
         <blockquote lang={quote.language ?? undefined}>
-          <h1 className="font-display text-3xl font-normal leading-snug sm:text-4xl">“{quote.quote}”</h1>
+          <h1 className="font-display text-3xl font-normal leading-snug sm:text-4xl">“{unquote(quote.quote)}”</h1>
         </blockquote>
         <figcaption className="mt-6 text-sm opacity-85">
           — <Link href={bookPath} className="link-draw font-medium">{quote.bookTitle}</Link>

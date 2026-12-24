@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import "@/lib/i18n/catalogs/server";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, type Locale } from "@/lib/locale";
 import { translate, type Vars } from "@/lib/translate";
 

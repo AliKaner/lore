@@ -21,6 +21,7 @@ import {
   type WishStatus,
 } from "@/components/WishBits";
 import { intlLocale, useI18n } from "@/lib/i18n";
+import Select from "@/components/Select";
 
 type Sort = "top" | "new";
 
@@ -81,7 +82,7 @@ export default function WishlistPage() {
             </button>
           ))}
         </SegmentTrack>
-        <select
+        <Select
           value={category}
           onChange={(event) => setCategory(event.target.value as WishCategory | "all")}
           aria-label={t("Kategori")}
@@ -89,8 +90,8 @@ export default function WishlistPage() {
         >
           <option value="all">{t("Tüm kategoriler")}</option>
           {WISH_CATEGORIES.map((entry) => <option key={entry.id} value={entry.id}>{t(entry.label)}</option>)}
-        </select>
-        <select
+        </Select>
+        <Select
           value={status}
           onChange={(event) => setStatus(event.target.value as WishStatus | "all")}
           aria-label={t("Durum")}
@@ -98,7 +99,7 @@ export default function WishlistPage() {
         >
           <option value="all">{t("Tüm durumlar")}</option>
           {WISH_STATUSES.map((entry) => <option key={entry.id} value={entry.id}>{t(entry.label)}</option>)}
-        </select>
+        </Select>
         {!adding && (
           <button type="button" onClick={() => setAdding(true)} className={`${buttonPrimary} ml-auto`}>
             {t("+ Yeni istek")}

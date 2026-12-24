@@ -6,6 +6,7 @@ import FontSelect from "@/components/FontSelect";
 import { usePopupPosition } from "@/lib/popupPosition";
 import { useT } from "@/lib/i18n";
 import { iconButton } from "@/lib/ui";
+import Select from "@/components/Select";
 
 const selectClass = "w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent";
 
@@ -75,10 +76,10 @@ export default function EditorialSettings() {
             </label>
             <label className="text-xs text-muted">
               {t("Bölüm geçişi")}
-              <select value={settings.chapterBreak} onChange={(event) => change({ chapterBreak: event.target.value as ChapterBreak })} className={`mt-1.5 ${selectClass}`}>
+              <Select value={settings.chapterBreak} onChange={(event) => change({ chapterBreak: event.target.value as ChapterBreak })} className={`mt-1.5 ${selectClass}`}>
                 <option value="page">{t("Yeni sayfadan başla")}</option>
                 <option value="flow">{t("Akışta devam et")}</option>
-              </select>
+              </Select>
             </label>
           </div>
           <div className="mt-4 space-y-2.5 border-t border-border pt-4 text-xs">

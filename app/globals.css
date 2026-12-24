@@ -1716,9 +1716,8 @@ button[aria-pressed="true"] > svg,
     transform: none;
   }
 }
-/* Every select gets the same chevron, drawn by us and set in from the edge,
-   instead of the browser's cramped arrow. The neutral stroke reads on light
-   and dark pages alike. */
+/* A native select, should one be used, matches the app's own dropdown
+   (components/Select). */
 select:not([multiple]):not([size]) {
   appearance: none;
   -webkit-appearance: none;
@@ -1733,6 +1732,16 @@ select:not([multiple]):not([size]) {
   border-radius: 0.5rem;
 }
 select[data-size="sm"]:not([multiple]):not([size]) {
+  height: 2rem;
+}
+
+/* The dropdown keeps one control height and corner, like buttons and fields. */
+button[data-select] {
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  padding-inline-end: 0.7rem;
+}
+button[data-select][data-size="sm"] {
   height: 2rem;
 }
 

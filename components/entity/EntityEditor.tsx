@@ -30,6 +30,7 @@ import { aiSubjectForSlot } from "@/lib/aiImage";
 import { useT } from "@/lib/i18n";
 import { buttonQuiet, buttonSmall } from "@/lib/ui";
 import { useEntityKinds } from "@/lib/localized";
+import Select from "@/components/Select";
 
 type Entity = NonNullable<FunctionReturnType<typeof api.entities.get>>;
 type Draft = {
@@ -748,7 +749,7 @@ function EditorBody({
                   </span>
                 ))}
                 {otherBooks.length > 0 && (
-                  <select
+                  <Select
                     data-size="sm"
                     value=""
                     aria-label={t("Bir yazıya ekle")}
@@ -764,7 +765,7 @@ function EditorBody({
                         {book.title}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 )}
               </div>
             </section>
@@ -781,10 +782,10 @@ function EditorBody({
                   </span>
                 ))}
                 {otherWorlds.length > 0 && (
-                  <select data-size="sm" value="" aria-label={t("Bir dünyaya ekle")} onChange={(event) => { const id = event.target.value as Id<"worlds">; if (id) void run(() => attachToWorld({ worldId: id, entityId: entity._id })); }} className="h-8 rounded-lg border border-dashed border-border-hover bg-transparent px-3 text-sm text-muted hover:text-foreground">
+                  <Select data-size="sm" value="" aria-label={t("Bir dünyaya ekle")} onChange={(event) => { const id = event.target.value as Id<"worlds">; if (id) void run(() => attachToWorld({ worldId: id, entityId: entity._id })); }} className="h-8 rounded-lg border border-dashed border-border-hover bg-transparent px-3 text-sm text-muted hover:text-foreground">
                     <option value="">{t("+ Bir dünyaya ekle")}</option>
                     {otherWorlds.map((world) => <option key={world._id} value={world._id}>{world.title}</option>)}
-                  </select>
+                  </Select>
                 )}
               </div>
             </section>

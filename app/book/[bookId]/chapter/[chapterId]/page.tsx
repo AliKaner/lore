@@ -1,4 +1,5 @@
 "use client";
+import { writingLanguage } from "@/lib/locale";
 import PageLoading from "@/components/PageLoading";
 
 import { use, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
@@ -274,7 +275,7 @@ export default function ChapterPage({
           >
             <Play aria-hidden="true" className="h-3.5 w-3.5" /> {t("Akış ile oku")}
           </button>
-          {words.length > 0 && <ReadAloud container={readerRef} lang={book?.language ?? locale} />}
+          {words.length > 0 && <ReadAloud container={readerRef} lang={book?.language ?? writingLanguage(locale)} />}
           {bookNames.length > 0 && (
             <button
               type="button"

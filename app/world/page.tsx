@@ -3,6 +3,7 @@
 import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Grid2x2, Grid3x3 } from "lucide-react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { ENTITY_KINDS, ENTITY_KIND_ORDER, kindFromSlug, type EntityKind } from "@/convex/entityKinds";
@@ -15,6 +16,7 @@ import { buttonLink, buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, i
 import { parseHeightMeters } from "@/lib/entityHeight";
 import { useT } from "@/lib/i18n";
 import { useEntityKinds } from "@/lib/localized";
+import Select from "@/components/Select";
 
 const lower = (text: string) => text.toLocaleLowerCase("tr-TR");
 
@@ -183,7 +185,7 @@ function Universe() {
       {creating && <NewEntity initialKind={kind ?? "character"} onClose={() => setCreating(false)} />}
 
       <div className="mt-10 flex flex-wrap items-center gap-2.5 border-b border-border pb-4">
-        <select
+        <Select
           value={kind ?? ""}
           onChange={(event) => pick((event.target.value || null) as EntityKind | null)}
           aria-label={t("Türler")}
@@ -198,7 +200,7 @@ function Universe() {
               </option>
             );
           })}
-        </select>
+        </Select>
         {(all?.length ?? 0) > 0 && (
           <>
             <input
@@ -209,32 +211,41 @@ function Universe() {
               aria-label={t("Ada göre ara")}
               className={`${inputBase} !h-10 !w-full !py-0 sm:!w-auto sm:min-w-0 sm:flex-1`}
             />
-            <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} aria-label={t("Sırala")} className={`${inputBase} !h-10 !w-full !py-0 sm:!w-48`}>
+            <Select value={sort} onChange={(event) => setSort(event.target.value as Sort)} aria-label={t("Sırala")} className={`${inputBase} !h-10 !w-full !py-0 sm:!w-48`}>
               <option value="recent">{t("Son düzenlenen")}</option>
               <option value="oldest">{t("En eski düzenlenen")}</option>
               <option value="az">{t("Ada göre (A–Z)")}</option>
               <option value="za">{t("Ada göre (Z–A)")}</option>
-            </select>
-            <select
-              value={size}
-              onChange={(event) => {
-                const next = event.target.value as Size;
-                setSize(next);
-                window.localStorage.setItem(SIZE_KEY, next);
-              }}
-              aria-label={t("Kart boyutu")}
-              className={`${inputBase} !h-10 !w-full !py-0 sm:!w-40`}
-            >
-              <option value="small">{t("Küçük kartlar")}</option>
-              <option value="large">{t("Büyük kartlar")}</option>
-            </select>
+            </Select>
+            <div role="radiogroup" aria-label={t("Kart boyutu")} className="flex h-10 shrink-0 items-center gap-0.5 rounded-lg border border-border bg-surface p-0.5">
+              {([
+                ["small", t("Küçük kartlar"), Grid3x3],
+                ["large", t("Büyük kartlar"), Grid2x2],
+              ] as const).map(([id, label, Icon]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={size === id}
+                  aria-label={label}
+                  title={label}
+                  onClick={() => {
+                    setSize(id);
+                    window.localStorage.setItem(SIZE_KEY, id);
+                  }}
+                  className={`flex h-full w-9 items-center justify-center rounded-md transition-colors ${size === id ? "bg-accent-soft text-foreground" : "text-muted hover:text-foreground"}`}
+                >
+                  <Icon aria-hidden="true" className="h-4 w-4" />
+                </button>
+              ))}
+            </div>
           </>
         )}
       </div>
 
       {kind === "character" && (all?.length ?? 0) > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2.5">
-          <select
+          <Select
             value={gender}
             onChange={(event) => setGender(event.target.value)}
             aria-label={t("Cinsiyete göre")}
@@ -243,7 +254,7 @@ function Universe() {
             <option value="">{t("Her cinsiyet")}</option>
             <option value="Kadın">{t("Kadın")}</option>
             <option value="Erkek">{t("Erkek")}</option>
-          </select>
+          </Select>
           <input
             value={hair}
             onChange={(event) => setHair(event.target.value)}

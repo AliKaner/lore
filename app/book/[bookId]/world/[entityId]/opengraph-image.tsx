@@ -1,3 +1,4 @@
+import "@/lib/i18n/catalogs/server";
 import { DEFAULT_LOCALE } from "@/lib/locale";
 import { OG_SIZE, cardImage } from "@/lib/og";
 import { authorLabel, entityForShare } from "@/lib/shareMeta";

@@ -14,7 +14,7 @@ describe("localeFromCookie (the layout-less error page reads the language cookie
   });
 
   test("an unsupported or tampered value gives the site default, not a crash", () => {
-    expect(localeFromCookie(`${LOCALE_COOKIE}=fr`)).toBe(DEFAULT_LOCALE);
+    expect(localeFromCookie(`${LOCALE_COOKIE}=de`)).toBe(DEFAULT_LOCALE);
     expect(localeFromCookie(`${LOCALE_COOKIE}=`)).toBe(DEFAULT_LOCALE);
     expect(localeFromCookie(`${LOCALE_COOKIE}=tr=en`)).toBe(DEFAULT_LOCALE);
   });

@@ -2,6 +2,7 @@
 
 import { FONT_GROUPS, FONTS, fontById, type FontId } from "@/lib/fonts";
 import { useT } from "@/lib/i18n";
+import Select from "@/components/Select";
 
 // One typeface chooser for every place that offers fonts: the catalog's
 // families in groups, each named in its own face, with a preview of the chosen
@@ -27,7 +28,7 @@ export default function FontSelect({
   const current = fontById(value);
   return (
     <>
-      <select
+      <Select
         value={current.id}
         onChange={(event) => onChange(event.target.value as FontId)}
         aria-label={ariaLabel}
@@ -47,7 +48,7 @@ export default function FontSelect({
             </optgroup>
           );
         })}
-      </select>
+      </Select>
       {preview && (
         <span aria-hidden="true" className="mt-1.5 block truncate text-lg leading-tight text-foreground" style={{ fontFamily: current.css }}>
           {t(current.label)} <span className="text-sm text-muted">ĞğŞşİıÇçÖöÜü</span>

@@ -13,6 +13,7 @@ import { useI18n } from "@/lib/i18n";
 import { ENTITY_KIND_ORDER, type EntityKind } from "@/convex/entityKinds";
 import { useEntityKinds } from "@/lib/localized";
 import { KindGlyph } from "@/components/entity/shared";
+import Select from "@/components/Select";
 
 export default function WorldDetailPage({ params }: { params: Promise<{ worldId: Id<"worlds"> }> }) {
   const { worldId } = use(params);
@@ -129,7 +130,7 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">{t("İç içe dünyalar")}</p>
         <label className="mt-3 block text-sm text-muted">
           {t("Bu dünya hangi dünyanın içinde?")}
-          <select
+          <Select
             value={world.path[world.path.length - 1]?._id ?? ""}
             onChange={(event) => void save({ parentWorldId: (event.target.value || null) as Id<"worlds"> | null })}
             aria-label={t("Üst dünya")}
@@ -139,7 +140,7 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
             {(allWorlds ?? []).filter((other) => other._id !== worldId).map((other) => (
               <option key={other._id} value={other._id}>{other.title}</option>
             ))}
-          </select>
+          </Select>
         </label>
         <div className="mt-5">
           <p className="text-sm text-muted">{t("Bu dünyanın içindeki dünyalar")}</p>
@@ -160,7 +161,7 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
         <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">{t("Kitaplar")}</p><h2 className="mt-1 font-display text-2xl">{t("Bu dünyadaki kitaplar")}</h2></div>
-            {availableBooks.length > 0 && <select value="" onChange={(event) => { if (event.target.value) void attachBook({ worldId, bookId: event.target.value as Id<"books"> }); }} aria-label={t("Kitap bağla")} className={`${inputBase} !h-10 !w-auto max-w-[10rem] shrink-0 !border-dashed !bg-transparent !px-3 !py-0`}><option value="">{t("+ Kitap bağla")}</option>{availableBooks.map((book) => <option key={book._id} value={book._id}>{book.title}</option>)}</select>}
+            {availableBooks.length > 0 && <Select value="" onChange={(event) => { if (event.target.value) void attachBook({ worldId, bookId: event.target.value as Id<"books"> }); }} aria-label={t("Kitap bağla")} className={`${inputBase} !h-10 !w-auto max-w-[10rem] shrink-0 !border-dashed !bg-transparent !px-3 !py-0`}><option value="">{t("+ Kitap bağla")}</option>{availableBooks.map((book) => <option key={book._id} value={book._id}>{book.title}</option>)}</Select>}
           </div>
           <ul data-stagger className="mt-5 space-y-2.5">
             {world.books.map((book) => <li key={book._id} className="flex items-center gap-3 rounded-lg border border-border/70 px-3 py-2"><Link href={`/book/${book._id}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-accent"><span className="truncate">{book.title}</span><ContentBadges adult={book.adult} smut={book.smut} /></Link><button type="button" onClick={() => void detachBook({ worldId, bookId: book._id })} className="shrink-0 whitespace-nowrap rounded-lg px-1.5 py-0.5 text-xs text-muted hover:bg-accent-soft/60 hover:text-foreground">{t("çıkar")}</button></li>)}
@@ -172,11 +173,11 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">{t("Dünya kayıtları")}</p>
           <h2 className="mt-1 font-display text-2xl">{t("Kitaplar arasında ortak karakterler")}</h2>
           <form onSubmit={(event) => void createCharacter(event)} className="mt-5 flex items-center gap-2.5">
-            <select value={newKind} onChange={(event) => setNewKind(event.target.value as EntityKind)} aria-label={t("Kayıt türü")} className={`${inputBase} !h-10 !w-auto shrink-0 !bg-background !py-0`}>{ENTITY_KIND_ORDER.map((kind) => <option key={kind} value={kind}>{kinds[kind].label}</option>)}</select>
+            <Select value={newKind} onChange={(event) => setNewKind(event.target.value as EntityKind)} aria-label={t("Kayıt türü")} className={`${inputBase} !h-10 !w-auto shrink-0 !bg-background !py-0`}>{ENTITY_KIND_ORDER.map((kind) => <option key={kind} value={kind}>{kinds[kind].label}</option>)}</Select>
             <input value={newName} onChange={(event) => setNewName(event.target.value)} placeholder={kinds[newKind].namePlaceholder} className={`${inputBase} min-w-0 flex-1 !h-10 !bg-background !py-0`} />
             <button type="submit" disabled={!newName.trim()} className={buttonPrimary}>{t("Ekle")}</button>
           </form>
-          {availableEntities.length > 0 && <select value="" onChange={(event) => { if (event.target.value) void attachEntity({ worldId, entityId: event.target.value as Id<"entities"> }); }} aria-label={t("Kayıt bağla")} className={`${inputBase} mt-3 !h-10 !border-dashed !bg-transparent !py-0`}><option value="">{t("Mevcut kayıtlardan bağla")}</option>{availableEntities.map((entity) => <option key={entity._id} value={entity._id}>{entity.name}</option>)}</select>}
+          {availableEntities.length > 0 && <Select value="" onChange={(event) => { if (event.target.value) void attachEntity({ worldId, entityId: event.target.value as Id<"entities"> }); }} aria-label={t("Kayıt bağla")} className={`${inputBase} mt-3 !h-10 !border-dashed !bg-transparent !py-0`}><option value="">{t("Mevcut kayıtlardan bağla")}</option>{availableEntities.map((entity) => <option key={entity._id} value={entity._id}>{entity.name}</option>)}</Select>}
           <ul data-stagger className="mt-5 grid gap-2.5 sm:grid-cols-2">
             {world.entities.map((entity) => <li key={entity._id} className="flex items-center gap-2.5 rounded-lg border border-border/70 px-3 py-2"><KindGlyph kind={entity.kind as EntityKind} /><Link href={`/world/${entity._id}`} className="min-w-0 flex-1 truncate hover:text-accent">{entity.name}</Link><button type="button" onClick={() => void detachEntity({ worldId, entityId: entity._id })} className="shrink-0 whitespace-nowrap rounded-lg px-1.5 py-0.5 text-xs text-muted hover:bg-accent-soft/60 hover:text-foreground">{t("çıkar")}</button></li>)}
             {world.entities.length === 0 && <li className="text-sm text-muted">{t("Bu dünyaya henüz karakter veya kayıt bağlanmadı.")}</li>}
@@ -214,10 +215,10 @@ export default function WorldDetailPage({ params }: { params: Promise<{ worldId:
           </label>
         )}
         <div className="mt-5 flex flex-wrap items-center gap-2.5">
-          <select value={packBook} onChange={(event) => setPackBook(event.target.value)} aria-label={t("Hangi kitaba?")} className={`${inputBase} !h-10 !w-auto min-w-[12rem] max-w-xs !bg-background !py-0`}>
+          <Select value={packBook} onChange={(event) => setPackBook(event.target.value)} aria-label={t("Hangi kitaba?")} className={`${inputBase} !h-10 !w-auto min-w-[12rem] max-w-xs !bg-background !py-0`}>
             <option value="">{t("Bir kitap seç")}</option>
             {(books ?? []).map((book) => <option key={book._id} value={book._id}>{book.title}</option>)}
-          </select>
+          </Select>
           <button type="button" disabled={!packBook || world.entities.length === 0} onClick={() => void pack()} className={buttonPrimary}>{t("Kitaba ekle")}</button>
         </div>
       </section>

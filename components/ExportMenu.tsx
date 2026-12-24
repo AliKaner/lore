@@ -1,5 +1,6 @@
 "use client";
 
+import { writingLanguage } from "@/lib/locale";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useConvex } from "convex/react";
@@ -79,7 +80,7 @@ export default function ExportMenu({ bookId }: { bookId: Id<"books"> }) {
         download(new Blob([text], { type: "text/markdown;charset=utf-8" }), `${name}.md`);
       } else if (format === "epub") {
         const { toEpub } = await import("@/lib/epub");
-        download(await toEpub(data, scope, locale), `${name}.epub`);
+        download(await toEpub(data, scope, writingLanguage(locale)), `${name}.epub`);
       } else {
         download(await toDocx(data, scope), `${name}.docx`);
       }

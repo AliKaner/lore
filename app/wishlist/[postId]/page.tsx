@@ -12,6 +12,7 @@ import { Busy, Skeleton, SkeletonLines } from "@/components/Skeleton";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { CategoryChip, StatusChip, WISH_STATUSES, WishAuthor, WishVoteButton, type WishStatus } from "@/components/WishBits";
 import { intlLocale, useI18n } from "@/lib/i18n";
+import Select from "@/components/Select";
 
 export default function WishPostPage({ params }: { params: Promise<{ postId: Id<"wishPosts"> }> }) {
   const { postId } = use(params);
@@ -119,7 +120,7 @@ export default function WishPostPage({ params }: { params: Promise<{ postId: Id<
               {viewerIsAdmin && (
                 <label className="flex items-center gap-2 text-muted">
                   {t("Durumu değiştir")}
-                  <select
+                  <Select
                     value={post.status}
                     disabled={busy}
                     onChange={(event) => void run(() => setStatus({ postId, status: event.target.value as WishStatus }), t("Durum güncellendi."))}
@@ -128,7 +129,7 @@ export default function WishPostPage({ params }: { params: Promise<{ postId: Id<
                     {WISH_STATUSES.map((entry) => (
                       <option key={entry.id} value={entry.id}>{t(entry.label)}</option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
               )}
               {confirming === "post" ? (

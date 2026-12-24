@@ -6,6 +6,7 @@ import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
+import Select from "@/components/Select";
 
 const STATUS: { id: "idea" | "writing" | "revise" | "done"; label: string }[] = [
   { id: "idea", label: "Fikir" },
@@ -53,7 +54,7 @@ function StepRow({ card, index }: { card: PlanCardPreview; index: number }) {
           />
           {card.chapter && <p className="mt-0.5 text-[11px] text-muted">{t("Bağlı bölüm")}: {card.chapter.title}</p>}
         </div>
-        <select
+        <Select
           data-size="sm"
           defaultValue={card.status}
           onChange={(event) => void save({ status: event.target.value as PlanCardPreview["status"] })}
@@ -61,7 +62,7 @@ function StepRow({ card, index }: { card: PlanCardPreview; index: number }) {
           aria-label={t("Adım durumu")}
         >
           {STATUS.map((option) => <option key={option.id} value={option.id}>{t(option.label)}</option>)}
-        </select>
+        </Select>
       </div>
       <textarea
         onBlur={(event) => void save({ synopsis: event.currentTarget.value })}

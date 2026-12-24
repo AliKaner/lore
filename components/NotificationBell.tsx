@@ -7,7 +7,7 @@ import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { Bell } from "lucide-react";
 import { api } from "@/convex/_generated/api";
-import { useI18n } from "@/lib/i18n";
+import { intlLocale, useI18n } from "@/lib/i18n";
 import { timeAgo, useNow } from "@/lib/useNow";
 import { iconButton } from "@/lib/ui";
 import { ContentBadges } from "@/components/AdultGate";
@@ -177,7 +177,7 @@ function Panel({ onClose }: { onClose: () => void }) {
                 className={`flex w-full items-start gap-3 border-b border-border/60 px-4 py-3.5 text-left text-sm transition-colors last:border-b-0 hover:bg-accent-soft/40 ${n.read ? "" : "bg-accent-soft/25"}`}
               >
                 <span className="relative mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-background font-display text-base text-caramel-strong">
-                  {(n.actorName ?? "?").slice(0, 1).toLocaleUpperCase(locale === "en" ? "en" : "tr-TR")}
+                  {(n.actorName ?? "?").slice(0, 1).toLocaleUpperCase(intlLocale(locale))}
                   <span aria-hidden="true" className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-surface ${TONE[n.kind]}`} />
                 </span>
                 <span className="min-w-0 flex-1">

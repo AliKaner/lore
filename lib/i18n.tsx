@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Globe } from "lucide-react";
-import SoonBadge from "@/components/SoonBadge";
+import { loadCatalog, needsCatalog } from "@/lib/i18n/catalogs/load";
 import { LOCALE_COOKIE, type Locale } from "@/lib/locale";
 import { intlLocale, translate, type Entry, type Vars } from "@/lib/translate";
 
@@ -27,14 +27,20 @@ const I18nContext = createContext<I18n | null>(null);
 export function I18nProvider({ initialLocale, children }: { initialLocale: Locale; children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
   const router = useRouter();
+  // Waits for the language of the first render; a switch loads before it applies.
+  if (needsCatalog(locale)) use(loadCatalog(locale));
 
   const setLocale = useCallback(
     (next: Locale) => {
       document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
       document.documentElement.lang = next;
-      setLocaleState(next);
-      // Server-rendered bits (the page title) follow on the next render.
-      router.refresh();
+      const apply = () => {
+        setLocaleState(next);
+        // Server-rendered bits (the page title) follow on the next render.
+        router.refresh();
+      };
+      if (needsCatalog(next)) void loadCatalog(next).then(apply);
+      else apply();
     },
     [router],
   );
@@ -63,21 +69,19 @@ export function useT() {
   return useI18n().t;
 }
 
-// Languages the site is, or will be, offered in. Each is written in its own
-// language; the ones not yet translated show in the list but can't be chosen.
-const LANGUAGES: { code: string; name: string; ready: boolean }[] = [
-  { code: "tr", name: "Türkçe", ready: true },
-  { code: "en", name: "English", ready: true },
-  { code: "fr", name: "Français", ready: false },
-  { code: "it", name: "Italiano", ready: false },
-  { code: "es", name: "Español", ready: false },
-  { code: "ru", name: "Русский", ready: false },
-  { code: "zh", name: "中文", ready: false },
+// The languages the site is offered in, each written in its own language.
+const LANGUAGES: { code: Locale; name: string }[] = [
+  { code: "tr", name: "Türkçe" },
+  { code: "en", name: "English" },
+  { code: "fr", name: "Français" },
+  { code: "it", name: "Italiano" },
+  { code: "es", name: "Español" },
+  { code: "ru", name: "Русский" },
+  { code: "zh", name: "中文" },
 ];
 
 // Language picker, for headers and the sign-in page: a globe and the two-letter
-// code that opens a small list of full names. Languages still being translated
-// are listed, dimmed, and can't be chosen.
+// code that opens a small list of full names.
 export function LanguageSwitch({ className = "" }: { className?: string }) {
   const { locale, setLocale } = useI18n();
   const [open, setOpen] = useState(false);
@@ -137,22 +141,16 @@ export function LanguageSwitch({ className = "" }: { className?: string }) {
                   type="button"
                   role="option"
                   aria-selected={selected}
-                  disabled={!language.ready}
                   onClick={() => {
-                    if (language.code === "tr" || language.code === "en") setLocale(language.code);
+                    setLocale(language.code);
                     setOpen(false);
                   }}
                   className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
-                    language.ready
-                      ? selected
-                        ? "bg-accent-soft/70 font-semibold text-foreground"
-                        : "text-foreground hover:bg-accent-soft/60"
-                      : "cursor-not-allowed text-muted/70"
+                    selected ? "bg-accent-soft/70 font-semibold text-foreground" : "text-foreground hover:bg-accent-soft/60"
                   }`}
                 >
                   <span className="min-w-0 flex-1 truncate">{language.name}</span>
                   {selected && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" />}
-                  {!language.ready && <SoonBadge inline />}
                 </button>
               </li>
             );

@@ -15,7 +15,7 @@ import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { THEMES, isPremiumTheme } from "@/lib/themes";
 import { SOUNDS } from "@/lib/writingModes";
 import { buttonPrimary, card, pageWide, pageY, sectionGap } from "@/lib/ui";
-import { useI18n } from "@/lib/i18n";
+import { intlLocale, useI18n } from "@/lib/i18n";
 
 type Interval = "month" | "year";
 type Plans = { configured: boolean; month: { amount: number; currency: string } | null; year: { amount: number; currency: string } | null };
@@ -77,7 +77,7 @@ function Membership() {
     }
   }
 
-  const dateFormat = new Intl.DateTimeFormat(locale === "en" ? "en" : "tr", { day: "numeric", month: "long", year: "numeric" });
+  const dateFormat = new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "long", year: "numeric" });
   const yearSaving =
     plans?.month && plans.year ? Math.round((1 - plans.year.amount / (plans.month.amount * 12)) * 100) : null;
   const premiumThemes = THEMES.filter((theme) => isPremiumTheme(theme.id));
@@ -170,7 +170,7 @@ function Membership() {
               <p className="font-display text-6xl tabular-nums">
                 {(() => {
                   const price = interval === "year" ? plans.year : plans.month;
-                  return price ? money(price.amount, price.currency, locale === "en" ? "en" : "tr") : "—";
+                  return price ? money(price.amount, price.currency, intlLocale(locale)) : "—";
                 })()}
               </p>
               <p className="mt-1 text-sm text-muted">{interval === "year" ? t("yılda bir; istediğin zaman bırakabilirsin") : t("ayda bir; istediğin zaman bırakabilirsin")}</p>

@@ -8,6 +8,7 @@ import { spellChecker } from "@/lib/spellClient";
 import { spellKey } from "@/lib/spellExtension";
 import { rankSuggestions } from "@/lib/spellSuggest";
 import { useI18n } from "@/lib/i18n";
+import Select from "@/components/Select";
 
 type Fix = { word: string; count: number; choices: string[]; pick: string; on: boolean };
 
@@ -111,7 +112,7 @@ export default function SpellFixAll({ editor, lang }: { editor: Editor; lang: La
                   {fix.choices.length === 0 ? (
                     <span className="text-xs text-muted">{t("Öneri yok")}</span>
                   ) : (
-                    <select
+                    <Select
                       data-size="sm"
                       value={fix.pick}
                       onChange={(event) => setFixes(fixes.map((f, j) => (j === i ? { ...f, pick: event.target.value, on: true } : f)))}
@@ -122,7 +123,7 @@ export default function SpellFixAll({ editor, lang }: { editor: Editor; lang: La
                           {c}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   )}
                 </li>
               ))

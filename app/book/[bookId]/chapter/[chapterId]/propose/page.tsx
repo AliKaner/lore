@@ -1,5 +1,6 @@
 "use client";
 
+import { writingLanguage } from "@/lib/locale";
 import { use, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -73,7 +74,7 @@ export default function ProposePage({
           content={chapter.content}
           onChange={setContent}
           modes={modes}
-          lang={book.language ?? locale}
+          lang={book.language ?? writingLanguage(locale)}
         />
       </div>
       <div className="sticky bottom-0 mt-8 border-t border-border bg-background/90 py-4 backdrop-blur">

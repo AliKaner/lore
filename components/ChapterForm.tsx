@@ -1,5 +1,6 @@
 "use client";
 
+import { writingLanguage } from "@/lib/locale";
 import {
   useCallback,
   useEffect,
@@ -275,7 +276,7 @@ export default function ChapterForm({
     setSplit(next);
     writeSplit(next);
   }
-  const poemLang = (book?.language ?? locale) === "en" ? "en" : "tr";
+  const poemLang = book?.language ?? writingLanguage(locale);
   const verse = kind === "poetry" || kind === "lyrics";
 
   // While the writer types, the top bar steps back; moving the mouse brings
@@ -839,7 +840,7 @@ export default function ChapterForm({
                 placeholder={t("Yazmaya başla…")}
                 pageView={pageView}
                 modes={playedModes}
-                lang={book?.language ?? locale}
+                lang={book?.language ?? writingLanguage(locale)}
                 poetry={verse}
                 form={kind === "poetry" ? poemForm.id : null}
                 scheme={kind === "poetry" ? poemScheme : null}

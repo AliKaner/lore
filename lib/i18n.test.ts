@@ -4,6 +4,12 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { EN } from "@/lib/i18n/en";
+import "@/lib/i18n/catalogs/server";
+import es from "@/lib/i18n/catalogs/es.json";
+import fr from "@/lib/i18n/catalogs/fr.json";
+import itCatalog from "@/lib/i18n/catalogs/it.json";
+import ru from "@/lib/i18n/catalogs/ru.json";
+import zh from "@/lib/i18n/catalogs/zh.json";
 import { translate } from "@/lib/i18n";
 import { ENTITY_KINDS } from "@/convex/entityKinds";
 import { UPLOAD_ERRORS } from "@/convex/uploads";
@@ -452,5 +458,33 @@ describe("the English catalogs", () => {
     }
     const orphans = Object.keys(EN).filter((key) => !strings.has(key));
     expect(orphans).toEqual([]);
+  });
+});
+
+describe("the other languages", () => {
+  const catalogs = { es, fr, it: itCatalog, ru, zh } as unknown as Record<string, Record<string, string | { n: string; f: string[] }>>;
+  const holes = (text: string) => [...new Set(text.match(/\{\w+\}/g) ?? [])].sort();
+
+  test.each(Object.keys(catalogs))("%s has every entry English has, and nothing else", (locale) => {
+    expect(Object.keys(EN).filter((key) => !Object.hasOwn(catalogs[locale], key))).toEqual([]);
+    expect(Object.keys(catalogs[locale]).filter((key) => !Object.hasOwn(EN, key))).toEqual([]);
+  });
+
+  test.each(Object.keys(catalogs))("%s keeps the placeholders", (locale) => {
+    const broken = Object.entries(catalogs[locale]).filter(([key, entry]) => {
+      // A form for one of something may spell the number out.
+      if (typeof entry !== "string") return entry.f.some((form) => holes(form).some((hole) => !holes(key).includes(hole)) || !form.trim());
+      return holes(entry).join() !== holes(key).join() || !entry.trim();
+    });
+    expect(broken.map(([key]) => key)).toEqual([]);
+  });
+
+  test("counts take the language's own plural, also when already formatted", () => {
+    expect(translate("fr", "{n} kelime", { n: 1 })).toBe("1 mot");
+    expect(translate("es", "{n} kelime", { n: 3 })).toBe("3 palabras");
+    expect(translate("ru", "{n} kelime", { n: 2 })).toBe("2 слова");
+    expect(translate("ru", "{n} kelime", { n: 5 })).toBe("5 слов");
+    expect(translate("ru", "{n} kelime", { n: 21 })).toBe("21 слово");
+    expect(translate("ru", "{n} kelime", { n: "1.005" })).toBe("1.005 слов");
   });
 });

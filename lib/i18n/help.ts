@@ -106,8 +106,7 @@ export const HELP_EN: Record<string, Entry> = {
   "Üst menüdeki zil ikonuna tıkla; yeni beğeni, yorum ve takip bildirimlerini oradan okursun.":
     "Click the bell icon in the top menu; new likes, comments and follows show up there.",
   "Dili değiştir": "Change the language",
-  "Üst menüdeki dil düğmesiyle Türkçe ve İngilizce arasında geçiş yap.":
-    "Switch between Turkish and English with the language button in the top menu.",
+  "Üst menüdeki dil düğmesinden arayüz dilini değiştirebilirsin.": "Change the interface language with the language button in the top menu.",
   "Sildiğini geri getir": "Bring back what you deleted",
   "Sildiğin bir yazı hemen yok olmaz; “/my-writing/trash” sayfasından geri getirebilirsin.":
     "A writing you delete doesn't vanish right away; bring it back from the “/my-writing/trash” page.",

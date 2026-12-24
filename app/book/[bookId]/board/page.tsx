@@ -13,6 +13,7 @@ import { useToast } from "@/components/Toaster";
 import { errorText } from "@/components/entity/shared";
 import { buttonPrimary, buttonSecondary, inputBase, pageWide, pageY, pillBase, pillInactive, rowWrap } from "@/lib/ui";
 import { useI18n } from "@/lib/i18n";
+import Select from "@/components/Select";
 
 type Card = NonNullable<FunctionReturnType<typeof api.planCards.list>>[number];
 type Color = Card["color"];
@@ -103,7 +104,7 @@ function CardEditor({
         </div>
         <label className="mt-5 block text-sm text-muted">
           {t("Bağlı bölüm")}
-          <select
+          <Select
             value={card.chapterId ?? ""}
             onChange={(event) => save({ cardId: card._id, chapterId: event.target.value ? (event.target.value as Id<"chapters">) : null })}
             className={`${inputBase} mt-1.5 h-10 !py-0`}
@@ -114,7 +115,7 @@ function CardEditor({
                 {chapter.title}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <div className="mt-7 flex items-center gap-3">
           <button type="button" onClick={onClose} className={buttonPrimary}>

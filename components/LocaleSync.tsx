@@ -1,5 +1,6 @@
 "use client";
 
+import { writingLanguage } from "@/lib/locale";
 import { useEffect, useRef } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -30,7 +31,8 @@ export default function LocaleSync() {
     if (!changed && !backfill) return;
     void (async () => {
       try {
-        await setLocale({ locale });
+        // The e-mails are written in Turkish and English only.
+        await setLocale({ locale: writingLanguage(locale) });
       } catch {
         // Silent: the cookie still decides what the pages show.
       }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Keyboard } from "lucide-react";
+import { Keyboard } from "lucide-react";
 import { playKey, preloadSound } from "@/lib/typingSounds";
 import { CARRIAGE_STYLES, SOUNDS, isPlusSound, type CarriageStyle, type WritingModes } from "@/lib/writingModes";
 import { CARRIAGES } from "@/components/TypewriterCarriage";
@@ -11,6 +11,7 @@ import { api } from "@/convex/_generated/api";
 import { useT } from "@/lib/i18n";
 import { usePopupPosition } from "@/lib/popupPosition";
 import { iconButton } from "@/lib/ui";
+import Select from "@/components/Select";
 
 type PrimaryMode = "typewriter" | "focus" | "arcade" | "editorial" | "zen";
 
@@ -24,44 +25,6 @@ const PRIMARY_MODES: { id: PrimaryMode; label: string; hint: string }[] = [
 
 const selectClass =
   "w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors hover:border-border-hover focus:border-accent";
-
-// A native select can't draw colours, so the finishes get their own list, each
-// with its swatch on the left.
-function CarriagePicker({ value, onChange }: { value: CarriageStyle; onChange: (value: CarriageStyle) => void }) {
-  const t = useT();
-  const [open, setOpen] = useState(false);
-  const chosen = CARRIAGES[value] ?? CARRIAGES.auto;
-  const swatch = (background: string) => <span aria-hidden="true" className="h-5 w-8 shrink-0 rounded border border-black/20" style={{ background }} />;
-  return (
-    <div className="mt-2.5">
-      <button type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={`${t("Daktilo modeli")}: ${t(chosen.label)}`} onClick={() => setOpen((o) => !o)} className={`${selectClass} flex items-center gap-3 text-left`}>
-        {swatch(chosen.swatch)}
-        <span className="flex-1">{t(chosen.label)}</span>
-        <ChevronDown aria-hidden="true" className={`h-4 w-4 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
-      </button>
-      {open && (
-        <div role="listbox" aria-label={t("Daktilo modeli")} className="mt-1 max-h-52 overflow-y-auto rounded-xl border border-border bg-background p-1">
-          {CARRIAGE_STYLES.map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="option"
-              aria-selected={id === value}
-              onClick={() => {
-                onChange(id);
-                setOpen(false);
-              }}
-              className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-left text-sm ${id === value ? "bg-accent-soft/70" : "hover:bg-accent-soft/40"}`}
-            >
-              {swatch(CARRIAGES[id].swatch)}
-              {t(CARRIAGES[id].label)}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 
 function Toggle({
   on,
@@ -177,7 +140,7 @@ export default function WritingModeMenu({
           <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Ana yazma modu")}</p>
           <p className="px-2.5 pb-1 text-xs leading-snug text-muted">{t("Daktilo, odak, arcade, editoryal veya zen modlarından yalnızca biri açık olabilir.")}</p>
           <div className="px-2.5 pb-3">
-            <select
+            <Select
               value={primary}
               onChange={(event) => selectPrimary(event.target.value as PrimaryMode | "none")}
               aria-label={t("Ana yazma modu")}
@@ -189,11 +152,21 @@ export default function WritingModeMenu({
                   {t(mode.label)}
                 </option>
               ))}
-            </select>
+            </Select>
             <p className="mt-1.5 text-xs leading-snug text-muted">
               {primary === "none" ? "" : t(PRIMARY_MODES.find((mode) => mode.id === primary)!.hint)}
             </p>
-            {modes.typewriter && <CarriagePicker value={modes.carriage ?? "auto"} onChange={(carriage) => onChange({ carriage })} />}
+            {modes.typewriter && (
+              <div className="mt-2.5">
+                <Select value={modes.carriage ?? "auto"} onChange={(event) => onChange({ carriage: event.target.value as CarriageStyle })} aria-label={t("Daktilo modeli")} className={selectClass}>
+                  {CARRIAGE_STYLES.map((id) => (
+                    <option key={id} value={id} data-swatch={CARRIAGES[id].swatch}>
+                      {t(CARRIAGES[id].label)}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            )}
           </div>
           <div className="my-1.5 h-px bg-border" />
           <p className="px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Yazı yardımcıları")}</p>
@@ -218,7 +191,7 @@ export default function WritingModeMenu({
           <div className="my-1.5 h-px bg-border" />
           <p className="px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t("Yazma sesi")}</p>
           <div className="px-2.5 pb-2">
-            <select
+            <Select
               value={modes.sound}
               onChange={(event) => selectSound(event.target.value as WritingModes["sound"])}
               aria-label={t("Yazma sesi")}
@@ -230,7 +203,7 @@ export default function WritingModeMenu({
                   {sound.plus && !isPlus ? ` · ${t("Plus")}` : ""}
                 </option>
               ))}
-            </select>
+            </Select>
             <p className="mt-1.5 text-xs leading-snug text-muted">{t(currentSound.hint)}</p>
           </div>
           {modes.sound !== "none" && (

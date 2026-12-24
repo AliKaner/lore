@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale } from "@/lib/translate";
 import { useSyncExternalStore } from "react";
 import type { Locale } from "@/lib/locale";
 
@@ -20,9 +21,10 @@ export function useNow() {
   return useSyncExternalStore(subscribe, snapshot, serverSnapshot);
 }
 
+const JUST_NOW: Record<Locale, string> = { tr: "az önce", en: "just now", es: "ahora mismo", fr: "à l’instant", it: "proprio ora", ru: "только что", zh: "刚刚" };
 const formats = new Map<string, Intl.RelativeTimeFormat>();
 function relative(locale: Locale) {
-  const tag = locale === "en" ? "en" : "tr";
+  const tag = intlLocale(locale);
   let format = formats.get(tag);
   if (!format) {
     format = new Intl.RelativeTimeFormat(tag, { numeric: "auto" });
@@ -45,5 +47,5 @@ export function timeAgo(at: number, now: number, locale: Locale = "tr") {
   for (const [unit, size] of steps) {
     if (Math.abs(seconds) >= size) return relative(locale).format(Math.round(seconds / size), unit);
   }
-  return locale === "en" ? "just now" : "az önce";
+  return JUST_NOW[locale];
 }

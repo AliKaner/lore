@@ -1,5 +1,6 @@
 "use client";
 
+import { writingLanguage } from "@/lib/locale";
 import { type ReactNode, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
@@ -41,7 +42,7 @@ export default function NewBookButton({
         title: kinds[kind].untitled,
         kind,
         // Written in the language the writer uses the site in, until changed.
-        language: locale,
+        language: writingLanguage(locale),
         visibility: "private",
       });
       router.push(`/book/${bookId}/write`);

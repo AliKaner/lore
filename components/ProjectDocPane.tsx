@@ -1,5 +1,6 @@
 "use client";
 
+import { writingLanguage } from "@/lib/locale";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, Link2, Sparkles, StickyNote, X } from "lucide-react";
 import { useMutation, useQuery } from "convex/react";
@@ -500,7 +501,7 @@ export default function DocPane({
                   placeholder={t("Yazmaya başla…")}
                   pageView={pageView}
                   modes={playedModes}
-                  lang={book.language ?? locale}
+                  lang={book.language ?? writingLanguage(locale)}
                   docs={docRefs}
                   mentions={mentionRefs}
                 />

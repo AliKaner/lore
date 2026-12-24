@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { pick } from "@/components/testing/select";
 import { screen } from "@testing-library/react";
 import { api } from "@/convex/_generated/api";
 import WritingModeMenu from "@/components/WritingModeMenu";
@@ -24,13 +25,13 @@ beforeEach(() => vi.useRealTimers());
 describe("primary writing mode", () => {
   test("picking one turns every other primary mode off in the same patch", async () => {
     const { user, onChange } = await open({ typewriter: true });
-    await user.selectOptions(screen.getByRole("combobox", { name: "Ana yazma modu" }), "zen");
+    await pick(user, "Ana yazma modu", "zen");
     expect(onChange).toHaveBeenCalledWith({ typewriter: false, focus: false, arcade: false, editorial: false, zen: true });
   });
 
   test("choosing 'none' clears them all", async () => {
     const { user, onChange } = await open({ focus: true });
-    await user.selectOptions(screen.getByRole("combobox", { name: "Ana yazma modu" }), "none");
+    await pick(user, "Ana yazma modu", "none");
     expect(onChange).toHaveBeenCalledWith({ typewriter: false, focus: false, arcade: false, editorial: false, zen: false });
   });
 
@@ -52,21 +53,21 @@ describe("assistants", () => {
 describe("typing sound", () => {
   test("a free sound is applied", async () => {
     const { user, onChange } = await open();
-    await user.selectOptions(screen.getByRole("combobox", { name: "Yazma sesi" }), "kalem");
+    await pick(user, "Yazma sesi", "kalem");
     expect(onChange).toHaveBeenCalledWith({ sound: "kalem" });
     expect(router.push).not.toHaveBeenCalled();
   });
 
   test("a Plus sound sends a non-member to the membership page and changes nothing", async () => {
     const { user, onChange } = await open();
-    await user.selectOptions(screen.getByRole("combobox", { name: "Yazma sesi" }), "piyano");
+    await pick(user, "Yazma sesi", "piyano");
     expect(router.push).toHaveBeenCalledWith("/membership?for=sound");
     expect(onChange).not.toHaveBeenCalled();
   });
 
   test("a Plus member gets the Plus sound", async () => {
     const { user, onChange } = await open({}, true);
-    await user.selectOptions(screen.getByRole("combobox", { name: "Yazma sesi" }), "piyano");
+    await pick(user, "Yazma sesi", "piyano");
     expect(onChange).toHaveBeenCalledWith({ sound: "piyano" });
     expect(router.push).not.toHaveBeenCalled();
   });

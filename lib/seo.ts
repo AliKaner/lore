@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/translate";
 import type { Metadata } from "next";
 import type { Locale } from "@/lib/locale";
 import { SITE_NAME, SITE_TEXT, absoluteUrl } from "@/lib/site";
@@ -33,7 +34,7 @@ export function trimDescription(text: string, max = DESCRIPTION_MAX) {
 }
 
 export function ogLocale(locale: Locale) {
-  return locale === "en" ? "en_GB" : "tr_TR";
+  return intlLocale(locale).replace("-", "_");
 }
 
 // JSON for a <script type="application/ld+json">: `<` (and the characters
@@ -81,7 +82,7 @@ export function pageMetadata({ title, description, path, locale, type = "website
       title: full,
       description: text,
       locale: ogLocale(locale),
-      alternateLocale: [ogLocale(locale === "en" ? "tr" : "en")],
+      alternateLocale: [ogLocale(locale === "tr" ? "en" : "tr")],
       ...(ownCard ? {} : { images: [card] }),
     },
     twitter: {

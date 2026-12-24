@@ -12,6 +12,7 @@ import { useT } from "@/lib/i18n";
 import { useKindConfig } from "@/lib/localized";
 import { GENRE_LABELS, GENRE_ORDER } from "@/lib/genres";
 import WorldPicker from "@/components/WorldPicker";
+import Select from "@/components/Select";
 
 const MAX_TAGS = 8;
 
@@ -152,7 +153,7 @@ export default function BookTitleEditor({ book }: { book: Doc<"books"> }) {
           {book.visibility === "public" ? t("Herkese açık") : t("Gizli — herkese aç")}
         </button>
         {(book.kind ?? "book") === "book" || book.kind === "story" ? (
-          <select
+          <Select
             data-size="sm"
             value={book.genre ?? ""}
             onChange={(event) => void changeGenre(event.target.value)}
@@ -165,7 +166,7 @@ export default function BookTitleEditor({ book }: { book: Doc<"books"> }) {
                 {t(GENRE_LABELS[genre])}
               </option>
             ))}
-          </select>
+          </Select>
         ) : null}
         <button
           type="button"

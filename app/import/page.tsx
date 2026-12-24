@@ -1,5 +1,6 @@
 "use client";
 
+import { writingLanguage } from "@/lib/locale";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,6 +16,7 @@ import { CREATABLE_KINDS } from "@/lib/writingKinds";
 import { useWritingKinds } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
 import { buttonPrimary, buttonSecondary, buttonSmall, groupGap, inputBase, pageStandard, pageY } from "@/lib/ui";
+import Select from "@/components/Select";
 
 const MAX_CONTENT = 900_000;
 const MAX_TITLE = 200;
@@ -38,7 +40,7 @@ export default function ImportPage() {
   const [reading, setReading] = useState(false);
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState<WritingKind>("book");
-  const [language, setLanguage] = useState<BookLanguage>(locale);
+  const [language, setLanguage] = useState<BookLanguage>(writingLanguage(locale));
   const [mode, setMode] = useState<SplitMode>("none");
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -165,30 +167,30 @@ export default function ImportPage() {
             </label>
             <label className="text-sm">
               {t("Türü")}
-              <select value={kind} onChange={(e) => setKind(e.target.value as WritingKind)} className={field}>
+              <Select value={kind} onChange={(e) => setKind(e.target.value as WritingKind)} className={field}>
                 {CREATABLE_KINDS.map((k) => (
                   <option key={k} value={k}>
                     {kinds[k].label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label className="text-sm">
               {t("Dili")}
-              <select value={language} onChange={(e) => setLanguage(e.target.value as BookLanguage)} className={field}>
+              <Select value={language} onChange={(e) => setLanguage(e.target.value as BookLanguage)} className={field}>
                 <option value="tr">Türkçe</option>
                 <option value="en">English</option>
-              </select>
+              </Select>
             </label>
             <label className="text-sm">
               {t("Bölümlere nasıl ayrılsın?")}
-              <select value={mode} onChange={(e) => setMode(e.target.value as SplitMode)} className={field}>
+              <Select value={mode} onChange={(e) => setMode(e.target.value as SplitMode)} className={field}>
                 {modes.map((m) => (
                   <option key={m.value} value={m.value}>
                     {m.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           </div>
 

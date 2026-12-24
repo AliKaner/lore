@@ -50,7 +50,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: text.title,
       description: text.description,
       locale: ogLocale(locale),
-      alternateLocale: [ogLocale(locale === "en" ? "tr" : "en")],
+      alternateLocale: [ogLocale(locale === "tr" ? "en" : "tr")],
     },
     twitter: { card: "summary_large_image", title: text.title, description: text.description },
     robots: HIDDEN,

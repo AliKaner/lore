@@ -129,7 +129,8 @@ const TEXT = {
 
 export default function TermsPage() {
   const { locale } = useI18n();
-  const text = TEXT[locale];
+  // Written out in Turkish and English; readers of other languages get the English.
+  const text = TEXT[locale === "tr" ? "tr" : "en"];
   return (
     <main className={`${pageNarrow} ${pageY}`}>
       <Link href="/" className="link-draw inline-block text-sm text-muted transition-colors hover:text-foreground">

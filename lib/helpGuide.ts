@@ -218,7 +218,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         id: "language",
         title: "Dili değiştir",
-        how: "Üst menüdeki dil düğmesiyle Türkçe ve İngilizce arasında geçiş yap.",
+        how: "Üst menüdeki dil düğmesinden arayüz dilini değiştirebilirsin.",
       },
       {
         id: "trash",

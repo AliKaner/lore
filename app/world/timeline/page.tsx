@@ -14,6 +14,7 @@ import { useToast } from "@/components/Toaster";
 import { buttonLink, buttonPrimary, buttonQuiet, iconButton, inputBase, pageStandard, pageY } from "@/lib/ui";
 import { useI18n } from "@/lib/i18n";
 import { useEntityKinds } from "@/lib/localized";
+import Select from "@/components/Select";
 
 type TimelineEvent = FunctionReturnType<typeof api.events.list>[number];
 type Draft = {
@@ -179,19 +180,19 @@ function EventForm({
       </div>
       <label className="mt-3 block text-sm text-muted">
         {t("Hangi dünyada")}
-        <select
+        <Select
           value={draft.worldId}
           onChange={(event) => setDraft({ ...draft, worldId: event.target.value, bookId: "", chapterId: "" })}
           className={`${field} mt-1`}
         >
           <option value="">{t("Dünyaya bağlı değil")}</option>
           {(worlds ?? []).map((world) => <option key={world._id} value={world._id}>{world.title}</option>)}
-        </select>
+        </Select>
       </label>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label className="text-sm text-muted">
           {t("Hangi yazıda")}
-          <select
+          <Select
             value={draft.bookId}
             onChange={(event) => setDraft({ ...draft, bookId: event.target.value, chapterId: "" })}
             className={`${field} mt-1`}
@@ -202,11 +203,11 @@ function EventForm({
                 {book.title}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="text-sm text-muted">
           {t("Hangi bölümde anlatılıyor")}
-          <select
+          <Select
             value={draft.chapterId}
             disabled={!draft.bookId}
             onChange={(event) => setDraft({ ...draft, chapterId: event.target.value })}
@@ -218,7 +219,7 @@ function EventForm({
                 {chapter.title}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       <div className="mt-6 flex items-center gap-2.5">
@@ -333,7 +334,7 @@ function TimelinePage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2.5 lg:shrink-0 lg:flex-nowrap lg:justify-end">
-          <select
+          <Select
             value={worldFilter}
             onChange={(event) => {
               setWorldFilter(event.target.value);
@@ -344,8 +345,8 @@ function TimelinePage() {
           >
             <option value="">{t("Bütün dünyalar")}</option>
             {(worlds ?? []).map((world) => <option key={world._id} value={world._id}>{world.title}</option>)}
-          </select>
-          <select
+          </Select>
+          <Select
             value={bookFilter}
             onChange={(event) => setBookFilter(event.target.value)}
             aria-label={t("Yazıya göre süz")}
@@ -353,7 +354,7 @@ function TimelinePage() {
           >
             <option value="">{t("Bütün yazılar")}</option>
             {(books ?? []).map((book) => <option key={book._id} value={book._id}>{book.title}</option>)}
-          </select>
+          </Select>
           <button type="button" onClick={() => setAdding(true)} className={buttonPrimary}>{t("+ Olay ekle")}</button>
         </div>
       </div>

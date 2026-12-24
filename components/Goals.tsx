@@ -25,6 +25,11 @@ const CONFIG: Record<
 const DAY_INITIALS = {
   tr: ["Pz", "Pt", "Sa", "Ça", "Pe", "Cu", "Ct"],
   en: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+  es: ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"],
+  fr: ["Di", "Lu", "Ma", "Me", "Je", "Ve", "Sa"],
+  it: ["Do", "Lu", "Ma", "Me", "Gi", "Ve", "Sa"],
+  ru: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"],
+  zh: ["日", "一", "二", "三", "四", "五", "六"],
 };
 // "320 kelime" / "320 words", "12 dakika" / "12 minutes".
 const amount = (kind: Kind) => (kind === "writing" ? "{n} kelime" : "{n} dakika");

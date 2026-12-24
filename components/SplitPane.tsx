@@ -11,6 +11,7 @@ import type { WritingModes } from "@/lib/writingModes";
 import { useBookNames } from "@/lib/bookNames";
 import { useI18n } from "@/lib/i18n";
 import { buttonQuiet, buttonSmall, inputBase } from "@/lib/ui";
+import Select from "@/components/Select";
 
 // A second page beside (or under) the one being written, so a writer can
 // look at one chapter while writing in another. It edits drafts of their own
@@ -159,7 +160,7 @@ export default function SplitPane({
       }
     >
       <div className="mb-8 flex items-center gap-2.5">
-        <select
+        <Select
           value={chosen ?? ""}
           disabled={busy}
           onChange={(event) => void choose(event.target.value)}
@@ -174,7 +175,7 @@ export default function SplitPane({
             </option>
           ))}
           <option value={NEW}>{t("+ Yeni bölüm")}</option>
-        </select>
+        </Select>
         <button type="button" onClick={onClose} className={`${buttonQuiet} ${buttonSmall}`}>
           {t("Kapat")}
         </button>

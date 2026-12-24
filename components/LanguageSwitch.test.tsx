@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { LanguageSwitch } from "@/lib/i18n";
 import { router } from "@/components/testing/router";
 import { renderApp } from "@/components/testing/render";
@@ -15,13 +15,21 @@ describe("LanguageSwitch", () => {
     expect(screen.getByRole("option", { name: /Türkçe/ })).toHaveAttribute("aria-selected", "true");
   });
 
-  test("languages still being translated are listed but cannot be chosen", async () => {
+  test("every language in the list can be chosen", async () => {
     const { user } = renderApp(<LanguageSwitch />);
     await user.click(button());
-    for (const name of ["Français", "Italiano", "Español", "Русский", "中文"]) {
-      expect(screen.getByRole("option", { name: new RegExp(name) })).toBeDisabled();
+    for (const name of ["Türkçe", "English", "Français", "Italiano", "Español", "Русский", "中文"]) {
+      expect(screen.getByRole("option", { name: new RegExp(name) })).toBeEnabled();
     }
-    expect(screen.getByRole("option", { name: /English/ })).toBeEnabled();
+  });
+
+  test("choosing another language loads it first, then switches", async () => {
+    const { user } = renderApp(<LanguageSwitch />);
+    await user.click(button());
+    await user.click(screen.getByRole("option", { name: /Français/ }));
+    await waitFor(() => expect(button()).toHaveTextContent("fr"));
+    expect(document.cookie).toContain("booktion-dil=fr");
+    expect(document.documentElement.lang).toBe("fr");
   });
 
   test("choosing English stores the cookie, sets <html lang>, closes the list and refreshes server-rendered parts", async () => {

@@ -1752,18 +1752,3 @@ button[data-select][data-size="sm"] {
   height: 2rem;
 }
 
-/* Typewriter mode: the text is set as if struck. */
-.typewriter-mode .ProseMirror,
-.typewriter-mode .ProseMirror :is(p, li, blockquote, h2, h3) {
-  font-family: "Courier Prime", "Courier New", ui-monospace, monospace;
-}
-
-/* In typewriter mode the text sits on a sheet, with room for its margins. */
-@media (min-width: 768px) {
-  .typewriter-mode .ProseMirror {
-    margin-inline: -4rem;
-    padding-inline: 4rem;
-    background: var(--surface);
-    box-shadow: 0 0 30px -10px rgba(60, 45, 20, 0.35);
-  }
-}

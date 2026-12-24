@@ -57,24 +57,7 @@ function Guide({ metal, ribbon }: Look) {
   );
 }
 
-// A climbing sprig for the margin of the sheet.
-function Sprig({ left, top, height, mirrored }: { left: number; top: number; height: number; mirrored?: boolean }) {
-  return (
-    <svg className={`pointer-events-none fixed z-20 hidden text-[#8a9a6a] md:block ${mirrored ? "-scale-x-100" : ""}`} style={{ left, top, height }} width="32" viewBox={`0 0 32 ${height}`} aria-hidden="true">
-      {Array.from({ length: Math.floor(height / 30) }, (_, i) => {
-        const y = height - 16 - i * 30;
-        return (
-          <g key={i}>
-            <path d={`M16 ${y + 16}Q${i % 2 ? 10 : 22} ${y} 16 ${y - 14}`} fill="none" stroke="currentColor" />
-            <path d={i % 2 ? `M16 ${y}q-4-12-14-12q2 11 14 12z` : `M16 ${y}q4-12 14-12q-2 11-14 12z`} fill="currentColor" opacity="0.65" />
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
-type Spot = { x: number; top: number; left: number; width: number; sheetTop: number; over: boolean };
+type Spot = { x: number; top: number; left: number; width: number; over: boolean };
 
 // Under the line being written: a slim roller, and the ribbon guide that
 // travels beneath the caret while the sheet stays put. Drawn on the body, so a
@@ -89,10 +72,12 @@ export default function TypewriterCarriage({ editor, style }: { editor: Editor; 
       frame = requestAnimationFrame(() => {
         if (editor.isDestroyed || !editor.isFocused) return setSpot(null);
         const caret = editor.view.coordsAtPos(editor.state.selection.head);
-        const box = editor.view.dom.getBoundingClientRect();
+        // As wide as the page: the paper sheet in page view, else the text.
+        const dom = editor.view.dom;
+        const box = (dom.closest(".paper-sheet") ?? dom).getBoundingClientRect();
         // With text below the line, the roller steps back so it can be read.
         const over = editor.view.coordsAtPos(editor.state.doc.content.size - 1).top > caret.bottom;
-        setSpot({ x: caret.left - box.left + 24, top: caret.bottom - 1, left: box.left - 24, width: box.width + 48, sheetTop: Math.max(box.top, 64), over });
+        setSpot({ x: caret.left - box.left + 24, top: caret.bottom - 1, left: box.left - 24, width: box.width + 48, over });
       });
     };
     const events = ["selectionUpdate", "update", "focus", "blur"] as const;
@@ -111,22 +96,13 @@ export default function TypewriterCarriage({ editor, style }: { editor: Editor; 
   if (!spot) return null;
   // A finish saved by an earlier list falls back to the theme's colours.
   const finish = CARRIAGES[style] ?? CARRIAGES.auto;
-  const height = Math.round(spot.top + 18 - spot.sheetTop);
   return createPortal(
-    <>
-      {height > 60 && (
-        <>
-          <Sprig left={spot.left + 30} top={spot.sheetTop} height={height} />
-          <Sprig left={spot.left + spot.width - 62} top={spot.sheetTop} height={height} mirrored />
-        </>
-      )}
-      <div aria-hidden="true" data-carriage={style} className={`pointer-events-none fixed z-30 h-20 transition-opacity ${spot.over ? "opacity-30" : ""}`} style={{ top: spot.top, left: spot.left, width: spot.width }}>
-        <span className="absolute inset-x-0 top-[18px] h-4 rounded-full shadow-[0_8px_12px_-6px_rgba(15,25,57,0.55)]" style={{ background: `linear-gradient(color-mix(in srgb, ${finish.roller} 65%, white), ${finish.roller} 45%, color-mix(in srgb, ${finish.roller} 60%, black))` }} />
-        <span className="absolute top-0 -translate-x-1/2 transition-[left] duration-200 ease-out motion-reduce:transition-none" style={{ left: spot.x }}>
-          <Guide {...finish} />
-        </span>
-      </div>
-    </>,
+    <div aria-hidden="true" data-carriage={style} className={`pointer-events-none fixed z-30 h-20 transition-opacity ${spot.over ? "opacity-30" : ""}`} style={{ top: spot.top, left: spot.left, width: spot.width }}>
+      <span className="absolute inset-x-0 top-[18px] h-4 rounded-full shadow-[0_8px_12px_-6px_rgba(15,25,57,0.55)]" style={{ background: `linear-gradient(color-mix(in srgb, ${finish.roller} 65%, white), ${finish.roller} 45%, color-mix(in srgb, ${finish.roller} 60%, black))` }} />
+      <span className="absolute top-0 -translate-x-1/2 transition-[left] duration-200 ease-out motion-reduce:transition-none" style={{ left: spot.x }}>
+        <Guide {...finish} />
+      </span>
+    </div>,
     document.body,
   );
 }

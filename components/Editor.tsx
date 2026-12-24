@@ -493,7 +493,7 @@ export function ChapterEditor({
 
   return (
     <>
-      <EditorContent editor={editor} className={`${writingProse} ${modes?.focus ? "focus-mode" : ""} ${modes?.typewriter ? "typewriter-mode" : ""}`} />
+      <EditorContent editor={editor} className={`${writingProse} ${modes?.focus ? "focus-mode" : ""}`} />
       {modes?.typewriter && <TypewriterCarriage editor={editor} style={modes.carriage ?? "auto"} />}
       {docs && <DocLinkMenu editor={editor} docs={docs} mentions={mentions} />}
       <SelectionMenu ref={menuRef} editor={editor} names={names} onAddName={onAddName} />

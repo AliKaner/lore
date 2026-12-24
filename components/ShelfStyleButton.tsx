@@ -7,6 +7,7 @@ import { api } from "@/convex/_generated/api";
 import { BOOK_MODELS, DESK_MODELS, SHELF_MODELS, type ShelfStyle } from "@/convex/shelfStyle";
 import { useT } from "@/lib/i18n";
 import { pillActive, pillInactive } from "@/lib/ui";
+import { toastErrorMessage, useToast } from "@/components/Toaster";
 
 const NAMES: Record<string, string> = {
   framed: "Çerçeveli",
@@ -33,6 +34,15 @@ export default function ShelfStyleButton({ value }: { value: ShelfStyle }) {
   const t = useT();
   const save = useMutation(api.users.setShelfStyle);
   const [open, setOpen] = useState(false);
+  const showToast = useToast();
+
+  async function choose(style: ShelfStyle) {
+    try {
+      await save({ style });
+    } catch (err) {
+      showToast(toastErrorMessage(err));
+    }
+  }
   return (
     <div className="relative" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={`${pillInactive} !h-10`}>
@@ -51,7 +61,7 @@ export default function ShelfStyleButton({ value }: { value: ShelfStyle }) {
                       key={option}
                       type="button"
                       aria-pressed={value[key] === option}
-                      onClick={() => void save({ style: { ...value, [key]: option } })}
+                      onClick={() => void choose({ ...value, [key]: option })}
                       className={value[key] === option ? pillActive : pillInactive}
                     >
                       {t(NAMES[option])}

@@ -44,10 +44,13 @@ export const FONTS = [
   { id: "pirata", label: "Pirata One", css: "var(--font-pirata), 'Pirata One', 'Times New Roman', serif", group: "dark", titleOnly: true, scale: 1.1 },
   { id: "almendra", label: "Almendra", css: "var(--font-almendra), Almendra, Georgia, serif", group: "dark", scale: 1 },
   { id: "metamorphous", label: "Metamorphous", css: "var(--font-metamorphous), Metamorphous, Georgia, serif", group: "dark", scale: 0.95 },
+  { id: "sancreek", label: "Sancreek", css: "var(--font-sancreek), Sancreek, Georgia, serif", group: "dark", titleOnly: true, scale: 0.95 },
+  { id: "jimNightshade", label: "Jim Nightshade", css: "var(--font-jim-nightshade), 'Jim Nightshade', cursive", group: "dark", titleOnly: true, scale: 1.2 },
 
   { id: "cinzelDecorative", label: "Cinzel Decorative", css: "var(--font-cinzel-decorative), 'Cinzel Decorative', 'Times New Roman', serif", group: "ornate", titleOnly: true, scale: 0.9 },
   { id: "pinyon", label: "Pinyon Script", css: "var(--font-pinyon), 'Pinyon Script', cursive", group: "ornate", titleOnly: true, scale: 1.2 },
   { id: "greatVibes", label: "Great Vibes", css: "var(--font-great-vibes), 'Great Vibes', cursive", group: "ornate", titleOnly: true, scale: 1.2 },
+  { id: "mySoul", label: "My Soul", css: "var(--font-my-soul), 'My Soul', cursive", group: "ornate", titleOnly: true, scale: 1.2 },
 
   { id: "exo", label: "Exo 2", css: "var(--font-exo), 'Exo 2', ui-sans-serif, system-ui, sans-serif", group: "scifi", scale: 0.95 },
   { id: "oxanium", label: "Oxanium", css: "var(--font-oxanium), Oxanium, ui-sans-serif, system-ui, sans-serif", group: "scifi", scale: 0.95 },

@@ -12,7 +12,7 @@ import EmptyState from "@/components/EmptyState";
 import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import { useToast } from "@/components/Toaster";
-import { buttonLink, buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, inputBase, pageWide, pageY } from "@/lib/ui";
+import { buttonLink, buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, inputBase, pageWide, pageY, pageTitle } from "@/lib/ui";
 import { parseHeightMeters } from "@/lib/entityHeight";
 import { useT } from "@/lib/i18n";
 import { useEntityKinds } from "@/lib/localized";
@@ -150,7 +150,7 @@ function Universe() {
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className={`${eyebrow} text-caramel`}>{t("Kayıtların")}</p>
-          <h1 className="mt-2 font-display text-5xl tracking-tight">{t("Karakterler, yerler ve fazlası")}</h1>
+          <h1 className={`mt-2 ${pageTitle}`}>{t("Karakterler, yerler ve fazlası")}</h1>
           <p className="mt-3 max-w-xl text-muted">
             {t("Tek bir dünyaya bağlı olmak zorunda değilsin: kayıtlarını doğrudan kitaplara ya da birden fazla kitabı kapsayan dünyalara bağla.")}
           </p>

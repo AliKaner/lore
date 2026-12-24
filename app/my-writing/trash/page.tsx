@@ -9,7 +9,7 @@ import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import { TrashActions } from "@/components/TrashBanner";
 import { intlLocale, useI18n } from "@/lib/i18n";
-import { groupGap, pageStandard, pageY } from "@/lib/ui";
+import { groupGap, pageStandard, pageY, pageTitle } from "@/lib/ui";
 
 // Deleted writings, kept for 30 days: restore one, or delete it for good.
 export default function TrashPage() {
@@ -25,7 +25,7 @@ export default function TrashPage() {
       <Link href="/my-writing" className="link-draw inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> {t("Yazılarım")}
       </Link>
-      <h1 className="mt-4 font-display text-5xl tracking-tight">{t("Çöp kutusu")}</h1>
+      <h1 className={`mt-4 ${pageTitle}`}>{t("Çöp kutusu")}</h1>
       <p className="mt-3 max-w-xl text-muted">
         {t("Sildiğin yazılar 30 gün burada bekler; bu sürede yalnızca sen görürsün ve geri yükleyebilirsin. Sonra kendiliğinden kalıcı olarak silinir.")}
       </p>

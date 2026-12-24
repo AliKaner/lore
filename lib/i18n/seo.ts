@@ -6,8 +6,8 @@ export const SEO: Record<string, Entry> = {
   // Titles and descriptions of the open pages
   "Kullanım Şartları": "Terms of Use",
   "Gizlilik Politikası": "Privacy Policy",
-  "Roman, şiir ve proje: Booktions'ta yazarların herkese açtığı yazıları keşfet.":
-    "Novels, poems and projects: discover the writings authors have opened to everyone on Booktions.",
+  "Roman, şiir, günlük ve proje: Booktions'ta yazarların herkese açtığı yazıları keşfet.":
+    "Novels, poems, diaries and projects: discover the writings authors have opened to everyone on Booktions.",
   "Booktions'u kullanırken geçerli şartlar: hesabın, yazıların ve topluluk kuralları.":
     "The terms that apply when you use Booktions: your account, your writing and the community rules.",
   "Booktions hangi bilgileri neden saklar, nasıl korur ve verilerini nasıl silebilirsin.":

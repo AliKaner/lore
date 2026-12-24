@@ -20,6 +20,7 @@ export default function KindPreview({ kind }: { kind: WritingKind }) {
   const bar: Partial<Record<WritingKind, [string, string]>> = {
     book: [t("Kayıp Tekne"), `${t("1.284 kelime")} · ${t("Taslak")}`],
     poetry: [t("Liman şiirleri"), `${t("{n} şiir", { n: 4 })} · ${t("Gizli")}`],
+    diary: [t("Günlüğüm"), `${t("{n} sayfa", { n: 38 })} · ${t("Gizli")}`],
     project: [t("Liman evreni"), t("{n} belge", { n: 12 })],
   };
   const [crumb, meta] = bar[kind] ?? bar.book!;
@@ -62,6 +63,30 @@ export default function KindPreview({ kind }: { kind: WritingKind }) {
             </span>
             <span>{t("Kış limanı")}</span>
             <span className="mt-1 text-muted">+ {kinds.poetry.continueCta}</span>
+          </div>
+        </div>
+      ) : kind === "diary" ? (
+        <div className="absolute inset-x-0 top-10 bottom-0 flex">
+          <div className="flex w-48 flex-col gap-2.5 border-r border-border bg-surface px-4 py-4 text-[13px]">
+            <span className="text-xs text-muted">{kinds.diary.mapLabel}</span>
+            <span className="text-accent">{t("22 Aralık Salı")}</span>
+            <span>{t("21 Aralık Pazartesi")}</span>
+            <span>{t("19 Aralık Cumartesi")}</span>
+            <span>{t("18 Aralık Cuma")}</span>
+            <span className="mt-1 text-muted">+ {kinds.diary.continueCta}</span>
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-3 px-10 py-9">
+            <div className="flex items-start justify-between gap-3">
+              <span className="font-display text-[28px] leading-tight">{t("22 Aralık Salı")}</span>
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-caramel-soft px-2.5 py-1 text-[11px] font-semibold">{t("Yalnızca sen")}</span>
+            </div>
+            <p className="max-w-sm text-sm leading-7 text-foreground/85">
+              {t("Sabah sis vardı, vapur geç kalktı. Yolda o bitmeyen cümleyi düşündüm; sonunda yazdım.")}
+            </p>
+            <p className="max-w-sm text-sm leading-7 text-foreground/85">
+              {t("Yarın erken kalkıp yürüyeceğim.")}
+              {caret}
+            </p>
           </div>
         </div>
       ) : kind === "project" ? (

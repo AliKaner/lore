@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Clock, Plus, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { ChevronDown, Clock, Plus, UserRoundPlus, X } from "lucide-react";
+import { SheetPicker } from "@/components/entity/CharacterSheet";
 import { KindGlyph } from "@/components/entity/shared";
 import { useRecordInfo } from "@/components/ProjectIcon";
+import { isSheetSystem, type SheetSystem } from "@/convex/characterSheets";
 import type { ProjectRecord } from "@/convex/projectStyle";
 import { useT } from "@/lib/i18n";
 import { usePopupPosition } from "@/lib/popupPosition";
@@ -21,17 +24,20 @@ export function RecordGlyph({ record }: { record: ProjectRecord }) {
 }
 
 // "New entry": pick what to write down (a character, a place, an event…).
-export function RecordMenu({ onPick }: { onPick: (record: ProjectRecord) => void }) {
+// `compact` is the small icon in a folder row's actions, adding into that folder.
+export function RecordMenu({ onPick, compact }: { onPick: (record: ProjectRecord) => void; compact?: boolean }) {
   const t = useT();
   const info = useRecordInfo();
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const popupPosition = usePopupPosition(boxRef, open, 288);
 
   useEffect(() => {
     if (!open) return;
     const onDown = (event: PointerEvent) => {
-      if (!boxRef.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (!boxRef.current?.contains(target) && !menuRef.current?.contains(target)) setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
     document.addEventListener("pointerdown", onDown);
@@ -44,11 +50,26 @@ export function RecordMenu({ onPick }: { onPick: (record: ProjectRecord) => void
 
   return (
     <div ref={boxRef} className="relative">
-      <button type="button" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((value) => !value)} className={`${buttonPrimary} !h-8 w-full !px-3 text-xs`}>
-        <Plus aria-hidden="true" /> {t("Yeni kayıt")} <ChevronDown aria-hidden="true" />
-      </button>
-      {open && (
+      {compact ? (
+        <button
+          type="button"
+          aria-haspopup="true"
+          aria-expanded={open}
+          title={t("Buraya kayıt ekle")}
+          aria-label={t("Buraya kayıt ekle")}
+          onClick={() => setOpen((value) => !value)}
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-accent-soft hover:text-foreground"
+        >
+          <UserRoundPlus aria-hidden="true" className="h-3.5 w-3.5" />
+        </button>
+      ) : (
+        <button type="button" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((value) => !value)} className={`${buttonPrimary} !h-8 w-full !px-3 text-xs`}>
+          <Plus aria-hidden="true" /> {t("Yeni kayıt")} <ChevronDown aria-hidden="true" />
+        </button>
+      )}
+      {open && createPortal(
         <div
+          ref={menuRef}
           role="menu"
           aria-label={t("Yeni kayıt")}
           className="menu-pop fixed z-[60] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-surface p-1.5 shadow-[0_24px_50px_-24px_rgba(15,25,57,0.45)]"
@@ -72,13 +93,16 @@ export function RecordMenu({ onPick }: { onPick: (record: ProjectRecord) => void
               {info(record).label}
             </button>
           ))}
-        </div>
+        </div>,
+        // On the page itself: a row's hover bar (transformed) or a scrolling panel can't move or clip it.
+        document.body,
       )}
     </div>
   );
 }
 
-// Asks only for a name, then makes the record for real.
+// Asks only for a name, then makes the record for real. A character can also
+// start with a game sheet, picked from the quiet hexagon beside the name.
 export function RecordNameForm({
   record,
   indent,
@@ -87,13 +111,14 @@ export function RecordNameForm({
 }: {
   record: ProjectRecord;
   indent: string;
-  onSubmit: (name: string) => Promise<void>;
+  onSubmit: (name: string, sheet?: SheetSystem) => Promise<void>;
   onCancel: () => void;
 }) {
   const t = useT();
   const { label, placeholder } = useRecordInfo()(record);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sheet, setSheet] = useState<SheetSystem | undefined>();
   return (
     <form
       style={{ paddingLeft: indent }}
@@ -102,7 +127,7 @@ export function RecordNameForm({
         event.preventDefault();
         if (!name.trim() || busy) return;
         setBusy(true);
-        onSubmit(name).finally(() => setBusy(false));
+        onSubmit(name, sheet).finally(() => setBusy(false));
       }}
       className="my-1 flex items-center gap-1.5 pr-1"
     >
@@ -117,6 +142,9 @@ export function RecordNameForm({
         placeholder={placeholder}
         className={`${inputBase} !h-8 min-w-0 flex-1 !px-2.5 !py-0`}
       />
+      {record === "character" && (
+        <SheetPicker compact values={{ sheet }} onChange={(fields) => setSheet(isSheetSystem(fields.sheet) ? fields.sheet : undefined)} />
+      )}
       <button type="submit" disabled={!name.trim() || busy} className={`${buttonPrimary} !h-8 !px-3 text-xs`}>
         {t("Ekle")}
       </button>

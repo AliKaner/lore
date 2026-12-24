@@ -15,7 +15,7 @@ import type { BookLanguage } from "@/convex/writingKinds";
 import { CREATABLE_KINDS } from "@/lib/writingKinds";
 import { useWritingKinds } from "@/lib/localized";
 import { useI18n } from "@/lib/i18n";
-import { buttonPrimary, buttonSecondary, buttonSmall, groupGap, inputBase, pageStandard, pageY } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, buttonSmall, groupGap, inputBase, pageStandard, pageY, pageTitle } from "@/lib/ui";
 import Select from "@/components/Select";
 
 const MAX_CONTENT = 900_000;
@@ -119,7 +119,7 @@ export default function ImportPage() {
       <Link href="/new" className="link-draw text-sm text-muted hover:text-foreground">
         ← {t("Yeni yazı")}
       </Link>
-      <h1 className="mt-4 font-display text-5xl tracking-tight">{t("Elindeki metni getir")}</h1>
+      <h1 className={`mt-4 ${pageTitle}`}>{t("Elindeki metni getir")}</h1>
       <p className="mt-3 max-w-xl text-muted">
         {t("Word (.docx), Markdown (.md) ya da düz metin (.txt). Google Docs'tan “Dosya → İndir → Microsoft Word” ile alabilirsin. Dosya bilgisayarında okunur; sen onaylayana kadar hiçbir şey yüklenmez.")}
       </p>

@@ -11,7 +11,7 @@ import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { useToast } from "@/components/Toaster";
 import { errorText } from "@/components/entity/shared";
-import { buttonPrimary, buttonSecondary, inputBase, pageWide, pageY, pillBase, pillInactive, rowWrap } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, inputBase, pageWide, pageY, pillBase, pillInactive, rowWrap, pageTitle } from "@/lib/ui";
 import { useI18n } from "@/lib/i18n";
 import Select from "@/components/Select";
 
@@ -201,7 +201,7 @@ export default function BoardPage({ params }: { params: Promise<{ bookId: Id<"bo
         </Link>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div>
-            <h1 className="font-display text-5xl leading-tight">{t("Mantar pano")}</h1>
+            <h1 className={`${pageTitle}`}>{t("Mantar pano")}</h1>
             <p className="mt-2 max-w-xl text-muted">
               {t("Her kart bir sahne ya da bölüm. Sürükleyip sırala, durumunu işaretle, bölüme bağla.")}
             </p>

@@ -15,7 +15,7 @@ import Link from "next/link";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { authErrorMessage } from "@/lib/authErrors";
 import { useT } from "@/lib/i18n";
-import { buttonPrimary, buttonSecondary, card, inputBase, pageNarrow, pageY, sectionGap } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, card, inputBase, pageNarrow, pageY, sectionGap, pageTitle } from "@/lib/ui";
 
 const input = `${inputBase} mt-1.5`;
 
@@ -128,7 +128,7 @@ export default function AccountPage() {
   return (
     <main className={`${pageNarrow} ${pageY}`}>
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">{t("Hesap")}</p>
-      <h1 className="mt-2 font-display text-4xl leading-tight">{t("Hesap ve güvenlik")}</h1>
+      <h1 className={`mt-2 ${pageTitle}`}>{t("Hesap ve güvenlik")}</h1>
       {me?.username && (
         <p className="mt-2 flex flex-wrap items-center gap-2 text-muted">
           {t("Kullanıcı adın:")} <span className="font-medium text-foreground">@{me.username}</span>

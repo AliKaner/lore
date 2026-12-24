@@ -10,10 +10,11 @@ import { api } from "@/convex/_generated/api";
 import type { DiscoverSort } from "@/convex/books";
 import type { Genre, WritingKind } from "@/convex/writingKinds";
 import BookCover from "@/components/BookCover";
+import EmptyState from "@/components/EmptyState";
 import BookStatusBadge from "@/components/BookStatusBadge";
 import Loading from "@/components/Loading";
 import { AdultBlur, AdultItem, ContentBadges } from "@/components/AdultGate";
-import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, cardHover, cardList, pageStandard, pageY, pillActive, pillInactive, rowScroll, rowWrap } from "@/lib/ui";
+import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, cardHover, cardList, pageStandard, pageY, pillActive, pillInactive, rowScroll, rowWrap, pageTitle } from "@/lib/ui";
 import { GENRE_LABELS, GENRE_ORDER } from "@/lib/genres";
 import { CREATABLE_KINDS } from "@/lib/writingKinds";
 import { useKindConfig, useWritingKinds } from "@/lib/localized";
@@ -179,17 +180,25 @@ export default function Home() {
   if (community === undefined) return <PageLoading width="standard" variant="shelf" />;
   if (!community.open) {
     return (
+      // Until then the classics are the way in; the running count stays ours.
       <main className={`${pageStandard} ${pageY}`}>
-        <h1 className="text-3xl font-semibold">{t("Keşfet yakında açılıyor")}</h1>
-        <p className="mt-3 text-muted">
+        <EmptyState
+          art="cast"
+          eyebrow={t("Keşfet")}
+          title={t("Keşfet yakında açılıyor")}
+          actions={
+            <>
+              <Link href="/books" className={buttonPrimary}>
+                {t("Klasikleri oku")}
+              </Link>
+              <Link href="/new" className={buttonSecondary}>
+                {t("Sen de bir yazı başlat")}
+              </Link>
+            </>
+          }
+        >
           {t("Keşfet, beğeniler, yorumlar ve okur dalları Booktions'ta {n} yazı olduğunda açılacak. O zamana kadar bir yazı yalnızca yazarının paylaştığı bağlantıyla okunur.", { n: community.threshold })}
-        </p>
-        <p className="mt-2 text-sm text-muted">
-          {t("Şu an {count}/{total}.", { count: community.bookCount, total: community.threshold })}
-        </p>
-        <Link href="/new" className={`${buttonPrimary} mt-6`}>
-          {t("Sen de bir yazı başlat")}
-        </Link>
+        </EmptyState>
       </main>
     );
   }
@@ -215,9 +224,9 @@ export default function Home() {
 
   return (
     <main className={`${pageStandard} ${pageY}`}>
-      <h1 className="mb-2 text-2xl font-semibold">{t("Keşfet")}</h1>
+      <h1 className={`mb-2 ${pageTitle}`}>{t("Keşfet")}</h1>
       <p className="mb-8 text-sm text-muted">
-        {t("Herkese açık kitaplar, şiirler ve projeler. Oku, beğen, yorum yap — kurmacada istediğin yerden kendi dalını yaz.")}
+        {t("Herkese açık kitaplar, şiirler, günlükler ve projeler. Oku, beğen, yorum yap — kurmacada istediğin yerden kendi dalını yaz.")}
       </p>
       <TagSearch key={tag} value={tag} onChange={setTag} />
       <PopularTags active={tag} onPick={setTag} />

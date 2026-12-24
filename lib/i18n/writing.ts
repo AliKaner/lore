@@ -11,6 +11,14 @@ export const WRITING: Record<string, Entry> = {
   "ışık aynı kalır, deniz değişir": "the light stays, the sea changes",
   "ben de öyle beklerim seni": "and so I wait for you",
   "dönmeyeceğini bile bile": "knowing you will not come back",
+  "Yalnızca sen": "Only you",
+  "22 Aralık Salı": "Tuesday, 22 December",
+  "21 Aralık Pazartesi": "Monday, 21 December",
+  "19 Aralık Cumartesi": "Saturday, 19 December",
+  "18 Aralık Cuma": "Friday, 18 December",
+  "Sabah sis vardı, vapur geç kalktı. Yolda o bitmeyen cümleyi düşündüm; sonunda yazdım.":
+    "Fog in the morning, the ferry left late. On the way I thought about that sentence that never ends; in the end I wrote it.",
+  "Yarın erken kalkıp yürüyeceğim.": "Tomorrow I'll get up early and walk.",
   "{n} nazire": (v) => (String(v.n) === "1" ? "1 reply poem" : `${v.n} reply poems`),
   "Rıhtım": "The quay",
   "Kış limanı": "Winter harbour",
@@ -200,6 +208,8 @@ export const WRITING: Record<string, Entry> = {
   "Favoriler": "Favourites",
   "Cthulhu": "Cthulhu",
   "Karanlık": "Dark",
+  // The dark colour theme: not "Dark", which the light/dark switch above it says.
+  "Gece yarısı": "Midnight",
   "Aydınlık": "Light",
   "Savaşçı": "Warrior",
   "Asil": "Noble",

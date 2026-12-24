@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 // address come from this layout.
 export async function generateMetadata() {
   const { t, locale } = await getT();
-  return pageMetadata({ title: t("Keşfet"), description: t("Roman, şiir ve proje: Booktions'ta yazarların herkese açtığı yazıları keşfet."), path: "/discover", locale });
+  return pageMetadata({ title: t("Keşfet"), description: t("Roman, şiir, günlük ve proje: Booktions'ta yazarların herkese açtığı yazıları keşfet."), path: "/discover", locale });
 }
 
 export default function Layout({ children }: { children: ReactNode }) {

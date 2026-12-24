@@ -14,9 +14,9 @@ import {
   FolderOpen,
   FolderPlus,
   GripVertical,
+  LayoutTemplate,
   Palette,
   Pencil,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
@@ -38,6 +38,7 @@ import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
 import { PRESET_INFO, colorHex, iconFor, presetOf, templateHtml } from "@/lib/projectStyle";
 import { recordOfPreset, type ProjectPreset, type ProjectRecord } from "@/convex/projectStyle";
+import type { SheetSystem } from "@/convex/characterSheets";
 import { landing, visibleRows, zoneOf, type Landing, type TreeItem, type Zone } from "@/lib/projectTree";
 import { buttonPrimary, buttonSecondary, pageWide } from "@/lib/ui";
 
@@ -142,8 +143,18 @@ function ProjectTree({
   const rows = useMemo(() => visibleRows(items, collapsed), [items, collapsed]);
   const byId = useMemo(() => new Map(items.map((item) => [item._id, item])), [items]);
 
-  // New things go into the folder you are on (or next to the document you are on).
+  // The folder last clicked in the tree; opening a document clears it.
+  const [pickedFolder, setPickedFolder] = useState<string | null>(null);
+  const [lastSelected, setLastSelected] = useState(selected);
+  if (lastSelected !== selected) {
+    setLastSelected(selected);
+    setPickedFolder(null);
+  }
+
+  // New things go into the folder you clicked last, else next to the document
+  // you are on.
   function homeFolder(): string | null {
+    if (pickedFolder && byId.get(pickedFolder)?.type === "folder") return pickedFolder;
     const current = selected ? byId.get(selected) : undefined;
     if (!current) return null;
     return current.type === "folder" ? current._id : current.parentId;
@@ -155,9 +166,9 @@ function ProjectTree({
     setNaming({ record, parentId });
   }
 
-  async function addRecord(record: ProjectRecord, parentId: string | null, name: string) {
+  async function addRecord(record: ProjectRecord, parentId: string | null, name: string, sheet?: SheetSystem) {
     try {
-      const id = await create({ bookId, parentId: (parentId ?? undefined) as Id<"projectItems"> | undefined, type: "doc", title: name, record });
+      const id = await create({ bookId, parentId: (parentId ?? undefined) as Id<"projectItems"> | undefined, type: "doc", title: name, record, sheet });
       setNaming(null);
       onSelect(id);
     } catch (err) {
@@ -166,7 +177,7 @@ function ProjectTree({
   }
 
   const nameForm = (indent: string) =>
-    naming && <RecordNameForm record={naming.record} indent={indent} onSubmit={(name) => addRecord(naming.record, naming.parentId, name)} onCancel={() => setNaming(null)} />;
+    naming && <RecordNameForm record={naming.record} indent={indent} onSubmit={(name, sheet) => addRecord(naming.record, naming.parentId, name, sheet)} onCancel={() => setNaming(null)} />;
 
   // A document in a folder of a record kind is that record (it only asks for a
   // name); in a research or ideas folder it starts with that kind's headings.
@@ -266,7 +277,7 @@ function ProjectTree({
               aria-label={t("Hazır klasör: karakter, yer, olay…")}
               className={`${buttonSecondary} !h-8 shrink-0 !px-2.5`}
             >
-              <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
+              <LayoutTemplate aria-hidden="true" className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
@@ -292,7 +303,7 @@ function ProjectTree({
         {rows.map(({ item, depth }) => {
           const isFolder = item.type === "folder";
           const open = isFolder && !collapsed.has(item._id);
-          const active = selected === item._id;
+          const active = selected === item._id || (isFolder && pickedFolder === item._id);
           const marked = mark && "rowId" in mark && mark.rowId === item._id ? mark.zone : null;
           const empty = isFolder && !items.some((child) => child.parentId === item._id);
           const tint = colorHex(item.color);
@@ -370,7 +381,12 @@ function ProjectTree({
                 ) : (
                   <button
                     type="button"
-                    onClick={() => (isFolder ? setCollapsed((current) => (open ? new Set([...current, item._id]) : new Set([...current].filter((id) => id !== item._id)))) : onSelect(item._id))}
+                    onClick={() => {
+                      if (!isFolder) return onSelect(item._id);
+                      // A folder name opens it and makes it where "New entry" and "Document" add to.
+                      setPickedFolder(item._id);
+                      setCollapsed((current) => (open && pickedFolder === item._id ? new Set([...current, item._id]) : new Set([...current].filter((id) => id !== item._id))));
+                    }}
                     onDoubleClick={() => canWrite && setRenaming(item._id)}
                     className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left text-sm"
                   >
@@ -385,17 +401,20 @@ function ProjectTree({
                     )}
                     <span className={`truncate ${active ? "font-medium text-foreground" : ""}`}>{item.title || t("Başlıksız belge")}</span>
                     {item.record && (
-                      <span className="shrink-0 rounded-full bg-accent-soft/70 px-1.5 text-[10px] leading-4 text-muted group-focus-within/row:hidden group-hover/row:hidden [@media(hover:none)]:hidden">{recordInfo(item.record).label}</span>
+                      <span className="shrink-0 rounded-full bg-accent-soft/70 px-1.5 text-[10px] leading-4 text-muted group-focus-within/row:hidden group-hover/row:hidden [@media(hover:none)]:group-aria-selected/row:hidden">{recordInfo(item.record).label}</span>
                     )}
                   </button>
                 )}
+                {/* Shown on hover; on a touch screen only on the selected row, so a
+                    phone's tree stays readable and no hidden button catches a tap. */}
                 {canWrite && renaming !== item._id && (
-                  <span className="absolute right-0.5 top-1/2 z-10 flex -translate-y-1/2 items-center rounded-lg bg-surface/95 opacity-0 shadow-sm ring-1 ring-border transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100">
+                  <span className="absolute right-0.5 top-1/2 z-10 flex -translate-y-1/2 items-center rounded-lg bg-surface/95 pointer-events-none opacity-0 shadow-sm ring-1 ring-border transition-opacity group-hover/row:pointer-events-auto group-hover/row:opacity-100 group-focus-within/row:pointer-events-auto group-focus-within/row:opacity-100 [@media(hover:none)]:group-aria-selected/row:pointer-events-auto [@media(hover:none)]:group-aria-selected/row:opacity-100">
                     {isFolder && (
                       <>
                         <button type="button" title={t("Buraya belge ekle")} aria-label={t("Buraya belge ekle")} onClick={() => void add("doc", item._id)} className={small}>
                           <FilePlus2 aria-hidden="true" className="h-3.5 w-3.5" />
                         </button>
+                        <RecordMenu compact onPick={(record) => startNaming(record, item._id)} />
                         <button type="button" title={t("Buraya klasör ekle")} aria-label={t("Buraya klasör ekle")} onClick={() => void add("folder", item._id)} className={small}>
                           <FolderPlus aria-hidden="true" className="h-3.5 w-3.5" />
                         </button>
@@ -618,7 +637,7 @@ function Workspace({ book, canWrite }: { book: Doc<"books">; canWrite: boolean }
               {t("Klasörler aç, içlerine belgeler ekle; belgeleri birbirine bağla.")}
             </EmptyState>
           ) : (
-            <EmptyState art="blank" compact title={t("Soldan bir belge seç")}>
+            <EmptyState art="blank" compact title={t("Klasörlerden bir belge seç")}>
               {t("Ya da yeni bir belge ekle; sürükleyerek klasörlere taşıyabilirsin.")}
             </EmptyState>
           )}

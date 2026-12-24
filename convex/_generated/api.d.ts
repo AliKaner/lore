@@ -20,6 +20,7 @@ import type * as bookmarkStyles from "../bookmarkStyles.js";
 import type * as bookmarks from "../bookmarks.js";
 import type * as books from "../books.js";
 import type * as chapters from "../chapters.js";
+import type * as characterSheets from "../characterSheets.js";
 import type * as classics from "../classics.js";
 import type * as classicsParse from "../classicsParse.js";
 import type * as cleanup from "../cleanup.js";
@@ -111,6 +112,7 @@ declare const fullApi: ApiFromModules<{
   bookmarks: typeof bookmarks;
   books: typeof books;
   chapters: typeof chapters;
+  characterSheets: typeof characterSheets;
   classics: typeof classics;
   classicsParse: typeof classicsParse;
   cleanup: typeof cleanup;

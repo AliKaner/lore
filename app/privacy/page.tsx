@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
-import { pageNarrow, pageY } from "@/lib/ui";
+import { pageNarrow, pageY, pageTitle } from "@/lib/ui";
 
 const UPDATED = { tr: "10 Aralık 2026", en: "10 December 2026" };
 
@@ -162,7 +162,7 @@ export default function PrivacyPage() {
       <Link href="/" className="link-draw inline-block text-sm text-muted transition-colors hover:text-foreground">
         ← Booktions
       </Link>
-      <h1 className="mt-6 font-display text-4xl tracking-tight">{text.title}</h1>
+      <h1 className={`mt-6 ${pageTitle}`}>{text.title}</h1>
       <p className="mt-2 text-xs text-muted">{locale === "tr" ? `Son güncelleme: ${UPDATED.tr}` : `Last updated: ${UPDATED.en}`}</p>
       <p className="mt-6 text-[15px] leading-relaxed text-muted">{text.intro}</p>
       <div className="mt-10 flex flex-col gap-10">

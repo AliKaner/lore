@@ -41,6 +41,14 @@ import BookUniverse from "@/components/BookUniverse";
 import ProjectWorkspace from "@/components/ProjectWorkspace";
 import BookTextSearch from "@/components/BookTextSearch";
 
+// A classic's cover credit is stored as written when the cover was set, in
+// Turkish ("Standard Ebooks kapak tablosu · kamu malı"); the usual shape is
+// read back into the reader's language, anything else is shown as given.
+function coverCreditText(credit: string, t: (text: string, vars?: Record<string, string>) => string): string {
+  const match = /^(.+?) kapak tablosu · kamu malı$/u.exec(credit);
+  return match ? t("{source} kapak tablosu · kamu malı", { source: match[1] }) : t(credit);
+}
+
 export default function BookPage({
   params,
 }: {
@@ -325,7 +333,7 @@ export default function BookPage({
                 {book.classic.coverCredit && (
                   <>
                     <dt className="text-muted">{t("Kapak")}</dt>
-                    <dd>{t(book.classic.coverCredit)}</dd>
+                    <dd>{coverCreditText(book.classic.coverCredit, t)}</dd>
                   </>
                 )}
               </dl>

@@ -75,8 +75,8 @@ export const LANDING: Record<string, Entry> = {
   "Romandan şiire, her yazar için": "From novels to poems, for every writer",
   "Her yazıya kendi": "A desk for",
   "masası.": "every kind of writing.",
-  "Romanını, şiirlerini ya da projeni Booktions'ta yaz. Her tür kendi düzeniyle gelir — kurmacada ise hikâyen dallanır.":
-    "Write your novel, your poems or your project on Booktions. Each kind comes with its own order — and in fiction, your story branches.",
+  "Romanını, şiirlerini, günlüğünü ya da projeni Booktions'ta yaz. Her tür kendi düzeniyle gelir — kurmacada ise hikâyen dallanır.":
+    "Write your novel, your poems, your diary or your project on Booktions. Each kind comes with its own order — and in fiction, your story branches.",
   "Ücretsiz yazmaya başla": "Start writing for free",
   "Okumaya göz at": "Browse what to read",
   "Yazı türlerine bak": "See the kinds of writing",
@@ -84,7 +84,12 @@ export const LANDING: Record<string, Entry> = {
   "Ana hat seçildi": "Main line chosen",
   "Bölüm 3 · Dönüş": "Chapter 3 · Return",
   // Kinds section
-  "Üç tür, üç ayrı masa.": "Three kinds, three desks.",
+  "Dört tür, dört ayrı masa.": "Four kinds, four desks.",
+  "Günlük tutanlar için": "For diary keepers",
+  "Her gün, kimsenin görmediği bir sayfa.": "Every day, a page no one else sees.",
+  "Yeni sayfa başlığını bugünün tarihinden alır. Günlüğün gizli başlar; paylaşmak tamamen senin kararın.":
+    "A new page takes today's date as its title. Your diary starts private; sharing it is entirely up to you.",
+  "Günlük sayfası: başlık olarak bugünün tarihi ve yalnızca sen etiketi": "A diary page: today's date as the title and an Only you label",
   "Ne yazacağını seçtiğin an şablon, başlık, kimin görebileceği ve okurların neler yapabileceği ona göre ayarlanır. Ayar menüsü yok — doğrudan yazarsın.":
     "The moment you choose what to write, the template, the title, who can see it and what readers can do are set to match. No settings menu — you just write.",
   // Columns and journals
@@ -122,7 +127,7 @@ export const LANDING: Record<string, Entry> = {
   "Okumak ücretsiz.": "Reading is free.",
   "Yazmak da.": "So is writing.",
   "Ücretsiz": "Free",
-  "Üç yazı türünün hepsi": "All three kinds of writing",
+  "Dört yazı türünün hepsi": "All four kinds of writing",
   "Sınırsız okuma, beğeni ve yorum": "Unlimited reading, likes and comments",
   "İstediğin kadar yazı ve bölüm": "As many writings and chapters as you like",
   "Herkese açık kitaplardan dal açma": "Branching from open books",

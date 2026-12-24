@@ -217,7 +217,7 @@ const UNTRANSLATED_TEXT = new Set([
   "ĞğŞşİıÇçÖöÜü",
   // font families and paper sizes are proper names and codes
   "Cormorant Garamond", "Playfair Display", "Marcellus", "Cinzel", "Grenze Gotisch", "Texturina", "Pirata One",
-  "Almendra", "Metamorphous", "Cinzel Decorative", "Pinyon Script", "Great Vibes", "Exo 2", "Oxanium", "Michroma",
+  "Almendra", "Metamorphous", "Cinzel Decorative", "Pinyon Script", "Great Vibes", "Sancreek", "Jim Nightshade", "My Soul", "Exo 2", "Oxanium", "Michroma",
   "Audiowide", "A5", "B5", "A4", "B4", "A3", "B3",
   // the static `alt` of a social card (Next.js needs a constant)
   "Booktions'ta bir yazı",

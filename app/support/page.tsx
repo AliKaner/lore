@@ -8,7 +8,7 @@ import SignInPrompt from "@/components/SignInPrompt";
 import SupportThread from "@/components/SupportThread";
 import { Busy, ListSkeleton } from "@/components/Skeleton";
 import { useI18n } from "@/lib/i18n";
-import { pageNarrow, pageY } from "@/lib/ui";
+import { pageNarrow, pageY, pageTitle } from "@/lib/ui";
 
 export default function SupportPage() {
   const { t } = useI18n();
@@ -28,7 +28,7 @@ export default function SupportPage() {
   return (
     <main className={`${pageNarrow} ${pageY}`}>
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-caramel">{t("Destek")}</p>
-      <h1 className="mt-2 font-display text-5xl tracking-tight">{t("Booktions ekibine yaz")}</h1>
+      <h1 className={`mt-2 ${pageTitle}`}>{t("Booktions ekibine yaz")}</h1>
       <p className="mt-3 text-muted">{t("Bir sorun mu yaşıyorsun, bir fikrin mi var? Mesajını doğrudan ekip okur ve burada yanıtlar.")}</p>
 
       <div className="mt-10">

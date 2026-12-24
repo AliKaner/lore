@@ -6,7 +6,7 @@ import Loading from "@/components/Loading";
 import SignInPrompt from "@/components/SignInPrompt";
 import { BadgeShelf, ChallengeCard } from "@/components/Badges";
 import { useI18n } from "@/lib/i18n";
-import { pageWide, pageY } from "@/lib/ui";
+import { pageWide, pageY, pageTitle } from "@/lib/ui";
 
 // Your badges and this month's challenge, in one place.
 export default function BadgesPage() {
@@ -23,7 +23,7 @@ export default function BadgesPage() {
   return (
     <main className={`${pageWide} ${pageY}`}>
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">{t("Yazılarım")}</p>
-      <h1 className="mt-2 font-display text-5xl tracking-tight">{t("Rozetlerin")}</h1>
+      <h1 className={`mt-2 ${pageTitle}`}>{t("Rozetlerin")}</h1>
       <p className="mt-3 max-w-xl text-muted">{t("Yazdıkça, okundukça ve evrenini kurdukça kazanırsın. Kazandıkların profilinde görünür.")}</p>
       {/* The shelf takes the width; the month's challenge sits beside it (above it on a narrow screen). */}
       <div className="mt-10 grid gap-x-10 gap-y-6 sm:mt-12 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">

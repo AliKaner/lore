@@ -9,7 +9,7 @@ import SignInPrompt from "@/components/SignInPrompt";
 import WritingBoard from "@/components/WritingBoard";
 import { AVERAGE_WPM, readingTime } from "@/lib/readingTime";
 import { useI18n } from "@/lib/i18n";
-import { buttonSecondary, buttonSmall, groupGap, pageWide, pageY } from "@/lib/ui";
+import { buttonSecondary, buttonSmall, groupGap, pageWide, pageY, pageTitle } from "@/lib/ui";
 import { AdultBlur, AdultItem, ContentBadges } from "@/components/AdultGate";
 import { timeAgo, useNow } from "@/lib/useNow";
 
@@ -33,7 +33,7 @@ export default function FollowingPage() {
   return (
     <main className={`${pageWide} ${pageY}`}>
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sapphire">{t("Takip")}</p>
-      <h1 className="mt-2 font-display text-5xl tracking-tight">{t("Takip ettiklerin")}</h1>
+      <h1 className={`mt-2 ${pageTitle}`}>{t("Takip ettiklerin")}</h1>
       <p className="mt-3 max-w-xl text-muted">
         {t("Takip ettiğin yazarların açık yazılarındaki yeni bölümler. Yeni bir bölüm çıkınca ayrıca bildirim de gelir.")}
       </p>

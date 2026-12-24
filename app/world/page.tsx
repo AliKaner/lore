@@ -26,6 +26,11 @@ const ORDER: Record<Sort, (a: { name: string; updatedAt: number }, b: { name: st
   za: (a, b) => b.name.localeCompare(a.name, "tr"),
 };
 
+// Cards are small unless the writer asks for big ones; the choice stays on this device.
+const SIZE_KEY = "booktion:evren-kart";
+type Size = "small" | "large";
+const readSize = (): Size => (typeof window !== "undefined" && window.localStorage.getItem(SIZE_KEY) === "large" ? "large" : "small");
+
 function NewEntity({ initialKind, onClose }: { initialKind: EntityKind; onClose: () => void }) {
   const createEntity = useMutation(api.entities.create);
   const router = useRouter();
@@ -103,6 +108,8 @@ function Universe() {
   const kinds = useEntityKinds();
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("recent");
+  const [size, setSize] = useState<Size>(readSize);
+  const small = size === "small";
   const [creating, setCreating] = useState(params.get("new") !== null || params.get("yeni") !== null);
   const [gender, setGender] = useState("");
   const [hair, setHair] = useState("");
@@ -202,11 +209,24 @@ function Universe() {
               aria-label={t("Ada göre ara")}
               className={`${inputBase} !h-10 !w-full !py-0 sm:!w-auto sm:min-w-0 sm:flex-1`}
             />
-            <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} aria-label={t("Sırala")} className={`${inputBase} !h-10 !w-full !py-0 sm:!w-52`}>
+            <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} aria-label={t("Sırala")} className={`${inputBase} !h-10 !w-full !py-0 sm:!w-48`}>
               <option value="recent">{t("Son düzenlenen")}</option>
               <option value="oldest">{t("En eski düzenlenen")}</option>
               <option value="az">{t("Ada göre (A–Z)")}</option>
               <option value="za">{t("Ada göre (Z–A)")}</option>
+            </select>
+            <select
+              value={size}
+              onChange={(event) => {
+                const next = event.target.value as Size;
+                setSize(next);
+                window.localStorage.setItem(SIZE_KEY, next);
+              }}
+              aria-label={t("Kart boyutu")}
+              className={`${inputBase} !h-10 !w-full !py-0 sm:!w-40`}
+            >
+              <option value="small">{t("Küçük kartlar")}</option>
+              <option value="large">{t("Büyük kartlar")}</option>
             </select>
           </>
         )}
@@ -268,11 +288,11 @@ function Universe() {
           </EmptyState>
         </div>
       ) : (
-        <ul data-stagger className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+        <ul data-stagger className={`mt-8 grid ${small ? "grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7" : "grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4"}`}>
           {shown.map((entity) => (
             <li key={entity._id}>
               <Link href={`/world/${entity._id}`} className="group block">
-                <div className="relative overflow-hidden rounded-2xl border border-border bg-surface lift group-hover:border-border-hover">
+                <div className={`relative overflow-hidden ${small ? "rounded-xl" : "rounded-2xl"} border border-border bg-surface lift group-hover:border-border-hover`}>
                   {entity.coverUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={entity.coverUrl} alt="" className="aspect-[4/5] w-full object-cover" loading="lazy" decoding="async" />
@@ -282,9 +302,9 @@ function Universe() {
                     </div>
                   )}
                 </div>
-                <p className={`${eyebrow} mt-3 text-muted`}>{kinds[entity.kind].label}</p>
-                <h2 className="mt-1 font-display text-2xl leading-tight group-hover:text-accent">{entity.name}</h2>
-                {entity.summary && <p className="mt-1 line-clamp-2 text-sm leading-snug text-muted">{entity.summary}</p>}
+                <p className={`${eyebrow} ${small ? "mt-2" : "mt-3"} text-muted`}>{kinds[entity.kind].label}</p>
+                <h2 className={`font-display leading-tight group-hover:text-accent ${small ? "mt-0.5 text-base" : "mt-1 text-2xl"}`}>{entity.name}</h2>
+                {entity.summary && <p className={`leading-snug text-muted ${small ? "line-clamp-1 text-xs" : "mt-1 line-clamp-2 text-sm"}`}>{entity.summary}</p>}
               </Link>
             </li>
           ))}

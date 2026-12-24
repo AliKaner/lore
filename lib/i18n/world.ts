@@ -202,4 +202,7 @@ export const WORLD: Record<string, Entry> = {
   "En eski düzenlenen": "Least recently edited",
   "Ada göre (A–Z)": "Name (A–Z)",
   "Ada göre (Z–A)": "Name (Z–A)",
+  "Kart boyutu": "Card size",
+  "Küçük kartlar": "Small cards",
+  "Büyük kartlar": "Large cards",
 };

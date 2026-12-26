@@ -1,5 +1,4 @@
 "use client";
-import GiftCodeBox from "@/components/GiftCodeBox";
 import PlusBadge from "@/components/PlusBadge";
 
 import { use, useState } from "react";
@@ -300,7 +299,6 @@ export default function ProfilePage({
               </div>
 
               <aside className="space-y-4">
-                {isOwnProfile && <GiftCodeBox signedIn compact />}
                 {communityOpen && (
                   <div className="rounded-2xl border border-border bg-background/60 p-5">
                     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">{t("Yazar kimliği")}</p>

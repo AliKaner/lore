@@ -10,6 +10,7 @@ import { OwlTransitionProvider } from "@/components/OwlTransition";
 import Footer from "@/components/Footer";
 import { WritingRoomPanel } from "@/components/WritingRoom";
 import OfflineNotice from "@/components/OfflineNotice";
+import PlusWelcome from "@/components/PlusWelcome";
 import ServiceWorker from "@/components/ServiceWorker";
 import ToastProvider from "@/components/Toaster";
 import ScrollLock from "@/components/ScrollLock";
@@ -96,6 +97,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                   <Footer />
                   <WritingRoomPanel />
                   <OfflineNotice />
+                  <PlusWelcome />
                   <ServiceWorker />
                 </OwlTransitionProvider>
               </ToastProvider>

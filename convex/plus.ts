@@ -62,6 +62,8 @@ export const mine = query({
     since: v.union(v.number(), v.null()),
     hasCustomer: v.boolean(),
     isAdmin: v.boolean(),
+    // Has Plus and has not been told yet.
+    welcome: v.boolean(),
   }),
   handler: async (ctx) => {
     const userId = await optionalUserId(ctx);
@@ -77,7 +79,22 @@ export const mine = query({
       since: membership?.createdAt ?? null,
       hasCustomer: membership?.stripeCustomerId !== undefined,
       isAdmin: user?.isAdmin === true,
+      welcome: isPlusMembership(membership, Date.now()) && membership?.welcomedAt === undefined,
     };
+  },
+});
+
+// The member has seen the card that says Plus is theirs; it is not shown again.
+export const welcomed = mutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    const userId = await optionalUserId(ctx);
+    if (!userId) return null;
+    const membership = await membershipOf(ctx, userId);
+    if (membership && isPlusMembership(membership, Date.now()) && membership.welcomedAt === undefined)
+      await ctx.db.patch(membership._id, { welcomedAt: Date.now() });
+    return null;
   },
 });
 

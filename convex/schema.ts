@@ -814,6 +814,8 @@ export default defineSchema({
         cancelAtPeriodEnd: v.optional(v.boolean()),
       }),
     ),
+    // When the member saw the "you have Plus" card (components/PlusWelcome).
+    welcomedAt: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

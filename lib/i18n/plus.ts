@@ -72,4 +72,9 @@ export const PLUS: Record<string, Entry> = {
   "Masanı kendine göre döşemek isteyenler için Plus var.": "Plus is there for those who want to furnish their desk their own way.",
   "Masanı döşe": "Furnish your desk",
   "Adının yanında Plus rozeti": "A Plus badge beside your name",
+  "Tebrikler, Plus üyesisin!": "Congratulations, you're a Plus member!",
+  "Masan artık daha renkli. Sana açılanlar:": "Your desk just got more colourful. Here is what opened up:",
+  "Post-it, altını çizme ve ayraç renkleri": "Post-it, underline and bookmark colours",
+  "Hadi yazalım": "Let's write",
+  "Hepsine göz at": "See it all",
 };

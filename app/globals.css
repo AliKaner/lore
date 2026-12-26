@@ -1784,3 +1784,23 @@ button[data-select][data-size="sm"] {
   height: 2rem;
 }
 
+/* The falling pieces behind "you have Plus" (components/PlusWelcome). */
+.confetti {
+  position: absolute;
+  top: -5vh;
+  width: 0.5rem;
+  height: 0.85rem;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti-fall 3s ease-in both;
+}
+
+@keyframes confetti-fall {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(3vw, 110vh, 0) rotate(620deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+}

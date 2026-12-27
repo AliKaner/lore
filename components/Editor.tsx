@@ -12,6 +12,7 @@ import { Focus, Placeholder } from "@tiptap/extensions";
 import { keyKind, playKey, preloadSound } from "@/lib/typingSounds";
 import { loadWords, type Lang } from "@/lib/completion";
 import { SpellCheck } from "@/lib/spellExtension";
+import { PunctuationAid } from "@/lib/punctuation";
 import { PoemBlock, PoetryAid, poetryKey } from "@/lib/poetryExtension";
 import { changedBlocks } from "@/lib/docChanges";
 import type { Transaction } from "@tiptap/pm/state";
@@ -439,6 +440,7 @@ export function ChapterEditor({
       Pagination,
       WordCompletion,
       SpellCheck,
+      PunctuationAid,
       PoetryAid,
       ...(lyrics ? [LyricsMarks] : []),
       FlashChanges,
@@ -472,6 +474,12 @@ export function ChapterEditor({
   useTypingSounds(editor, modes?.sound ?? "none", modes?.volume ?? 0);
   useCompletion(editor, lang, modes?.complete ?? false, names);
   useSpellCheck(editor, lang, modes?.spell ?? false, names);
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    // Verse sets its own capitals and marks.
+    const enabled = (modes?.punctuation ?? false) && !poetry && !lyrics;
+    editor.commands.setPunctuationAid({ enabled, lang: lang ?? "tr" });
+  }, [editor, modes?.punctuation, poetry, lyrics, lang]);
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
     editor.commands.setPoetryAid({ enabled: modes?.poetry ?? true, lang: lang ?? "tr", whole: !!poetry, form: form ?? null, scheme: scheme ?? null });

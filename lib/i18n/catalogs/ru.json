@@ -3525,5 +3525,7 @@
  "Masan artık daha renkli. Sana açılanlar:": "Твой стол стал ярче. Вот что теперь открыто:",
  "Post-it, altını çizme ve ayraç renkleri": "Цвета стикеров, подчёркиваний и закладок",
  "Hadi yazalım": "За перо",
- "Hepsine göz at": "Посмотреть всё"
+ "Hepsine göz at": "Посмотреть всё",
+ "Noktalama yardımı": "Помощь с пунктуацией",
+ "Cümleler büyük harfle başlar, noktalama işaretlerinin boşlukları düzelir. Geri silme tuşu düzeltmeyi geri alır.": "Предложения начинаются с заглавной буквы, пробелы у знаков препинания исправляются. Backspace отменяет исправление."
 }

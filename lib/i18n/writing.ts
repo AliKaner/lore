@@ -776,4 +776,6 @@ export const WRITING: Record<string, Entry> = {
   "İndir": "Download",
   "Görseli kopyala": "Copy image",
   "X'te paylaş": "Post on X",
+  "Noktalama yardımı": "Punctuation help",
+  "Cümleler büyük harfle başlar, noktalama işaretlerinin boşlukları düzelir. Geri silme tuşu düzeltmeyi geri alır.": "Sentences start with a capital and the spacing around punctuation is tidied. Backspace undoes a correction.",
 };

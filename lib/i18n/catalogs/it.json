@@ -3477,5 +3477,7 @@
  "Masan artık daha renkli. Sana açılanlar:": "La tua scrivania ora è più colorata. Ecco cosa si è aperto:",
  "Post-it, altını çizme ve ayraç renkleri": "Colori di post-it, sottolineature e segnalibri",
  "Hadi yazalım": "Scriviamo",
- "Hepsine göz at": "Guarda tutto"
+ "Hepsine göz at": "Guarda tutto",
+ "Noktalama yardımı": "Aiuto con la punteggiatura",
+ "Cümleler büyük harfle başlar, noktalama işaretlerinin boşlukları düzelir. Geri silme tuşu düzeltmeyi geri alır.": "Le frasi iniziano con la maiuscola e gli spazi attorno alla punteggiatura vengono sistemati. Backspace annulla la correzione."
 }

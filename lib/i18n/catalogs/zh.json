@@ -3147,5 +3147,7 @@
  "Masan artık daha renkli. Sana açılanlar:": "你的书桌更多彩了。现在为你开启：",
  "Post-it, altını çizme ve ayraç renkleri": "便利贴、划线和书签颜色",
  "Hadi yazalım": "开始写作",
- "Hepsine göz at": "查看全部"
+ "Hepsine göz at": "查看全部",
+ "Noktalama yardımı": "标点辅助",
+ "Cümleler büyük harfle başlar, noktalama işaretlerinin boşlukları düzelir. Geri silme tuşu düzeltmeyi geri alır.": "句首自动大写，并整理标点前后的空格。按退格键可撤销修改。"
 }

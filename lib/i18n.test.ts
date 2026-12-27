@@ -187,6 +187,7 @@ const OWN_BILINGUAL_TEXT = new Set([
   "lib/poetry.ts", // rhyme analysis: Turkish suffix lists and scheme names, with their English table
   "lib/poetryExtension.ts", // the editor's rhyme hints, in the poem's language
   "lib/nameGenerator.ts", // name data, not interface text
+  "lib/punctuation.ts", // Turkish abbreviations, not interface text
   "lib/lyrics.ts", // the pattern that recognises a song section heading, either language
   "lib/useNow.ts", // "az önce" / "just now" picked by locale next to Intl.RelativeTimeFormat
   "lib/epub.ts", // the e-book's contents heading in the book's own language

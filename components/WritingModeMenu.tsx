@@ -183,6 +183,12 @@ export default function WritingModeMenu({
             hint={t("Sözlükte olmayan kelimelerin altı dalgalı çizilir; tıklayınca öneriler çıkar. Karakter adları işaretlenmez.")}
           />
           <Toggle
+            on={modes.punctuation}
+            onChange={(punctuation) => onChange({ punctuation })}
+            title={t("Noktalama yardımı")}
+            hint={t("Cümleler büyük harfle başlar, noktalama işaretlerinin boşlukları düzelir. Geri silme tuşu düzeltmeyi geri alır.")}
+          />
+          <Toggle
             on={modes.poetry}
             onChange={(poetry) => onChange({ poetry })}
             title={t("Şiir yardımcısı")}

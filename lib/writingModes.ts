@@ -25,6 +25,8 @@ export type WritingModes = {
   complete: boolean;
   // Unknown words get a wavy line; a click shows suggestions.
   spell: boolean;
+  // Capitals, spaces around marks: small corrections while typing.
+  punctuation: boolean;
   // In a poem: syllables, rhymes and stanza schemes beside the lines.
   poetry: boolean;
   // Arcade feedback: a pixel-like writing surface with a +1 per word.
@@ -51,7 +53,7 @@ export const SOUNDS: { id: TypingSound; label: string; hint: string; plus?: true
 
 export const isPlusSound = (id: TypingSound) => SOUNDS.some((sound) => sound.id === id && sound.plus);
 
-const DEFAULTS: WritingModes = { typewriter: false, focus: false, sound: "none", volume: 0.6, complete: true, spell: true, poetry: true, arcade: false, editorial: false, zen: false };
+const DEFAULTS: WritingModes = { typewriter: false, focus: false, sound: "none", volume: 0.6, complete: true, spell: true, punctuation: true, poetry: true, arcade: false, editorial: false, zen: false };
 const KEY = "booktion:yazma-modu";
 const listeners = new Set<() => void>();
 let cached: { raw: string | null; value: WritingModes } | null = null;

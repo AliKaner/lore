@@ -3477,5 +3477,7 @@
  "Masan artık daha renkli. Sana açılanlar:": "Ton bureau a maintenant plus de couleurs. Voici ce qui s'ouvre :",
  "Post-it, altını çizme ve ayraç renkleri": "Couleurs des post-it, du surlignage et des marque-pages",
  "Hadi yazalım": "Écrivons",
- "Hepsine göz at": "Tout voir"
+ "Hepsine göz at": "Tout voir",
+ "Noktalama yardımı": "Aide à la ponctuation",
+ "Cümleler büyük harfle başlar, noktalama işaretlerinin boşlukları düzelir. Geri silme tuşu düzeltmeyi geri alır.": "Les phrases commencent par une majuscule et les espaces autour de la ponctuation sont corrigées. La touche retour arrière annule la correction."
 }

@@ -6,7 +6,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
 import BookTitleEditor from "@/components/BookTitleEditor";
-import { ChapterReader } from "@/components/Editor";
+import { ChapterReader } from "@/components/ChapterReader";
 import type { NoteEntry } from "@/lib/editorExtensions";
 import { intlLocale, useI18n, useT, type Locale } from "@/lib/i18n";
 import { ArrowLeft, ArrowRight, Settings, X } from "lucide-react";

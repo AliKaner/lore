@@ -5,7 +5,6 @@ import {
   useEditor,
   useEditorState,
   type Editor,
-  type JSONContent,
 } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Focus, Placeholder } from "@tiptap/extensions";
@@ -13,7 +12,7 @@ import { keyKind, playKey, preloadSound } from "@/lib/typingSounds";
 import { loadWords, type Lang } from "@/lib/completion";
 import { SpellCheck } from "@/lib/spellExtension";
 import { PunctuationAid } from "@/lib/punctuation";
-import { PoemBlock, PoetryAid, poetryKey } from "@/lib/poetryExtension";
+import { PoetryAid, poetryKey } from "@/lib/poetryExtension";
 import { changedBlocks } from "@/lib/docChanges";
 import type { Transaction } from "@tiptap/pm/state";
 import { EditablePoemBlock } from "@/components/PoemBlockView";
@@ -31,9 +30,9 @@ import type { EditorView } from "@tiptap/pm/view";
 import { MM, type Paper } from "@/lib/paper";
 import SelectionMenu, { type SelectionMenuHandle } from "@/components/SelectionMenu";
 import type { EntityKind } from "@/convex/entityKinds";
+import { ChapterReader, EMPTY_NAMES, parseContent, useReadingAids } from "@/components/ChapterReader";
 import {
   AuthorNote,
-  AuthorNoteHidden,
   collectNotes,
   HeldSelection,
   Pagination,
@@ -44,22 +43,12 @@ import {
   type PageBreak,
 } from "@/lib/editorExtensions";
 
-function parseContent(content: string): JSONContent | string {
-  if (content.trim().length === 0) return "";
-  try {
-    return JSON.parse(content) as JSONContent;
-  } catch {
-    return content;
-  }
-}
+export { ChapterReader };
 
 export function countWords(text: string): number {
   const words = text.trim().split(/\s+/u);
   return words[0] === "" ? 0 : words.length;
 }
-
-const prose =
-  "leading-7 text-foreground [&_p]:mb-3 [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:mt-5 [&_h2]:mb-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:border-l-2 [&_blockquote]:border-caramel [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted";
 
 // The writing surface: book-sized type with room to breathe, as on Medium or
 // in a Pages document — no box around the text.
@@ -316,50 +305,10 @@ function useSpellCheck(editor: Editor | null, lang: Lang | undefined, on: boolea
   }, [editor, lang, on, names]);
 }
 
-// Keeps name highlighting and bionic reading in step with props.
-function useReadingAids(editor: Editor | null, names: NameEntry[], bionic: boolean) {
-  useEffect(() => {
-    if (!editor || editor.isDestroyed) return;
-    editor.commands.setReadingAids({ names, bionic });
-  }, [editor, names, bionic]);
-}
-
-export function ChapterReader({
-  content,
-  names = EMPTY_NAMES,
-  bionic = false,
-  lyrics = false,
-}: {
-  content: string;
-  names?: NameEntry[];
-  bionic?: boolean;
-  // Song lyrics: chords above the line, section labels as headings.
-  lyrics?: boolean;
-}) {
-  const editor = useEditor({
-    editable: false,
-    immediatelyRender: false,
-    extensions: [StarterKit, PoemBlock, DocLink, AuthorNoteHidden, ReadingAids, ...(lyrics ? [LyricsMarks.configure({ reading: true })] : [])],
-    content: parseContent(content),
-  });
-  // The text can change under a reader (a writer takes a spelling suggestion,
-  // a co-author saves): what is on the page follows it.
-  const shown = useRef(content);
-  useEffect(() => {
-    if (!editor || shown.current === content) return;
-    shown.current = content;
-    editor.commands.setContent(parseContent(content));
-  }, [editor, content]);
-  useReadingAids(editor, names, bionic);
-  return <EditorContent editor={editor} className={`${prose} reading-surface`} />;
-}
-
 function cursorPosition(editor: Editor) {
   const { top, left } = editor.view.coordsAtPos(editor.state.selection.head);
   return { top, left };
 }
-
-const EMPTY_NAMES: NameEntry[] = [];
 
 type AddableKind = EntityKind;
 

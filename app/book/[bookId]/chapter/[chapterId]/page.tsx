@@ -22,7 +22,7 @@ import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { ChapterReader } from "@/components/Editor";
+import { ChapterReader } from "@/components/ChapterReader";
 import LikeButton from "@/components/LikeButton";
 import ShareButton from "@/components/ShareButton";
 import CommentSection from "@/components/CommentSection";
@@ -44,6 +44,39 @@ const NO_NAMES: NameEntry[] = [];
 // What makes a chapter "read": 20 seconds on screen or 60% scrolled.
 const READ_SECONDS = 20;
 const READ_SCROLL_PERCENT = 60;
+
+// The bar at the end of a chapter. It keeps the scroll position to itself, so
+// scrolling redraws these two lines and not the whole page. It shows the
+// furthest point reached, so scrolling back up never undoes "chapter complete".
+function ReadProgress({ onReadEnough }: { onReadEnough: (enough: true) => void }) {
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    const update = () => {
+      const height = document.documentElement.scrollHeight - window.innerHeight;
+      const next = height > 0 ? Math.round((window.scrollY / height) * 100) : 0;
+      setProgress((prev) => Math.max(prev, next));
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  const enough = progress >= READ_SCROLL_PERCENT;
+  useEffect(() => {
+    if (enough) onReadEnough(true);
+  }, [enough, onReadEnough]);
+  return (
+    <div className="mx-auto mb-5 flex max-w-xs items-center gap-3 text-xs text-muted">
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
+        <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${progress}%` }} />
+      </div>
+      <span className="tabular-nums">{progress}%</span>
+    </div>
+  );
+}
 
 export default function ChapterPage({
   params,
@@ -69,7 +102,8 @@ export default function ChapterPage({
   const [showNames, setShowNames] = useState(() => readPref("names", true));
   const [flowOpen, setFlowOpen] = useState(false);
   const { t, num, locale } = useI18n();
-  const [scrollProgress, setScrollProgress] = useState(0);
+  // Set once, when enough of the chapter has been scrolled past to count as read.
+  const [readEnough, setReadEnough] = useState(false);
   const when = useWhen();
   const [look, changeLook] = useWritingLook();
   const readingFont = fontById(look.font);
@@ -101,23 +135,6 @@ export default function ChapterPage({
     window.addEventListener("keydown", turnPage);
     return () => window.removeEventListener("keydown", turnPage);
   }, []);
-  useEffect(() => {
-    // Tracks the furthest point reached, not the live scroll position, so
-    // scrolling back up to bookmark a passage never undoes "chapter complete".
-    const updateProgress = () => {
-      const height = document.documentElement.scrollHeight - window.innerHeight;
-      const next = height > 0 ? Math.round((window.scrollY / height) * 100) : 0;
-      setScrollProgress((prev) => Math.max(prev, next));
-    };
-    updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
-    return () => {
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
-    };
-  }, []);
-
   function chooseBionic(value: boolean) {
     setBionic(value);
     writePref("bionic", value);
@@ -130,7 +147,6 @@ export default function ChapterPage({
   // A chapter counts as read (and earns its points) once the reader has
   // stayed on it a while or got through most of it — not merely by opening it.
   const signedIn = !!me;
-  const readEnough = scrollProgress >= READ_SCROLL_PERCENT;
   useEffect(() => {
     if (chapter?.status !== "published" || !signedIn) return;
     if (readEnough) {
@@ -317,12 +333,7 @@ export default function ChapterPage({
       </div>
       <NotesList container={readerRef} chapterId={chapterId} />
       <section className="mt-12 rounded-2xl border border-accent/25 bg-accent-soft/35 p-6 text-center sm:mt-16">
-        <div className="mx-auto mb-5 flex max-w-xs items-center gap-3 text-xs text-muted">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
-            <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${scrollProgress}%` }} />
-          </div>
-          <span className="tabular-nums">{scrollProgress}%</span>
-        </div>
+        <ReadProgress onReadEnough={setReadEnough} />
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">{t("Bölüm tamamlandı")}</p>
         <h2 className="mt-2 font-display text-2xl">{t("{n} kelimelik bir bölüm", { n: num(words.length) })}</h2>
         <p className="mt-2 text-sm text-muted">{t("İstersen ayraç koy, paylaş veya sonraki bölüme geç.")}</p>

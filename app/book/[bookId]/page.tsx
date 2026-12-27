@@ -2,6 +2,7 @@
 import PageLoading from "@/components/PageLoading";
 
 import { use, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
 import { ArrowRight, ChevronDown, ChevronUp } from "lucide-react";
@@ -38,8 +39,12 @@ import { useI18n } from "@/lib/i18n";
 import { AVERAGE_WPM, FLOW_WPM, readingTime } from "@/lib/readingTime";
 import { useCommunityOpen } from "@/lib/community";
 import BookUniverse from "@/components/BookUniverse";
-import ProjectWorkspace from "@/components/ProjectWorkspace";
 import BookTextSearch from "@/components/BookTextSearch";
+
+// Only projects have the workspace (and the editor inside it): fetched when one is opened.
+const ProjectWorkspace = dynamic(() => import("@/components/ProjectWorkspace"), {
+  loading: () => <PageLoading width="wide" variant="book" />,
+});
 
 // A classic's cover credit is stored as written when the cover was set, in
 // Turkish ("Standard Ebooks kapak tablosu · kamu malı"); the usual shape is

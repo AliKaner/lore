@@ -7,7 +7,7 @@ import { useQuery } from "convex/react";
 import { ArrowLeft } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { ChapterReader } from "@/components/Editor";
+import { ChapterReader } from "@/components/ChapterReader";
 import Loading from "@/components/Loading";
 import NotFoundState from "@/components/NotFoundState";
 import { chaptersIn } from "@/lib/exportFormats";

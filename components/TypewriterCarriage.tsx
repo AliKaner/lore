@@ -77,7 +77,9 @@ export default function TypewriterCarriage({ editor, style }: { editor: Editor; 
         const box = (dom.closest(".paper-sheet") ?? dom).getBoundingClientRect();
         // With text below the line, the roller steps back so it can be read.
         const over = editor.view.coordsAtPos(editor.state.doc.content.size - 1).top > caret.bottom;
-        setSpot({ x: caret.left - box.left + 24, top: caret.bottom - 1, left: box.left - 24, width: box.width + 48, over });
+        const next: Spot = { x: caret.left - box.left + 24, top: caret.bottom - 1, left: box.left - 24, width: box.width + 48, over };
+        // Scrolling a side panel moves nothing here: don't redraw for that.
+        setSpot((prev) => (prev && (Object.keys(next) as (keyof Spot)[]).every((key) => prev[key] === next[key]) ? prev : next));
       });
     };
     const events = ["selectionUpdate", "update", "focus", "blur"] as const;

@@ -16,6 +16,7 @@ import Link from "next/link";
 import { ArrowLeft, BookOpen, Columns2, History as HistoryIcon, Orbit, Rows2, StickyNote, ListChecks, NotebookPen } from "lucide-react";
 import { buttonPrimary, buttonQuiet, buttonSecondary, buttonSmall, iconButton } from "@/lib/ui";
 import WritingSprint from "@/components/WritingSprint";
+import ChapterSwitcher from "@/components/ChapterSwitcher";
 import { RoomHeartbeat } from "@/components/WritingRoom";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
@@ -487,6 +488,21 @@ export default function ChapterForm({
     router.push(`/book/${bookId}/chapter/${chapterId}`);
   }
 
+  // To another chapter: the words here are put away first. A draft is saved;
+  // edits to a published text stay on this device, as they would anyway.
+  async function goToChapter(href: string) {
+    if (dirty && liveEdit) writeBackup(backupKey(bookId, chapterIdRef.current, parentChapterId), { title, content });
+    else if (dirty && online) {
+      try {
+        await persist("draft");
+      } catch {
+        // The bar says why; stay where the words are.
+        return;
+      }
+    }
+    router.push(href);
+  }
+
   function restore() {
     if (!restorable) return;
     setTitle(restorable.title);
@@ -580,6 +596,15 @@ export default function ChapterForm({
           >
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           </Link>
+          {me && (
+            <ChapterSwitcher
+              bookId={bookId}
+              authorId={me._id}
+              chapterId={savedChapterId}
+              parentChapterId={parentChapterId}
+              onGo={(href) => void goToChapter(href)}
+            />
+          )}
           <div className="flex min-w-0 shrink items-center gap-3 overflow-hidden">
             <p className="hidden min-w-0 max-w-[18rem] truncate text-sm xl:block">
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sapphire">

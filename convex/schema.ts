@@ -305,9 +305,20 @@ export default defineSchema({
     creatorId: v.id("users"),
     createdAt: v.number(),
     updatedAt: v.number(),
+    // The writer's own class of character (convex/characterClasses.ts).
+    classId: v.optional(v.id("characterClasses")),
   })
+    .index("by_class", ["classId"])
     .index("by_creator_and_kind", ["creatorId", "kind"])
     .searchIndex("search_name", { searchField: "name", filterFields: ["creatorId"] }),
+
+  characterClasses: defineTable({
+    ownerId: v.id("users"),
+    name: v.string(),
+    // One of PROJECT_COLORS and PROJECT_ICONS.
+    color: v.string(),
+    icon: v.string(),
+  }).index("by_owner", ["ownerId"]),
 
   // A book's own tags (lowercased, for matching), one row per tag so a tag
   // can be looked up by index instead of scanning every book's array.

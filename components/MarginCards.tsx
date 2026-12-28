@@ -8,6 +8,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { markStyleOf } from "@/convex/entityKinds";
 import { KindGlyph } from "@/components/entity/shared";
 import { useEntityKinds } from "@/lib/localized";
+import { colorHex } from "@/lib/projectStyle";
 
 // While reading, the first time a character (or a place, a sword…) comes up
 // in the chapter, its card waits in the margin beside that paragraph:
@@ -16,7 +17,7 @@ import { useEntityKinds } from "@/lib/localized";
 
 type Placed = { id: string; top: number; side: "left" | "right" };
 
-const CARD = 84;
+const CARD = 96;
 const GAP = 12;
 
 export default function MarginCards({ container, bookId }: { container: RefObject<HTMLElement | null>; bookId: Id<"books"> }) {
@@ -83,7 +84,7 @@ export default function MarginCards({ container, bookId }: { container: RefObjec
             href={`/book/${bookId}/world/${p.id}`}
             tabIndex={-1}
             style={{ top: p.top, height: CARD }}
-            className={`margin-card pointer-events-auto absolute flex w-56 items-center gap-3 rounded-xl border border-border bg-surface/90 p-2.5 shadow-[0_14px_30px_-20px_rgba(15,25,57,0.5)] backdrop-blur transition-colors hover:border-accent ${
+            className={`margin-card pointer-events-auto absolute flex w-56 overflow-hidden items-center gap-3 rounded-xl border border-border bg-surface/90 p-2.5 shadow-[0_14px_30px_-20px_rgba(15,25,57,0.5)] backdrop-blur transition-colors hover:border-accent ${
               p.side === "right" ? "left-full ml-12" : "right-full mr-12 flex-row-reverse text-right"
             }`}
           >
@@ -96,9 +97,11 @@ export default function MarginCards({ container, bookId }: { container: RefObjec
               </span>
             )}
             <span className="min-w-0">
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-caramel-strong">{kinds[entity.kind].label}</span>
+              <span className="block truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-caramel-strong" style={{ color: colorHex(entity.class?.color) ?? undefined }}>
+                {entity.class?.name ?? kinds[entity.kind].label}
+              </span>
               <span className="block truncate font-display text-lg leading-tight">{entity.name}</span>
-              {entity.summary && <span className="line-clamp-2 block text-xs leading-snug text-muted">{entity.summary}</span>}
+              {entity.summary && <span className="line-clamp-2 break-words text-xs leading-snug text-muted">{entity.summary}</span>}
             </span>
           </Link>
         );

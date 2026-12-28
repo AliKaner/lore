@@ -1,5 +1,7 @@
 "use client";
 
+import { ClassDialog, ClassMark } from "@/components/CharacterClasses";
+import { colorHex } from "@/lib/projectStyle";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
@@ -395,42 +397,71 @@ export function LinkCard({ itemId, title, url }: { itemId: Id<"boardItems">; tit
 
 /* ---------- Who is in the writing, the character web, the world's timeline ---------- */
 
-// The characters, places and more named in this writing: tap one to open it.
+// The characters of this writing under their classes, then everything else
+// named in it: tap one to open it.
 export function CastCard({ bookId, onOpen }: { bookId: Id<"books">; onOpen: (id: Id<"entities">) => void }) {
-  const { t } = useI18n();
+  const { t, num } = useI18n();
   const entities = useQuery(api.entities.listForBook, { bookId });
+  const [managing, setManaging] = useState(false);
+  const shown = (entities ?? []).slice(0, 100);
+  const characters = shown.filter((e) => e.kind === "character");
+  const classes = [...new Map(characters.flatMap((e) => (e.class ? [[e.class._id, e.class] as const] : []))).values()].sort((a, b) => a.name.localeCompare(b.name));
+  const groups = [
+    ...classes.map((value) => ({ key: value._id as string, value, title: value.name, rows: characters.filter((e) => e.class?._id === value._id) })),
+    { key: "none", value: null, title: classes.length > 0 ? t("Sınıfsız") : null, rows: characters.filter((e) => !e.class) },
+    { key: "other", value: null, title: t("Diğer kayıtlar"), rows: shown.filter((e) => e.kind !== "character") },
+  ].filter((group) => group.rows.length > 0);
+
   return (
     <div className={shell}>
       <p className={head}>
-        {t("Kim kim?")}
-        {entities && entities.length > 0 && <span className="normal-case tracking-normal">{entities.length}</span>}
+        {t("Karakter panosu")}
+        {entities && entities.length > 0 && <span className="normal-case tracking-normal">{num(entities.length)}</span>}
       </p>
       {entities === undefined ? null : entities.length === 0 ? (
         <p className="text-xs text-muted">{t("Bu yazıda henüz adı geçen kayıt yok. Metinde bir ismi seçip kaydet.")}</p>
       ) : (
-        <ul className="flex flex-wrap gap-1.5">
-          {entities.slice(0, 24).map((entity) => (
-            <li key={entity._id}>
-              <button
-                type="button"
-                onClick={() => onOpen(entity._id)}
-                title={entity.summary ?? entity.name}
-                className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-border bg-background py-0.5 pl-0.5 pr-2.5 text-xs hover:border-accent"
-              >
-                {entity.coverUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={entity.coverUrl} alt="" className="h-5 w-5 rounded-full object-cover" loading="lazy" decoding="async" />
-                ) : (
-                  <span aria-hidden="true" className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft text-[10px] font-semibold">
-                    {entity.name.slice(0, 1).toLocaleUpperCase("tr-TR")}
-                  </span>
-                )}
-                <span className="truncate">{entity.name}</span>
-              </button>
-            </li>
+        <div className="flex flex-col gap-3">
+          {groups.map((group) => (
+            <section key={group.key}>
+              {group.title && (
+                <h3 className="mb-1.5 flex min-w-0 items-center gap-1.5 text-xs font-medium">
+                  {group.value && <ClassMark value={group.value} />}
+                  <span className="min-w-0 break-words" style={{ color: colorHex(group.value?.color) ?? undefined }}>{group.title}</span>
+                </h3>
+              )}
+              <ul className="flex flex-wrap gap-1.5">
+                {group.rows.map((entity) => (
+                  <li key={entity._id} className="max-w-full">
+                    <button
+                      type="button"
+                      onClick={() => onOpen(entity._id)}
+                      title={entity.summary ?? entity.name}
+                      className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-border bg-background py-0.5 pl-0.5 pr-2.5 text-xs hover:border-accent"
+                    >
+                      {entity.coverUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={entity.coverUrl} alt="" className="h-5 w-5 shrink-0 rounded-full object-cover" loading="lazy" decoding="async" />
+                      ) : group.value ? (
+                        <ClassMark value={group.value} />
+                      ) : (
+                        <span aria-hidden="true" className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[10px] font-semibold">
+                          {entity.name.slice(0, 1).toLocaleUpperCase("tr-TR")}
+                        </span>
+                      )}
+                      <span className="truncate">{entity.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
+      <button type="button" onClick={() => setManaging(true)} className="link-draw mt-3 text-[11px] text-muted transition-colors hover:text-foreground">
+        {t("Sınıfları düzenle")}
+      </button>
+      {managing && <ClassDialog onClose={() => setManaging(false)} />}
     </div>
   );
 }

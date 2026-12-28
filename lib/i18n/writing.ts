@@ -679,7 +679,6 @@ export const WRITING: Record<string, Entry> = {
   "Üstteki dizelerde uyaklanacak sözcük yok.": "The lines above have no word to rhyme with.",
   "Şunlarla uyaklı sözcükler:": "Words that rhyme with:",
   "Bu sözcüğe uyaklı bir sözcük bulamadım.": "I found no word that rhymes with this one.",
-  "Kim kim?": "Who's who?",
   "Bu yazıda henüz adı geçen kayıt yok. Metinde bir ismi seçip kaydet.": "Nothing is named in this writing yet. Select a name in the text and save it.",
   "İlişki haritası": "Relationship map",
   "Karakterler arasında henüz ilişki yok. Bir karakterin sayfasından ekle.": "No relationships between characters yet. Add one from a character's page.",

@@ -12,7 +12,7 @@ import { iconButton } from "@/lib/ui";
 
 export type StylePatch = { color?: string | null; icon?: string | null; preset?: string | null };
 
-function Shell({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+export function Shell({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   const { t } = useI18n();
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();

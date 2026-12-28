@@ -1,5 +1,6 @@
 "use client";
 
+import { ClassPicker } from "@/components/CharacterClasses";
 import SegmentTrack from "@/components/SegmentTrack";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery } from "convex/react";
@@ -598,6 +599,11 @@ function EditorBody({
             {entity.kind === "character" && <SheetPicker values={draft.fields} onChange={setField} />}
           </div>
         </div>
+        {entity.kind === "character" && (
+          <div className="mt-3">
+            <ClassPicker entityId={entity._id} value={entity.class} />
+          </div>
+        )}
         <input
           value={draft.name}
           aria-label={t("Adı")}

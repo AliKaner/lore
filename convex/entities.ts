@@ -94,6 +94,12 @@ async function coverUrl(ctx: QueryCtx, entity: Doc<"entities">) {
   return cover ? await ctx.storage.getUrl(cover.storageId) : null;
 }
 
+// The class a character is shown in, if it is one of its creator's.
+async function classOf(ctx: QueryCtx, entity: Doc<"entities">) {
+  const row = entity.classId ? await ctx.db.get(entity.classId) : null;
+  return row && row.ownerId === entity.creatorId ? { _id: row._id, name: row.name, color: row.color, icon: row.icon } : null;
+}
+
 const briefValidator = v.object({
   _id: v.id("entities"),
   kind: entityKindValidator,
@@ -102,6 +108,7 @@ const briefValidator = v.object({
   coverUrl: v.union(v.string(), v.null()),
   updatedAt: v.number(),
   fields: v.record(v.string(), v.string()),
+  class: v.union(v.object({ _id: v.id("characterClasses"), name: v.string(), color: v.string(), icon: v.string() }), v.null()),
 });
 
 // What a list or a chip needs.
@@ -114,6 +121,7 @@ async function brief(ctx: QueryCtx, entity: Doc<"entities">) {
     coverUrl: await coverUrl(ctx, entity),
     updatedAt: entity.updatedAt,
     fields: entity.fields,
+    class: await classOf(ctx, entity),
   };
 }
 
@@ -301,6 +309,7 @@ export const get = query({
       summary: entity.summary ?? null,
       fields: entity.fields,
       custom: entity.custom,
+      class: await classOf(ctx, entity),
       images,
       updatedAt: entity.updatedAt,
       canEdit,

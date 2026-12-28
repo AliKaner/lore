@@ -7,6 +7,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { markStyleOf, type EntityField } from "@/convex/entityKinds";
 import { parseMentions } from "@/lib/mentions";
 import { CharacterSheet, sheetOf } from "@/components/entity/CharacterSheet";
+import { ClassBadge } from "@/components/CharacterClasses";
 import { EntityChip, KindGlyph, eyebrow, type Chip } from "@/components/entity/shared";
 import FavoriteButton from "@/components/FavoriteButton";
 import FamilyTree from "@/components/entity/FamilyTree";
@@ -179,6 +180,11 @@ export default function EntityView({
           {communityOpen && <FavoriteButton targetType="entity" targetId={entity._id} />}
         </div>
         <h1 className="mt-3 font-display text-5xl leading-[1.05] tracking-tight sm:text-6xl">{entity.name}</h1>
+        {entity.class && (
+          <p className="mt-3">
+            <ClassBadge value={entity.class} />
+          </p>
+        )}
         {entity.summary && <p className="mt-3 font-display text-xl italic text-muted">{entity.summary}</p>}
 
         <div className="mt-12 flex flex-col gap-12">

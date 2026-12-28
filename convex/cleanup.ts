@@ -48,6 +48,7 @@ type Sweepable = {
     | "worldEntities"
     | "roomMessages"
     | "userTitles"
+    | "characterClasses"
   >;
 };
 
@@ -393,6 +394,7 @@ export const purgeUserExtras = internalMutation({
   handler: async (ctx, { userId }) => {
     let more = false;
 
+    more = (await sweep(ctx, await ctx.db.query("characterClasses").withIndex("by_owner", (q) => q.eq("ownerId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("pets").withIndex("by_owner", (q) => q.eq("ownerId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("workLogEntries").withIndex("by_owner_and_day", (q) => q.eq("ownerId", userId)).take(BATCH))) || more;
     more = (await sweep(ctx, await ctx.db.query("quotes").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH))) || more;

@@ -174,6 +174,26 @@ function NoteCard({ card }: { card: Card }) {
   );
 }
 
+// One line of text that wraps and grows as it is written. The hidden copy
+// gives the box its height, in every browser.
+function WrapInput({ value, onChange, className, ...rest }: { value: string; onChange: (value: string) => void; className: string; placeholder?: string; "aria-label": string }) {
+  return (
+    <span className="grid min-w-0 flex-1">
+      <span aria-hidden="true" className={`invisible col-start-1 row-start-1 whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${className}`}>
+        {value || " "}{" "}
+      </span>
+      <textarea
+        {...rest}
+        value={value}
+        rows={1}
+        onChange={(event) => onChange(event.target.value.replace(/\n/gu, " "))}
+        onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
+        className={`col-start-1 row-start-1 w-full resize-none overflow-hidden bg-transparent outline-none [overflow-wrap:anywhere] ${className}`}
+      />
+    </span>
+  );
+}
+
 function ChecklistCard({ card }: { card: Card }) {
   const update = useMutation(api.boards.update);
   const [title, setTitle] = useState(card.title);
@@ -192,15 +212,15 @@ function ChecklistCard({ card }: { card: Card }) {
   return (
     <div className="rounded-xl border border-border bg-surface p-4">
       <div className="flex items-baseline gap-2 pr-14">
-        <input
+        <WrapInput
           value={title}
-          onChange={(event) => {
-            setTitle(event.target.value);
-            saveTitle(event.target.value);
+          onChange={(value) => {
+            setTitle(value);
+            saveTitle(value);
           }}
           placeholder={t("Yapılacaklar")}
           aria-label={t("Liste başlığı")}
-          className="min-w-0 flex-1 bg-transparent font-display text-lg leading-tight outline-none placeholder:text-foreground/70"
+          className="font-display text-lg leading-tight placeholder:text-foreground/70"
         />
         {items.length > 0 && <span className="shrink-0 text-[11px] tabular-nums text-muted">{done}/{items.length}</span>}
       </div>
@@ -214,11 +234,11 @@ function ChecklistCard({ card }: { card: Card }) {
               aria-label={check.text}
               className="mt-1 accent-[var(--accent)]"
             />
-            <input
+            <WrapInput
               value={check.text}
-              onChange={(event) => change(items.map((c, i) => (i === index ? { ...c, text: event.target.value } : c)))}
+              onChange={(value) => change(items.map((c, i) => (i === index ? { ...c, text: value } : c)))}
               aria-label={t("Madde")}
-              className={`min-w-0 flex-1 bg-transparent text-sm outline-none ${check.done ? "text-muted line-through" : ""}`}
+              className={`text-sm ${check.done ? "text-muted line-through" : ""}`}
             />
             <button
               type="button"
@@ -274,14 +294,14 @@ function EntityCard({ card, onOpenEntity }: { card: Card; onOpenEntity: (id: Id<
           <KindGlyph kind={entity.kind} />
           {t(entity.kindLabel)}
         </p>
-        <p className="mt-1 font-display text-xl leading-tight">{entity.name}</p>
+        <p className="mt-1 break-words font-display text-xl leading-tight">{entity.name}</p>
         {entity.summary && <p className="mt-1 text-[13px] italic leading-snug text-muted">{entity.summary}</p>}
         {entity.facts.length > 0 && (
-          <dl className="mt-2.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12px]">
+          <dl className="mt-2.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[12px]">
             {entity.facts.map((fact) => (
               <div key={fact.label} className="contents">
                 <dt className="text-muted">{t(fact.label)}</dt>
-                <dd className="truncate">{fact.value}</dd>
+                <dd className="min-w-0 break-words">{fact.value}</dd>
               </div>
             ))}
           </dl>
@@ -405,7 +425,7 @@ function AddMenu({ bookId, side, allCards, chapters }: { bookId: Id<"books">; si
                 <Added kind="relations" present={present} />
               </button>
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "cast" }))}>
-                <Users aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-sapphire" /> {t("Kim kim?")}
+                <Users aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-sapphire" /> {t("Karakter panosu")}
                 <Added kind="cast" present={present} />
               </button>
               <button type="button" className={option} onClick={() => void run(() => add({ bookId, side, kind: "worldTimeline" }))}>

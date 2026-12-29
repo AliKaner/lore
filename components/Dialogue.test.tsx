@@ -34,3 +34,15 @@ test("a paragraph that opens with a character's name and a colon is dialogue", (
   editor.commands.insertContentAt(9, ":");
   expect(lines()).toHaveLength(2);
 });
+
+test("when the paragraph carries on after the quote, only what is said is marked", () => {
+  editor = new Editor({
+    element: document.body.appendChild(document.createElement("div")),
+    extensions: [...textKit(), ReadingAids],
+    content: '<p>Gelio: "Anlamak güç." Dedi Gelio. Sonra sustu.</p><p>Gelio: “Gidelim.”</p>',
+  });
+  editor.commands.setReadingAids({ bionic: false, names: [{ name: "Gelio", kind: "character" }] });
+  const said = [...editor.view.dom.querySelectorAll(".dialogue-speech")].map((s) => s.textContent).join("");
+  expect(said).toBe('Gelio: "Anlamak güç."');
+  expect(lines()).toEqual(["Gelio: “Gidelim.”"]);
+});

@@ -1848,6 +1848,12 @@ hr.scene-break[data-mark]::after {
   padding-left: 0.8em;
   text-indent: 0;
 }
+.dialogue-speech {
+  background-color: var(--caramel-soft);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-block: 0.1em;
+}
 .dialogue-speaker {
   font-weight: 700;
 }

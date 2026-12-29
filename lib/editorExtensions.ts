@@ -127,6 +127,21 @@ function speakerEnd(text: string, needles: Needle[]) {
   return needles.some((n) => n.entry.kind === "character" && n.text === speaker) ? colon + 1 : 0;
 }
 
+const CLOSING_QUOTE: Record<string, string> = { '"': '"', "“": "”", "«": "»", "„": "“”" };
+
+// Where the quoted words after the colon stop, when the paragraph carries on
+// past them ('Gelio: "Güç." Dedi Gelio.'). 0 when the whole paragraph is the
+// line: nothing follows, no quotes are used, or the quote is still open.
+function speechEnd(text: string, from: number) {
+  const open = from + text.slice(from).search(/\S/u);
+  const closing = CLOSING_QUOTE[text[open] ?? ""];
+  if (!closing) return 0;
+  for (let at = open + 1; at < text.length; at += 1) {
+    if (closing.includes(text[at])) return /[\p{L}\p{N}]/u.test(text.slice(at + 1)) ? at + 1 : 0;
+  }
+  return 0;
+}
+
 function decorationsIn(doc: PMNode, needles: Needle[], bionic: boolean, from = 0, to = doc.content.size) {
   const decorations: Decoration[] = [];
 
@@ -136,9 +151,15 @@ function decorationsIn(doc: PMNode, needles: Needle[], bionic: boolean, from = 0
 
     const spoken = node.type.name === "paragraph" ? speakerEnd(text, needles) : 0;
     if (spoken > 0) {
+      const first = start + text.search(/\S/u);
+      const stop = speechEnd(text, spoken);
+      // A line on its own gets a bar beside it; inside a longer paragraph only
+      // the words spoken are tinted.
       decorations.push(
-        Decoration.node(pos, pos + node.nodeSize, { class: "dialogue" }),
-        Decoration.inline(start + text.search(/\S/u), start + spoken, { class: "dialogue-speaker" }),
+        stop > 0
+          ? Decoration.inline(first, start + stop, { class: "dialogue-speech" })
+          : Decoration.node(pos, pos + node.nodeSize, { class: "dialogue" }),
+        Decoration.inline(first, start + spoken, { class: "dialogue-speaker" }),
       );
     }
 

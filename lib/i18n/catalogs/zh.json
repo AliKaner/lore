@@ -3196,5 +3196,10 @@
  "Kendi simgen": "自定义符号",
  "Ayracı sil": "删除分隔",
  "Sola kaydır": "向左滚动",
- "Sağa kaydır": "向右滚动"
+ "Sağa kaydır": "向右滚动",
+ "Hepsini değiştir": "全部替换",
+ "Yeni hali": "新内容",
+ "Ek almış halleri de değiştir": "同时替换更长词语中的部分",
+ "Bu metinde {n} yerde geçiyor": "本文中出现 {n} 处",
+ "{n} yer değiştirildi": "已替换 {n} 处"
 }

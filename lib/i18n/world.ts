@@ -251,4 +251,9 @@ export const WORLD: Record<string, Entry> = {
   "Ayracı sil": "Delete the break",
   "Sola kaydır": "Scroll left",
   "Sağa kaydır": "Scroll right",
+  "Hepsini değiştir": "Replace all",
+  "Yeni hali": "New text",
+  "Ek almış halleri de değiştir": "Also inside longer words",
+  "Bu metinde {n} yerde geçiyor": "{n} places in this text",
+  "{n} yer değiştirildi": "{n} places changed",
 };

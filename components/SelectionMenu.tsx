@@ -10,16 +10,18 @@ import {
   type Ref,
 } from "react";
 import { createPortal } from "react-dom";
+import { Replace } from "lucide-react";
 import { getMarkRange, useEditorState, type Editor } from "@tiptap/react";
 import { sentenceRangeAt, wordRangeAt, type NameEntry } from "@/lib/editorExtensions";
 import { KIND_ICON } from "@/components/entity/shared";
 import { ENTITY_KIND_ORDER, markStyleOf, type EntityKind } from "@/convex/entityKinds";
 import { useT } from "@/lib/i18n";
 import { useEntityKinds } from "@/lib/localized";
+import { findAll } from "@/lib/replaceAll";
 import { BREAK_MARKS, BREAK_MARK_MAX, HEADING_LOOKS } from "@/lib/textBlocks";
 
 // "insert" is a right-click on empty space; "break" and "heading" dress a block.
-type Mode = "actions" | "note" | "name" | "done" | "insert" | "break" | "heading";
+type Mode = "actions" | "note" | "name" | "done" | "insert" | "break" | "heading" | "replace";
 type Range = { from: number; to: number };
 type Anchor = { x: number; y: number; placement: "above" | "pointer" };
 
@@ -237,6 +239,8 @@ export default function SelectionMenu({
   const [noteText, setNoteText] = useState("");
   const [nameText, setNameText] = useState("");
   const [detailText, setDetailText] = useState("");
+  const [newText, setNewText] = useState("");
+  const [suffixed, setSuffixed] = useState(false);
   const [nameKind, setNameKind] = useState<EntityKind>("character");
   const t = useT();
   const kinds = useEntityKinds();
@@ -316,6 +320,10 @@ export default function SelectionMenu({
       setNameText(cleanName(textOf(current.range)));
       setDetailText("");
       setNameKind(kind ?? "character");
+    }
+    if (mode === "replace") {
+      setNewText(textOf(current.range).trim());
+      setSuffixed(false);
     }
     show({ ...current, mode });
   }
@@ -424,7 +432,7 @@ export default function SelectionMenu({
     function onKey(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       const current = menuRef.current;
-      if (current && (current.mode === "note" || current.mode === "name")) {
+      if (current && (current.mode === "note" || current.mode === "name" || current.mode === "replace")) {
         show({ ...current, mode: "actions" });
         editor.commands.focus();
       } else {
@@ -435,7 +443,7 @@ export default function SelectionMenu({
     function onScroll() {
       const current = menuRef.current;
       if (!current) return;
-      if (current.mode !== "note" && current.mode !== "name") close();
+      if (current.mode !== "note" && current.mode !== "name" && current.mode !== "replace") close();
       else show({ ...current, anchor: anchorFor(current.range) });
     }
     document.addEventListener("pointerdown", onPointerDown, true);
@@ -489,6 +497,10 @@ export default function SelectionMenu({
     asName.split(" ").length <= 4 &&
     !/[,;:.!?…]/u.test(text.trim().replace(/[,;:.!?…'’]+\S*$/u, ""));
   const canName = Boolean(onAddName) && looksLikeName && !known;
+  // A word or a short phrase can be changed wherever it stands.
+  const query = text.trim();
+  const canReplace = editor.isEditable && query.length > 0 && query.length <= 60;
+  const places = menu.mode === "replace" ? findAll(editor.state.doc, query, suffixed) : [];
 
   function format(kind: "bold" | "italic" | "heading" | "quote" | "poem") {
     const chain = editor.chain().focus().setTextSelection(menu!.range);
@@ -575,6 +587,23 @@ export default function SelectionMenu({
     finish(t("Not kaldırıldı"));
   }
 
+  // All in one step, so one undo brings them back. From the end, so earlier
+  // places don't move.
+  function replaceEverywhere() {
+    const next = newText.trim();
+    const found = findAll(editor.state.doc, query, suffixed);
+    if (!next || next === query || found.length === 0) return;
+    editor
+      .chain()
+      .focus(undefined, { scrollIntoView: false })
+      .command(({ tr }) => {
+        for (const { from, to } of [...found].reverse()) tr.insertText(next, from, to);
+        return true;
+      })
+      .run();
+    finish(t("{n} yer değiştirildi", { n: found.length }));
+  }
+
   async function saveName(kind: EntityKind) {
     const name = nameText.trim();
     if (!onAddName || name.length < 2) return;
@@ -638,6 +667,11 @@ export default function SelectionMenu({
             <MenuButton index={i++} label={t("Sahne ayracı ekle")} onClick={() => show({ ...menu, mode: "break" })}>
               <span className="leading-none">⁂</span>
             </MenuButton>
+            {canReplace && (
+              <MenuButton index={i++} label={t("Hepsini değiştir")} onClick={() => enter("replace", menu)}>
+                <Replace aria-hidden="true" className="h-4 w-4 shrink-0" />
+              </MenuButton>
+            )}
             <Divider index={i++} />
             <MenuButton index={i++} label={inNote ? t("Notu düzenle") : t("Not ekle")} active={inNote} onClick={() => enter("note", menu)}>
               <NoteIcon />
@@ -716,6 +750,42 @@ export default function SelectionMenu({
               </button>
             ))}
           </div>
+        )}
+
+        {menu.mode === "replace" && (
+          <FormShell eyebrow={t("Hepsini değiştir")} quote={excerpt(query)}>
+            <form
+              className="mt-2.5 flex flex-col gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                replaceEverywhere();
+              }}
+            >
+              <input
+                autoFocus
+                value={newText}
+                onChange={(event) => setNewText(event.target.value)}
+                onFocus={(event) => event.target.select()}
+                aria-label={t("Yeni hali")}
+                placeholder={t("Yeni hali")}
+                className={`${fieldClass} font-medium`}
+              />
+              <label className="flex items-center gap-2 text-[12px] text-on-ink/70">
+                <input type="checkbox" checked={suffixed} onChange={(event) => setSuffixed(event.target.checked)} className="accent-caramel" />
+                {t("Ek almış halleri de değiştir")}
+              </label>
+              <div className="mt-0.5 flex items-center gap-2">
+                <span role="status" className="mr-auto text-[11px] text-on-ink/45">{t("Bu metinde {n} yerde geçiyor", { n: places.length })}</span>
+                <button
+                  type="submit"
+                  disabled={!newText.trim() || newText.trim() === query || places.length === 0}
+                  className="inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-caramel px-4 text-[13px] font-semibold text-on-caramel transition-[opacity,transform] hover:opacity-90 active:scale-[0.97] disabled:opacity-40"
+                >
+                  {t("Değiştir")}
+                </button>
+              </div>
+            </form>
+          </FormShell>
         )}
 
         {menu.mode === "note" && (

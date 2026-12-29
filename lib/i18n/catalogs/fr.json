@@ -3526,5 +3526,10 @@
  "Kendi simgen": "Votre propre signe",
  "Ayracı sil": "Supprimer le séparateur",
  "Sola kaydır": "Défiler à gauche",
- "Sağa kaydır": "Défiler à droite"
+ "Sağa kaydır": "Défiler à droite",
+ "Hepsini değiştir": "Tout remplacer",
+ "Yeni hali": "Nouveau texte",
+ "Ek almış halleri de değiştir": "Aussi au début de mots plus longs",
+ "Bu metinde {n} yerde geçiyor": "{n} occurrences dans ce texte",
+ "{n} yer değiştirildi": "{n} occurrences remplacées"
 }

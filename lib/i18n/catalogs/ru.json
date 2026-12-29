@@ -3574,5 +3574,10 @@
  "Kendi simgen": "Свой знак",
  "Ayracı sil": "Удалить разделитель",
  "Sola kaydır": "Прокрутить влево",
- "Sağa kaydır": "Прокрутить вправо"
+ "Sağa kaydır": "Прокрутить вправо",
+ "Hepsini değiştir": "Заменить все",
+ "Yeni hali": "Новый текст",
+ "Ek almış halleri de değiştir": "Также в начале более длинных слов",
+ "Bu metinde {n} yerde geçiyor": "Вхождений в тексте: {n}",
+ "{n} yer değiştirildi": "Заменено: {n}"
 }

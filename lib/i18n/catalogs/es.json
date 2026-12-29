@@ -3526,5 +3526,10 @@
  "Kendi simgen": "Tu propio símbolo",
  "Ayracı sil": "Borrar separador",
  "Sola kaydır": "Desplazar a la izquierda",
- "Sağa kaydır": "Desplazar a la derecha"
+ "Sağa kaydır": "Desplazar a la derecha",
+ "Hepsini değiştir": "Reemplazar todo",
+ "Yeni hali": "Texto nuevo",
+ "Ek almış halleri de değiştir": "También dentro de palabras más largas",
+ "Bu metinde {n} yerde geçiyor": "{n} apariciones en este texto",
+ "{n} yer değiştirildi": "{n} apariciones cambiadas"
 }

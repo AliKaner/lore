@@ -3526,5 +3526,10 @@
  "Kendi simgen": "Un tuo simbolo",
  "Ayracı sil": "Elimina separatore",
  "Sola kaydır": "Scorri a sinistra",
- "Sağa kaydır": "Scorri a destra"
+ "Sağa kaydır": "Scorri a destra",
+ "Hepsini değiştir": "Sostituisci tutto",
+ "Yeni hali": "Nuovo testo",
+ "Ek almış halleri de değiştir": "Anche all'inizio di parole più lunghe",
+ "Bu metinde {n} yerde geçiyor": "{n} occorrenze in questo testo",
+ "{n} yer değiştirildi": "{n} occorrenze sostituite"
 }

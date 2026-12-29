@@ -118,12 +118,29 @@ export function bionicSplit(length: number) {
   return length <= 3 ? 1 : Math.ceil(length * 0.5);
 }
 
+// A line of dialogue: a paragraph that opens with a character's name and a
+// colon, as in "Selin: Gitme." Returns how far the name and colon reach.
+function speakerEnd(text: string, needles: Needle[]) {
+  const colon = text.indexOf(":");
+  if (colon < 1) return 0;
+  const speaker = lower(text.slice(0, colon).trim());
+  return needles.some((n) => n.entry.kind === "character" && n.text === speaker) ? colon + 1 : 0;
+}
+
 function decorationsIn(doc: PMNode, needles: Needle[], bionic: boolean, from = 0, to = doc.content.size) {
   const decorations: Decoration[] = [];
 
   doc.nodesBetween(from, to, (node, pos) => {    if (!node.isTextblock) return true;
     const text = blockText(node);
     const start = pos + 1;
+
+    const spoken = node.type.name === "paragraph" ? speakerEnd(text, needles) : 0;
+    if (spoken > 0) {
+      decorations.push(
+        Decoration.node(pos, pos + node.nodeSize, { class: "dialogue" }),
+        Decoration.inline(start + text.search(/\S/u), start + spoken, { class: "dialogue-speaker" }),
+      );
+    }
 
     if (needles.length > 0) {
       const folded = lower(text);

@@ -1841,3 +1841,17 @@ hr.scene-break[data-mark]::after {
 :is(.writing-surface, .reading-surface) h2[data-look="ornament"] { text-align: center; }
 :is(.writing-surface, .reading-surface) h2[data-look="ornament"]::before { content: "❦  "; color: var(--muted); }
 :is(.writing-surface, .reading-surface) h2[data-look="ornament"]::after { content: "  ❦"; color: var(--muted); }
+
+/* A line of dialogue: "Name: words", where the name is one of the characters. */
+:is(.writing-surface, .reading-surface) p.dialogue {
+  border-left: 3px solid var(--caramel);
+  padding-left: 0.8em;
+  text-indent: 0;
+}
+.dialogue-speaker {
+  font-weight: 700;
+}
+.dialogue-speaker.name-mark,
+.dialogue-speaker .name-mark {
+  text-decoration-line: none;
+}

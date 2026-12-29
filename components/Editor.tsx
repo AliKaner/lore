@@ -6,7 +6,6 @@ import {
   useEditorState,
   type Editor,
 } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
 import { Focus, Placeholder } from "@tiptap/extensions";
 import { keyKind, playKey, preloadSound } from "@/lib/typingSounds";
 import { loadWords, type Lang } from "@/lib/completion";
@@ -19,6 +18,7 @@ import { EditablePoemBlock } from "@/components/PoemBlockView";
 import type { PoemFormId } from "@/lib/poemForms";
 import { LyricsMarks } from "@/lib/lyrics";
 import { DocLink } from "@/lib/docLink";
+import { textKit } from "@/lib/textBlocks";
 import DocLinkMenu, { type DocRef } from "@/components/DocLinkMenu";
 import SpellMenu from "@/components/SpellMenu";
 import SpellFixAll from "@/components/SpellFixAll";
@@ -380,7 +380,7 @@ export function ChapterEditor({
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
-      StarterKit,
+      ...textKit(),
       EditablePoemBlock,
       DocLink,
       AuthorNote,

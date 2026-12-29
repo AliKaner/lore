@@ -8,7 +8,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { markStyleOf } from "@/convex/entityKinds";
 import { KindGlyph } from "@/components/entity/shared";
 import { useEntityKinds } from "@/lib/localized";
-import { colorHex } from "@/lib/projectStyle";
+import { classInk } from "@/convex/classColors";
 
 // While reading, the first time a character (or a place, a sword…) comes up
 // in the chapter, its card waits in the margin beside that paragraph:
@@ -97,7 +97,7 @@ export default function MarginCards({ container, bookId }: { container: RefObjec
               </span>
             )}
             <span className="min-w-0">
-              <span className="block truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-caramel-strong" style={{ color: colorHex(entity.class?.color) ?? undefined }}>
+              <span className="block truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-caramel-strong" style={{ color: classInk(entity.class?.color) }}>
                 {entity.class?.name ?? kinds[entity.kind].label}
               </span>
               <span className="block truncate font-display text-lg leading-tight">{entity.name}</span>

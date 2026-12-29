@@ -1,12 +1,12 @@
 "use client";
 
 import { EditorContent, useEditor, type Editor, type JSONContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useRef } from "react";
 import { AuthorNoteHidden, ReadingAids, type NameEntry } from "@/lib/editorExtensions";
 import { DocLink } from "@/lib/docLink";
 import { LyricsMarks } from "@/lib/lyrics";
 import { PoemBlock } from "@/lib/poetryExtension";
+import { textKit } from "@/lib/textBlocks";
 
 // The read-only side of the editor, in a file of its own: pages that only show
 // a text don't download the writing tools.
@@ -48,7 +48,7 @@ export function ChapterReader({
   const editor = useEditor({
     editable: false,
     immediatelyRender: false,
-    extensions: [StarterKit, PoemBlock, DocLink, AuthorNoteHidden, ReadingAids, ...(lyrics ? [LyricsMarks.configure({ reading: true })] : [])],
+    extensions: [...textKit(), PoemBlock, DocLink, AuthorNoteHidden, ReadingAids, ...(lyrics ? [LyricsMarks.configure({ reading: true })] : [])],
     content: parseContent(content),
   });
   // The text can change under a reader (a writer takes a spelling suggestion,

@@ -22,6 +22,7 @@ import type * as books from "../books.js";
 import type * as chapters from "../chapters.js";
 import type * as characterClasses from "../characterClasses.js";
 import type * as characterSheets from "../characterSheets.js";
+import type * as classColors from "../classColors.js";
 import type * as classics from "../classics.js";
 import type * as classicsParse from "../classicsParse.js";
 import type * as cleanup from "../cleanup.js";
@@ -115,6 +116,7 @@ declare const fullApi: ApiFromModules<{
   chapters: typeof chapters;
   characterClasses: typeof characterClasses;
   characterSheets: typeof characterSheets;
+  classColors: typeof classColors;
   classics: typeof classics;
   classicsParse: typeof classicsParse;
   cleanup: typeof cleanup;

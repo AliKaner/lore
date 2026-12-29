@@ -1,5 +1,6 @@
 "use client";
 
+import ScrollRow from "@/components/ScrollRow";
 import { writingLanguage } from "@/lib/locale";
 import {
   useCallback,
@@ -626,7 +627,7 @@ export default function ChapterForm({
           <RoomHeartbeat words={words} />
           {/* Tools scroll sideways when there are more than fit; the publish
               actions beside them never leave the line. */}
-          <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
+          <ScrollRow className="min-w-0 flex-1">
           <div className="flex w-max min-w-full items-center justify-end gap-1 py-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
           <PetChip />
           <WritingGoalBadge />
@@ -711,7 +712,7 @@ export default function ChapterForm({
           <ThemeButton />
           {isOwner && book && <BookSettingsButton book={book} />}
           </div>
-          </div>
+          </ScrollRow>
           {/* Publish actions: always on the line, always last. */}
           <div className="flex shrink-0 items-center gap-2">
             {liveEdit && (

@@ -11,18 +11,39 @@ import Select from "@/components/Select";
 import { Shell } from "@/components/ProjectStyleDialog";
 import { toastErrorMessage, useToast } from "@/components/Toaster";
 import { useI18n } from "@/lib/i18n";
-import { COLOR_INFO, ICON_COMPONENTS, PROJECT_COLORS, PROJECT_ICONS, colorHex } from "@/lib/projectStyle";
+import { CLASS_HUES, CLASS_METALS, classColor, shadeId } from "@/convex/classColors";
+import { ICON_COMPONENTS, PROJECT_ICONS } from "@/lib/projectStyle";
 import { buttonPrimary } from "@/lib/ui";
 
 export type CharacterClass = { _id: Id<"characterClasses">; name: string; color: string; icon: string };
 type Member = FunctionReturnType<typeof api.entities.listMine>[number];
 
-// A class's icon on a disc of its colour.
-export function ClassMark({ value, className = "h-5 w-5" }: { value: CharacterClass; className?: string }) {
-  const hex = colorHex(value.color) ?? undefined;
+function Swatch({ name, background, on, metal, onPick }: { name: string; background: string; on: boolean; metal?: boolean; onPick: () => void }) {
   return (
-    <span aria-hidden="true" className={`inline-flex shrink-0 items-center justify-center rounded-full ${className}`} style={{ backgroundColor: hex && `${hex}26`, color: hex }}>
-      <ProjectIcon icon={value.icon} color={value.color} fallback={Shield} className="h-[60%] w-[60%]" />
+    <button
+      type="button"
+      aria-label={name}
+      title={name}
+      aria-pressed={on}
+      onClick={onPick}
+      style={{ background }}
+      className={`flex h-8 w-8 items-center justify-center rounded-full transition-transform hover:scale-110 ${metal ? "text-ink shadow-[inset_0_1px_2px_rgba(255,255,255,0.7),0_1px_3px_rgba(0,0,0,0.25)]" : "text-white"} ${on ? "ring-2 ring-foreground/50 ring-offset-2 ring-offset-surface" : ""}`}
+    >
+      {on && <Check aria-hidden="true" className="h-4 w-4" />}
+    </button>
+  );
+}
+
+// A class's icon on a disc of its colour; a metal fills the disc and shines.
+// A disc on its own; `square` for the end of a card, which clips it itself.
+export function ClassMark({ value, className = "h-5 w-5", square }: { value: CharacterClass; className?: string; square?: boolean }) {
+  const color = classColor(value.color);
+  const style = color?.shine
+    ? { background: color.shine, color: "#1d1a17", boxShadow: "inset 0 1px 2px rgba(255,255,255,0.7), 0 1px 2px rgba(0,0,0,0.25)" }
+    : { backgroundColor: color ? `${color.hex}26` : undefined, color: color?.hex };
+  return (
+    <span aria-hidden="true" className={`inline-flex shrink-0 items-center justify-center ${square ? "" : "rounded-full"} ${className}`} style={style}>
+      <ProjectIcon icon={value.icon} color={null} fallback={Shield} className="h-[60%] w-[60%]" />
     </span>
   );
 }
@@ -83,7 +104,7 @@ export function ClassDialog({ onClose }: { onClose: () => void }) {
   async function add() {
     if (!name.trim()) return;
     // Each new class starts with a colour of its own; both can be changed.
-    const color = PROJECT_COLORS[(classes?.length ?? 0) % PROJECT_COLORS.length];
+    const color = CLASS_HUES[(classes?.length ?? 0) % CLASS_HUES.length].id;
     try {
       setOpen(await create({ name, color, icon: "shield" }));
       setName("");
@@ -166,20 +187,25 @@ function ClassRow({ value, characters, open, onToggle }: { value: CharacterClass
           />
           <section>
             <h3 className={label}>{t("Renk")}</h3>
+            {/* One column a hue: light, middle, dark. */}
+            <ul className="mt-2 flex flex-wrap gap-1">
+              {CLASS_HUES.map((hue) => (
+                <li key={hue.id} className="flex flex-col gap-1.5">
+                  {hue.shades.map((hex, shade) => {
+                    const id = shadeId(hue.id, shade);
+                    const name = shade === 1 ? t(hue.label) : [t(hue.label), t(shade === 0 ? "açık ton" : "koyu ton")].join(" · ");
+                    return <Swatch key={id} name={name} background={hex} on={value.color === id} onPick={() => run(update({ classId: value._id, color: id }))} />;
+                  })}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section>
+            <h3 className={label}>{t("Parlak")}</h3>
             <ul className="mt-2 flex flex-wrap gap-2">
-              {PROJECT_COLORS.map((id) => (
-                <li key={id}>
-                  <button
-                    type="button"
-                    aria-label={t(COLOR_INFO[id].label)}
-                    title={t(COLOR_INFO[id].label)}
-                    aria-pressed={value.color === id}
-                    onClick={() => run(update({ classId: value._id, color: id }))}
-                    style={{ backgroundColor: COLOR_INFO[id].hex }}
-                    className={`flex h-8 w-8 items-center justify-center rounded-full text-white transition-transform hover:scale-110 ${value.color === id ? "ring-2 ring-foreground/50 ring-offset-2 ring-offset-surface" : ""}`}
-                  >
-                    {value.color === id && <Check aria-hidden="true" className="h-4 w-4" />}
-                  </button>
+              {CLASS_METALS.map((metal) => (
+                <li key={metal.id}>
+                  <Swatch name={t(metal.label)} background={classColor(metal.id)!.shine!} on={value.color === metal.id} metal onPick={() => run(update({ classId: value._id, color: metal.id }))} />
                 </li>
               ))}
             </ul>

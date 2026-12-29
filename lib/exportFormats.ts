@@ -165,7 +165,7 @@ function mdBlocks(nodes: Node[] | undefined, notes: string[] | null, indent = ""
         lines.push("");
         break;
       case "horizontalRule":
-        lines.push("---", "");
+        lines.push(node.attrs?.mark ? mdTitle(String(node.attrs.mark)) : "---", "");
         break;
       default:
         lines.push(...mdBlocks(node.content, notes, indent));
@@ -260,6 +260,9 @@ export async function toDocx(data: ExportData, scope: Scope): Promise<Blob> {
               }),
             );
           });
+          break;
+        case "horizontalRule":
+          out.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun(String(node.attrs?.mark || "* * *"))] }));
           break;
         default:
           out.push(...blocks(node.content, quote));

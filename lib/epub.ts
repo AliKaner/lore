@@ -60,7 +60,7 @@ function blocks(nodes: Node[] | undefined): string {
         break;
       }
       case "horizontalRule":
-        out += `<hr/>\n`;
+        out += node.attrs?.mark ? `<p style="text-align:center">${xml(String(node.attrs.mark))}</p>\n` : `<hr/>\n`;
         break;
       default:
         out += blocks(node.content);

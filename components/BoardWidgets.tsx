@@ -1,7 +1,7 @@
 "use client";
 
 import { ClassDialog, ClassMark } from "@/components/CharacterClasses";
-import { colorHex } from "@/lib/projectStyle";
+import { classInk } from "@/convex/classColors";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
@@ -427,7 +427,7 @@ export function CastCard({ bookId, onOpen }: { bookId: Id<"books">; onOpen: (id:
               {group.title && (
                 <h3 className="mb-1.5 flex min-w-0 items-center gap-1.5 text-xs font-medium">
                   {group.value && <ClassMark value={group.value} />}
-                  <span className="min-w-0 break-words" style={{ color: colorHex(group.value?.color) ?? undefined }}>{group.title}</span>
+                  <span className="min-w-0 break-words" style={{ color: classInk(group.value?.color) }}>{group.title}</span>
                 </h3>
               )}
               <ul className="flex flex-wrap gap-1.5">
@@ -437,15 +437,15 @@ export function CastCard({ bookId, onOpen }: { bookId: Id<"books">; onOpen: (id:
                       type="button"
                       onClick={() => onOpen(entity._id)}
                       title={entity.summary ?? entity.name}
-                      className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-border bg-background py-0.5 pl-0.5 pr-2.5 text-xs hover:border-accent"
+                      className="inline-flex h-8 max-w-full items-center gap-2 overflow-hidden rounded-lg border border-border bg-background pr-2.5 text-xs hover:border-accent"
                     >
                       {entity.coverUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={entity.coverUrl} alt="" className="h-5 w-5 shrink-0 rounded-full object-cover" loading="lazy" decoding="async" />
+                        <img src={entity.coverUrl} alt="" className="w-8 shrink-0 self-stretch object-cover" loading="lazy" decoding="async" />
                       ) : group.value ? (
-                        <ClassMark value={group.value} />
+                        <ClassMark value={group.value} square className="w-8 self-stretch" />
                       ) : (
-                        <span aria-hidden="true" className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[10px] font-semibold">
+                        <span aria-hidden="true" className="inline-flex w-8 shrink-0 items-center justify-center self-stretch bg-accent-soft text-[11px] font-semibold">
                           {entity.name.slice(0, 1).toLocaleUpperCase("tr-TR")}
                         </span>
                       )}

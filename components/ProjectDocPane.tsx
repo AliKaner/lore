@@ -1,5 +1,6 @@
 "use client";
 
+import ScrollRow from "@/components/ScrollRow";
 import { writingLanguage } from "@/lib/locale";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, Link2, Sparkles, StickyNote, X } from "lucide-react";
@@ -381,7 +382,7 @@ export default function DocPane({
             </span>
           )}
           <RoomHeartbeat words={words} />
-          <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
+          <ScrollRow className="min-w-0 flex-1">
             <div className="flex w-max min-w-full items-center justify-end gap-1 py-0.5 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
               <WritingGoalBadge />
               <WritingSprint words={words} />
@@ -410,7 +411,7 @@ export default function DocPane({
                 </button>
               )}
             </div>
-          </div>
+          </ScrollRow>
         </div>
       </div>
 

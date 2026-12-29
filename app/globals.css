@@ -1804,3 +1804,40 @@ button[data-select][data-size="sm"] {
 @media (prefers-reduced-motion: reduce) {
   .confetti { display: none; }
 }
+
+/* Scene breaks and subheading looks, the same for the writer and the reader
+   (lib/textBlocks.ts). */
+hr.scene-break {
+  position: relative;
+  height: 1.6em;
+  margin: 1.8em 0;
+  border: 0;
+  text-align: center;
+  color: var(--muted);
+}
+hr.scene-break::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6rem;
+  border-top: 1px solid currentColor;
+  transform: translate(-50%, -50%);
+}
+hr.scene-break[data-mark]::after {
+  content: attr(data-mark);
+  width: max-content;
+  border: 0;
+  line-height: 1;
+  letter-spacing: 0.3em;
+  white-space: pre;
+}
+.writing-surface hr.scene-break { cursor: context-menu; }
+.writing-surface hr.scene-break.ProseMirror-selectednode { outline: 2px solid var(--accent); border-radius: 0.5rem; }
+:is(.writing-surface, .reading-surface) h2[data-look="center"] { text-align: center; }
+:is(.writing-surface, .reading-surface) h2[data-look="caps"] { text-transform: uppercase; letter-spacing: 0.14em; font-size: 1.15em; }
+:is(.writing-surface, .reading-surface) h2[data-look="italic"] { font-style: italic; }
+:is(.writing-surface, .reading-surface) h2[data-look="underline"] { border-bottom: 1px solid var(--border-hover); padding-bottom: 0.25em; }
+:is(.writing-surface, .reading-surface) h2[data-look="ornament"] { text-align: center; }
+:is(.writing-surface, .reading-surface) h2[data-look="ornament"]::before { content: "❦  "; color: var(--muted); }
+:is(.writing-surface, .reading-surface) h2[data-look="ornament"]::after { content: "  ❦"; color: var(--muted); }

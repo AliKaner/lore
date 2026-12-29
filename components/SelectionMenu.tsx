@@ -16,8 +16,10 @@ import { KIND_ICON } from "@/components/entity/shared";
 import { ENTITY_KIND_ORDER, markStyleOf, type EntityKind } from "@/convex/entityKinds";
 import { useT } from "@/lib/i18n";
 import { useEntityKinds } from "@/lib/localized";
+import { BREAK_MARKS, BREAK_MARK_MAX, HEADING_LOOKS } from "@/lib/textBlocks";
 
-type Mode = "actions" | "note" | "name" | "done";
+// "insert" is a right-click on empty space; "break" and "heading" dress a block.
+type Mode = "actions" | "note" | "name" | "done" | "insert" | "break" | "heading";
 type Range = { from: number; to: number };
 type Anchor = { x: number; y: number; placement: "above" | "pointer" };
 
@@ -29,7 +31,18 @@ type MenuState = {
   // sentence makes sense.
   autoWord: boolean;
   message?: string;
+  // The scene break being changed; unset while a new one is being placed.
+  breakAt?: number;
 };
+
+const BREAK_KEY = "booktion:sahne-ayraci";
+function lastBreak() {
+  try {
+    return window.localStorage.getItem(BREAK_KEY) ?? BREAK_MARKS[0];
+  } catch {
+    return BREAK_MARKS[0];
+  }
+}
 
 export type SelectionMenuHandle = { openNote: () => void };
 
@@ -92,6 +105,55 @@ const SentenceIcon = () => (
 );
 
 /* ---------- Pieces ---------- */
+
+// The marks a scene break can carry, and a box for one of the writer's own.
+function BreakPanel({ initial, onPick, onRemove }: { initial: string; onPick: (mark: string) => void; onRemove?: () => void }) {
+  const t = useT();
+  const [own, setOwn] = useState((BREAK_MARKS as readonly string[]).includes(initial) ? "" : initial);
+  return (
+    <div className="w-64 p-2">
+      <p className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-on-ink/60">{t("Sahne ayracı")}</p>
+      <div className="grid grid-cols-2 gap-1">
+        {BREAK_MARKS.map((mark) => (
+          <button
+            key={mark}
+            type="button"
+            aria-pressed={initial === mark}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => onPick(mark)}
+            className={`h-9 rounded-lg text-[15px] transition-colors ${initial === mark ? "bg-white/15 text-caramel" : "text-on-ink/85 hover:bg-white/10"}`}
+          >
+            {mark || <span className="mx-auto block h-px w-12 bg-current" aria-label={t("Düz çizgi")} />}
+          </button>
+        ))}
+      </div>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (own.trim()) onPick(own.trim());
+        }}
+        className="mt-2 flex gap-1"
+      >
+        <input
+          value={own}
+          maxLength={BREAK_MARK_MAX}
+          onChange={(event) => setOwn(event.target.value)}
+          placeholder={t("Kendi simgen")}
+          aria-label={t("Kendi simgen")}
+          className="h-8 min-w-0 flex-1 rounded-lg bg-white/10 px-2.5 text-[13px] text-on-ink outline-none placeholder:text-on-ink/45"
+        />
+        <button type="submit" disabled={!own.trim()} className="h-8 rounded-lg bg-white/15 px-3 text-[13px] disabled:opacity-40">
+          {t("Ekle")}
+        </button>
+      </form>
+      {onRemove && (
+        <button type="button" onClick={onRemove} className="mt-2 px-1 text-[13px] text-on-ink/70 hover:text-on-ink">
+          {t("Ayracı sil")}
+        </button>
+      )}
+    </div>
+  );
+}
 
 function MenuButton({
   onClick,
@@ -192,6 +254,7 @@ export default function SelectionMenu({
       heading: e.isActive("heading", { level: 2 }),
       quote: e.isActive("blockquote"),
       poem: e.isActive("poem"),
+      headingLook: String(e.getAttributes("heading").look ?? ""),
     }),
   });
 
@@ -280,6 +343,13 @@ export default function SelectionMenu({
     function onContextMenu(event: MouseEvent) {
       if (event.shiftKey || editor.isDestroyed) return; // Shift+right-click keeps the browser's own menu.
       try {
+        const target = event.target as HTMLElement;
+        if (target.nodeName === "HR") {
+          event.preventDefault();
+          const at = editor.view.posAtDOM(target, 0);
+          if (editor.state.doc.nodeAt(at)?.type.name !== "horizontalRule") return close();
+          return show({ mode: "break", range: { from: at, to: at }, breakAt: at, autoWord: false, anchor: { x: event.clientX, y: event.clientY, placement: "pointer" } });
+        }
         const hit = editor.view.posAtCoords({ left: event.clientX, top: event.clientY });
         if (!hit) return;
         event.preventDefault();
@@ -293,7 +363,11 @@ export default function SelectionMenu({
           autoWord = range !== null;
           if (range) editor.chain().focus().setTextSelection(range).run();
         }
-        if (!range || !isValidRange(range)) return close();
+        if (!range || !isValidRange(range)) {
+          // Nothing under the pointer: offer what can be put here.
+          editor.chain().focus().setTextSelection(hit.pos).run();
+          return show({ mode: "insert", range: { from: hit.pos, to: hit.pos }, autoWord: false, anchor: { x: event.clientX, y: event.clientY, placement: "pointer" } });
+        }
         show({
           mode: "actions",
           range,
@@ -322,7 +396,8 @@ export default function SelectionMenu({
     }
 
     function onKeyDown(event: KeyboardEvent) {
-      if (menuRef.current?.mode === "actions" && !event.shiftKey) close();
+      const mode = menuRef.current?.mode;
+      if ((mode === "actions" || mode === "insert") && !event.shiftKey) close();
     }
 
     dom.addEventListener("contextmenu", onContextMenu);
@@ -360,7 +435,7 @@ export default function SelectionMenu({
     function onScroll() {
       const current = menuRef.current;
       if (!current) return;
-      if (current.mode === "actions") close();
+      if (current.mode !== "note" && current.mode !== "name") close();
       else show({ ...current, anchor: anchorFor(current.range) });
     }
     document.addEventListener("pointerdown", onPointerDown, true);
@@ -431,6 +506,50 @@ export default function SelectionMenu({
     }
   }
 
+  // A scene break goes under the block the click was in (in place of it when
+  // that is an empty line), and writing carries on beneath.
+  function placeBreak(mark: string) {
+    try {
+      window.localStorage.setItem(BREAK_KEY, mark);
+    } catch {}
+    const at = menu!.breakAt;
+    if (at !== undefined) {
+      editor.chain().focus().command(({ tr }) => {
+        if (tr.doc.nodeAt(at)?.type.name !== "horizontalRule") return false;
+        tr.setNodeMarkup(at, undefined, { mark });
+        return true;
+      }).run();
+      return close();
+    }
+    const $pos = editor.state.doc.resolve(Math.min(menu!.range.to, editor.state.doc.content.size));
+    const inBlock = $pos.depth > 0;
+    const empty = inBlock && $pos.node(1).type.name === "paragraph" && $pos.node(1).content.size === 0;
+    const from = !inBlock ? $pos.pos : empty ? $pos.before(1) : $pos.after(1);
+    const to = empty ? $pos.after(1) : from;
+    editor
+      .chain()
+      .focus()
+      .insertContentAt({ from, to }, [{ type: "horizontalRule", attrs: { mark } }, { type: "paragraph" }])
+      .setTextSelection(from + 2)
+      .run();
+    close();
+  }
+
+  function removeBreak(at: number) {
+    editor.chain().focus().deleteRange({ from: at, to: at + 1 }).run();
+    close();
+  }
+
+  function startHeading() {
+    if (!active.heading) editor.chain().focus().setHeading({ level: 2 }).run();
+    show({ ...menu!, mode: "heading" });
+  }
+
+  function dressHeading(look: string) {
+    editor.chain().focus().updateAttributes("heading", { look }).run();
+    close();
+  }
+
   function selectSentence() {
     const range = sentenceRangeAt(editor.state.doc, menu!.range.from, menu!.range.to);
     if (!range) return;
@@ -489,7 +608,7 @@ export default function SelectionMenu({
     >
       <div
         key={menu.mode === "actions" ? `a-${menu.range.from}-${menu.range.to}` : menu.mode}
-        role={menu.mode === "actions" ? "toolbar" : "dialog"}
+        role={menu.mode === "actions" || menu.mode === "insert" ? "toolbar" : "dialog"}
         aria-label={t("Seçim araçları")}
         className="menu-pop relative rounded-2xl bg-ink text-on-ink shadow-[0_22px_50px_-14px_rgba(15,25,57,0.6),0_0_0_1px_rgba(255,255,255,0.07)]"
         style={{ transformOrigin: above ? "50% 100%" : "0 0" }}
@@ -510,6 +629,14 @@ export default function SelectionMenu({
             </MenuButton>
             <MenuButton index={i++} label={t("Şiir bloğu")} active={active.poem} onClick={() => format("poem")}>
               <span className="font-display text-[15px] leading-none">{t("Dize")}</span>
+            </MenuButton>
+            {active.heading && (
+              <MenuButton index={i++} label={t("Başlık stili")} onClick={() => show({ ...menu, mode: "heading" })}>
+                {t("Stil")}
+              </MenuButton>
+            )}
+            <MenuButton index={i++} label={t("Sahne ayracı ekle")} onClick={() => show({ ...menu, mode: "break" })}>
+              <span className="leading-none">⁂</span>
             </MenuButton>
             <Divider index={i++} />
             <MenuButton index={i++} label={inNote ? t("Notu düzenle") : t("Not ekle")} active={inNote} onClick={() => enter("note", menu)}>
@@ -552,6 +679,42 @@ export default function SelectionMenu({
                 </MenuButton>
               </>
             )}
+          </div>
+        )}
+
+        {menu.mode === "insert" && (
+          <div className="flex items-center gap-0.5 p-1">
+            <MenuButton index={i++} label={t("Sahne ayracı ekle")} onClick={() => show({ ...menu, mode: "break" })}>
+              <span className="leading-none">⁂</span> {t("Sahne ayracı")}
+            </MenuButton>
+            <MenuButton index={i++} label={t("Ara başlık")} active={active.heading} onClick={startHeading}>
+              <span className="font-display text-[15px] leading-none">{t("Başlık")}</span>
+            </MenuButton>
+          </div>
+        )}
+
+        {menu.mode === "break" && (
+          <BreakPanel
+            initial={menu.breakAt === undefined ? lastBreak() : String(editor.state.doc.nodeAt(menu.breakAt)?.attrs.mark ?? "")}
+            onPick={placeBreak}
+            onRemove={menu.breakAt === undefined ? undefined : () => removeBreak(menu.breakAt!)}
+          />
+        )}
+
+        {menu.mode === "heading" && (
+          <div role="group" aria-label={t("Başlık stili")} className="flex w-64 flex-wrap gap-1 p-2">
+            {HEADING_LOOKS.map((look) => (
+              <button
+                key={look.id}
+                type="button"
+                aria-pressed={active.headingLook === look.id}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => dressHeading(look.id)}
+                className={`h-8 flex-1 basis-[45%] whitespace-nowrap rounded-lg px-2 text-[13px] transition-colors ${active.headingLook === look.id ? "bg-white/15 text-caramel" : "text-on-ink/80 hover:bg-white/10"}`}
+              >
+                {t(look.label)}
+              </button>
+            ))}
           </div>
         )}
 

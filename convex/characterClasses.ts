@@ -3,7 +3,8 @@ import { mutation, query, type MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { optionalUserId } from "./access";
 import { requireUserId } from "./users";
-import { isProjectColor, isProjectIcon } from "./projectStyle";
+import { CLASS_COLOR_IDS } from "./classColors";
+import { isProjectIcon } from "./projectStyle";
 
 // A writer's own kinds of character ("Altın Birlik"), each with a colour and
 // an icon. A character is in at most one; the class is shared by every book
@@ -19,7 +20,7 @@ function cleanClassName(name: string) {
 }
 
 function checkStyle(color: string | undefined, icon: string | undefined) {
-  if (color !== undefined && !isProjectColor(color)) throw new Error("Bilinmeyen bir renk.");
+  if (color !== undefined && !CLASS_COLOR_IDS.includes(color)) throw new Error("Bilinmeyen bir renk.");
   if (icon !== undefined && !isProjectIcon(icon)) throw new Error("Bilinmeyen bir simge.");
 }
 

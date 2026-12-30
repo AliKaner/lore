@@ -98,7 +98,7 @@ export default function BookUniverse({ bookId, isOwner }: { bookId: Id<"books">;
               </div>
             )}
 
-            <RelationsGraph bookId={bookId} height={300} title={t("Karakter ilişkileri")} />
+            <RelationsGraph bookId={bookId} height={440} title={t("Karakter ilişkileri")} />
 
             {events.length > 0 && (
               <div>

@@ -243,8 +243,8 @@ export default function BookPage({
         </div>
       </section>
 
-      {/* Below the book itself, two columns on a wide screen: the contents on the left, the writer's tools and the story's world beside them. */}
-      <div className={`${sectionGap} grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start`}>
+      {/* Below the book itself: the contents and the story's world in the main column, with the writer's tools and co-authors beside them on a wide screen. */}
+      <div className={`${sectionGap} grid gap-x-12 gap-y-12 ${isWriter ? "lg:grid-cols-[minmax(0,1fr)_20rem]" : ""} lg:items-start`}>
         {isWriter && (
           <section className="rounded-2xl border border-border bg-surface p-3 lg:col-start-2 lg:row-start-1">
             <p className="px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{t("Yazar araçları")}</p>
@@ -311,6 +311,10 @@ export default function BookPage({
               />}
           </section>
 
+          <div className="mt-16 empty:hidden">
+            <BookUniverse bookId={bookId} isOwner={isOwner} />
+          </div>
+
           {book.classic && (
             <section className="mt-16 border-t border-border pt-8">
               <h2 className="font-display text-2xl">{t("Künye")}</h2>
@@ -346,25 +350,23 @@ export default function BookPage({
           )}
         </div>
 
-        <div className={`flex min-w-0 flex-col gap-10 lg:col-start-2 ${isWriter ? "lg:row-start-2" : "lg:row-start-1"}`}>
-          <BookUniverse bookId={bookId} isOwner={isOwner} />
-
-          {isWriter && (
+        {isWriter && (
+          <div className="flex min-w-0 flex-col gap-10 lg:col-start-2 lg:row-start-2">
             <div className="[&>section]:mt-0">
               <CoAuthors bookId={bookId} />
             </div>
-          )}
 
-          {isOwner && book.trashedAt === undefined && (
-            <div className="border-t border-border pt-5">
-              <DeleteButton
-                target={{ kind: "book", id: bookId }}
-                label={t("Bu yazıyı sil")}
-                afterDelete={() => "/my-writing"}
-              />
-            </div>
-          )}
-        </div>
+            {isOwner && book.trashedAt === undefined && (
+              <div className="border-t border-border pt-5">
+                <DeleteButton
+                  target={{ kind: "book", id: bookId }}
+                  label={t("Bu yazıyı sil")}
+                  afterDelete={() => "/my-writing"}
+                />
+              </div>
+            )}
+          </div>
+        )}
       </div>
       {communityOpen && (
         <section className="mt-16 max-w-2xl">
